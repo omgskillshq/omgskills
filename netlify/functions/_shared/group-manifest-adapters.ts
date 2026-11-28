@@ -1,4 +1,5 @@
 import type { Pool, PoolClient } from "pg";
+import { scanSummarySql, type CloudScanSummary } from "./cloud-save.js";
 import {
   requireGroupAccess,
   type GroupAccessActor,
@@ -48,6 +49,10 @@ type GroupManifestRow = {
   syncedCatalogSkillId: string | null;
   syncedIsLocalOnly: boolean | null;
   syncedIsCurrent: boolean | null;
+  /** The Set's owner owns the item's source (false in a duplicated Set); only read with scans. */
+  sharedByOwner?: boolean | null;
+  /** The background scan of the item's version; only read with scans. */
+  scan?: CloudScanSummary | null;
 };
 
 export type PublicManifestLinkHint = {
@@ -202,10 +207,18 @@ function githubUrlFromRow(row: GroupManifestRow): string | null {
   return null;
 }
 
+/**
+ * What the background scan found in each private item an owner or invitee can install (null before its first
+ * scan), by item ID. Same rule as the web's Set items: the owner's own cloud-saved or private GitHub version.
+ */
+export type GroupManifestScans = Map<string, CloudScanSummary | null>;
+
 export async function loadGroupManifestInput(
   groupId: string,
-  client: GroupAccessClient
-): Promise<{ input: GroupManifestInput; linkHints: Map<string, PublicManifestLinkHint> }> {
+  client: GroupAccessClient,
+  options: { scans?: boolean } = {}
+): Promise<{ input: GroupManifestInput; linkHints: Map<string, PublicManifestLinkHint>; scans: GroupManifestScans }> {
+  const withScans = options.scans === true;
   const result = await client.query<GroupManifestRow>(
     `
       SELECT
@@ -241,7 +254,11 @@ export async function loadGroupManifestInput(
         synced.identity_status AS "syncedIdentityStatus",
         synced.catalog_skill_id AS "syncedCatalogSkillId",
         synced.is_local_only AS "syncedIsLocalOnly",
-        synced.is_current AS "syncedIsCurrent"
+        synced.is_current AS "syncedIsCurrent"${withScans ? `,
+        (source.owner_user_id = g.owner_user_id) AS "sharedByOwner",
+        -- The background scan of the version people install, for private items only (public ones aren't scanned yet).
+        CASE WHEN source.kind IN ('cloud', 'private_github') AND i.metadata_only_reason IS NULL
+          THEN ${scanSummarySql("release.tree_sha")} END AS scan` : ""}
       FROM skill_groups g
       LEFT JOIN skill_group_items i ON i.group_id = g.id
       LEFT JOIN skill_sources source ON source.id = i.source_id
@@ -258,9 +275,14 @@ export async function loadGroupManifestInput(
   }
 
   const linkHints = new Map<string, PublicManifestLinkHint>();
+  const scans: GroupManifestScans = new Map();
   const items = result.rows.flatMap((row) => {
     if (!row.itemId || !row.itemKind || row.itemPosition === null) {
       return [];
+    }
+    if (withScans && (row.sourceKind === "cloud" || row.sourceKind === "private_github") && row.releaseId
+      && !row.metadataOnlyReason && row.sharedByOwner === true && row.scan !== undefined) {
+      scans.set(row.itemId, row.scan);
     }
     const catalogSkillId = row.itemCatalogSkillId || row.syncedCatalogSkillId;
     linkHints.set(row.itemId, {
@@ -300,7 +322,8 @@ export async function loadGroupManifestInput(
       },
       items
     },
-    linkHints
+    linkHints,
+    scans
   };
 }
 
@@ -420,13 +443,25 @@ export async function buildDeviceGroupManifestByRoute(
   }
 
   const access = await requireGroupAccess(actor, groupId, "read", client);
-  const loaded = await loadGroupManifestInput(groupId, client);
   const publicView = access.accessRole === "public";
+  // The owner and invitees see what the background scan found before they install; the public never does.
+  const loaded = await loadGroupManifestInput(groupId, client, { scans: !publicView });
+  const manifest = buildGroupManifest(publicView ? publicInput(loaded.input) : loaded.input);
   return {
-    manifest: buildGroupManifest(publicView ? publicInput(loaded.input) : loaded.input),
+    manifest: publicView ? manifest : withScans(manifest, loaded.scans),
     linkHints: publicView
       ? publicLinkHints(loaded.input, loaded.linkHints)
       : loaded.linkHints
+  };
+}
+
+/** Each private item's scan, on the items that still install. */
+function withScans(manifest: GroupManifest, scans: GroupManifestScans): GroupManifest {
+  if (!scans.size) return manifest;
+  return {
+    ...manifest,
+    items: manifest.items.map((item) => item.installability.status === "installable" && scans.has(item.id)
+      ? { ...item, scan: scans.get(item.id) ?? null } : item)
   };
 }
 

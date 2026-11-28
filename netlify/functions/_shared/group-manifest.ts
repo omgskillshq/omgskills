@@ -1,3 +1,5 @@
+import type { CloudScanSummary } from "./cloud-save.js";
+
 export const GROUP_MANIFEST_TYPE = "omgskills.skill_group" as const;
 export const GROUP_MANIFEST_VERSION = 2 as const;
 
@@ -111,6 +113,11 @@ export type GroupManifestItem = {
         status: "metadata_only";
         reason: GroupManifestMetadataOnlyReason;
       };
+  /**
+   * Macs of the owner and invitees only: what the background scan found in a private item's version, so
+   * people see it before they install (null before its first scan). Left out everywhere else.
+   */
+  scan?: CloudScanSummary | null;
 };
 
 export type GroupManifest = {

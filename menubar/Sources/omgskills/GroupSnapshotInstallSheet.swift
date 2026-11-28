@@ -35,6 +35,7 @@ struct GroupSnapshotInstallSheet: View {
                 set: { model.selectTarget($0) }
             ))
             installModePicker(selection: $model.installMode)
+            GroupScanSummary(names: model.worthALookNames)
             itemList
             acknowledgement(isOn: $model.acknowledgesMetadataOnly)
             status
@@ -485,6 +486,10 @@ private struct GroupSnapshotInstallItemRow: View {
                     Text(reason)
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                }
+
+                if let scan = item.scan {
+                    GroupItemScanLine(verdict: scan)
                 }
             }
 
