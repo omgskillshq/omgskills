@@ -76,61 +76,61 @@
     },
     {
       "sourceId": "beltsh/superpowers:agent-browser",
-      "checkedAt": "2026-11-21T19:08:59.874Z",
+      "checkedAt": "2026-11-28T19:56:43.589Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
     {
       "sourceId": "beltsh/superpowers:agent-tools",
-      "checkedAt": "2026-11-21T19:08:59.874Z",
+      "checkedAt": "2026-11-28T19:56:43.589Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
     {
       "sourceId": "beltsh/superpowers:ai-avatar-video",
-      "checkedAt": "2026-11-21T19:08:59.874Z",
+      "checkedAt": "2026-11-28T19:56:43.589Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
     {
       "sourceId": "beltsh/superpowers:ai-image-generation",
-      "checkedAt": "2026-11-21T19:08:59.874Z",
+      "checkedAt": "2026-11-28T19:56:43.589Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
     {
       "sourceId": "beltsh/superpowers:ai-video-generation",
-      "checkedAt": "2026-11-21T19:08:59.874Z",
+      "checkedAt": "2026-11-28T19:56:43.589Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
     {
       "sourceId": "beltsh/superpowers:app-store-screenshots",
-      "checkedAt": "2026-11-21T19:08:59.874Z",
+      "checkedAt": "2026-11-28T19:56:43.589Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
     {
       "sourceId": "beltsh/superpowers:character-design-sheet",
-      "checkedAt": "2026-11-21T19:08:59.874Z",
+      "checkedAt": "2026-11-28T19:56:43.589Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
     {
       "sourceId": "beltsh/superpowers:competitor-teardown",
-      "checkedAt": "2026-11-21T19:08:59.874Z",
+      "checkedAt": "2026-11-28T19:56:43.589Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
     {
       "sourceId": "beltsh/superpowers:image-to-video",
-      "checkedAt": "2026-11-21T19:08:59.874Z",
+      "checkedAt": "2026-11-28T19:56:43.589Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
     {
       "sourceId": "beltsh/superpowers:infsh-cli",
-      "checkedAt": "2026-11-21T19:08:59.874Z",
+      "checkedAt": "2026-11-28T19:56:43.589Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -142,7 +142,7 @@
     },
     {
       "sourceId": "beltsh/superpowers:product-hunt-launch",
-      "checkedAt": "2026-11-21T19:08:59.874Z",
+      "checkedAt": "2026-11-28T19:56:43.589Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -154,13 +154,13 @@
     },
     {
       "sourceId": "beltsh/superpowers:python-executor",
-      "checkedAt": "2026-11-21T19:08:59.874Z",
+      "checkedAt": "2026-11-28T19:56:43.589Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
     {
       "sourceId": "beltsh/superpowers:remotion-render",
-      "checkedAt": "2026-11-21T19:08:59.874Z",
+      "checkedAt": "2026-11-28T19:56:43.589Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -172,7 +172,7 @@
     },
     {
       "sourceId": "beltsh/superpowers:twitter-automation",
-      "checkedAt": "2026-11-21T19:08:59.874Z",
+      "checkedAt": "2026-11-28T19:56:43.589Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -184,13 +184,13 @@
     },
     {
       "sourceId": "beltsh/superpowers:web-search",
-      "checkedAt": "2026-11-21T19:08:59.874Z",
+      "checkedAt": "2026-11-28T19:56:43.589Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
     {
       "sourceId": "beltsh/superpowers:youtube-thumbnail-design",
-      "checkedAt": "2026-11-21T19:08:59.874Z",
+      "checkedAt": "2026-11-28T19:56:43.589Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -820,25 +820,25 @@
     },
     {
       "sourceId": "whytryharder/superpowers:ai-avatar-video",
-      "checkedAt": "2026-11-21T19:08:59.874Z",
+      "checkedAt": "2026-11-28T19:56:43.589Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
     {
       "sourceId": "whytryharder/superpowers:ai-image-generation",
-      "checkedAt": "2026-11-21T19:08:59.874Z",
+      "checkedAt": "2026-11-28T19:56:43.589Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
     {
       "sourceId": "whytryharder/superpowers:ai-video-generation",
-      "checkedAt": "2026-11-21T19:08:59.874Z",
+      "checkedAt": "2026-11-28T19:56:43.589Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
     {
       "sourceId": "whytryharder/superpowers:twitter-automation",
-      "checkedAt": "2026-11-21T19:08:59.874Z",
+      "checkedAt": "2026-11-28T19:56:43.589Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     }
