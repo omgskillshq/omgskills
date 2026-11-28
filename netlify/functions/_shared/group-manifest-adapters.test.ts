@@ -333,6 +333,45 @@ test("a skill shared from cloud save installs for invited Macs as a private item
   assert.equal(publicView.linkHints.get("item-id")?.isLocalOnly, true);
 });
 
+test("owner and invited Macs see each private item's scan before installing; the public never does", async () => {
+  const scan = { status: "flagged", scannedAt: "2026-11-20T10:00:00.000Z", findingCount: 1,
+    findings: [{ rule: "download_and_run", label: "download_and_run", severity: "high", path: "SKILL.md", line: 4 }] };
+  const rows = [
+    manifestRow({ sharedByOwner: true, scan }),
+    manifestRow({ itemId: "unscanned", itemPosition: 1, sharedByOwner: true, scan: null }),
+    // A duplicated Set holds someone else's version: no scan, like the web.
+    manifestRow({ itemId: "copied", itemPosition: 2, sharedByOwner: false, scan }),
+    manifestRow({ itemId: "catalog", itemPosition: 3, itemKind: "catalog", sourceKind: "catalog",
+      itemCatalogSkillId: "a/b:c", sourceCatalogSkillId: "a/b:c", sourceRepositoryId: null, sourceRepositorySlug: null,
+      itemGithubUrl: null, scan: null }),
+  ];
+  const queries: Array<{ sql: string; params: unknown[] }> = [];
+  function recordingClient(access: GroupAccessFacts): GroupAccessClient {
+    const answers = [[{ id: "group-id" }], [access], rows];
+    return { async query(sql: string, params: unknown[] = []) {
+      queries.push({ sql, params });
+      return result(answers[queries.length - 1] ?? []);
+    } } as GroupAccessClient;
+  }
+  const invited = await buildDeviceGroupManifestByRoute(
+    { id: "member-id", email: "member@example.com" }, "jon", "team-skills", recordingClient(accessFacts()));
+  assert.match(queries[2].sql, /skill_scans/);
+  assert.deepEqual(invited.manifest.items.map(item => item.scan), [scan, null, undefined, undefined]);
+
+  queries.length = 0;
+  const reader = await buildDeviceGroupManifestByRoute(
+    { id: "reader-id", email: "reader@example.com" }, "jon", "team-skills",
+    recordingClient(accessFacts({ visibility: "public", invited: false })));
+  assert.doesNotMatch(queries[2].sql, /skill_scans/, "public readers never query scans");
+  assert.ok(reader.manifest.items.every(item => !("scan" in item)));
+
+  queries.length = 0;
+  const member = await buildMemberGroupManifest({ id: "owner-id", email: "owner@example.com" }, "group-id",
+    { async query(sql: string) { queries.push({ sql, params: [] }); return result(queries.length === 1 ? [accessFacts()] : rows); } } as GroupAccessClient);
+  assert.doesNotMatch(queries[1].sql, /skill_scans/, "the web reads scans with its Set items, not the manifest");
+  assert.ok(member.manifest.items.every(item => !("scan" in item)));
+});
+
 test("a deleted or withheld cloud skill remains name-only in a public Set", async () => {
   for (const reason of ["cloud_deleted", "cloud_confirmed_secret", "synced_local_only"]) {
     const cloudRow = manifestRow({ itemKind: "synced", sourceId: null, sourceKind: null,

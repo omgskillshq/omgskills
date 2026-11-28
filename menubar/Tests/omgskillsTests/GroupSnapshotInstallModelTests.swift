@@ -4,6 +4,26 @@ import Testing
 
 @MainActor
 struct GroupSnapshotInstallModelTests {
+    @Test func namesTheSkillsWorthALookBeforeInstalling() throws {
+        var flagged = installableItem(id: "flagged", position: 0, name: "Deploy")
+        flagged["scan"] = ["status": "flagged", "scannedAt": "2026-11-20T10:00:00.000Z", "findingCount": 1, "findings": [
+            ["rule": "secret", "label": "secret", "severity": "high", "path": "SKILL.md", "line": 2],
+        ]] as [String: Any]
+        var clean = installableItem(id: "clean", position: 1, name: "Notes")
+        clean["scan"] = ["status": "clean", "scannedAt": "2026-11-20T10:00:00.000Z", "findingCount": 0, "findings": []] as [String: Any]
+        var unscanned = installableItem(id: "unscanned", position: 2, name: "Review")
+        unscanned["scan"] = NSNull()
+        let model = try makeModel(manifest: manifest(items: [
+            flagged, clean, unscanned, installableItem(id: "public", position: 3, name: "Public"),
+        ]))
+
+        #expect(model.worthALookNames == ["Deploy"])
+        #expect(model.items.map(\.scan) == [
+            .worthALook(findings: [.init(label: "secret", path: "SKILL.md", line: 2)], more: 0, incomplete: false),
+            .teamSafe, .notScanned, nil,
+        ])
+    }
+
     @Test func presentsOrderedItemsAndMetadataOnlyReasonsWithoutInstalling() async throws {
         let installer = RecordingGroupSnapshotInstaller(outcomes: [])
         let metadataItems = GroupManifestMetadataOnlyReason.allCases.enumerated().map { index, reason in

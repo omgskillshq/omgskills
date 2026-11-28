@@ -212,13 +212,19 @@ private struct SetInstallContent: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("\(model.items.count) \(model.items.count == 1 ? "skill" : "skills")").font(.caption)
                 .foregroundStyle(.secondary)
+            GroupScanSummary(names: model.worthALookNames)
             ForEach(model.items.prefix(CompanionSetInstallView.listLimit)) { item in
-                HStack(spacing: 4) {
-                    Text(item.name).lineLimit(1).truncationMode(.middle)
-                    if case .metadataOnly = item.availability {
-                        Text("view only").font(.caption2).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(spacing: 4) {
+                        Text(item.name).lineLimit(1).truncationMode(.middle)
+                        if case .metadataOnly = item.availability {
+                            Text("view only").font(.caption2).foregroundStyle(.secondary)
+                        }
+                    }.font(.callout)
+                    if let scan = item.scan {
+                        GroupItemScanLine(verdict: scan, compact: true)
                     }
-                }.font(.callout).accessibilityElement(children: .combine)
+                }.accessibilityElement(children: .combine)
             }
             if model.items.count > CompanionSetInstallView.listLimit {
                 Text("+\(model.items.count - CompanionSetInstallView.listLimit) more").font(.caption)

@@ -79,6 +79,8 @@ struct GroupSnapshotInstallItem: Identifiable, Equatable, Sendable {
     let note: String?
     let position: Int
     let availability: Availability
+    /// What the background scan found, for private items; nil when there's nothing to show.
+    var scan: GroupItemScanVerdict? = nil
 }
 
 struct GroupSnapshotInstallSummary: Equatable, Sendable {
@@ -191,9 +193,15 @@ final class GroupSnapshotInstallModel {
                 description: item.description,
                 note: item.note,
                 position: item.position,
-                availability: Self.presentationAvailability(for: item.installability)
+                availability: Self.presentationAvailability(for: item.installability),
+                scan: item.scan.map(GroupItemScanVerdict.init)
             )
         }
+    }
+
+    /// Skills whose scan found something worth a look, by name, for the note above the list.
+    var worthALookNames: [String] {
+        items.filter { $0.scan?.isWorthALook == true }.map(\.name)
     }
 
     var installableCount: Int {

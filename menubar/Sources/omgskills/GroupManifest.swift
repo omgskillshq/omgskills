@@ -108,6 +108,8 @@ struct GroupManifestItem: Decodable, Equatable, Sendable {
     let description: String?
     let note: String?
     let installability: GroupManifestInstallability
+    /// Owner and invitees only: what the background scan found in a private item; nil when there's none to show.
+    let scan: GroupItemScanState?
 
     private enum CodingKeys: String, CodingKey {
         case id
@@ -117,6 +119,7 @@ struct GroupManifestItem: Decodable, Equatable, Sendable {
         case description
         case note
         case installability
+        case scan
     }
 
     init(from decoder: Decoder) throws {
@@ -137,6 +140,8 @@ struct GroupManifestItem: Decodable, Equatable, Sendable {
             field: "item.note"
         )
         installability = try container.decode(GroupManifestInstallability.self, forKey: .installability)
+        // Never fails the Set: an unreadable scan just isn't shown.
+        scan = GroupItemScanState.decode(from: container, forKey: .scan)
     }
 }
 
