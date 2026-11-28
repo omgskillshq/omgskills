@@ -266,7 +266,7 @@ export function DevelopersPage() {
           <Tools names={["search_skills", "get_skill", "get_install_plan", "get_skill_content", "related_skills"]} more />
         </div>} />
       <Card tone="mine" title="My skills MCP" art={<AgentsArt />}
-        description="Add as a custom connector in any agent, then sign in. Local-only skills and anything with a key or password are never shared.">
+        description="Add as a custom connector in any agent, then sign in. Local-only skills and anything with a key or password are never shared. See and disconnect agents in the app under MCP.">
         <CopyField value={MY_SKILLS_MCP_URL} />
         <Tools names={["search_my_skills", "read_my_skill", "read_skill_file"]} />
       </Card>
