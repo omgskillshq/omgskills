@@ -1,3 +1,6 @@
+/* The Developers & Agents page cards. */
+@import "./developers.css";
+
 @font-face {
   font-family: "Collection Inter Tight";
   font-style: normal;
@@ -55,9 +58,9 @@
   --ua-shadow: 0 1px 2px #0006, 0 12px 40px #0009;
   color-scheme: dark;
 }
-/* Page cards (creator/company header, developer cards, the open row) use the sidebar grey, which is too close
+/* Page cards (creator/company header, the open row) use the sidebar grey, which is too close
    to the page in dark mode; use the button grey there instead. */
-.ua-theme[data-theme="dark"] :is(.ua-creator-banner, .ua-dev-card) {
+.ua-theme[data-theme="dark"] .ua-creator-banner {
   background: var(--ua-chip) !important;
 }
 .ua-theme[data-theme="dark"] .ua-row[data-selected="true"] {
@@ -3243,25 +3246,11 @@
 .ua-site-footer h2 { font-size: 12px; font-weight: 600; color: var(--ua-faint); }
 .ua-site-footer a { color: var(--ua-muted); text-decoration: none; }
 .ua-site-footer a:hover { color: var(--ua-ink); }
-.ua-dev { display: flex; flex-direction: column; gap: 24px; }
-.ua-dev h2, .ua-dev h3 { font-size: 14px; font-weight: 600; color: var(--ua-ink); }
-.ua-dev p { font-size: 13px; line-height: 1.5; color: var(--ua-muted); }
-.ua-dev code, .ua-dev pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+.ua-dev { display: flex; flex-direction: column; gap: 32px; }
 .ua-dev-intro { display: flex; flex-direction: column; gap: 8px; max-width: 760px; }
-.ua-dev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-.ua-dev-card { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 20px; border-radius: 20px; background: var(--ua-side); }
-.ua-theme[data-theme="dark"] .ua-dev-card { box-shadow: inset 0 0 0 1px var(--ua-line); }
-.ua-dev-card > h2 { display: flex; align-items: center; gap: 10px; }
-.ua-dev-card-icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 30px; height: 30px; border-radius: 9px; background: var(--ua-bg); color: var(--ua-ink); }
-.ua-dev-card-icon svg { width: 16px; height: 16px; opacity: 0.7; }
-.ua-dev-card pre { overflow-x: auto; margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--ua-bg); box-shadow: inset 0 0 0 1px var(--ua-line); color: var(--ua-muted); }
-.ua-dev-copy { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; padding: 4px 4px 4px 14px; border-radius: 12px; background: var(--ua-bg); box-shadow: inset 0 0 0 1px var(--ua-line); }
-.ua-dev-copy code { overflow-wrap: anywhere; color: var(--ua-ink); }
-.ua-dev p code { padding: 1px 5px; border-radius: 5px; background: var(--ua-bg); color: var(--ua-ink); }
-.ua-dev-item { display: flex; flex-direction: column; gap: 2px; }
-.ua-dev-item a { display: inline-flex; align-items: center; gap: 4px; color: inherit; text-decoration: none; }
-.ua-dev-item a:hover { color: var(--ua-blue); }
-.ua-dev-item svg { width: 13px; height: 13px; }
+.ua-dev-intro h2 { font-size: 14px; font-weight: 600; color: var(--ua-ink); }
+.ua-dev-intro p { font-size: 13px; line-height: 1.5; color: var(--ua-muted); }
+.ua-dev-intro code { padding: 1px 5px; border-radius: 5px; background: var(--ua-chip); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--ua-ink); }
 .ua-detail-copy-hint {
   margin: -8px 0 0;
   font-size: 12px;
