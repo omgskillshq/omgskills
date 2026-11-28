@@ -84,11 +84,33 @@ export function secretsPreview(skill: Pick<GithubSkill, "files" | "secrets">) {
   });
 }
 
-/** SKILL.md as the preview shows it: a flagged line in it is masked like in the list of lines to check. */
+/**
+ * The lines under a private key's header that hold the key: to its END line, or else to the first blank line.
+ * Returned as line numbers (from 1).
+ */
+function privateKeyBodies(lines: string[], headers: number[]): Set<number> {
+  const body = new Set<number>();
+  for (const header of headers) {
+    if (/-----END (?:[A-Z]+ )*PRIVATE KEY/.test(lines[header - 1] ?? "")) continue;
+    for (let line = header + 1; line <= lines.length; line += 1) {
+      const text = lines[line - 1];
+      if (!text.trim() && !/-----END/.test(text)) break;
+      body.add(line);
+      if (/-----END (?:[A-Z]+ )*PRIVATE KEY/.test(text)) break;
+    }
+  }
+  return body;
+}
+
+/** SKILL.md as the preview shows it: a flagged line in it is masked like in the list of lines to check, and a key's body hidden. */
 export function shownSkillMd(skill: Pick<GithubSkill, "skillMd" | "secrets">): string {
-  const flagged = new Set(skill.secrets.find((file) => file.path === "SKILL.md")?.findings.map((finding) => finding.line) ?? []);
+  const findings = skill.secrets.find((file) => file.path === "SKILL.md")?.findings ?? [];
+  const flagged = new Set(findings.map((finding) => finding.line));
   if (!flagged.size) return skill.skillMd;
-  return skill.skillMd.split("\n").map((line, index) => {
+  const lines = skill.skillMd.split("\n");
+  const bodies = privateKeyBodies(lines, findings.filter((finding) => finding.rule === "private_key").map((finding) => finding.line));
+  return lines.map((line, index) => {
+    if (bodies.has(index + 1)) return /-----END/.test(line) ? line.replace(/^.*?(-----END)/, "…$1") : "…";
     if (!flagged.has(index + 1)) return line;
     const text = line.replace(/\r$/, "");
     let masked = "";

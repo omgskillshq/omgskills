@@ -270,7 +270,10 @@ export function secretSpans(line: string): { rule: string; start: number; end: n
   for (const rule of SECRET_RULES) {
     const pattern = new RegExp(rule.pattern.source, rule.pattern.flags.includes("d") ? rule.pattern.flags : `${rule.pattern.flags}d`);
     for (let match = pattern.exec(line); match; match = pattern.exec(line)) {
-      const [start, end] = match.indices?.[1] ?? match.indices![0];
+      const [start, matched] = match.indices?.[1] ?? match.indices![0];
+      // A private key's header is what matches; the key itself follows it, to its END line or the line's end.
+      const footer = rule.rule === "private_key" ? /-----END (?:[A-Z]+ )*PRIVATE KEY(?: BLOCK)?-----/.exec(line.slice(matched)) : null;
+      const end = rule.rule !== "private_key" ? matched : footer ? matched + footer.index + footer[0].length : line.length;
       if (end > start) spans.push({ rule: rule.rule, start, end });
       if (match[0].length === 0) pattern.lastIndex += 1;
     }

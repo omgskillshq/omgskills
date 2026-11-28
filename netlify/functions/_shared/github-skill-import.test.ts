@@ -252,3 +252,16 @@ test("a key in SKILL.md is masked in the SKILL.md the preview shows", async () =
   assert.ok(!shown.includes("a1B2a1B2a1B2"));
   assert.match(shown, /Use sk-a…a1B2 to call it\./);
 });
+
+test("a private key's body is never shown: not on its header's line, nor on the lines under it in SKILL.md", async () => {
+  const body = "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7VJTUt9Us8cKj";
+  const oneLine = `key: "-----BEGIN PRIVATE KEY-----\\n${body}\\n-----END PRIVATE KEY-----\\n" # end`;
+  const shown = maskedLine(oneLine, "private_key");
+  assert.ok(!shown.includes(body.slice(10, 40)), shown);
+  assert.match(shown, /# end$/);
+  const md = `${skillMd("x")}-----BEGIN PRIVATE KEY-----\n${body}\n${body}\n-----END PRIVATE KEY-----\nAfter.\n`;
+  const skill = await read("https://github.com/o/r", github({ "SKILL.md": { text: md } }));
+  const preview = shownSkillMd(skill);
+  assert.ok(!preview.includes(body.slice(10, 40)), preview);
+  assert.match(preview, /\n----…----\n…\n…\n…-----END PRIVATE KEY-----\nAfter\.\n$/);
+});
