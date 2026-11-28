@@ -4,6 +4,11 @@ All notable changes to omgskills are documented here.
 
 ## [Unreleased]
 
+## [0.0.51] - 2026-11-28
+
+### App
+- Set installs now show scan results for private skills before you install.
+
 ## [0.0.50] - 2026-11-28
 
 ### App
