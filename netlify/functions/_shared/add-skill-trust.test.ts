@@ -14,6 +14,7 @@ const deps = (overrides: Partial<TrustDependencies> = {}): TrustDependencies => 
   loadUrls: async () => new Map([["acme/skills:pdf", "/library/acme/skills/pdf/"]]),
   creators: creatorIndex({ creators: [
     { handle: "stripe", roles: ["vendor"], featured: true, aliases: ["stripe-samples"] },
+    { handle: "kieran", roles: ["creator"], featured: true, aliases: ["someorg"] },
     { handle: "jane", roles: ["creator"], featured: true },
     { handle: "watched", watch: true },
   ] }),
@@ -23,7 +24,9 @@ const deps = (overrides: Partial<TrustDependencies> = {}): TrustDependencies => 
 test("a company's own GitHub account is official, a featured creator is featured, anyone else is neither", () => {
   const index = deps().creators!;
   assert.deepEqual(creatorOf("Stripe/agent-toolkit", index), { handle: "stripe", kind: "official" });
-  assert.deepEqual(creatorOf("stripe-samples/x", index), { handle: "stripe", kind: "official" });
+  // An alias may be another account, so only the handle itself counts.
+  assert.equal(creatorOf("stripe-samples/x", index), null);
+  assert.equal(creatorOf("someorg/x", index), null);
   assert.deepEqual(creatorOf("jane/skills", index), { handle: "jane", kind: "featured" });
   assert.equal(creatorOf("watched/skills", index), null);
   assert.equal(creatorOf("stripe-fan/skills", index), null);
@@ -57,6 +60,16 @@ test("nothing that can't be read is shown, and a not-reviewed version never show
     skills: { "acme/skills:pdf": { badge: "not_reviewed", treeSha: tree, reviewedAt: null } } }) }));
   assert.equal(notReviewed.library?.review, null);
   assert.equal((await addSkillTrust({ ...skill, skillMdSha: "d".repeat(40) }, deps())).library, null);
+});
+
+test("the library lookup stops when its time is up, and is skipped with too little left", async () => {
+  const slow = deps({ readIndex: () => new Promise(() => {}) });
+  const started = Date.now();
+  assert.equal((await addSkillTrust(skill, slow, 300)).library, null);
+  assert.ok(Date.now() - started < 1_000);
+  let asked = false;
+  assert.equal((await addSkillTrust(skill, deps({ readIndex: async () => { asked = true; return {}; } }), 100)).library, null);
+  assert.equal(asked, false);
 });
 
 test("the real creator list loads, with Anthropic as official", () => {

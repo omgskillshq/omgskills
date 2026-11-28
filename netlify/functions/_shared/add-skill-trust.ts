@@ -22,18 +22,19 @@ export type LibraryMatch = {
 
 export type AddSkillTrust = { creator: SkillCreator | null; library: LibraryMatch | null };
 
-type SeedCreator = { handle?: unknown; roles?: unknown; featured?: unknown; aliases?: unknown };
+type SeedCreator = { handle?: unknown; roles?: unknown; featured?: unknown };
 
-/** Listed accounts by their handle and any other names they use on GitHub, lower case. */
+/**
+ * Listed accounts by their GitHub handle, lower case. Only the handle itself: an alias may be another
+ * account (an org a creator works for), which mustn't show under the creator's name.
+ */
 export function creatorIndex(seed: { creators?: unknown }): Map<string, SkillCreator> {
   const index = new Map<string, SkillCreator>();
   for (const entry of Array.isArray(seed.creators) ? seed.creators as SeedCreator[] : []) {
     if (typeof entry?.handle !== "string" || !entry.handle.trim()) continue;
     const official = Array.isArray(entry.roles) && entry.roles.includes("vendor");
     if (!official && entry.featured !== true) continue;
-    const creator: SkillCreator = { handle: entry.handle, kind: official ? "official" : "featured" };
-    const names = [entry.handle, ...(Array.isArray(entry.aliases) ? entry.aliases.filter((alias): alias is string => typeof alias === "string") : [])];
-    for (const name of names) index.set(name.trim().toLowerCase(), creator);
+    index.set(entry.handle.trim().toLowerCase(), { handle: entry.handle, kind: official ? "official" : "featured" });
   }
   return index;
 }
@@ -56,13 +57,24 @@ export type TrustDependencies = {
   creators?: Map<string, SkillCreator>;
 };
 
+/** Loaded once per 5 minutes per instance, not on every preview; a failed load is tried again next time. */
+function cached<T>(load: () => Promise<T>, ms = 5 * 60_000): () => Promise<T> {
+  let kept: { at: number; value: Promise<T> } | null = null;
+  return () => {
+    if (!kept || Date.now() - kept.at > ms) {
+      const value = load();
+      kept = { at: Date.now(), value };
+      value.catch(() => { if (kept?.value === value) kept = null; });
+    }
+    return kept.value;
+  };
+}
+
 const defaults: TrustDependencies = {
   readIndex: readBlobContentIndex,
   loadDetails: loadCatalogSkillDetails,
-  async loadBadges() {
-    return (await getStore("public-scan").get("badges.json", { type: "json" })) as PublicReviewBadges | null;
-  },
-  loadUrls: () => loadCatalogSkillUrls(process.env.URL || "https://omgskills.com"),
+  loadBadges: cached(async () => (await getStore("public-scan").get("badges.json", { type: "json" })) as PublicReviewBadges | null),
+  loadUrls: cached(() => loadCatalogSkillUrls(process.env.URL || "https://omgskills.com")),
 };
 
 const soft = <T>(promise: Promise<T>, ms: number): Promise<T | null> => withTimeout(promise, ms).catch(() => null);
@@ -89,9 +101,13 @@ async function libraryMatch(skill: TrustSkill, deps: TrustDependencies): Promise
   };
 }
 
-/** Everything here is extra: anything that can't be read in time is left out, never shown as a pass. */
-export async function addSkillTrust(skill: TrustSkill, deps: TrustDependencies = defaults): Promise<AddSkillTrust> {
+/**
+ * Everything here is extra: anything that can't be read in time is left out, never shown as a pass.
+ * budgetMs: how long the library lookup may take in all (the request's own time limit comes first).
+ */
+export async function addSkillTrust(skill: TrustSkill, deps: TrustDependencies = defaults, budgetMs = 2_500): Promise<AddSkillTrust> {
   const repo = skill.fullName ?? skill.repo;
   const creator = repo ? creatorOf(repo, deps.creators) : null;
-  return { creator, library: await libraryMatch(skill, deps).catch(() => null) };
+  const library = budgetMs >= 300 ? await soft(libraryMatch(skill, deps), budgetMs) : null;
+  return { creator, library };
 }

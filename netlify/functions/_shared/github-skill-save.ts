@@ -7,6 +7,7 @@ import type { CloudObjectStore } from "./cloud-store.js";
 import { candidateKey, cloudNameKey } from "./cloud-skill-keys.js";
 import { addSkillTrust, type AddSkillTrust } from "./add-skill-trust.js";
 import { GithubImportError, manifestOf, type GithubSkill } from "./github-skill-import.js";
+import { secretSpans } from "./skill-scan.js";
 import { parseGithubSource, type GithubSource } from "./github-source.js";
 
 /** The first free key for the skill: its folder name, then "<folder>@agents", "@agents-2", …; null when none is valid. */
@@ -32,33 +33,73 @@ function sourceOf(skill: GithubSkill): GithubSource | null {
 const SYNC_OFF = "Sync is off. Turn on Sync My skills (menu → Sync) to add skills here.";
 const MAX_SKILL_MD_CHARS = 20_000;
 const MAX_LISTED_FILES = 100;
-const MAX_LISTED_SECRET_FILES = 20;
-const MAX_FINDINGS_PER_FILE = 5;
-const MAX_LINE_CHARS = 160;
+/** Most key-looking lines one preview lists; a skill with more can't be checked here. */
+const MAX_SECRET_LINES = 50;
+/** Characters shown either side of the key on a long line. */
+const CONTEXT_CHARS = 60;
 
-/**
- * The line with anything that could be the key itself shown by its ends only (runs of key-like characters
- * with a digit, or long ones), so words and placeholders like YOUR_API_KEY stay readable.
- */
-export function maskedLine(line: string): string {
-  const text = line.trim().slice(0, MAX_LINE_CHARS * 2);
-  const masked = text.replace(/[A-Za-z0-9_+/=.-]{8,}/g, (run) => !/\d/.test(run) && run.length < 20 ? run
-    : run.length >= 16 ? `${run.slice(0, 4)}…${run.slice(-4)}` : `${run.slice(0, 2)}…${run.slice(-2)}`);
-  return masked.length > MAX_LINE_CHARS ? `${masked.slice(0, MAX_LINE_CHARS)}…` : masked;
+/** A key or password shown by its ends only: enough to tell an example from a real one. */
+function maskValue(value: string): string {
+  return value.length >= 20 ? `${value.slice(0, 4)}…${value.slice(-4)}` : value.length >= 8 ? `${value.slice(0, 2)}…${value.slice(-2)}` : "…";
 }
 
-/** Each file that looks like it holds a key or password, with the lines that did, for the person to check. */
+/**
+ * The flagged line with every key or password on it masked (`secretSpans`, whatever characters it has),
+ * cut to the part around the flagged one so a key far along a long line is still shown.
+ */
+export function maskedLine(line: string, rule?: string): string {
+  const text = line.replace(/\r$/, "");
+  const spans = secretSpans(text);
+  const target = spans.find((span) => span.rule === rule) ?? spans[0];
+  let from = target ? Math.max(0, target.start - CONTEXT_CHARS) : 0;
+  let to = target ? Math.min(text.length, target.end + CONTEXT_CHARS) : Math.min(text.length, CONTEXT_CHARS * 2);
+  // Never cut a key in half: a part shown would be a part unmasked.
+  for (const span of spans) {
+    if (span.start < from && span.end > from) from = span.start;
+    if (span.start < to && span.end > to) to = span.end;
+  }
+  let shown = "";
+  let at = from;
+  for (const span of spans) {
+    if (span.end <= at || span.start >= to) continue;
+    shown += text.slice(at, Math.max(at, span.start)) + maskValue(text.slice(Math.max(at, span.start), span.end));
+    at = span.end;
+  }
+  shown += text.slice(at, to);
+  return `${from > 0 ? "…" : ""}${from > 0 ? shown : shown.trimStart()}${to < text.length ? "…" : ""}`.trimEnd();
+}
+
+const linesOf = (data: Uint8Array | undefined) => data ? new TextDecoder("utf-8").decode(data).split("\n") : [];
+
+/** Each file that looks like it holds a key or password, with every line that did, for the person to check. */
 export function secretsPreview(skill: Pick<GithubSkill, "files" | "secrets">) {
-  return skill.secrets.slice(0, MAX_LISTED_SECRET_FILES).map((held) => {
-    const data = skill.files.find((file) => file.blobSha === held.blobSha && file.path === held.path)?.data;
-    const lines = data ? new TextDecoder("utf-8").decode(data).split("\n") : [];
+  return skill.secrets.map((held) => {
+    const lines = linesOf(skill.files.find((file) => file.blobSha === held.blobSha && file.path === held.path)?.data);
     return {
       path: held.path, blobSha: held.blobSha, findingCount: held.findings.length,
-      findings: held.findings.slice(0, MAX_FINDINGS_PER_FILE).map((finding) => ({
-        line: finding.line, kind: finding.kind, text: maskedLine(lines[finding.line - 1] ?? ""),
+      findings: held.findings.map((finding) => ({
+        line: finding.line, kind: finding.kind, text: maskedLine(lines[finding.line - 1] ?? "", finding.rule),
       })),
     };
   });
+}
+
+/** SKILL.md as the preview shows it: a flagged line in it is masked like in the list of lines to check. */
+export function shownSkillMd(skill: Pick<GithubSkill, "skillMd" | "secrets">): string {
+  const flagged = new Set(skill.secrets.find((file) => file.path === "SKILL.md")?.findings.map((finding) => finding.line) ?? []);
+  if (!flagged.size) return skill.skillMd;
+  return skill.skillMd.split("\n").map((line, index) => {
+    if (!flagged.has(index + 1)) return line;
+    const text = line.replace(/\r$/, "");
+    let masked = "";
+    let at = 0;
+    for (const span of secretSpans(text)) {
+      if (span.end <= at) continue;
+      masked += text.slice(at, Math.max(at, span.start)) + maskValue(text.slice(Math.max(at, span.start), span.end));
+      at = span.end;
+    }
+    return masked + text.slice(at);
+  }).join("\n");
 }
 
 /** The first file the person hasn't confirmed, as a sentence; null when every one is confirmed. */
@@ -79,21 +120,31 @@ export function confirmedSecretsOf(value: unknown): string[] {
     : [];
 }
 
-export type SkillPreviewOptions = { trust?: (skill: GithubSkill) => Promise<AddSkillTrust> };
+/**
+ * deadline: when the answer must be sent (ms since 1970); the trust lookup only uses time left before it.
+ */
+export type SkillPreviewOptions = { trust?: (skill: GithubSkill, budgetMs: number) => Promise<AddSkillTrust>; deadline?: number; now?: () => number };
+
+const NO_TRUST: AddSkillTrust = { creator: null, library: null };
 
 /** What the web shows before adding: the skill, its files, what we know of where it's from, and anything to check. */
 export async function skillPreview(pool: Pool, userId: string, skill: GithubSkill, options: SkillPreviewOptions = {}) {
+  const left = options.deadline === undefined ? 2_500 : options.deadline - (options.now ?? Date.now)() - 700;
   const [settings, records, trust] = await Promise.all([readCloudSaveSettings(pool, userId), readCloudRecordNames(pool, userId),
-    (options.trust ?? addSkillTrust)(skill).catch((): AddSkillTrust => ({ creator: null, library: null }))]);
+    (options.trust ?? ((value, budgetMs) => addSkillTrust(value, undefined, budgetMs)))(skill, Math.min(2_500, Math.max(0, left)))
+      .catch(() => NO_TRUST)]);
+  const secretLines = skill.secrets.reduce((sum, file) => sum + file.findings.length, 0);
   const blocker = !settings.enabled ? SYNC_OFF
     : records.some(record => record.name === cloudNameKey(skill.name)) ? `You already have a skill named "${skill.name}" in My skills.`
+    : secretLines > MAX_SECRET_LINES ? `${secretLines} lines in this skill look like passwords or keys, too many to check here. `
+      + "Remove the keys, then add it."
     : null;
   return {
     repo: skill.repo, commitSha: skill.commitSha, folder: skill.folder, name: skill.name, description: skill.description,
-    skillMd: skill.skillMd.slice(0, MAX_SKILL_MD_CHARS), skillMdTruncated: skill.skillMd.length > MAX_SKILL_MD_CHARS,
+    skillMd: shownSkillMd(skill).slice(0, MAX_SKILL_MD_CHARS), skillMdTruncated: skill.skillMd.length > MAX_SKILL_MD_CHARS,
     labels: skill.labels, fileCount: skill.files.length, totalBytes: skill.totalBytes,
     files: skill.files.slice(0, MAX_LISTED_FILES).map(file => ({ path: file.path, bytes: file.data.byteLength })),
-    secrets: secretsPreview(skill), secretFileCount: skill.secrets.length, trust,
+    secrets: secretLines > MAX_SECRET_LINES ? [] : secretsPreview(skill), secretFileCount: skill.secrets.length, trust,
     blocker,
   };
 }

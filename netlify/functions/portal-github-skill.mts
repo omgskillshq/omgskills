@@ -40,6 +40,8 @@ function link(value: unknown) {
 export async function portalGithubSkill(req: Request, dependencies: PortalGithubSkillDependencies = defaults): Promise<Response> {
   if (req.method === "OPTIONS") return optionsResponse(req);
   if (req.method !== "GET" && req.method !== "POST") return secretJsonResponse(req, { error: "Method not allowed" }, { status: 405 });
+  // Netlify stops a function after about 10 seconds; the answer must be sent before then.
+  const answerBy = Date.now() + 9_000;
   try {
     const userId = await dependencies.requireUserId(req);
     if (!dependencies.available()) {
@@ -49,7 +51,7 @@ export async function portalGithubSkill(req: Request, dependencies: PortalGithub
     if (req.method === "GET") {
       // Netlify stops a function after about 10 seconds; GitHub gets 8 of them, so a slow read still gets its reason.
       const skill = await readGithubSkill(link(new URL(req.url).searchParams.get("link")), { deadline: Date.now() + 8_000, ...dependencies.github });
-      return secretJsonResponse(req, await skillPreview(pool, userId, skill));
+      return secretJsonResponse(req, await skillPreview(pool, userId, skill, { deadline: answerBy }));
     }
     const body = await requireJsonObject(req);
     const raw = body.folder;

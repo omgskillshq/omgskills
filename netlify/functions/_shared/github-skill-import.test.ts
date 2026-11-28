@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { GithubImportError, parseGithubImportLink, readGithubSkill, skillMdHeader } from "./github-skill-import.js";
-import { githubSkillKey, maskedLine, secretsPreview } from "./github-skill-save.js";
+import { githubSkillKey, maskedLine, secretsPreview, shownSkillMd } from "./github-skill-save.js";
 import { gitObjectSha } from "./skill-package.js";
 
 const COMMIT = "c".repeat(40);
@@ -227,8 +227,28 @@ test("a key-looking file isn't refused: it's listed with its lines, for the pers
   assert.ok(!JSON.stringify(shown).includes("AKIAZ3MJW5RLT7Q4NBVX"));
 });
 
-test("masked lines keep words and placeholders readable", () => {
-  assert.equal(maskedLine("  api_key: YOUR_API_KEY_HERE  "), "api_key: YOUR_API_KEY_HERE");
-  assert.equal(maskedLine("password = hunter22x"), "password = hu…2x");
-  assert.equal(maskedLine(`token ${"a1".repeat(200)}`).length <= 161, true);
+test("the key or password itself is masked whatever characters it has, and the line is cut around it", () => {
+  const hidden = (line: string, rule: string, value: string) => {
+    const shown = maskedLine(line, rule);
+    assert.ok(!shown.includes(value), `${shown} shows ${value}`);
+    return shown;
+  };
+  assert.equal(hidden('password = "xK#9mP!2vL$q"', "assigned_password", "xK#9mP!2vL$q"), 'password = "xK…$q"');
+  hidden("password: P@ssw0rd!2024x", "assigned_password", "P@ssw0rd!2024x");
+  hidden("DB_PASSWORD=Tr0ub4dor&3x", "assigned_password", "Tr0ub4dor&3x");
+  hidden("postgres://admin:s3cr3t!pw@db.internal/app", "credential_in_url", "s3cr3t!pw");
+  assert.equal(maskedLine("aws_access_key_id = AKIAZ3MJW5RLT7Q4NBVX", "aws_access_key"), "aws_access_key_id = AKIA…NBVX");
+  // Far along a long line, the key is still what's shown.
+  const long = hidden(`${"x ".repeat(200)}token AKIAZ3MJW5RLT7Q4NBVX ${"y ".repeat(200)}`, "aws_access_key", "AKIAZ3MJW5RLT7Q4NBVX");
+  assert.match(long, /^….*AKIA…NBVX.*…$/);
+  assert.ok(long.length < 160);
+});
+
+test("a key in SKILL.md is masked in the SKILL.md the preview shows", async () => {
+  const md = `${skillMd("x")}Use sk-ant-api03-${"a1B2".repeat(10)} to call it.\n`;
+  const skill = await read("https://github.com/o/r", github({ "SKILL.md": { text: md } }));
+  assert.deepEqual(skill.secrets.map((file) => file.path), ["SKILL.md"]);
+  const shown = shownSkillMd(skill);
+  assert.ok(!shown.includes("a1B2a1B2a1B2"));
+  assert.match(shown, /Use sk-a…a1B2 to call it\./);
 });

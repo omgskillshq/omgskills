@@ -31,6 +31,8 @@ const defaults: PortalUploadSkillDependencies = {
 export async function portalUploadSkill(req: Request, dependencies: PortalUploadSkillDependencies = defaults): Promise<Response> {
   if (req.method === "OPTIONS") return optionsResponse(req);
   if (req.method !== "POST") return secretJsonResponse(req, { error: "Method not allowed" }, { status: 405 });
+  // Netlify stops a function after about 10 seconds; the answer must be sent before then.
+  const answerBy = Date.now() + 9_000;
   try {
     const userId = await dependencies.requireUserId(req);
     if (!dependencies.available()) throw new GithubImportError("unavailable", "Adding skills isn't available yet.", 503);
@@ -45,7 +47,7 @@ export async function portalUploadSkill(req: Request, dependencies: PortalUpload
     }
     const skill = await readUploadedSkill(form);
     const pool = dependencies.pool();
-    if (form.get("add") !== "1") return secretJsonResponse(req, await skillPreview(pool, userId, skill));
+    if (form.get("add") !== "1") return secretJsonResponse(req, await skillPreview(pool, userId, skill, { deadline: answerBy }));
     return secretJsonResponse(req, { skill: await saveGithubSkill(pool, dependencies.store(), userId, skill,
       { confirmedSecrets: confirmedSecretsOf(form.get("confirmedSecrets")) }) });
   } catch (error) {
