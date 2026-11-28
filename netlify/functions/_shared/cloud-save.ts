@@ -724,7 +724,11 @@ export function parseCloudBlobBatch(body: Record<string, unknown>): { blobSha: s
 export async function storeCloudBlobs(
   pool: Pool,
   store: CloudObjectStore,
-  input: { userId: string; deviceId?: string | null; files: { blobSha: string; data: Uint8Array }[] }
+  input: {
+    userId: string; deviceId?: string | null; files: { blobSha: string; data: Uint8Array }[];
+    /** Files the user has just confirmed are safe (they saw what was found in them): saved instead of held. */
+    confirmBlobShas?: ReadonlySet<string>;
+  }
 ): Promise<CloudBlobBatchResult[]> {
   const files = new Map<string, Uint8Array>();
   for (const file of input.files) {
@@ -754,12 +758,15 @@ export async function storeCloudBlobs(
       // Recorded outside the upload's transaction: a held file's review must outlive the refusal.
       const hold = await pool.query<{ confirmed: boolean }>(
         `
-          INSERT INTO cloud_secret_holds (user_id, blob_sha, findings)
-          VALUES ($1, $2, $3::jsonb)
-          ON CONFLICT (user_id, blob_sha) DO UPDATE SET findings = EXCLUDED.findings
+          INSERT INTO cloud_secret_holds (user_id, blob_sha, findings, confirmed_at, confirmed_by_device_id)
+          VALUES ($1, $2, $3::jsonb, CASE WHEN $4 THEN now() END, CASE WHEN $4 THEN $5::uuid END)
+          ON CONFLICT (user_id, blob_sha) DO UPDATE SET
+            findings = EXCLUDED.findings,
+            confirmed_at = COALESCE(cloud_secret_holds.confirmed_at, EXCLUDED.confirmed_at),
+            confirmed_by_device_id = COALESCE(cloud_secret_holds.confirmed_by_device_id, EXCLUDED.confirmed_by_device_id)
           RETURNING confirmed_at IS NOT NULL AS confirmed
         `,
-        [input.userId, blobSha, JSON.stringify(scan.secrets)]
+        [input.userId, blobSha, JSON.stringify(scan.secrets), input.confirmBlobShas?.has(blobSha) === true, input.deviceId ?? null]
       );
       if (!hold.rows[0].confirmed) {
         results.set(blobSha, { blobSha, status: "needs_review", findings: scan.secrets });

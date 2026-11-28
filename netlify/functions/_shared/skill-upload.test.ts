@@ -45,9 +45,10 @@ test("what can't be added says why", async () => {
   await refused(readUploadedSkill(form("x", { "README.md": "hi\n" })), "no_skill");
   await refused(readUploadedSkill(form("x", { "SKILL.md": skillMd("x"), "../evil": "x" })), "unsupported_file", /\.\.\/evil/);
   await refused(readUploadedSkill(form("x", { "SKILL.md": skillMd("x"), "big.bin": new Uint8Array(5 * 1024 * 1024) })), "too_large");
-  await refused(readUploadedSkill(form("x", { "SKILL.md": skillMd("x"),
-    "config.env": "AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYzEXAMPLEKEY9\naws_access_key_id = AKIAZ3MJW5RLT7Q4NBVX\n" })),
-    "secret", /config.env" line \d+ looks like a password or key/);
+  // A key-looking file waits for the person's OK instead of being refused.
+  const keyed = await readUploadedSkill(form("x", { "SKILL.md": skillMd("x"),
+    "config.env": "AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYzEXAMPLEKEY9\naws_access_key_id = AKIAZ3MJW5RLT7Q4NBVX\n" }));
+  assert.deepEqual(keyed.secrets.map((file) => file.path), ["config.env"]);
   await refused(readUploadedSkill(form("x", { "SKILL.md": "no header\n" })), "no_name");
   const broken = new FormData();
   broken.append("folder", "x");

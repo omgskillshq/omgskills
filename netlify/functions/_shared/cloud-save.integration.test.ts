@@ -1847,7 +1847,8 @@ test("a skill added from GitHub saves like a Mac's, with no device, and a Mac ca
     const skill = (name: string, folder: string): GithubSkill => {
       const files = [file("SKILL.md", `---\nname: ${name}\ndescription: d\n---\n`), file("run.sh", "echo hi\n", "100755")];
       return { repo: "o/r", commitSha: "c".repeat(40), folder, stars: 42, name, description: "d", skillMd: "", labels: ["scripts"], files,
-        totalBytes: files.reduce((sum, item) => sum + item.data.byteLength, 0) };
+        totalBytes: files.reduce((sum, item) => sum + item.data.byteLength, 0), treeSha: "e".repeat(40), skillMdSha: files[0].blobSha,
+        secrets: [] };
     };
     const refused = (promise: Promise<unknown>, code: string) =>
       assert.rejects(promise, (error) => error instanceof GithubImportError && error.code === code);
@@ -1880,6 +1881,16 @@ test("a skill added from GitHub saves like a Mac's, with no device, and a Mac ca
     // An upload (no repo) has none.
     assert.equal((await saveGithubSkill(pool, store, userId, { ...skill("uploaded", "uploaded"), repo: "", commitSha: "" })).key, "uploaded");
     assert.equal((await readCloudSave(pool, userId)).skills.find((item) => item.key === "uploaded")?.githubSource, null);
+
+    // A key-looking file is added only once the person confirmed that exact file, and it's saved as confirmed.
+    const keyFile = file("config.env", "aws_access_key_id = AKIAZ3MJW5RLT7Q4NBVX\n");
+    const keyed = skill("keyed", "a/keyed");
+    keyed.files.push(keyFile);
+    keyed.secrets = [{ path: "config.env", blobSha: keyFile.blobSha, findings: [{ rule: "aws_access_key", kind: "AWS access key", line: 1 }] }];
+    await refused(saveGithubSkill(pool, store, userId, keyed), "secret");
+    await refused(saveGithubSkill(pool, store, userId, keyed, { confirmedSecrets: ["0".repeat(40)] }), "secret");
+    assert.equal((await saveGithubSkill(pool, store, userId, keyed, { confirmedSecrets: [keyFile.blobSha] })).key, "keyed");
+    assert.ok((await readCloudSave(pool, userId)).skills.find((item) => item.key === "keyed")?.currentVersion.labels.includes("confirmed_secret"));
 
     // The same skill added twice at once (two tabs, a double click) is saved once.
     const both = await Promise.allSettled([saveGithubSkill(pool, store, userId, skill("twin", "a/twin")),

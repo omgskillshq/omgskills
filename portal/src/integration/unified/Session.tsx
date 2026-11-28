@@ -188,9 +188,11 @@ function useMySkillAdditions(api: PortalApi, enabled: boolean, cloudChanged: () 
     findByGithubLink: (link: string, signal?: AbortSignal) => findSkillsAtGithubLink(apiRef.current, link, signal),
     previewGithubSkill: (link: string, signal?: AbortSignal) => previewGithubSkill(apiRef.current, link, signal),
     // A GitHub skill is saved like a synced one, so the synced list reloads to show it.
-    addGithubSkill: async (preview: GithubSkillPreview) => { const saved = await addGithubSkill(apiRef.current, preview); cloudChanged(); return saved; },
+    addGithubSkill: async (preview: GithubSkillPreview, confirmedSecrets?: string[]) => {
+      const saved = await addGithubSkill(apiRef.current, preview, confirmedSecrets); cloudChanged(); return saved; },
     previewUpload: (folder: PickedFolder, signal?: AbortSignal) => previewUpload(apiRef.current, folder, signal),
-    addUpload: async (folder: PickedFolder) => { const saved = await addUpload(apiRef.current, folder); cloudChanged(); return saved; },
+    addUpload: async (folder: PickedFolder, confirmedSecrets?: string[]) => {
+      const saved = await addUpload(apiRef.current, folder, confirmedSecrets); cloudChanged(); return saved; },
   } : undefined, [skills, pending, change, cloudChanged]);
   return { additions, loaded, ok };
 }

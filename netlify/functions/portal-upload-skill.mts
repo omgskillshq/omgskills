@@ -5,7 +5,7 @@ import { createCloudObjectStore, type CloudObjectStore } from "./_shared/cloud-s
 import { getPgPool } from "./_shared/db.js";
 import { getEnv } from "./_shared/env.js";
 import { GithubImportError } from "./_shared/github-skill-import.js";
-import { saveGithubSkill, skillPreview } from "./_shared/github-skill-save.js";
+import { confirmedSecretsOf, saveGithubSkill, skillPreview } from "./_shared/github-skill-save.js";
 import { optionsResponse, secretJsonResponse } from "./_shared/http.js";
 import { MAX_UPLOAD_BODY_BYTES, readUploadedSkill, uploadTooLarge } from "./_shared/skill-upload.js";
 import { requirePortalUser } from "./_shared/user.js";
@@ -46,7 +46,8 @@ export async function portalUploadSkill(req: Request, dependencies: PortalUpload
     const skill = await readUploadedSkill(form);
     const pool = dependencies.pool();
     if (form.get("add") !== "1") return secretJsonResponse(req, await skillPreview(pool, userId, skill));
-    return secretJsonResponse(req, { skill: await saveGithubSkill(pool, dependencies.store(), userId, skill) });
+    return secretJsonResponse(req, { skill: await saveGithubSkill(pool, dependencies.store(), userId, skill,
+      { confirmedSecrets: confirmedSecretsOf(form.get("confirmedSecrets")) }) });
   } catch (error) {
     if (error instanceof GithubImportError) {
       return secretJsonResponse(req, { error: error.message, code: error.code }, { status: error.status });

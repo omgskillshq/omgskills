@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { GithubImportError, parseGithubImportLink, readGithubSkill, skillMdHeader } from "./github-skill-import.js";
-import { githubSkillKey } from "./github-skill-save.js";
+import { githubSkillKey, maskedLine, secretsPreview } from "./github-skill-save.js";
 import { gitObjectSha } from "./skill-package.js";
 
 const COMMIT = "c".repeat(40);
@@ -100,9 +100,6 @@ test("each refusal says why", async () => {
   await fails(read("https://github.com/o/r/tree/main/missing", many), "folder_not_found");
   await fails(read("https://github.com/o/r", github({ "SKILL.md": { text: skillMd("x") }, "link": { text: "SKILL.md", mode: "120000" } })),
     "unsupported_file", /symbolic link/);
-  await fails(read("https://github.com/o/r", github({ "SKILL.md": { text: skillMd("x") },
-    "config.env": { text: "AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYzEXAMPLEKEY9\naws_access_key_id = AKIAZ3MJW5RLT7Q4NBVX\n" } })),
-  "secret", /config.env" line \d+ looks like a password or key/);
   await fails(read("https://github.com/o/r", github({ "SKILL.md": { text: skillMd("x") } }, { private: true })), "not_found", /public/);
   await fails(read("https://github.com/o/r", github({ "SKILL.md": { text: skillMd("x") } }, { limited: true })), "rate_limited", /Try again in \d+ minutes/);
   await fails(read("https://github.com/o/r", github({ "SKILL.md": { text: skillMd("x") } }, { tamper: "SKILL.md" })), "unavailable");
@@ -213,4 +210,25 @@ test("a dropped file request is tried once more; a stale copy too", async () => 
   assert.equal(skill.files.length, 2);
   // A file that never matches its hash is still refused.
   await fails(read("https://github.com/o/r", github({ "SKILL.md": { text: skillMd("x") } }, { tamper: "SKILL.md" })), "unavailable");
+});
+
+test("a key-looking file isn't refused: it's listed with its lines, for the person to check before adding", async () => {
+  const config = "# example\nAWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYzEXAMPLEKEY9\naws_access_key_id = AKIAZ3MJW5RLT7Q4NBVX\n";
+  const skill = await read("https://github.com/o/r", github({ "SKILL.md": { text: skillMd("x") }, "config.env": { text: config } }));
+  assert.deepEqual(skill.secrets.map((file) => [file.path, file.blobSha, file.findings.map((finding) => finding.line)]),
+    [["config.env", gitObjectSha("blob", new TextEncoder().encode(config)), [3]]]);
+  assert.match(skill.treeSha, /^[0-9a-f]{40}$/);
+  assert.equal(skill.skillMdSha, gitObjectSha("blob", new TextEncoder().encode(skillMd("x"))));
+  const [shown] = secretsPreview(skill);
+  assert.equal(shown.findingCount, 1);
+  // The line comes back with the key itself cut to its ends.
+  assert.deepEqual(shown.findings.map((finding) => [finding.line, finding.kind, finding.text]),
+    [[3, "AWS access key", "aws_access_key_id = AKIA…NBVX"]]);
+  assert.ok(!JSON.stringify(shown).includes("AKIAZ3MJW5RLT7Q4NBVX"));
+});
+
+test("masked lines keep words and placeholders readable", () => {
+  assert.equal(maskedLine("  api_key: YOUR_API_KEY_HERE  "), "api_key: YOUR_API_KEY_HERE");
+  assert.equal(maskedLine("password = hunter22x"), "password = hu…2x");
+  assert.equal(maskedLine(`token ${"a1".repeat(200)}`).length <= 161, true);
 });

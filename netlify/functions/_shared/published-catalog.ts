@@ -318,7 +318,48 @@ export function createCatalogHintIdentityLoader(
   };
 }
 
+/** What "Add skill" shows about a library skill: its name, who published it, and the folder version it lists. */
+export type CatalogSkillDetail = { id: string; name: string; author: string; treeSha: string | null };
+
+function skillDetail(row: unknown): CatalogSkillDetail | null {
+  if (!isObject(row) || typeof row.id !== "string" || typeof row.name !== "string" || !row.name.trim()) return null;
+  const author = typeof row.author_handle === "string" && row.author_handle.trim() ? row.author_handle : row.id.split("/")[0];
+  const treeSha = typeof row.skill_tree_sha === "string" && /^[0-9a-f]{40}$/.test(row.skill_tree_sha) ? row.skill_tree_sha : null;
+  return { id: row.id, name: row.name.slice(0, 200), author: author.slice(0, 100), treeSha };
+}
+
+/** These library skills' details, from the detail shards that hold them; a skill not listed is left out. */
+export function createCatalogSkillDetailsLoader(options: LoaderOptions = {}): (ids: readonly string[]) => Promise<Map<string, CatalogSkillDetail>> {
+  const fetcher = options.fetcher ?? fetch;
+  const loadCatalog = cachedLoader(
+    () => fetchDetailShardCatalog(fetcher, options.tracks ?? publishedCatalogTracks).then(catalog => ({ catalog, rows: new Map<string, Promise<unknown[]>>() })),
+    options.now ?? Date.now,
+    options.cacheMs ?? 5 * 60_000,
+  );
+  return async (ids) => {
+    const { catalog, rows } = await loadCatalog();
+    const found = new Map<string, CatalogSkillDetail>();
+    await Promise.all([...new Set(ids)].map(async (id) => {
+      const url = catalog.detailShards[createHash("sha256").update(id, "utf8").digest("hex").slice(0, 2)];
+      if (!url) return;
+      let shard = rows.get(url);
+      if (!shard) {
+        shard = fetchJson(url, fetcher).then((value) => {
+          if (!Array.isArray(value)) throw new Error("Published skill detail shard must be an array");
+          return value;
+        });
+        shard.catch(() => rows.delete(url));
+        rows.set(url, shard);
+      }
+      const detail = (await shard).map(skillDetail).find((row) => row?.id === id);
+      if (detail) found.set(id, detail);
+    }));
+    return found;
+  };
+}
+
 export const loadPublishedSkills = createPublishedSkillsLoader();
+export const loadCatalogSkillDetails = createCatalogSkillDetailsLoader();
 export const loadPublishedCatalogIdentity = createPublishedCatalogIdentityLoader();
 export const loadCatalogHintIdentity = createCatalogHintIdentityLoader();
 export const loadLiveSkillIds = createLiveSkillIdsLoader();

@@ -17,12 +17,28 @@ export type MySkillAdditions = {
   findByGithubLink?: (link: string, signal?: AbortSignal) => Promise<GithubLinkSkills>;
   /** A GitHub skill that isn't in the library: what would be added, or why it can't be. */
   previewGithubSkill?: (link: string, signal?: AbortSignal) => Promise<GithubSkillPreview>;
-  /** Saves that previewed version to My skills, as if a Mac had synced it. */
-  addGithubSkill?: (preview: GithubSkillPreview) => Promise<{ key: string; name: string }>;
+  /**
+   * Saves that previewed version to My skills, as if a Mac had synced it. `confirmedSecrets`: the key-looking
+   * files (blob hashes) the person checked and confirmed are safe.
+   */
+  addGithubSkill?: (preview: GithubSkillPreview, confirmedSecrets?: string[]) => Promise<{ key: string; name: string }>;
   /** A folder from this computer: what would be added, or why it can't be. */
   previewUpload?: (folder: PickedFolder, signal?: AbortSignal) => Promise<GithubSkillPreview>;
   /** Sends that folder again and saves it to My skills. */
-  addUpload?: (folder: PickedFolder) => Promise<{ key: string; name: string }>;
+  addUpload?: (folder: PickedFolder, confirmedSecrets?: string[]) => Promise<{ key: string; name: string }>;
+};
+
+/** A file that looks like it holds a key or password, with the lines that did (the key itself cut to its ends). */
+export type HeldSecretPreview = { path: string; blobSha: string; findingCount: number; findings: { line: number; kind: string; text: string }[] };
+
+/**
+ * What we know about where a skill is from, shown beside its check (never instead of it).
+ * creator: the GitHub account is a company's own ("official") or a featured creator's.
+ * library: the library skill with this SKILL.md; sameFiles when every file matches it; review: our AI review of these exact files.
+ */
+export type SkillTrust = {
+  creator: { handle: string; kind: "official" | "featured" } | null;
+  library: { id: string; name: string; author: string; url: string | null; sameFiles: boolean; review: "no_issues" | "under_review" | null } | null;
 };
 
 /** A skill read from GitHub, pinned to a commit. `blocker` says why it can't be added (sync off, already added). */
@@ -30,6 +46,9 @@ export type GithubSkillPreview = {
   link: string; repo: string; commitSha: string; folder: string; name: string; description: string | null;
   skillMd: string; skillMdTruncated: boolean; labels: string[]; fileCount: number; totalBytes: number;
   files: { path: string; bytes: number }[]; blocker: string | null;
+  /** Files to check before adding; empty or absent when none. secretFileCount counts the ones not listed too. */
+  secrets?: HeldSecretPreview[]; secretFileCount?: number;
+  trust?: SkillTrust;
 };
 
 /** The library skills at a GitHub link; more when the link holds more than were listed. */
@@ -94,9 +113,9 @@ export async function previewGithubSkill(api: PortalApi, link: string, signal?: 
   return { ...value, link: link.trim() };
 }
 
-export async function addGithubSkill(api: PortalApi, preview: GithubSkillPreview): Promise<{ key: string; name: string }> {
+export async function addGithubSkill(api: PortalApi, preview: GithubSkillPreview, confirmedSecrets: string[] = []): Promise<{ key: string; name: string }> {
   const value = await api<{ skill?: { key?: string; name?: string } }>("/api/portal/github-skill", { method: "POST",
-    body: JSON.stringify({ link: preview.link, commitSha: preview.commitSha, folder: preview.folder }) });
+    body: JSON.stringify({ link: preview.link, commitSha: preview.commitSha, folder: preview.folder, confirmedSecrets }) });
   if (typeof value?.skill?.key !== "string") throw new Error("The skill couldn't be added. Try again.");
   return { key: value.skill.key, name: value.skill.name ?? preview.name };
 }
@@ -134,12 +153,13 @@ export function uploadProblem(folder: PickedFolder): string | null {
   return null;
 }
 
-function uploadForm(folder: PickedFolder, add: boolean) {
+function uploadForm(folder: PickedFolder, add: boolean, confirmedSecrets: string[] = []) {
   const form = new FormData();
   form.append("folder", folder.name);
   form.append("paths", JSON.stringify(folder.files.map(item => item.path)));
   for (const item of folder.files) form.append("file", item.file, item.file.name);
   if (add) form.append("add", "1");
+  if (confirmedSecrets.length) form.append("confirmedSecrets", JSON.stringify(confirmedSecrets));
   return form;
 }
 
@@ -151,9 +171,9 @@ export async function previewUpload(api: PortalApi, folder: PickedFolder, signal
   return { ...value, link: "" };
 }
 
-export async function addUpload(api: PortalApi, folder: PickedFolder): Promise<{ key: string; name: string }> {
+export async function addUpload(api: PortalApi, folder: PickedFolder, confirmedSecrets: string[] = []): Promise<{ key: string; name: string }> {
   const value = await api<{ skill?: { key?: string; name?: string } }>("/api/portal/upload-skill",
-    { method: "POST", body: uploadForm(folder, true) });
+    { method: "POST", body: uploadForm(folder, true, confirmedSecrets) });
   if (typeof value?.skill?.key !== "string") throw new Error("The skill couldn't be added. Try again.");
   return { key: value.skill.key, name: value.skill.name ?? folder.name };
 }
