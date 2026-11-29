@@ -9,12 +9,16 @@ const row = (overrides: Partial<PortalGroupItemRow> = {}): PortalGroupItemRow =>
 });
 
 test("a skill shared from cloud save says so, and only its owner hears about a newer version", () => {
-  const shared = row({ sourceKind: "cloud", releaseId: "r1", savedReleaseId: "r2" });
+  const shared = row({ sourceKind: "cloud", releaseId: "r1", savedReleaseId: "r2", sharedByOwner: true });
   assert.equal(portalGroupItem(shared, "owner").cloudShared, true);
   assert.equal(portalGroupItem(shared, "owner").updateAvailable, true);
   assert.equal(portalGroupItem(shared, "invited").cloudShared, true);
   assert.equal(portalGroupItem(shared, "invited").updateAvailable, undefined);
   assert.equal(portalGroupItem({ ...shared, savedReleaseId: "r1" }, "owner").updateAvailable, undefined);
+  // A Set copied from someone else's holds their version: their newer saves are never offered here.
+  assert.equal(portalGroupItem({ ...shared, sharedByOwner: false }, "owner").updateAvailable, undefined);
+  // Nor is one whose item was taken out of sharing.
+  assert.equal(portalGroupItem({ ...shared, metadataOnlyReason: "cloud_deleted" }, "owner").updateAvailable, undefined);
   assert.equal(portalGroupItem(shared, "public").cloudShared, undefined);
   assert.equal(portalGroupItem(row(), "owner").cloudShared, undefined);
 });

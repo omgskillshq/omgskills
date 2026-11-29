@@ -9,6 +9,8 @@ export type SkillGroup = {
   isFavorites?: boolean;
   disabledAt?: string | null;
   itemCount: number;
+  /** Owner's Set list only: own saved skills with a newer saved version than the Set has. */
+  updateCount?: number;
   allowedEmailCount?: number;
   allowedEmails?: { id: string; email: string }[];
   ownerDisplayName?: string;

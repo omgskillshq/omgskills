@@ -140,11 +140,17 @@ export async function removeGroupItem(api: PortalApi, groupId: string, itemId: s
 }
 
 /** Moves a skill shared from cloud save to the owner's newest saved version. */
-export async function updateGroupItem(api: PortalApi, groupId: string, itemId: string) {
+/** `releaseId`: the version the owner reviewed; the server refuses when a newer one was saved since. */
+export async function updateGroupItem(api: PortalApi, groupId: string, itemId: string, releaseId?: string) {
   return api(`/api/portal/groups/${groupId}/items`, {
     method: "PATCH",
-    body: JSON.stringify({ updateItemId: itemId }),
+    body: JSON.stringify(releaseId ? { updateItemId: itemId, releaseId } : { updateItemId: itemId }),
   });
+}
+
+/** The owner's look at a newer saved version of one of their skills in a Set: what changed and its scan. */
+export async function readGroupItemUpdate(api: PortalApi, groupId: string, itemId: string) {
+  return api(`/api/portal/groups/${groupId}/items?update=${encodeURIComponent(itemId)}`);
 }
 
 export async function reorderGroupItems(api: PortalApi, groupId: string, itemIds: string[]) {

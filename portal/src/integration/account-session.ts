@@ -229,7 +229,7 @@ export function createAccountSession({ api, identity, cacheKey, storage: supplie
           for (const itemId of command.itemIds) { await removeMembershipItem(scoped, command.id, itemId, signal); result.removed += 1; }
         }
         else if (command.kind === "reorder") await reorderMembership(scoped, command.id, command.itemIds, signal);
-        else if (command.kind === "update-item") await updateMembershipItem(scoped, command.id, command.itemId, signal);
+        else if (command.kind === "update-item") await updateMembershipItem(scoped, command.id, command.itemId, signal, command.releaseId);
         else if (command.kind === "catalog") result = await addCatalogMembership(scoped, current.sets, command, signal);
         else if (command.kind === "remove-favorite") {
           const skill = command.skillId

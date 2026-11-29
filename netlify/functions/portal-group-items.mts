@@ -20,6 +20,8 @@ import { cloudSkillKeys } from "./_shared/cloud-skill-keys.js";
 import { installationFolderFromKey } from "./_shared/sync-skill.js";
 import { errorResponse, jsonResponse, optionsResponse, secretJsonResponse, withTimeout } from "./_shared/http.js";
 import { readPortalGroupItems } from "./_shared/portal-group-item.js";
+import { readSetItemUpdate } from "./_shared/set-item-update.js";
+import { createCloudObjectStore } from "./_shared/cloud-store.js";
 import { loadPublishedCatalogIdentity } from "./_shared/published-catalog.js";
 import {
   PublicReleaseResolutionError,
@@ -197,6 +199,18 @@ export async function listGroupItems(req: Request, groupId: string, dependencies
   return secretJsonResponse(req, { items });
 }
 
+const reviewDependencies = { ...defaultReadDependencies, store: () => createCloudObjectStore() };
+
+/** The owner's look at a newer saved version of one of their skills in the Set, before it goes in. */
+export async function reviewItemUpdate(req: Request, groupId: string, itemId: string, dependencies = reviewDependencies) {
+  const user = await dependencies.requirePortalUser(req);
+  const pool = dependencies.getPgPool();
+  await dependencies.requireGroupAccess(user, groupId, "manage", pool);
+  const update = await readSetItemUpdate(pool, dependencies.store(), { groupId, itemId: requireGroupItemId(itemId), ownerUserId: user.id });
+  if (!update) throw new Response("No newer version of this skill to review", { status: 404 });
+  return secretJsonResponse(req, update);
+}
+
 export default async (req: Request, _context: Context) => {
   if (req.method === "OPTIONS") {
     return optionsResponse(req);
@@ -211,7 +225,8 @@ export default async (req: Request, _context: Context) => {
       throw new Response("Missing group id", { status: 400 });
     }
     if (req.method === "GET") {
-      return await listGroupItems(req, groupId);
+      const reviewItemId = new URL(req.url).searchParams.get("update");
+      return reviewItemId !== null ? await reviewItemUpdate(req, groupId, reviewItemId) : await listGroupItems(req, groupId);
     }
 
     const user = await requirePortalUser(req);
@@ -236,8 +251,14 @@ export default async (req: Request, _context: Context) => {
 
         const body = await requireJsonObject(req);
         if (body.updateItemId !== undefined) {
+          // The version the owner reviewed; a newer save since then needs its own look.
+          if (body.releaseId !== undefined && (typeof body.releaseId !== "string"
+            || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.releaseId))) {
+            throw new Response("releaseId is invalid", { status: 400 });
+          }
+          const reviewed = body.releaseId as string | undefined;
           const update = await updateCloudGroupItemWithClient(
-            client, groupId, requireGroupItemId(body.updateItemId), user.id);
+            client, groupId, requireGroupItemId(body.updateItemId), user.id, reviewed);
           await client.query("COMMIT");
           return jsonResponse(req, update);
         }

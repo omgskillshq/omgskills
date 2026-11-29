@@ -289,7 +289,9 @@ export async function updateCloudGroupItemWithClient(
   client: PoolClient,
   groupId: string,
   itemId: string,
-  ownerUserId: string
+  ownerUserId: string,
+  /** The version the owner reviewed: refused when a newer one was saved since. */
+  reviewedReleaseId?: string
 ): Promise<CloudGroupItemUpdate> {
   const item = await client.query<{ sourceId: string; releaseId: string }>(
     `
@@ -306,6 +308,9 @@ export async function updateCloudGroupItemWithClient(
   if (!current) throw new Response("Saved skill not found in this Set", { status: 404 });
   if (current.confirmedSecret) {
     throw new Response("The newest version has a key or password, so it can't be shared", { status: 409 });
+  }
+  if (reviewedReleaseId !== undefined && reviewedReleaseId !== current.releaseId) {
+    throw new Response("A newer version was saved since you looked. Review it again.", { status: 409 });
   }
   await lockGroupForMutation(client, groupId);
   const moved = await client.query(

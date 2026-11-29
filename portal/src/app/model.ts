@@ -42,6 +42,8 @@ export type PortalSet = {
   allowedEmails?: { id: string; email: string }[];
   items: SetItem[];
   itemCount?: number;
+  /** Owner only: how many of their own saved skills in the Set have a newer saved version. */
+  updateCount?: number;
   membershipSkillIds?: string[];
 };
 export type PortalDevice = {

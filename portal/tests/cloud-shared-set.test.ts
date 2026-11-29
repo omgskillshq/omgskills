@@ -134,3 +134,31 @@ test("a private Set item carries its scan to the row; unreadable results are dro
   assert.equal(installerView({ status: "flagged", scannedAt: flagged.scannedAt, findingCount: 1, findings: [email] }).clean, true);
   assert.equal(installerView({ status: "flagged", scannedAt: flagged.scannedAt, findingCount: 2, findings: [email] }).clean, false);
 });
+
+test("the owner's review of a newer version is read from the Set's items, and applying names the reviewed version", async () => {
+  const { readGroupItemUpdate } = await import("../src/groups/api");
+  const { parseSetItemUpdate } = await import("../src/app/unified/SetUpdates");
+  const calls: string[] = [];
+  const api = async <T>(path: string, init?: RequestInit) => { calls.push(`${init?.method ?? "GET"} ${path} ${init?.body ?? ""}`.trim()); return {} as T; };
+  await readGroupItemUpdate(api, "set-1", "a");
+  await updateMembershipItem(async <T>(path: string, init?: RequestInit) => {
+    calls.push(`${init?.method} ${path} ${init?.body}`);
+    return { itemId: "a", releaseId: "22222222-2222-4222-8222-222222222222", updated: true } as T;
+  }, "set-1", "a", new AbortController().signal, "22222222-2222-4222-8222-222222222222");
+  assert.deepEqual(calls, [
+    "GET /api/portal/groups/set-1/items?update=a",
+    'PATCH /api/portal/groups/set-1/items {"updateItemId":"a","releaseId":"22222222-2222-4222-8222-222222222222"}',
+  ]);
+  const review = {
+    itemId: "a", name: "notes",
+    current: { releaseId: "11111111-1111-4111-8111-111111111111", savedAt: "2026-11-20T10:00:00.000Z" },
+    newest: { releaseId: "22222222-2222-4222-8222-222222222222", savedAt: "2026-11-28T10:00:00.000Z", scan: null, shareable: true },
+    files: [{ path: "SKILL.md", change: "changed" }],
+    skillMd: { tooLong: false, lines: [{ kind: "removed", text: "two" }, { kind: "added", text: "three" }, { kind: "gap", count: 4 }] },
+  };
+  assert.equal(parseSetItemUpdate(review, "a")?.newest.releaseId, review.newest.releaseId);
+  // Another item's review, a bad version ID, or a malformed line is refused, never shown.
+  assert.equal(parseSetItemUpdate(review, "b"), null);
+  assert.equal(parseSetItemUpdate({ ...review, newest: { ...review.newest, releaseId: "r2" } }, "a"), null);
+  assert.equal(parseSetItemUpdate({ ...review, skillMd: { tooLong: false, lines: [{ kind: "added" }] } }, "a"), null);
+});
