@@ -19,7 +19,7 @@ export type MembershipCommand =
   /** Several items out of one Set, one at a time; the first failure stops the rest. */
   | { kind: "remove-items"; id: string; itemIds: string[] }
   | { kind: "reorder"; id: string; itemIds: string[] }
-  | { kind: "update-item"; id: string; itemId: string };
+  | { kind: "update-item"; id: string; itemId: string; releaseId?: string };
 /** The server's answer when a skill is already in the Set, however it got there. */
 const alreadyInSet = "Skill is already in this group";
 const message = (error: unknown) => error instanceof Error ? error.message : "Could not update this skill.";
@@ -167,8 +167,8 @@ export async function reorderMembership(api: PortalApi, id: string, itemIds: str
   }
 }
 
-export async function updateMembershipItem(api: PortalApi, id: string, itemId: string, signal: AbortSignal) {
-  const value = await updateGroupItem(api, id, itemId) as { itemId?: unknown; releaseId?: unknown };
+export async function updateMembershipItem(api: PortalApi, id: string, itemId: string, signal: AbortSignal, releaseId?: string) {
+  const value = await updateGroupItem(api, id, itemId, releaseId) as { itemId?: unknown; releaseId?: unknown };
   checkSignal(signal);
   if (value?.itemId !== itemId || typeof value.releaseId !== "string") throw new Error("Unexpected update response. Refresh before trying again.");
 }

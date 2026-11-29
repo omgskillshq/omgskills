@@ -79,6 +79,8 @@ export function setSummary(
       : [],
     allowedEmails: owner ? group.allowedEmails?.map((entry) => ({ ...entry })) : undefined,
     itemCount: group.itemCount,
+    // Owner only: own saved skills with a newer saved version than the Set has.
+    ...(owner && Number.isInteger(group.updateCount) && group.updateCount! > 0 ? { updateCount: group.updateCount } : {}),
     membershipSkillIds: owner ? group.syncedSkillIds : undefined,
     items: [], // Summaries are not detail responses. Never invent item records.
   };

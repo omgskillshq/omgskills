@@ -13,6 +13,8 @@ import { accountNavigation, publicNavigation, unifiedBase } from "./policy";
 import { useSetDetail } from "./useSetDetail";
 import { useAddedCatalog, useSetCatalog } from "../../app/unified/use-set-catalog";
 import { useManagement } from "./useManagement";
+import { parseSetItemUpdate } from "../../app/unified/SetUpdates";
+import { readGroupItemUpdate } from "../../groups/api";
 import { DevicesPanel } from "../DevicesPanel";
 import { PrivateSourcesPanel } from "../PrivateSourcesPanel";
 import { McpPanel } from "../../app/unified/McpPanel";
@@ -344,6 +346,11 @@ function AccountView({ identity, signedIn, accountKey, base, local, connectedInv
     busy: snapshot.setSaving || snapshot.profileSaving, blocked: !!composition?.readOnly || !available || !snapshot.data || !!snapshot.error || snapshot.accessDenied,
     scope: `${nav.view}:${nav.id}:${nav.query}`, saveSet: account.saveSet, saveMembership: account.saveMembership,
     detail: { ...detail, catalog: setCatalog }, base, local,
+    readUpdate: async (groupId, itemId) => {
+      const update = parseSetItemUpdate(await readGroupItemUpdate(api, groupId, itemId), itemId);
+      if (!update) throw new Error("Unexpected response. Refresh before trying again.");
+      return update;
+    },
     // Follows skillGroupsAuthEnabled, like the companion's own Set gate.
     installEnabled: isFeatureEnabled(import.meta.env.VITE_SKILLGROUPS_MAC_ENABLED) });
   return <UnifiedApp

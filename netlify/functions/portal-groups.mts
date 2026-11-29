@@ -44,6 +44,9 @@ async function listGroups(req: Request, dependencies = readDependencies) {
         g.is_favorites AS "isFavorites",
         g.disabled_at AS "disabledAt",
         count(DISTINCT i.id)::int AS "itemCount",
+        -- The owner's own saved skills with a newer saved version than the Set has (same rule as the item's flag).
+        count(DISTINCT i.id) FILTER (WHERE src.owner_user_id = g.owner_user_id AND i.metadata_only_reason IS NULL
+          AND saved.current_release_id IS DISTINCT FROM i.release_id)::int AS "updateCount",
         count(DISTINCT a.id)::int AS "allowedEmailCount",
         COALESCE(
           jsonb_agg(DISTINCT jsonb_build_object('id', a.id, 'email', a.email)) FILTER (WHERE a.id IS NOT NULL),
@@ -55,6 +58,8 @@ async function listGroups(req: Request, dependencies = readDependencies) {
         ) AS "syncedSkillIds"
       FROM skill_groups g
       LEFT JOIN skill_group_items i ON i.group_id = g.id
+      LEFT JOIN skill_sources src ON src.id = i.source_id AND src.kind = 'cloud'
+      LEFT JOIN cloud_saved_skills saved ON saved.source_id = i.source_id
       LEFT JOIN skill_group_allowed_emails a ON a.group_id = g.id
       WHERE g.id = ANY($1::uuid[])
       GROUP BY g.id

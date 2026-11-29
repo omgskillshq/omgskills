@@ -9,6 +9,7 @@ import type { SetCommand } from "../set-data";
 import type { MembershipCommand } from "../membership-data";
 import { SetPermissions } from "./SetPermissions";
 import { SetAddSheet } from "./SetAddSheet";
+import { SetUpdates, type SetItemUpdate } from "../../app/unified/SetUpdates";
 import { copySetLink, setLink } from "../../app/set-link";
 import { setInstallLink } from "../../app/set-install";
 import { navigationSearch, initialNavigation } from "../../app/unified/model";
@@ -21,14 +22,17 @@ type Request =
   | { kind: "rename"; set: PortalSet }
   | { kind: "add"; skills: SkillDisplay[]; set?: PortalSet; choices?: SkillDisplay[] }
   | { kind: "favorite"; skill: SkillDisplay; add: boolean }
-  | { kind: "remove"; set: PortalSet; skills: SkillDisplay[] };
+  | { kind: "remove"; set: PortalSet; skills: SkillDisplay[] }
+  | { kind: "updates"; set: PortalSet };
 
-export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveMembership, detail, base, local, installEnabled = false }: {
+export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveMembership, detail, base, local, installEnabled = false, readUpdate }: {
   data: PortalData; mine: SkillDisplay[]; busy: boolean; blocked: boolean; scope: string;
   saveSet: (command: SetCommand) => Promise<{ groupId: string; refreshed: boolean }>;
   saveMembership: (command: MembershipCommand) => Promise<MembershipResult>;
   detail: UnifiedManagement["detail"];
   base: string; local: boolean; installEnabled?: boolean;
+  /** The owner's look at a newer saved version of one of their skills in a Set. */
+  readUpdate?: (groupId: string, itemId: string) => Promise<SetItemUpdate>;
 }): UnifiedManagement {
   const [request, setRequest] = useState<Request | null>(null);
   const [name, setName] = useState("");
@@ -232,12 +236,27 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
       }, error => { if (generation.current === version) setNotice(error instanceof Error ? error.message : "Could not update."); })
         .finally(() => { pending.current = false; });
     },
+    reviewUpdates: readUpdate ? set => {
+      if (set.role === "owner" && !set.hidden && !set.isFavorites) show({ kind: "updates", set });
+    } : undefined,
     copyLink,
     installLink: set => setInstallLink(set.appDeepLink, installEnabled, local),
     dialog: theme => request?.kind === "add" && request.set && !request.skills.length ? <SetAddSheet key={request.set.id} set={detail.set?.id === request.set.id ? detail.set : request.set}
       choices={choices} picked={skillKeys} busy={busy} disabled={disabled} error={error} theme={theme} close={close}
       toggle={(key, on) => setSkillKeys(keys => on ? [...keys, key] : keys.filter(other => other !== key))}
       submit={() => void submit(request)} />
+      : request?.kind === "updates" && readUpdate ? <Modal theme={theme} close={close} className="ua-set-updates-modal"
+        title={`Updates for ${request.set.name}`}>
+        <SetUpdates busy={busy || blocked}
+          items={(detail.set?.id === request.set.id ? detail.set : request.set).items
+            .filter(item => item.updateAvailable).map(item => ({ itemId: item.id, name: item.name }))}
+          load={itemId => readUpdate(request.set.id, itemId)}
+          apply={async update => {
+            const result = await saveMembership({ kind: "update-item", id: request.set.id, itemId: update.itemId, releaseId: update.newest.releaseId });
+            setToast({ text: result.uncertain ? "Refresh to confirm the update." : `${update.name} updated in the Set.`, id: Date.now() });
+          }} />
+        <div className="ua-toolbar"><button type="button" className="ua-pill" disabled={busy} onClick={close}>Done</button></div>
+      </Modal>
       : request?.kind === "access" ? <SetPermissions key={request.set.id} theme={theme} close={close}
       detail={detail} busy={busy} blocked={blocked} save={saveSet} copyLink={() => copyLink(detail.set ?? request.set)} copyNotice={notice} /> : request && <Modal theme={theme} close={close} title={
       request.kind === "moderate" ? request.set.hidden ? "Restore set?" : "Hide set?"

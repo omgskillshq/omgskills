@@ -20,6 +20,8 @@ export type UnifiedManagement = {
   reorder: (set: PortalSet, itemId: string, offset: -1 | 1) => void;
   /** Moves a skill shared from cloud save to the owner's newest saved version. */
   updateItem?: (set: PortalSet, itemId: string) => void;
+  /** Opens the owner's review of newer saved versions of their skills in the Set. */
+  reviewUpdates?: (set: PortalSet) => void;
   moderate: (set: PortalSet) => void;
   copyLink: (set: PortalSet) => void;
   /** The companion's Set install link, or null while Mac Set installs are off. */

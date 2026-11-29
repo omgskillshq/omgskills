@@ -502,6 +502,7 @@ function ManagedSetHeader({ set, skills, choices, management, theme, headingActi
     && (skill.setItemScan.status === "flagged" || installerView(skill.setItemScan).total > 0));
   const editable = set.role === "owner" && !set.hidden && !set.isFavorites;
   const disabled = management.busy || management.blocked;
+  const updates = set.items.filter(item => item.updateAvailable).length;
   const access = setAccessSummary(set);
   const VisibilityIcon = set.visibility === "public" ? Globe : set.visibility === "restricted" ? Lock : User;
   const count = set.itemCount ?? set.items.length;
@@ -557,6 +558,11 @@ function ManagedSetHeader({ set, skills, choices, management, theme, headingActi
       </Menu>}
       {headingActions}
     </div>
+    {editable && management.reviewUpdates && updates > 0 && <div className="ua-set-update-note" role="status">
+      <RefreshCw aria-hidden="true" />
+      <span>{updates === 1 ? "1 skill has" : `${updates} skills have`} a newer version you saved. People in this Set get it after you update.</span>
+      <button type="button" className="ua-pill" disabled={disabled} onClick={() => management.reviewUpdates!(set)}>Review</button>
+    </div>}
     {worthALook.length > 0 && <p className="ua-set-scan-note">
       <ShieldAlert aria-hidden="true" />
       <span>{worthALook.length === 1 ? "1 skill is" : `${worthALook.length} skills are`} worth a look before you install:{" "}
@@ -1555,7 +1561,11 @@ export function UnifiedApp({
               {management && skill.setItemId && activeSet && (editableSet || (activeSet.isFavorites && activeSet.role === "owner")) && <MenuItem icon={X} disabled={!canManage} onSelect={() => management.remove(activeSet, [skill])}>
                 Remove from set
               </MenuItem>}
-              {management?.updateItem && skill.setItemId && skill.setItemUpdateAvailable && activeSet && editableSet && <MenuItem icon={RefreshCw} disabled={!canManage} onSelect={() => management.updateItem!(activeSet, skill.setItemId!)}>
+              {/* Updating goes through the review, so the owner sees what changed and the scan first. */}
+              {management?.reviewUpdates && skill.setItemId && skill.setItemUpdateAvailable && activeSet && editableSet && <MenuItem icon={RefreshCw} disabled={!canManage} onSelect={() => management.reviewUpdates!(activeSet)}>
+                Review newer version
+              </MenuItem>}
+              {!management?.reviewUpdates && management?.updateItem && skill.setItemId && skill.setItemUpdateAvailable && activeSet && editableSet && <MenuItem icon={RefreshCw} disabled={!canManage} onSelect={() => management.updateItem!(activeSet, skill.setItemId!)}>
                 Update to newest saved version
               </MenuItem>}
               {management && skill.setItemId && activeSet && editableSet && <>
@@ -2319,6 +2329,7 @@ export function UnifiedApp({
                           {set.itemCount ?? set.items.length} skills ·{" "}
                           {visibilityLabels[set.visibility]}
                           {set.hidden ? " · Hidden" : ""}
+                          {set.role === "owner" && set.updateCount ? ` · ${set.updateCount === 1 ? "1 update" : `${set.updateCount} updates`} to review` : ""}
                           {set.role !== "owner"
                             ? ` · Shared by ${set.ownerName}`
                             : ""}
