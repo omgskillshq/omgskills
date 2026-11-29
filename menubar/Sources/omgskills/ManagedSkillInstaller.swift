@@ -519,11 +519,11 @@ actor ManagedSkillInstaller {
         // Edited copies may be replaced only when the person chose to, and only once each one is safe in the Trash.
         // A skill this Set doesn't own here, or one that can't be read, always blocks.
         let conflicts = diff.changes.filter(\.hasBlockingLocalConflict)
-        guard conflicts.isEmpty || (request.replacingEdits && conflicts.allSatisfy { $0.localState == .modified }) else {
+        guard conflicts.isEmpty || (request.replacingEdits && conflicts.allSatisfy(\.isReplaceableEdit)) else {
             throw InstallError.subscriptionHasLocalConflicts
         }
         let baselineByID = Dictionary(uniqueKeysWithValues: baseline.items.map { ($0.id, $0) })
-        var editsKept = Set<String>()
+        var editsToKeep: [KeptEdit] = []
         for change in conflicts {
             guard let previous = baselineByID[change.id],
                   let content = try managedPackageContentURL(
@@ -532,8 +532,7 @@ actor ManagedSkillInstaller {
             else {
                 throw InstallError.subscriptionHasLocalConflicts
             }
-            try moveEditedCopyToTrash(content, name: previous.name)
-            editsKept.insert(change.id)
+            editsToKeep.append(KeptEdit(id: change.id, name: previous.name, content: content))
         }
 
         let packageItemIDs = Set(diff.changes.compactMap { change in
@@ -595,8 +594,15 @@ actor ManagedSkillInstaller {
             credential: credential,
             packageLoader: packageLoader,
             expectedInstalledRevision: diff.installedRevision,
-            editsKept: editsKept
+            editsToKeep: editsToKeep
         )
+    }
+
+    /// An edited skill the person traded for the Set's version: copied to the Trash just before the switch.
+    private struct KeptEdit: Sendable {
+        let id: String
+        let name: String
+        let content: URL
     }
 
     /// Puts a copy of an edited skill in the Trash as "<name> (your edits)", so replacing it loses nothing.
@@ -642,7 +648,7 @@ actor ManagedSkillInstaller {
         credential: StoredDeviceCredential,
         packageLoader: any GroupSkillPackageLoading,
         expectedInstalledRevision: Int? = nil,
-        editsKept: Set<String> = []
+        editsToKeep: [KeptEdit] = []
     ) async throws -> ManagedGroupSnapshotInstallResult {
         var stored: [StoredGroupItem] = []
         stored.reserveCapacity(plan.installable.count)
@@ -671,12 +677,17 @@ actor ManagedSkillInstaller {
             ), latestDiff.installedRevision == expectedInstalledRevision else {
                 throw InstallError.subscriptionChanged
             }
-            // Only the edits already in the Trash may be replaced; anything edited since still blocks.
+            // Only the edits the person chose to trade may be replaced; any other conflict since still blocks.
+            let chosen = Set(editsToKeep.map(\.id))
             guard !latestDiff.changes.contains(where: {
-                $0.hasBlockingLocalConflict && !($0.localState == .modified && editsKept.contains($0.id))
+                $0.hasBlockingLocalConflict && !($0.isReplaceableEdit && chosen.contains($0.id))
             }) else {
                 throw InstallError.subscriptionHasLocalConflicts
             }
+        }
+        // Copied now, after the download and right before the switch, so the Trash holds the latest edits.
+        for edit in editsToKeep {
+            try moveEditedCopyToTrash(edit.content, name: edit.name)
         }
         let prepared = try stored.map { item in
             let current = try existingManagedActivation(

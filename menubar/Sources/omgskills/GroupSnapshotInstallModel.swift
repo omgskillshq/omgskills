@@ -257,7 +257,7 @@ final class GroupSnapshotInstallModel {
     var editedNames: [String] {
         guard let diff = existingSubscription else { return [] }
         let conflicts = diff.changes.filter(\.hasBlockingLocalConflict)
-        guard !conflicts.isEmpty, conflicts.allSatisfy({ $0.localState == .modified }) else { return [] }
+        guard !conflicts.isEmpty, conflicts.allSatisfy(\.isReplaceableEdit) else { return [] }
         return conflicts.map(\.name)
     }
 

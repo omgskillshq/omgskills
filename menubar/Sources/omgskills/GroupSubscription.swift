@@ -315,6 +315,12 @@ struct GroupSubscriptionChange: Identifiable, Equatable, Sendable {
         self.packageAction = packageAction
     }
 
+    /// An edit here the person may trade for the Set's version: their copy goes to the Trash, and the Set's files
+    /// go in a new release's own folder. A rename keeps the same release folder (the edited one), so it can't.
+    var isReplaceableEdit: Bool {
+        localState == .modified && (packageAction == .update || packageAction == .remove)
+    }
+
     var hasBlockingLocalConflict: Bool {
         guard packageAction == .update || packageAction == .remove || packageAction == .rename
         else { return false }

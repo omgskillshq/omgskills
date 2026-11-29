@@ -16,7 +16,11 @@ extension GroupSubscriptionStore {
         return names.sorted().compactMap { name in
             guard name.hasSuffix(".json") else { return nil }
             let groupFile = folder.appendingPathComponent(name)
-            guard let data = try? Data(contentsOf: groupFile), data.count <= GroupSubscriptionRecord.maximumBytes,
+            // Only a regular file of a sane size is read: never a link, a pipe or something huge.
+            guard let values = try? groupFile.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey]),
+                  values.isRegularFile == true, values.isSymbolicLink != true,
+                  (values.fileSize ?? Int.max) <= GroupSubscriptionRecord.maximumBytes,
+                  let data = try? Data(contentsOf: groupFile), data.count <= GroupSubscriptionRecord.maximumBytes,
                   let record = try? JSONDecoder().decode(GroupSubscriptionRecord.self, from: data),
                   (try? record.validate()) != nil,
                   // The file name must be the record's own: read it back the normal way.
@@ -63,6 +67,8 @@ struct SetUpdateNote: Identifiable, Equatable, Sendable {
     let target: GroupSnapshotInstallTarget
     let route: DeviceGroupManifestRoute
     let groupId: String
+    /// The Set's version this note is about: a newer one is news again, even after this note was closed.
+    let revision: Int
     let kind: Kind
 
     var id: String { "\(target.rawValue):\(groupId)" }
@@ -74,6 +80,8 @@ enum SetUpdateDecision: Equatable, Sendable {
     case apply
     case waitForEdits([String])
     case waitForScan([String])
+    /// A new private version our scan hasn't finished with yet: try again next time, say nothing now.
+    case notYet
     /// Something here the Set doesn't own, or can't read: the Set's window explains; nothing to do in the background.
     case blocked
 
@@ -83,12 +91,18 @@ enum SetUpdateDecision: Equatable, Sendable {
         if !conflicts.isEmpty {
             return conflicts.allSatisfy { $0.localState == .modified } ? .waitForEdits(conflicts.map(\.name)) : .blocked
         }
-        // A skill whose new files the scan flagged waits for the person to look, as on first install.
+        // A skill the person deleted here isn't put back without asking.
+        let removedHere = diff.changes.filter { $0.localState == .missing && [.update, .rename].contains($0.packageAction) }
+        if !removedHere.isEmpty { return .waitForEdits(removedHere.map(\.name)) }
         let incoming = Set(diff.changes.filter { [.install, .update, .rename].contains($0.packageAction) }.map(\.id))
-        let flagged = manifest.items.filter { item in
-            incoming.contains(item.id) && item.scan.map(GroupItemScanVerdict.init)?.isWorthALook == true
-        }
-        if !flagged.isEmpty { return .waitForScan(flagged.map(\.name)) }
+        let verdicts = manifest.items.filter { incoming.contains($0.id) }
+            .compactMap { item in item.scan.map { (item.name, GroupItemScanVerdict($0)) } }
+        // A skill whose new files the scan flagged waits for the person to look, as on first install.
+        let flagged = verdicts.filter { $0.1.isWorthALook }.map(\.0)
+        if !flagged.isEmpty { return .waitForScan(flagged) }
+        // Never installed unseen by the scan: a private version not scanned yet, or partly, waits for the next run.
+        // (Public library items carry no scan here; they were installable from the library already.)
+        if verdicts.contains(where: { $0.1 == .notScanned || $0.1 == .unfinished }) { return .notYet }
         // Only a new order or wording: the record catches up, nothing on disk changes.
         return .apply
     }
@@ -159,19 +173,25 @@ final class SetBackgroundUpdates {
         notes.removeAll { $0.id == note.id }
     }
 
-    private static func key(_ note: SetUpdateNote) -> String { "\(note.id):\(note.kind)" }
+    private static func key(_ note: SetUpdateNote) -> String { "\(note.id):\(note.revision):\(note.kind)" }
 
     private func run() async {
-        lastRun = now()
+        // Blocked (the Set window is open, an app update is installing): leave everything as it is, check soon.
+        guard !isBlocked() else { return }
         let followed = GroupSubscriptionStore.followedSets(destination: destination)
-        guard !followed.isEmpty, !isBlocked(), let credential = credential() else {
+        guard !followed.isEmpty, let credential = credential() else {
+            lastRun = now()
             notes = []
             return
         }
         var next: [SetUpdateNote] = []
         var changed = false
         for set in followed {
-            if Task.isCancelled || isBlocked() { break }
+            if Task.isCancelled || isBlocked() {
+                // Stopped partway: what changed still gets reported; the notes wait for a whole pass.
+                if changed { onChanged() }
+                return
+            }
             do {
                 let manifest = try await manifests.fetchManifest(route: set.route, credential: credential)
                 guard manifest.group.id == set.record.groupId else { continue }
@@ -180,7 +200,7 @@ final class SetBackgroundUpdates {
                     manifest: manifest, route: set.route, destination: destination) else { continue }
                 let note: SetUpdateNote.Kind?
                 switch SetUpdateDecision.decide(diff, manifest: manifest) {
-                case .upToDate, .blocked:
+                case .upToDate, .blocked, .notYet:
                     note = nil
                 case .waitForEdits(let names):
                     note = .waitingForEdits(names: names)
@@ -199,7 +219,7 @@ final class SetBackgroundUpdates {
                 }
                 if let note {
                     next.append(SetUpdateNote(setName: manifest.group.name, target: set.target, route: set.route,
-                                              groupId: set.record.groupId, kind: note))
+                                              groupId: set.record.groupId, revision: manifest.group.revision, kind: note))
                 }
             } catch {
                 // Offline, signed out, or a Set that's gone or renamed: try again next time, say nothing now.
@@ -212,6 +232,7 @@ final class SetBackgroundUpdates {
             return false
         }
         notes = (kept + next).filter { !dismissed.contains(Self.key($0)) }
+        lastRun = now()
         if changed { onChanged() }
     }
 }
@@ -261,7 +282,7 @@ struct SetUpdateNotesView: View {
         case .updated(let count):
             return "\(note.setName) updated \(count) \(count == 1 ? "skill" : "skills") in \(place)."
         case .waitingForEdits(let names):
-            return "\(note.setName) has an update. You changed \(SetInstallList.text(names)) in \(place), so it waits for you."
+            return "\(note.setName) has an update. You changed or removed \(SetInstallList.text(names)) in \(place), so it waits for you."
         case .waitingForScan(let names):
             return "\(note.setName) has an update. The new \(SetInstallList.text(names)) is worth a look first."
         }
