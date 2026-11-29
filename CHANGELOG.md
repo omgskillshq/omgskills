@@ -4,6 +4,11 @@ All notable changes to omgskills are documented here.
 
 ## [Unreleased]
 
+## [0.0.52] - 2026-11-29
+
+### App
+- Sets with "Keep updated" now install updates in the background and show what changed. Skills you edited or that need a safety review wait for your approval.
+
 ## [0.0.51] - 2026-11-28
 
 ### App
