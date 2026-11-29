@@ -25,8 +25,11 @@ export type SetItemUpdate = {
     shareable: boolean;
   };
   files: FileChange[];
-  /** SKILL.md line by line, when it changed; `tooLong` when it was too big to compare here. */
-  skillMd: { lines: DiffLine[]; tooLong: boolean } | null;
+  /**
+   * SKILL.md line by line, when it changed. `tooLong`: too big to compare here; `unreadable`: it couldn't be read as
+   * text right now. Either way it did change.
+   */
+  skillMd: { lines: DiffLine[]; tooLong: boolean; unreadable?: boolean } | null;
 };
 
 const MAX_DIFF_LINES = 2_000;
@@ -34,8 +37,9 @@ const MAX_SKILL_MD_BYTES = 200_000;
 
 /** Lines that differ, with `context` unchanged lines around each change; longer unchanged runs become a gap. */
 export function lineDiff(before: string, after: string, context = 3): DiffLine[] {
-  const a = before.split("\n");
-  const b = after.split("\n");
+  // An empty file has no lines (not one empty line), so a new file shows only what was added.
+  const a = before === "" ? [] : before.split("\n");
+  const b = after === "" ? [] : after.split("\n");
   // Longest common subsequence, from the end, so the walk below goes forward.
   const lengths: Uint32Array[] = Array.from({ length: a.length + 1 }, () => new Uint32Array(b.length + 1));
   for (let i = a.length - 1; i >= 0; i--) {
@@ -142,13 +146,16 @@ export async function readSetItemUpdate(
   };
 }
 
-async function readText(store: Pick<CloudObjectStore, "get">, userId: string, file: FileRow | undefined): Promise<string | null> {
-  if (!file) return "";
-  if (Number(file.byteSize) > MAX_SKILL_MD_BYTES) return null;
+type Text = { text: string } | { problem: "tooLong" | "unreadable" };
+
+async function readText(store: Pick<CloudObjectStore, "get">, userId: string, file: FileRow | undefined): Promise<Text> {
+  if (!file) return { text: "" };
+  if (Number(file.byteSize) > MAX_SKILL_MD_BYTES) return { problem: "tooLong" };
   try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(await store.get(file.storageKey ?? cloudBlobKey(userId, file.blobSha)));
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(await store.get(file.storageKey ?? cloudBlobKey(userId, file.blobSha)));
+    return text.split("\n").length > MAX_DIFF_LINES ? { problem: "tooLong" } : { text: text.replace(/\r\n/g, "\n") };
   } catch {
-    return null;
+    return { problem: "unreadable" };
   }
 }
 
@@ -157,8 +164,9 @@ async function skillMdDiff(store: Pick<CloudObjectStore, "get">, userId: string,
     readText(store, userId, before.find(file => file.path === "SKILL.md")),
     readText(store, userId, after.find(file => file.path === "SKILL.md")),
   ]);
-  if (old === null || now === null || old.split("\n").length > MAX_DIFF_LINES || now.split("\n").length > MAX_DIFF_LINES) {
-    return { lines: [], tooLong: true };
+  if ("problem" in old || "problem" in now) {
+    const unreadable = ("problem" in old && old.problem === "unreadable") || ("problem" in now && now.problem === "unreadable");
+    return unreadable ? { lines: [], tooLong: false, unreadable: true } : { lines: [], tooLong: true };
   }
-  return { lines: lineDiff(old.replace(/\r\n/g, "\n"), now.replace(/\r\n/g, "\n")), tooLong: false };
+  return { lines: lineDiff(old.text, now.text), tooLong: false };
 }

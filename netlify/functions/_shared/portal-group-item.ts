@@ -54,8 +54,8 @@ export function portalGroupItem(row: PortalGroupItemRow, role: GroupAccessRole) 
     ...(shared ? { sharedReleaseId: row.releaseId } : {}),
     // What the background scan found in that version, so people see it before they install: file and line, never the text.
     ...(shared ? { scan: row.scan ?? null } : {}),
-    ...(role === "owner" && row.sourceKind === "cloud" && row.savedReleaseId && row.savedReleaseId !== row.releaseId
-      ? { updateAvailable: true } : {}),
+    ...(role === "owner" && row.sourceKind === "cloud" && row.sharedByOwner === true && !row.metadataOnlyReason
+      && row.savedReleaseId && row.savedReleaseId !== row.releaseId ? { updateAvailable: true } : {}),
   };
 }
 
@@ -84,7 +84,11 @@ export async function readPortalGroupItems(db: Queryable, groupId: string, role:
         i.release_id AS "releaseId",
         -- A duplicated Set holds someone else's version, which only that person's Sets can share.
         (src.owner_user_id = (SELECT owner_user_id FROM skill_groups WHERE id = $1)) AS "sharedByOwner",
-        CASE WHEN $2 = 'owner' THEN saved.current_release_id ELSE NULL END AS "savedReleaseId",
+        -- The owner's newer saved version, only for their own skill (not one copied from another person's Set) and
+        -- only when it can be shared (a version with a key or password they confirmed never goes in a Set).
+        CASE WHEN $2 = 'owner' AND src.owner_user_id = (SELECT owner_user_id FROM skill_groups WHERE id = $1)
+          AND NOT COALESCE('confirmed_secret' = ANY(newest_cloud.labels), false)
+          THEN saved.current_release_id ELSE NULL END AS "savedReleaseId",
         CASE WHEN $2 = 'owner' THEN saved.skill_key ELSE NULL END AS "savedKey",
         -- The background scan of the version people install, for private items only (public ones aren't scanned yet).
         CASE WHEN $2 <> 'public' AND src.kind IN ('cloud', 'private_github') AND i.metadata_only_reason IS NULL
@@ -93,6 +97,7 @@ export async function readPortalGroupItems(db: Queryable, groupId: string, role:
       LEFT JOIN synced_skills s ON s.id = i.synced_skill_id
       LEFT JOIN skill_sources src ON src.id = i.source_id
       LEFT JOIN cloud_saved_skills saved ON saved.source_id = i.source_id
+      LEFT JOIN cloud_releases newest_cloud ON newest_cloud.release_id = saved.current_release_id
       LEFT JOIN skill_releases release ON release.id = i.release_id
       WHERE i.group_id = $1
       ORDER BY i.position ASC

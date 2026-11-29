@@ -18,7 +18,8 @@ test("a SKILL.md change shows the old line, then the new one, with a few unchang
     { kind: "added", text: "added" },
   ]);
   assert.deepEqual(lineDiff("same", "same"), [{ kind: "gap", count: 1 }]);
-  assert.deepEqual(lineDiff("", "first"), [{ kind: "removed", text: "" }, { kind: "added", text: "first" }]);
+  // A new SKILL.md is all added lines, with no phantom empty line removed.
+  assert.deepEqual(lineDiff("", "first\nsecond"), [{ kind: "added", text: "first" }, { kind: "added", text: "second" }]);
 });
 
 test("files are added, changed or removed by path; an unchanged file isn't listed", () => {
@@ -78,7 +79,7 @@ test("nothing to review when the Set has the newest version or the item isn't th
   assert.equal(await readSetItemUpdate(fakeDb(null, []), store, { groupId: "g", itemId: "i", ownerUserId: "owner" }), null);
 });
 
-test("an unchanged SKILL.md isn't read; one that can't be read as text is too long to compare, never shown as the same", async () => {
+test("an unchanged SKILL.md isn't read; one that can't be read as text says so, never shown as the same", async () => {
   const store = { async get(): Promise<Buffer> { throw new Error("SKILL.md should not be read"); } };
   const same = await readSetItemUpdate(fakeDb(item, [
     { releaseId: r1, path: "SKILL.md", blobSha: "x", byteSize: 1, storageKey: null },
@@ -91,7 +92,7 @@ test("an unchanged SKILL.md isn't read; one that can't be read as text is too lo
     { releaseId: r1, path: "SKILL.md", blobSha: "a", byteSize: 3, storageKey: null },
     { releaseId: r2, path: "SKILL.md", blobSha: "b", byteSize: 3, storageKey: null },
   ]), binary, { groupId: "g", itemId: "i", ownerUserId: "owner" });
-  assert.deepEqual(unreadable?.skillMd, { lines: [], tooLong: true });
+  assert.deepEqual(unreadable?.skillMd, { lines: [], tooLong: false, unreadable: true });
 });
 
 test("a version with a confirmed key or password is shown as not shareable", async () => {

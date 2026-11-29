@@ -14,7 +14,7 @@ export type SetItemUpdate = {
   current: { releaseId: string; savedAt: string };
   newest: { releaseId: string; savedAt: string; scan: CloudScan | null; shareable: boolean };
   files: FileChange[];
-  skillMd: { lines: DiffLine[]; tooLong: boolean } | null;
+  skillMd: { lines: DiffLine[]; tooLong: boolean; unreadable?: boolean } | null;
 };
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -36,12 +36,12 @@ export function parseSetItemUpdate(value: unknown, itemId: string): SetItemUpdat
   if (files.length !== v.files.length) return null;
   let skillMd: SetItemUpdate["skillMd"] = null;
   if (v.skillMd !== null) {
-    const md = v.skillMd as { lines?: unknown; tooLong?: unknown } | undefined;
+    const md = v.skillMd as { lines?: unknown; tooLong?: unknown; unreadable?: unknown } | undefined;
     if (!md || !Array.isArray(md.lines) || typeof md.tooLong !== "boolean") return null;
     const lines = md.lines.filter((line): line is DiffLine => !!line && (line.kind === "gap"
       ? Number.isInteger(line.count) : ["same", "added", "removed"].includes(line.kind) && isText(line.text)));
     if (lines.length !== md.lines.length) return null;
-    skillMd = { lines, tooLong: md.tooLong };
+    skillMd = { lines, tooLong: md.tooLong, ...(md.unreadable === true ? { unreadable: true } : {}) };
   }
   return {
     itemId, name: v.name,
@@ -100,7 +100,9 @@ function SkillUpdate({ name, load, apply, busy }: {
   return <section className="ua-set-update" aria-label={update.name}>
     <h3>{update.name}</h3>
     <p className="ua-muted">Saved {day(update.newest.savedAt)} · the Set has the {day(update.current.savedAt)} version</p>
-    {update.skillMd && (update.skillMd.tooLong
+    {update.skillMd && (update.skillMd.unreadable
+      ? <p className="ua-muted">SKILL.md changed. It couldn't be read right now, so try again before you update.</p>
+      : update.skillMd.tooLong
       ? <p className="ua-muted">SKILL.md changed. It's too long to compare here.</p>
       : <Diff lines={update.skillMd.lines} />)}
     {!update.skillMd && <p className="ua-muted">SKILL.md is the same.</p>}
