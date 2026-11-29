@@ -5,14 +5,15 @@ import { createCloudObjectStore, type CloudObjectStore } from "./_shared/cloud-s
 import { getPgPool } from "./_shared/db.js";
 import { getEnv } from "./_shared/env.js";
 import { GithubImportError, parseGithubImportLink, readGithubSkill, type GithubImportOptions } from "./_shared/github-skill-import.js";
-import { saveGithubSkill, skillPreview } from "./_shared/github-skill-save.js";
+import { confirmedSecretsOf, saveGithubSkill, skillPreview } from "./_shared/github-skill-save.js";
 import { optionsResponse, secretJsonResponse } from "./_shared/http.js";
 import { requirePortalUser } from "./_shared/user.js";
 import { requireJsonObject } from "./_shared/validation.js";
 
 // "Add skill" for a GitHub skill that isn't in the library.
 // GET ?link=  reads the skill and shows what would be added (and anything that stops it).
-// POST {link, commitSha, folder}  adds exactly that version to My skills.
+// POST {link, commitSha, folder, confirmedSecrets?}  adds exactly that version to My skills; key-looking files
+//   need their blob hashes in confirmedSecrets (the person checked them in the preview).
 
 export type PortalGithubSkillDependencies = {
   available(): boolean;
@@ -39,6 +40,8 @@ function link(value: unknown) {
 export async function portalGithubSkill(req: Request, dependencies: PortalGithubSkillDependencies = defaults): Promise<Response> {
   if (req.method === "OPTIONS") return optionsResponse(req);
   if (req.method !== "GET" && req.method !== "POST") return secretJsonResponse(req, { error: "Method not allowed" }, { status: 405 });
+  // Netlify stops a function after about 10 seconds; the answer must be sent before then.
+  const answerBy = Date.now() + 9_000;
   try {
     const userId = await dependencies.requireUserId(req);
     if (!dependencies.available()) {
@@ -48,7 +51,7 @@ export async function portalGithubSkill(req: Request, dependencies: PortalGithub
     if (req.method === "GET") {
       // Netlify stops a function after about 10 seconds; GitHub gets 8 of them, so a slow read still gets its reason.
       const skill = await readGithubSkill(link(new URL(req.url).searchParams.get("link")), { deadline: Date.now() + 8_000, ...dependencies.github });
-      return secretJsonResponse(req, await skillPreview(pool, userId, skill));
+      return secretJsonResponse(req, await skillPreview(pool, userId, skill, { deadline: answerBy }));
     }
     const body = await requireJsonObject(req);
     const raw = body.folder;
@@ -59,7 +62,8 @@ export async function portalGithubSkill(req: Request, dependencies: PortalGithub
     }
     // Saving needs time after the read, so the read gets less here.
     const skill = await readGithubSkill(link(body.link), { deadline: Date.now() + 6_000, ...dependencies.github, pinned: { commitSha: body.commitSha, folder } });
-    return secretJsonResponse(req, { skill: await saveGithubSkill(pool, dependencies.store(), userId, skill) });
+    return secretJsonResponse(req, { skill: await saveGithubSkill(pool, dependencies.store(), userId, skill,
+      { confirmedSecrets: confirmedSecretsOf(body.confirmedSecrets) }) });
   } catch (error) {
     if (error instanceof GithubImportError) {
       return secretJsonResponse(req, { error: error.message, code: error.code }, { status: error.status });

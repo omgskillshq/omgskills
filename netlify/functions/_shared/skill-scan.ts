@@ -261,6 +261,26 @@ export function isBinary(data: Uint8Array): boolean {
   return data.subarray(0, 8192).includes(0);
 }
 
+/**
+ * Where on one line each secret rule matches: the value itself where the rule captures one (a password after
+ * "password ="), else the whole match. Every match counts, checks or not, so masking errs on hiding more.
+ */
+export function secretSpans(line: string): { rule: string; start: number; end: number }[] {
+  const spans: { rule: string; start: number; end: number }[] = [];
+  for (const rule of SECRET_RULES) {
+    const pattern = new RegExp(rule.pattern.source, rule.pattern.flags.includes("d") ? rule.pattern.flags : `${rule.pattern.flags}d`);
+    for (let match = pattern.exec(line); match; match = pattern.exec(line)) {
+      const [start, matched] = match.indices?.[1] ?? match.indices![0];
+      // A private key's header is what matches; the key itself follows it, to its END line or the line's end.
+      const footer = rule.rule === "private_key" ? /-----END (?:[A-Z]+ )*PRIVATE KEY(?: BLOCK)?-----/.exec(line.slice(matched)) : null;
+      const end = rule.rule !== "private_key" ? matched : footer ? matched + footer.index + footer[0].length : line.length;
+      if (end > start) spans.push({ rule: rule.rule, start, end });
+      if (match[0].length === 0) pattern.lastIndex += 1;
+    }
+  }
+  return spans.sort((left, right) => left.start - right.start);
+}
+
 function lineText(text: string, index: number): string {
   const start = text.lastIndexOf("\n", index - 1) + 1;
   const end = text.indexOf("\n", index);

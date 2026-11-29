@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Plus } from "lucide-react";
+import { BadgeCheck, Check, KeyRound, LibraryBig, Plus, Star } from "lucide-react";
 import { PortalApiError } from "../../api-error";
 import { formatBytes, labelText, type CloudLabel } from "../../cloud-save/cloud-save";
-import { pickedFolder, uploadProblem, type GithubLinkSkills, type GithubSkillPreview, type MySkillAdditions, type PickedFolder } from "../my-skills-additions";
+import { pickedFolder, uploadProblem, type GithubLinkSkills, type GithubSkillPreview, type MySkillAdditions, type PickedFolder,
+  type SkillTrust } from "../my-skills-additions";
 import { Avatar } from "./Avatar";
 
 /** A skill that isn't in the library: read from GitHub, or why it can't be added. */
@@ -68,13 +69,13 @@ export function AddSkillForm({ additions, initialLink = "", notify }: {
       error => { if (!controller.signal.aborted) setUpload({ folder, result: { state: "error",
         message: reason(error, "The folder couldn't be checked. Try again.") } }); });
   };
-  const addUploaded = (preview: GithubSkillPreview) => {
+  const addUploaded = (preview: GithubSkillPreview, confirmedSecrets: string[]) => {
     if (!additions.addUpload || !upload || addingUpload.current) return;
     addingUpload.current = true;
     const { folder } = upload;
     const set = (result: GithubResult) => setUpload(old => old?.folder === folder ? { folder, result } : old);
     set({ state: "preview", preview, adding: true });
-    additions.addUpload(folder).then(saved => {
+    additions.addUpload(folder, confirmedSecrets).then(saved => {
       set({ state: "added", name: saved.name });
       notify(`Added ${saved.name} to My skills`);
     }, error => set({ state: "preview", preview, error: reason(error, "The skill couldn't be added. Try again.") }))
@@ -118,12 +119,12 @@ export function AddSkillForm({ additions, initialLink = "", notify }: {
     setFound(old => old?.state === "ready" && old.link === forLink ? { ...old, github } : old);
   // One add at a time: a double click sends one request.
   const adding = useRef(false);
-  const addFromGithub = (preview: GithubSkillPreview) => {
+  const addFromGithub = (preview: GithubSkillPreview, confirmedSecrets: string[]) => {
     if (!additions.addGithubSkill || found?.state !== "ready" || adding.current) return;
     adding.current = true;
     const forLink = found.link;
     setGithub(forLink, { state: "preview", preview, adding: true });
-    additions.addGithubSkill(preview).then(saved => {
+    additions.addGithubSkill(preview, confirmedSecrets).then(saved => {
       setGithub(forLink, { state: "added", name: saved.name });
       notify(`Added ${saved.name} to My skills`);
     }, error => setGithub(forLink, { state: "preview", preview, error: reason(error, "The skill couldn't be added. Try again.") }))
@@ -194,18 +195,72 @@ export function AddSkillForm({ additions, initialLink = "", notify }: {
   </div>;
 }
 
+/** Where the skill is from, as far as we know it: extra confidence beside the check, never in place of it. */
+function TrustLines({ trust }: { trust?: SkillTrust }) {
+  const creator = trust?.creator;
+  const library = trust?.library;
+  if (!creator && !library) return null;
+  const skillLink = library && (library.url
+    ? <a href={library.url} target="_blank" rel="noreferrer">{library.name}</a> : <strong>{library.name}</strong>);
+  return <ul className="ua-github-skill-trust" aria-label="Where it's from">
+    {creator && <li>{creator.kind === "official" ? <BadgeCheck aria-hidden="true" /> : <Star aria-hidden="true" />}
+      <span>{creator.kind === "official"
+        ? <>Official: from <strong>@{creator.handle}</strong>, the company's own GitHub account.</>
+        : <>From <strong>@{creator.handle}</strong>, a featured creator.</>}</span></li>}
+    {library && <li><LibraryBig aria-hidden="true" />
+      <span>{library.sameFiles
+        ? <>Same files as {skillLink} by {library.author} in the library.
+          {library.review === "no_issues" ? " Our AI review of these files found no issues."
+            : library.review === "under_review" ? " Our AI review of these files is still under way." : ""}</>
+        : <>Same instructions as {skillLink} by {library.author} in the library; its other files differ.</>}</span></li>}
+  </ul>;
+}
+
+/**
+ * Files that look like they hold a key or password, with their lines. Added only once the person ticks that
+ * they checked them: the trust lines above can make that easier, but never do it for them.
+ */
+function SecretCheck({ preview, checked, onChecked }: { preview: GithubSkillPreview; checked: boolean; onChecked: (value: boolean) => void }) {
+  const secrets = preview.secrets ?? [];
+  const hidden = (preview.secretFileCount ?? secrets.length) - secrets.length;
+  return <div className="ua-github-skill-secrets" role="group" aria-labelledby="ua-github-skill-secrets-title">
+    <p id="ua-github-skill-secrets-title"><KeyRound aria-hidden="true" /><strong>Looks like a key or password</strong></p>
+    <p className="ua-muted">Check {secrets.length === 1 && secrets[0].findingCount === 1 ? "this line" : "these lines"}.
+      If it's only an example, you can still add it. A real key would be saved in My skills and go to anyone you share the skill with.</p>
+    <ul>
+      {secrets.map(file => <li key={file.blobSha + file.path}>
+        {file.findings.map(finding => <div key={finding.line}>
+          <span><code>{file.path}</code>, line {finding.line} · {finding.kind}</span>
+          {finding.text && <pre>{finding.text}</pre>}
+        </div>)}
+        {file.findingCount > file.findings.length && <span className="ua-muted">and {file.findingCount - file.findings.length} more in this file</span>}
+      </li>)}
+      {hidden > 0 && <li className="ua-muted">and {hidden} more file{hidden === 1 ? "" : "s"}</li>}
+    </ul>
+    <label className="ua-github-skill-confirm">
+      <input type="checkbox" checked={checked} onChange={event => onChecked(event.target.checked)} />
+      I checked {secrets.length === 1 && secrets[0].findingCount === 1 ? "it" : "them"}. It's safe to add.
+    </label>
+  </div>;
+}
+
 /** A GitHub skill that isn't in the library, shown before it is added (its files come from someone else). */
 function GithubSkill({ result, onAdd, uploaded }: {
-  result: GithubResult; onAdd: (preview: GithubSkillPreview) => void;
+  result: GithubResult; onAdd: (preview: GithubSkillPreview, confirmedSecrets: string[]) => void;
   /** For a skill uploaded from this computer: the folder it came from. */
   uploaded?: string;
 }) {
+  const [checked, setChecked] = useState(false);
+  const previewed = result.state === "preview" ? result.preview : null;
+  // A new preview (another link, another folder) is checked afresh.
+  useEffect(() => setChecked(false), [previewed]);
   if (result.state === "error") return <p className="ua-add-skill-note"><strong>Can't add this skill.</strong> {result.message}</p>;
   if (result.state === "added") return <p className="ua-add-skill-note"><Check aria-hidden="true" /> Added {result.name} to My skills.
     Open it there to install it on a Mac.</p>;
   const { preview } = result;
   const where = uploaded !== undefined ? `this computer (${uploaded})` : `github.com/${preview.repo}${preview.folder ? `/${preview.folder}` : ""}`;
   const owner = uploaded !== undefined ? "" : preview.repo.split("/")[0] ?? "";
+  const held = (preview.secrets?.length ?? 0) > 0;
   return <div className="ua-github-skill">
     <div className="ua-github-skill-head">
       <Avatar src={owner ? `https://github.com/${encodeURIComponent(owner)}.png?size=80` : undefined} name={owner || preview.name} />
@@ -214,8 +269,9 @@ function GithubSkill({ result, onAdd, uploaded }: {
         {preview.description && <small>{preview.description}</small>}
       </span>
     </div>
-    <p className="ua-muted">{uploaded === undefined && "Not in the library. "}From {where} · {preview.fileCount} file{preview.fileCount === 1 ? "" : "s"},{" "}
+    <p className="ua-muted">{uploaded === undefined && !preview.trust?.library && "Not in the library. "}From {where} · {preview.fileCount} file{preview.fileCount === 1 ? "" : "s"},{" "}
       {formatBytes(preview.totalBytes)}. Added as it is now; it won't update by itself.</p>
+    <TrustLines trust={preview.trust} />
     {preview.labels.length > 0 && <ul className="ua-github-skill-labels" aria-label="Check before adding">
       {preview.labels.map(label => <li key={label}>{labelText[label as CloudLabel] ?? label}</li>)}
     </ul>}
@@ -232,8 +288,10 @@ function GithubSkill({ result, onAdd, uploaded }: {
     </details>}
     {preview.blocker ? <p className="ua-add-skill-note"><strong>Can't add this skill.</strong> {preview.blocker}</p>
       : <>
+        {held && <SecretCheck preview={preview} checked={checked} onChecked={setChecked} />}
         {result.error && <p className="ua-add-skill-note"><strong>Not added.</strong> {result.error}</p>}
-        <button type="button" className="ua-pill ua-primary" disabled={result.adding} onClick={() => onAdd(preview)}>
+        <button type="button" className="ua-pill ua-primary" disabled={result.adding || (held && !checked)}
+          onClick={() => onAdd(preview, held && checked ? (preview.secrets ?? []).map(file => file.blobSha) : [])}>
           {result.adding ? "Adding…" : "Add to My skills"}
         </button>
       </>}

@@ -65,17 +65,27 @@ function Preview() {
         .map(name => ({ catalogId: `anthropics/skills:${name}`, name, author: "anthropics",
           description: `Work with ${name.toUpperCase()} files.`, githubUrl: "https://github.com/anthropics/skills" })) }
       : { skills: [], more: false },
-    // Sample GitHub skills outside the library: "secret" can't be read, "taken" is already added, the rest preview.
+    // Sample GitHub skills outside the library: "secret" has a key-looking file to check, "taken" is already added,
+    // a "stripe/…" repo is a company's own account, "fork" has the library's files; the rest preview plainly.
     previewGithubSkill: async (link: string) => {
       // Slow like a real GitHub read, so the spinner shows.
       await new Promise(resolve => setTimeout(resolve, 2500));
-      if (/secret/i.test(link)) throw new PortalApiError("\"config.env\" line 3 looks like a password or key (AWS secret key), so the skill wasn't added.", 422);
       const name = link.replace(/\/+$/, "").split("/").at(-1) || "skill";
       const repo = link.match(/github\.com\/([^/]+\/[^/?#]+)/i)?.[1] ?? "someone/skills";
+      const secrets = /secret/i.test(link) ? [{ path: "config.env", blobSha: "d".repeat(40), findingCount: 1,
+        findings: [{ line: 3, kind: "AWS access key", text: "aws_access_key_id = AKIA…NBVX" }] }] : [];
+      const trust = {
+        creator: /github\.com\/stripe\//i.test(link) ? { handle: "stripe", kind: "official" as const }
+          : /github\.com\/jane\//i.test(link) ? { handle: "jane", kind: "featured" as const } : null,
+        library: /fork/i.test(link) ? { id: "anthropics/skills:pdf", name: "pdf", author: "anthropics",
+          url: "https://omgskills.com/library/anthropics/skills/pdf/", sameFiles: !/differ/i.test(link),
+          review: /differ/i.test(link) ? null : "no_issues" as const } : null,
+      };
       return { link, repo, commitSha: "c".repeat(40), folder: `skills/${name}`, name,
         description: `Helps with ${name}.`, skillMd: `---\nname: ${name}\ndescription: Helps with ${name}.\n---\n# ${name}\n\nSteps…\n`,
         skillMdTruncated: false, labels: ["scripts"], fileCount: 2, totalBytes: 2048,
         files: [{ path: "SKILL.md", bytes: 1024 }, { path: "scripts/run.sh", bytes: 1024 }],
+        secrets, secretFileCount: secrets.length, trust,
         blocker: /taken/i.test(link) ? `You already have a skill named "${name}" in My skills.` : null };
     },
     addGithubSkill: async (preview: { name: string }) => ({ key: preview.name.toLowerCase(), name: preview.name }),

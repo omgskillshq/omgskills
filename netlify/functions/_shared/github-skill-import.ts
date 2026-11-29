@@ -4,7 +4,7 @@
 import { isScalar, parseDocument, YAMLError, type Document } from "yaml";
 import { CLOUD_SAVE_LIMITS } from "./cloud-save.js";
 import { gitObjectSha, SkillPackageValidationError, validateSkillManifest, type SkillManifestEntry } from "./skill-package.js";
-import { combineLabels, pathLabels, scanFileContents, type SkillLabel } from "./skill-scan.js";
+import { combineLabels, pathLabels, scanFileContents, type SecretFinding, type SkillLabel } from "./skill-scan.js";
 
 export type GithubImportErrorCode =
   | "invalid_link" | "not_found" | "branch_not_found" | "folder_not_found" | "no_skill" | "several_skills"
@@ -252,7 +252,14 @@ export type GithubSkill = {
   labels: SkillLabel[];
   files: GithubSkillFile[];
   totalBytes: number;
+  /** The skill folder's git tree hash and its SKILL.md's blob hash, as the library records them. */
+  treeSha: string;
+  skillMdSha: string;
+  /** Files that look like they hold a key or password: added only once the person confirms them. */
+  secrets: HeldSecretFile[];
 };
+
+export type HeldSecretFile = { path: string; blobSha: string; findings: SecretFinding[] };
 
 /**
  * Reads the skill a link points at. With `commitSha` and `folder` (from an earlier preview) it reads exactly
@@ -359,11 +366,16 @@ export function skillFolderIn(paths: string[], what: "folder" | "repo", pickOne:
   return nested[0];
 }
 
-/** A skill's files checked the way cloud save checks a Mac's upload: valid package, no secrets, a readable SKILL.md. */
-export function checkSkillFiles(files: GithubSkillFile[]): Pick<GithubSkill, "name" | "description" | "skillMd" | "labels" | "files" | "totalBytes"> {
+/**
+ * A skill's files checked the way cloud save checks a Mac's upload: valid package and a readable SKILL.md.
+ * Files that look like they hold a key or password are listed in `secrets`, for the person to check first.
+ */
+export function checkSkillFiles(files: GithubSkillFile[]): Pick<GithubSkill,
+  "name" | "description" | "skillMd" | "labels" | "files" | "totalBytes" | "treeSha" | "skillMdSha" | "secrets"> {
   const manifest = manifestOf(files);
+  let hashes: { treeSha: string; skillMdSha: string };
   try {
-    validateSkillManifest(manifest, CLOUD_SAVE_LIMITS);
+    hashes = validateSkillManifest(manifest, CLOUD_SAVE_LIMITS);
   } catch (error) {
     if (error instanceof SkillPackageValidationError) {
       throw new GithubImportError("unsupported_file", `This skill's files can't be saved (${error.message}).`);
@@ -371,12 +383,10 @@ export function checkSkillFiles(files: GithubSkillFile[]): Pick<GithubSkill, "na
     throw error;
   }
   const labels: string[][] = [];
+  const secrets: HeldSecretFile[] = [];
   for (const file of files) {
     const scan = scanFileContents(file.data);
-    if (scan.secrets.length) {
-      throw new GithubImportError("secret",
-        `"${file.path}" line ${scan.secrets[0].line} looks like a password or key (${scan.secrets[0].kind}), so the skill wasn't added.`);
-    }
+    if (scan.secrets.length) secrets.push({ path: file.path, blobSha: file.blobSha, findings: scan.secrets });
     labels.push(scan.labels, pathLabels(file.path, file.mode));
   }
   let skillMd: string;
@@ -389,6 +399,7 @@ export function checkSkillFiles(files: GithubSkillFile[]): Pick<GithubSkill, "na
   return {
     name, description, skillMd, labels: combineLabels(labels), files,
     totalBytes: files.reduce((sum, file) => sum + file.data.byteLength, 0),
+    treeSha: hashes.treeSha, skillMdSha: hashes.skillMdSha, secrets,
   };
 }
 

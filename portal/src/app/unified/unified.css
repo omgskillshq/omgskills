@@ -26,6 +26,8 @@
   --ua-line: #e5e5ea;
   --ua-blue: #0071e3;
   --ua-danger: #dc2626;
+  --ua-warn: #b45309;
+  --ua-warn-bg: #fff7ed;
   --ua-shadow: 0 1px 2px #0000000f, 0 12px 40px #00000024;
   --ua-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter",
     system-ui, sans-serif;
@@ -55,6 +57,8 @@
   --rd-row-divider: var(--ua-line);
   --ua-blue: #409cff;
   --ua-danger: #ff6b6b;
+  --ua-warn: #f0a43a;
+  --ua-warn-bg: #2a1f12;
   --ua-shadow: 0 1px 2px #0006, 0 12px 40px #0009;
   color-scheme: dark;
 }
@@ -3357,6 +3361,23 @@ main:has(> .ua-az-anchor) .ua-content {
   font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ua-github-skill-files { list-style: none; padding: 0; margin: 8px 0 0; max-height: 200px; overflow: auto; font-size: 13px; }
 .ua-github-skill-files li { overflow-wrap: anywhere; }
+/* Where it's from: official account, featured creator, same as a library skill. */
+.ua-github-skill-trust { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.ua-github-skill-trust li { display: flex; align-items: flex-start; gap: 8px; color: var(--ua-body); overflow-wrap: anywhere; }
+.ua-github-skill-trust svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; color: var(--ua-saved); }
+.ua-github-skill-trust a { color: var(--ua-blue); }
+/* Key-looking files: their lines, and the person's OK before adding. */
+.ua-github-skill-secrets { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--ua-warn) 40%, transparent); background: var(--ua-warn-bg); font-size: 13px; }
+.ua-github-skill-secrets > p { margin: 0; }
+.ua-github-skill-secrets > p:first-child { display: flex; align-items: center; gap: 6px; color: var(--ua-warn); }
+.ua-github-skill-secrets > p:first-child svg { width: 16px; height: 16px; flex-shrink: 0; }
+.ua-github-skill-secrets ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.ua-github-skill-secrets li, .ua-github-skill-secrets li > div { display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
+.ua-github-skill-secrets code { font-size: 12px; }
+.ua-github-skill .ua-github-skill-secrets pre { margin: 0; max-height: none; background: var(--ua-bg); }
+.ua-github-skill-confirm { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; color: var(--ua-ink); }
+.ua-github-skill-confirm input { margin: 2px 0 0; flex-shrink: 0; accent-color: var(--ua-blue); }
 .ua-heading-actions > .ua-pill.ua-add-skill-button { width: auto; padding-inline: 10px; gap: 4px; white-space: nowrap; flex-shrink: 0; }
 .ua-add-skill-button svg { width: 14px; height: 14px; }
 @media (max-width: 759px) {

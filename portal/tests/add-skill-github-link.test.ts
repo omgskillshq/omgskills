@@ -52,7 +52,18 @@ test("a GitHub skill outside the library is previewed, then that exact version i
   assert.equal(asked[0][0], "/api/portal/github-skill?link=github.com%2Fo%2Fr%2Ftree%2Fmain%2Fnotes");
   assert.equal(preview.link, "github.com/o/r/tree/main/notes");
   assert.deepEqual(await addGithubSkill(api, preview), { key: "notes", name: "Notes" });
-  assert.deepEqual(JSON.parse(String(asked[1][1]?.body)), { link: "github.com/o/r/tree/main/notes", commitSha: "c".repeat(40), folder: "notes" });
+  assert.deepEqual(JSON.parse(String(asked[1][1]?.body)), { link: "github.com/o/r/tree/main/notes", commitSha: "c".repeat(40), folder: "notes",
+    confirmedSecrets: [] });
+  // Key-looking files the person checked go with the add, by their exact contents.
+  await addGithubSkill(api, preview, ["d".repeat(40)]);
+  assert.deepEqual(JSON.parse(String(asked[2][1]?.body)).confirmedSecrets, ["d".repeat(40)]);
+});
+
+test("a key-looking file needs the person's tick before Add, and where it's from is shown beside it", () => {
+  const dialog = readFileSync(new URL("../src/app/unified/AddSkillDialog.tsx", import.meta.url), "utf8");
+  assert.match(dialog, /disabled=\{result\.adding \|\| \(held && !checked\)\}/);
+  assert.match(dialog, /<TrustLines trust=\{preview\.trust\} \/>/);
+  assert.match(dialog, /Official: from/);
 });
 
 test("Add skill shows why a GitHub skill can't be added", () => {
