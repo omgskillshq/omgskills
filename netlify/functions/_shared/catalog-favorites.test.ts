@@ -16,7 +16,7 @@ const favorites = { name: "Favorite Skills", isFavorites: true, catalogSkillId: 
 
 // Only dependencies are simulated: exercise real parsing, transaction control and responses.
 function creation(options: { failItem?: boolean; unavailable?: boolean; collision?: boolean; denied?: boolean; foreignSkill?: boolean;
-  syncedKey?: string } = {}) {
+  syncedKey?: string; twoCopies?: boolean } = {}) {
   const queries: { sql: string; values?: unknown[] }[] = [];
   const items: Parameters<typeof addGroupItemWithClient>[2][] = [];
   const publications: Parameters<typeof addGroupItemWithClient>[3][] = [];
@@ -25,6 +25,7 @@ function creation(options: { failItem?: boolean; unavailable?: boolean; collisio
     queries.push({ sql, values });
     if (sql.includes("FROM synced_skills")) {
       assert.equal(values?.[0], user.id);
+      if (options.twoCopies) return { rows: [skill, { ...skill, id: "copy-2" }] };
       return { rows: (values?.[1] as string[]).length && !options.foreignSkill ? [skill] : [] };
     }
     if (sql.includes("INSERT INTO skill_groups")) {
@@ -131,6 +132,11 @@ test("a new Set with a skill only on the owner's Mac shares its synced copy, as 
   const notSynced = creation();
   assert.equal((await createGroup(request({ name: "Favorites", isFavorites: true, syncedSkillIds: [skill.id] }), notSynced.deps)).status, 201);
   assert.deepEqual(notSynced.publications, [{ kind: "metadata_only", reason: "local" }]);
+  // The same skill picked twice (copies on two Macs) is shared once; the Set is still made.
+  const twice = creation({ syncedKey: "notes", twoCopies: true });
+  assert.equal((await createGroup(request({ name: "Team", syncedSkillIds: [skill.id, "copy-2"] }), twice.deps)).status, 201);
+  assert.deepEqual(twice.publications, [{ kind: "cloud", ownerUserId: user.id, skillKey: "notes", fallback: "local" },
+    { kind: "metadata_only", reason: "local" }]);
 });
 
 // Simulate row-lock serialization, not a live database or a disposable server.

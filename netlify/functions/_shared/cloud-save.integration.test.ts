@@ -1782,6 +1782,8 @@ test("a skill added from a Mac before it synced says why it can't be installed; 
 
     // Not synced yet: everyone learns it can't be installed; the owner and members learn why.
     assert.equal((await read("owner")).viewOnly, "not_synced");
+    assert.equal((await read("owner")).fixableHere, true);
+    assert.equal((await read("invited")).fixableHere, undefined);
     assert.equal((await read("owner")).syncedCopyReady, undefined);
     assert.equal((await read("invited")).viewOnly, "not_synced");
     assert.equal((await read("public")).viewOnly, "unavailable");
@@ -1806,6 +1808,20 @@ test("a skill added from a Mac before it synced says why it can't be installed; 
     // Shared once: a second try finds nothing to share.
     await assert.rejects(inTransaction((client) => shareSyncedCopyWithClient(client, group, added.itemId, owner.userId, "notes")),
       (error) => error instanceof Response && error.status === 409);
+
+    // A copied Set holding this skill belongs to someone else: they can't fix it there, nor share the owner's copy.
+    const other = await createUser(pool);
+    const copied = (await pool.query<{ id: string }>(
+      "INSERT INTO skill_groups (owner_user_id, name, slug, visibility) VALUES ($1, 'Copy', 'copy', 'private') RETURNING id",
+      [other.userId])).rows[0].id;
+    const copiedItem = await inTransaction((client) => addGroupItemWithClient(client, copied, { kind: "synced", syncedSkillId: synced },
+      { kind: "metadata_only", reason: "synced_local_only" }));
+    const copiedRow = (await readPortalGroupItems(pool, copied, "owner"))[0] as Record<string, unknown>;
+    assert.equal(copiedRow.viewOnly, "not_synced");
+    assert.equal(copiedRow.fixableHere, undefined);
+    assert.equal(copiedRow.syncedCopyReady, undefined);
+    assert.equal(await savedKeyForSetItem(pool, other.userId, synced), null);
+    assert.ok(copiedItem.itemId);
 
     // Once no Mac has it, its saved copy is still found by folder and name, but not one named differently.
     await pool.query("UPDATE synced_skills SET is_current = false WHERE id = $1", [synced]);

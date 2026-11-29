@@ -253,7 +253,8 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
       const version = generation.current;
       const name = set.items.find(item => item.id === itemId)?.name ?? "It";
       void saveMembership({ kind: "share-synced", id: set.id, itemId }).then(result => {
-        if (generation.current === version) setToast({ text: result.uncertain ? "Refresh to confirm the change." : `People in ${set.name} can install ${name} now.`, id: Date.now() });
+        // The note from adding it ("People can't install ...") is no longer true.
+        if (generation.current === version) { setNotice(""); setToast({ text: result.uncertain ? "Refresh to confirm the change." : `People in ${set.name} can install ${name} now.`, id: Date.now() }); }
       }, error => { if (generation.current === version) setNotice(error instanceof Error ? error.message : "Could not share it."); })
         .finally(() => { pending.current = false; });
     },

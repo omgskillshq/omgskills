@@ -140,12 +140,17 @@ export async function createGroup(req: Request, dependencies = createDependencie
   // As when adding to a Set: a skill only on the owner's Macs is shared from its synced copy, when there is one.
   let read: Promise<KeyInputs> | undefined;
   const known = () => (read ??= keyInputs(pool, user.id));
+  // Two picks can be the same synced skill (copies on two Macs): it's shared once, the other stays name only,
+  // since a Set holds a saved skill once.
+  const sharedKeys = new Set<string>();
   for (const syncedSkillId of syncedSkillIds) {
     const skill = ownedSkillById.get(syncedSkillId)!;
     const prepared = await prepareSyncedGroupPublication(skill);
     const cloudKey = prepared.kind === "metadata_only" ? await cloudKeyOf(pool, user.id, skill, known) : null;
-    publicationById.set(syncedSkillId, prepared.kind === "metadata_only" && cloudKey
-      ? { kind: "cloud", ownerUserId: user.id, skillKey: cloudKey, fallback: prepared.reason }
+    const shared = cloudKey !== null && !sharedKeys.has(cloudKey);
+    if (shared) sharedKeys.add(cloudKey);
+    publicationById.set(syncedSkillId, prepared.kind === "metadata_only" && shared
+      ? { kind: "cloud", ownerUserId: user.id, skillKey: cloudKey!, fallback: prepared.reason }
       : prepared);
   }
   const catalogPublication: GroupItemPublication | undefined = catalogSkillId

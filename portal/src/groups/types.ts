@@ -40,6 +40,8 @@ export type SkillGroupItem = {
   viewOnly?: unknown;
   /** Owner only: its skill has synced since it was added, so the owner can share that version. */
   syncedCopyReady?: boolean;
+  /** Owner only: added from the owner's own Mac, so a synced version can be shared from the Set. */
+  fixableHere?: boolean;
 };
 
 export type SkillGroupDetail = SkillGroup & {

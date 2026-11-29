@@ -1,6 +1,7 @@
 import { normalizeSkillKey } from "./cloud-save.js";
 import { installationFolderFromKey } from "./sync-skill.js";
-import { cloudKeyOf, getSyncedSkill, keyInputs, type KeyInputs, type QueryClient } from "./synced-cloud-key.js";
+import { cloudSkillKeys } from "./cloud-skill-keys.js";
+import { keyInputs, type KeyInputs, type QueryClient } from "./synced-cloud-key.js";
 
 /**
  * Why people in a Set can't install one of its skills, in the few kinds the web explains:
@@ -18,29 +19,58 @@ export function setItemViewOnly(reason: string | null | undefined): SetItemViewO
 }
 
 /**
- * The cloud save key of the skill a Set item was added from on a Mac. While a Mac has it, its key there;
- * once none does, the one saved skill named like it under its folder's key ("notes", or "notes@codex" when taken).
+ * The cloud save keys of the skills Set items were added from on a Mac, by synced skill id. While a Mac has one,
+ * its key there (as adding it to a Set works it out); once none does, the one saved skill named like it under its
+ * folder's key ("notes", or "notes@codex" when taken). A few queries however many items: one per Mac, not per skill.
  */
-export async function savedKeyForSetItem(client: QueryClient, userId: string, syncedSkillId: string,
-  known: () => Promise<KeyInputs> = () => keyInputs(client, userId)): Promise<string | null> {
-  const current = await getSyncedSkill(client, userId, syncedSkillId);
-  if (current) return cloudKeyOf(client, userId, current, known);
-  const old = (await client.query<{ stableKey: string; source: string; name: string }>(
-    `SELECT stable_key AS "stableKey", source, name FROM synced_skills WHERE id = $1 AND user_id = $2 LIMIT 1`,
-    [syncedSkillId, userId]
-  )).rows[0];
-  const folder = old ? installationFolderFromKey(old.stableKey, old.source) : null;
-  let key: string | null = null;
-  try { key = folder ? normalizeSkillKey(folder) : null; } catch { key = null; }
-  if (!key || !old) return null;
-  const saved = await client.query<{ key: string; name: string | null }>(
-    `SELECT skill_key AS key, skill_name AS name FROM cloud_saved_skills
-     WHERE user_id = $1 AND (skill_key = $2 OR left(skill_key, length($2) + 1) = $2 || '@')`,
-    [userId, key]
-  );
-  const name = old.name.normalize("NFC").toLowerCase();
-  const matches = saved.rows.filter(row => (row.name ?? "").normalize("NFC").toLowerCase() === name);
-  return matches.length === 1 ? matches[0].key : null;
+export async function savedKeysForSetItems(client: QueryClient, userId: string, syncedSkillIds: string[],
+  known: () => Promise<KeyInputs> = () => keyInputs(client, userId)): Promise<Map<string, string>> {
+  const keys = new Map<string, string>();
+  if (!syncedSkillIds.length) return keys;
+  type Row = { id: string; name: string; source: string; stableKey: string; deviceId: string | null; isCurrent: boolean };
+  const columns = `id, name, source, stable_key AS "stableKey", device_id AS "deviceId", is_current AS "isCurrent"`;
+  const rows = (await client.query<Row>(`SELECT ${columns} FROM synced_skills WHERE user_id = $1 AND id = ANY($2::uuid[])`,
+    [userId, [...new Set(syncedSkillIds)]])).rows;
+  const normalized = (key: string | null | undefined) => {
+    try { return key ? normalizeSkillKey(key) : null; } catch { return null; }
+  };
+
+  // On a Mac: its current copies decide the keys, read once per Mac.
+  const devices = new Map<string | null, Row[]>();
+  for (const row of rows.filter(row => row.isCurrent)) devices.set(row.deviceId, [...devices.get(row.deviceId) ?? [], row]);
+  for (const [deviceId, own] of devices) {
+    const copies = (await client.query<Row>(
+      `SELECT ${columns} FROM synced_skills WHERE user_id = $1 AND is_current = true AND device_id IS NOT DISTINCT FROM $2::uuid
+       ORDER BY lower(name), source, id`, [userId, deviceId])).rows
+      .map(row => ({ ...row, installationFolder: installationFolderFromKey(row.stableKey, row.source) }));
+    const { records, reported } = await known();
+    const byCopy = cloudSkillKeys(copies, records, reported);
+    for (const row of own) {
+      const copy = copies.find(candidate => candidate.id === row.id);
+      const key = normalized(copy ? byCopy.get(copy) : null);
+      if (key) keys.set(row.id, key);
+    }
+  }
+
+  // On no Mac now: matched by folder key and name among the saved skills, read once.
+  const gone = rows.filter(row => !row.isCurrent);
+  if (gone.length) {
+    const saved = (await client.query<{ key: string; name: string | null }>(
+      `SELECT skill_key AS key, skill_name AS name FROM cloud_saved_skills WHERE user_id = $1`, [userId])).rows;
+    const lower = (name: string | null) => (name ?? "").normalize("NFC").toLowerCase();
+    for (const row of gone) {
+      const key = normalized(installationFolderFromKey(row.stableKey, row.source));
+      if (!key) continue;
+      const matches = saved.filter(item => (item.key === key || item.key.startsWith(`${key}@`)) && lower(item.name) === lower(row.name));
+      if (matches.length === 1) keys.set(row.id, matches[0].key);
+    }
+  }
+  return keys;
+}
+
+/** One Set item's saved-skill key; see savedKeysForSetItems. */
+export async function savedKeyForSetItem(client: QueryClient, userId: string, syncedSkillId: string): Promise<string | null> {
+  return (await savedKeysForSetItems(client, userId, [syncedSkillId])).get(syncedSkillId) ?? null;
 }
 
 /**
@@ -51,11 +81,10 @@ export async function itemsWithSyncedCopy(client: QueryClient, ownerUserId: stri
   items: { id: string; syncedSkillId: string }[]): Promise<Set<string>> {
   const ready = new Set<string>();
   if (!items.length) return ready;
-  let read: Promise<KeyInputs> | undefined;
-  const known = () => (read ??= keyInputs(client, ownerUserId));
+  const bySkill = await savedKeysForSetItems(client, ownerUserId, items.map(item => item.syncedSkillId));
   const keys = new Map<string, string>();
   for (const item of items) {
-    const key = await savedKeyForSetItem(client, ownerUserId, item.syncedSkillId, known);
+    const key = bySkill.get(item.syncedSkillId);
     if (key) keys.set(item.id, key);
   }
   if (!keys.size) return ready;

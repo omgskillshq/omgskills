@@ -165,8 +165,8 @@ test("the owner's review of a newer version is read from the Set's items, and ap
 
 test("people learn which Set skills they can't install and why; only the owner can share a synced version", async () => {
   const viewOnly = [
-    { id: "a", kind: "synced", name: "data-scientist", description: "", githubUrl: null, position: 0, viewOnly: "not_synced", syncedCopyReady: true },
-    { id: "b", kind: "synced", name: "keys", description: "", githubUrl: null, position: 1, viewOnly: "has_key" },
+    { id: "a", kind: "synced", name: "data-scientist", description: "", githubUrl: null, position: 0, viewOnly: "not_synced", syncedCopyReady: true, fixableHere: true },
+    { id: "b", kind: "synced", name: "keys", description: "", githubUrl: null, position: 1, viewOnly: "has_key", fixableHere: true },
     { id: "c", kind: "catalog", name: "pdf", description: "", githubUrl: null, position: 2, viewOnly: "something new" },
   ];
   const owner = await loadSetData(async <T>() => ({ group, accessRole: "owner", items: viewOnly }) as T, "set-1");
@@ -175,12 +175,16 @@ test("people learn which Set skills they can't install and why; only the owner c
   assert.equal(owner.items[2].viewOnly, undefined, "an unknown reason isn't passed on");
   const member = await loadSetData(async <T>() => ({ group, accessRole: "invited", items: viewOnly }) as T, "set-1");
   assert.equal(member.items[0].syncedCopyReady, undefined, "only the owner can share it");
+  assert.equal(member.items[0].fixableHere, undefined);
 
   const [ready, keyed] = setSkillDisplays(owner, []);
   assert.equal(ready.setItemViewOnly, "not_synced");
   assert.equal(ready.setItemSyncedCopyReady, true);
   assert.match(viewOnlyText(ready, "owner"), /synced since you added it; share that version/);
-  assert.match(viewOnlyText({ setItemViewOnly: "not_synced" }, "owner"), /Only on your Mac/);
+  assert.match(viewOnlyText({ setItemViewOnly: "not_synced", setItemFixableHere: true }, "owner"), /Only on your Mac/);
+  // Someone else's skill in a copied Set, or a saved copy that's gone: no fix here, so it isn't promised.
+  assert.match(viewOnlyText({ setItemViewOnly: "deleted" }, "owner"), /can't be fixed from here/);
+  assert.match(viewOnlyText({ setItemViewOnly: "unavailable" }, "owner"), /source can't be found/);
   assert.match(viewOnlyText(keyed, "owner"), /key or password/);
   assert.equal(viewOnlyText(setSkillDisplays(member, [])[0], "invited"), "The owner hasn't shared a version you can install yet.");
   assert.equal(viewOnlyText({ setItemViewOnly: "not_synced" }, "public"), "This skill can't be installed.");

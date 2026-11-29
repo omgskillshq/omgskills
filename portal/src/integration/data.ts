@@ -251,6 +251,7 @@ export async function loadSetData(api: PortalApi, groupId: string): Promise<Port
       ...scanField(item.scan),
       ...(setItemViewOnlyKinds.includes(item.viewOnly as SetItemViewOnly) ? { viewOnly: item.viewOnly as SetItemViewOnly } : {}),
       ...(group.accessRole === "owner" && item.syncedCopyReady === true ? { syncedCopyReady: true } : {}),
+      ...(group.accessRole === "owner" && item.fixableHere === true ? { fixableHere: true } : {}),
     })),
   };
 }

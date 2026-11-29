@@ -60,6 +60,8 @@ export type SkillDisplay = Omit<CatalogSummary, "id" | "githubUrl"> & {
   setItemViewOnly?: SetItemViewOnly;
   /** Owner only: its skill has synced since, so the owner can share that version. */
   setItemSyncedCopyReady?: boolean;
+  /** Owner only: added from the owner's own Mac, so a synced version can be shared from the Set. */
+  setItemFixableHere?: boolean;
   /** In My skills but on none of your Macs: its saved copy's key. */
   cloudKey?: string;
   /** Not a library skill and the person said it's their own: their name shows as its creator. */
@@ -534,6 +536,7 @@ export function setSkillDisplays(set: PortalSet, mine: SkillDisplay[], catalog: 
       ...(item.sharedReleaseId && item.scan !== undefined ? { setItemScan: item.scan } : {}),
       ...(item.viewOnly ? { setItemViewOnly: item.viewOnly } : {}),
       ...(item.syncedCopyReady ? { setItemSyncedCopyReady: true } : {}),
+      ...(item.fixableHere ? { setItemFixableHere: true } : {}),
       catalogId: item.catalogSkillId ?? undefined,
       description: publicSkill?.description || item.description || installed?.description || "",
       githubUrl: publicSkill?.githubUrl || item.githubUrl || installed?.githubUrl || null,
@@ -558,13 +561,18 @@ function setItemInstallation(installation: SyncedSkill | undefined, skill: Skill
  * Why people in a Set can't install one of its skills, said to the person looking: the owner hears what to do,
  * people with access hear it's waiting on the owner, and public viewers only that it can't be installed.
  */
-export function viewOnlyText(skill: Pick<SkillDisplay, "setItemViewOnly" | "setItemSyncedCopyReady">, role: PortalSet["role"] | undefined) {
+export function viewOnlyText(skill: Pick<SkillDisplay, "setItemViewOnly" | "setItemSyncedCopyReady" | "setItemFixableHere">,
+  role: PortalSet["role"] | undefined) {
   const why = skill.setItemViewOnly;
   if (!why) return "";
   if (role === "owner") {
     if (skill.setItemSyncedCopyReady) return why === "has_key"
       ? "People in this Set can't install it: the version in it has a key or password. You've synced one without it; share that one."
       : "People in this Set can't install it yet. It has synced since you added it; share that version.";
+    // Not from the owner's own Mac (a copied Set's skill, or one added by a saved copy that's since gone).
+    if (why !== "unavailable" && !skill.setItemFixableHere) {
+      return "People in this Set can't install it, and it can't be fixed from here. Remove it, or add it again from My skills.";
+    }
     return why === "not_synced" ? "Only on your Mac, so people in this Set can't install it. Once it syncs (see My skills), share it from here."
       : why === "has_key" ? "Its synced version has a key or password you confirmed, so people in this Set can't install it. Sync a version without it, then share it from here."
       : why === "deleted" ? "You deleted its synced copy, so people in this Set can't install it. Sync it again and share it from here, or remove it."

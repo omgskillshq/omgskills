@@ -30,6 +30,8 @@ export type SetItem = {
   viewOnly?: SetItemViewOnly;
   /** Owner only: its skill has synced since it was added, so the owner can share that version. */
   syncedCopyReady?: boolean;
+  /** Owner only: added from the owner's own Mac, so a synced version can be shared from the Set. */
+  fixableHere?: boolean;
 };
 /**
  * Why a Set's skill can't be installed: not synced from the owner's Mac yet, its synced version has a key

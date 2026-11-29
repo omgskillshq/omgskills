@@ -30,6 +30,8 @@ export type PortalGroupItemRow = {
   scan?: CloudScanSummary | null;
   /** Owner only: a view-only item whose skill has since synced, so the owner can share that version. */
   syncedCopyReady?: boolean;
+  /** Owner only: the item was added from one of the owner's own Macs, so its synced version can be shared here. */
+  ownSyncedSkill?: boolean | null;
 };
 
 export function portalGroupItem(row: PortalGroupItemRow, role: GroupAccessRole) {
@@ -61,6 +63,9 @@ export function portalGroupItem(row: PortalGroupItemRow, role: GroupAccessRole) 
       && row.savedReleaseId && row.savedReleaseId !== row.releaseId ? { updateAvailable: true } : {}),
     // People can't install it: the web says so, and why (anyone else just learns it can't be installed).
     ...(row.metadataOnlyReason ? { viewOnly: role === "public" ? "unavailable" : setItemViewOnly(row.metadataOnlyReason) } : {}),
+    // Only a skill from the owner's own Mac can be fixed here; another person's (a copied Set) or one whose saved
+    // copy is gone without a Mac copy to go by has to be removed or added again.
+    ...(role === "owner" && row.metadataOnlyReason && row.kind === "synced" && row.ownSyncedSkill === true ? { fixableHere: true } : {}),
     ...(role === "owner" && row.syncedCopyReady ? { syncedCopyReady: true } : {}),
   };
 }
@@ -96,6 +101,7 @@ export async function readPortalGroupItems(db: Queryable, groupId: string, role:
           AND NOT COALESCE('confirmed_secret' = ANY(newest_cloud.labels), false)
           THEN saved.current_release_id ELSE NULL END AS "savedReleaseId",
         CASE WHEN $2 = 'owner' THEN saved.skill_key ELSE NULL END AS "savedKey",
+        CASE WHEN $2 = 'owner' THEN s.user_id = (SELECT owner_user_id FROM skill_groups WHERE id = $1) END AS "ownSyncedSkill",
         -- The background scan of the version people install, for private items only (public ones aren't scanned yet).
         CASE WHEN $2 <> 'public' AND src.kind IN ('cloud', 'private_github') AND i.metadata_only_reason IS NULL
           THEN ${scanSummarySql("release.tree_sha")} END AS scan
@@ -110,11 +116,19 @@ export async function readPortalGroupItems(db: Queryable, groupId: string, role:
     `,
     [groupId, role]
   );
-  // The owner's view-only skills from a Mac that have synced since: the owner can share that version now.
+  // The owner's view-only skills from their own Macs that have synced since: the owner can share that version now.
+  // Only a hint: if working it out fails, the Set still loads, just without the share button.
   const candidates = role === "owner" ? result.rows.flatMap(row => row.kind === "synced" && row.metadataOnlyReason
-    && row.syncedSkillId ? [{ id: row.id, syncedSkillId: row.syncedSkillId }] : []) : [];
-  const owner = candidates.length ? (await db.query<{ ownerUserId: string }>(
-    `SELECT owner_user_id AS "ownerUserId" FROM skill_groups WHERE id = $1`, [groupId])).rows[0]?.ownerUserId : undefined;
-  const ready = owner ? await itemsWithSyncedCopy(db, owner, groupId, candidates) : new Set<string>();
+    && row.syncedSkillId && row.ownSyncedSkill === true ? [{ id: row.id, syncedSkillId: row.syncedSkillId }] : []) : [];
+  let ready = new Set<string>();
+  if (candidates.length) {
+    try {
+      const owner = (await db.query<{ ownerUserId: string }>(
+        `SELECT owner_user_id AS "ownerUserId" FROM skill_groups WHERE id = $1`, [groupId])).rows[0]?.ownerUserId;
+      if (owner) ready = await itemsWithSyncedCopy(db, owner, groupId, candidates);
+    } catch (error) {
+      console.error("Set item share check failed", error instanceof Error ? error.message : error);
+    }
+  }
   return result.rows.map((row) => portalGroupItem({ ...row, syncedCopyReady: ready.has(row.id) }, role));
 }
