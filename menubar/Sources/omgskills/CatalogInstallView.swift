@@ -107,6 +107,9 @@ struct CatalogInstallView: View {
                 if let connection {
                     ConnectedInventoryView(model: connection, deviceName: deviceName, runtime: inventoryRuntime, connectInHeader: true)
                 }
+                if let updates = inventoryRuntime?.setUpdates, !updates.notes.isEmpty {
+                    SetUpdateNotesView(updates: updates, open: { note in setInstall?.open(note.route, target: note.target) })
+                }
                 if let connectionSetupError {
                     Text(connectionSetupError).font(.callout).foregroundStyle(.red)
                 }
@@ -362,14 +365,17 @@ final class CatalogInstallWindowController: NSObject, NSPopoverDelegate {
         let loginItem = LoginItemController(service: MainAppLoginItemService())
         self.loginItem = loginItem
         contentController.rootView.loginItem = loginItem
+        var setPackages: GroupSkillPackageLoader?
         if let connected = candidate.connected, AppRuntimeConfiguration.skillGroupsAuthSupported {
+            let packages = GroupSkillPackageLoader(catalog: CatalogRecordRepositoryResolver(records: records),
+                privateFetcher: DevicePrivateSkillPackageAPI(uploadEndpoint: connected.uploadURL))
+            setPackages = packages
             let sets = CompanionSetInstallController(
                 flow: GroupInstallFlowModel(credentialStore: DeviceCredentialStore(service: connected.keychainService),
                     manifestAPI: DeviceGroupManifestAPI(uploadEndpoint: connected.uploadURL)),
                 availability: SkillGroupsFeatureAvailability(buildSupportsSkillGroups: true),
                 installer: managed,
-                packageLoader: GroupSkillPackageLoader(catalog: CatalogRecordRepositoryResolver(records: records),
-                    privateFetcher: DevicePrivateSkillPackageAPI(uploadEndpoint: connected.uploadURL)),
+                packageLoader: packages,
                 coordinator: coordinator, home: candidate.home,
                 requestIsBlocked: { [weak model] in model?.appReplacementBlocksRequest ?? true })
             setInstall = sets
@@ -384,6 +390,24 @@ final class CatalogInstallWindowController: NSObject, NSPopoverDelegate {
                 runtime.observeInstalls(in: model)
                 acknowledgeInstalls(CatalogInstallAck(uploadEndpoint: connected.uploadURL), runtime: runtime)
                 setInstall?.onInstalled = { [weak runtime] in runtime?.installed() }
+                if let sets = setInstall, let setPackages {
+                    // The same managed installer as the Set window, so the two never change a folder at once.
+                    let updates = SetBackgroundUpdates(
+                        credential: { [weak runtime] in runtime?.connection.currentCredential },
+                        manifests: DeviceGroupManifestAPI(uploadEndpoint: connected.uploadURL),
+                        installer: managed, packageLoader: setPackages, coordinator: coordinator, home: candidate.home,
+                        isBlocked: { [weak model, weak sets] in
+                            guard let model, let sets else { return true }
+                            return model.appReplacementBlocksRequest || sets.isActive || !sets.groupsEnabled
+                        })
+                    updates.onChanged = { [weak runtime] in runtime?.installed() }
+                    // An update applied in the Set window clears its waiting note.
+                    sets.onInstalled = { [weak runtime, weak updates] in
+                        runtime?.installed()
+                        updates?.requestRun(force: true)
+                    }
+                    runtime.setUpdates = updates
+                }
                 let paths = candidate.paths
                 let removal = SkillRemovalController(
                     installations: { InstalledSkillsScanner.scanWithSummary(filesystemPaths: paths).installations },

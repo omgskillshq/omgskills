@@ -305,6 +305,88 @@ struct ManagedGroupSnapshotInstallerTests {
         ) == previousReceipt)
     }
 
+    @Test func subscribedUpdateReplacesEditsOnlyWhenChosenAndKeepsThemInTheTrash() async throws {
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let installer = fixture.installer()
+        let baseline = try fixture.manifest(revision: 7, items: [
+            fixture.installable(id: "example", name: "example", kind: "catalog",
+                                source: fixture.catalogSource(), releaseID: "release-old")
+        ])
+        _ = try await installer.installGroupSnapshot(
+            fixture.request(baseline, mode: .subscribed),
+            credential: fixture.credential,
+            packageLoader: RecordingGroupPackageLoader(package: fixture.package)
+        )
+        let localFile = fixture.targetRoot.appendingPathComponent("example/references/info.txt")
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: localFile.path)
+        try Data("local edit\n".utf8).write(to: localFile)
+        let current = try fixture.manifest(revision: 8, items: [
+            fixture.installable(id: "example", name: "example", kind: "catalog",
+                                source: fixture.catalogSource(), releaseID: "release-new")
+        ])
+        let base = try fixture.request(current, mode: .subscribed)
+        let chosen = ManagedGroupSnapshotInstallRequest(manifest: base.manifest, route: base.route,
+                                                        destination: base.destination, mode: .subscribed, replacingEdits: true)
+
+        let result = try await installer.applyGroupSubscriptionUpdate(
+            chosen, credential: fixture.credential, packageLoader: RecordingGroupPackageLoader(package: fixture.package))
+
+        #expect(result.updatedCount == 1)
+        // The edit is safe in the Trash, and the skill is the Set's version again.
+        let kept = fixture.trashRoot.appendingPathComponent("example (your edits)/references/info.txt")
+        #expect(try String(contentsOf: kept, encoding: .utf8) == "local edit\n")
+        #expect(try String(contentsOf: localFile, encoding: .utf8) != "local edit\n")
+        #expect(try GroupSubscriptionStore.read(groupId: fixture.groupID, targetRoot: fixture.targetRoot)?.groupRevision == 8)
+    }
+
+    @Test func onlyAnEditToAnUpdatedOrRemovedSkillCanBeTradedForTheSetsVersion() {
+        func change(_ action: GroupSubscriptionPackageAction, _ state: GroupSubscriptionLocalState) -> GroupSubscriptionChange {
+            GroupSubscriptionChange(id: "a", name: "a", kind: .updated, wasReordered: false, isMetadataOnly: false,
+                                    localState: state, packageAction: action)
+        }
+        #expect(change(.update, .modified).isReplaceableEdit)
+        #expect(change(.remove, .modified).isReplaceableEdit)
+        // A rename keeps the same release folder, which holds the edits.
+        #expect(!change(.rename, .modified).isReplaceableEdit)
+        #expect(!change(.update, .replaced).isReplaceableEdit)
+        #expect(!change(.update, .unreadable).isReplaceableEdit)
+    }
+
+    @Test func subscribedUpdateNeverReplacesASkillItDoesNotOwnEvenWhenChosen() async throws {
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let installer = fixture.installer()
+        let baseline = try fixture.manifest(revision: 7, items: [
+            fixture.installable(id: "example", name: "example", kind: "catalog",
+                                source: fixture.catalogSource(), releaseID: "release-old")
+        ])
+        _ = try await installer.installGroupSnapshot(
+            fixture.request(baseline, mode: .subscribed),
+            credential: fixture.credential,
+            packageLoader: RecordingGroupPackageLoader(package: fixture.package)
+        )
+        // Someone put their own folder where the Set's skill was.
+        let target = fixture.targetRoot.appendingPathComponent("example", isDirectory: true)
+        try FileManager.default.removeItem(at: target)
+        try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+        try Data("# mine\n".utf8).write(to: target.appendingPathComponent("SKILL.md"))
+        let current = try fixture.manifest(revision: 8, items: [
+            fixture.installable(id: "example", name: "example", kind: "catalog",
+                                source: fixture.catalogSource(), releaseID: "release-new")
+        ])
+        let base = try fixture.request(current, mode: .subscribed)
+        let chosen = ManagedGroupSnapshotInstallRequest(manifest: base.manifest, route: base.route,
+                                                        destination: base.destination, mode: .subscribed, replacingEdits: true)
+
+        await #expect(throws: ManagedSkillInstaller.InstallError.subscriptionHasLocalConflicts) {
+            try await installer.applyGroupSubscriptionUpdate(
+                chosen, credential: fixture.credential, packageLoader: RecordingGroupPackageLoader(package: fixture.package))
+        }
+        #expect(try String(contentsOf: target.appendingPathComponent("SKILL.md"), encoding: .utf8) == "# mine\n")
+        #expect(!FileManager.default.fileExists(atPath: fixture.trashRoot.path))
+    }
+
     @Test func subscribedUpdatePreservesLocalEditsOnUnchangedPackage() async throws {
         let fixture = try GroupTransactionFixture()
         defer { fixture.remove() }
@@ -1055,15 +1137,23 @@ private struct GroupTransactionFixture: Sendable {
         managedRoot.appendingPathComponent("transactions/active.json")
     }
 
+    /// Where these tests' "Trash" is: never the real one.
+    var trashRoot: URL { root.appendingPathComponent("trash", isDirectory: true) }
+
     func installer(
         beforeGroupSwitch: @escaping ManagedSkillInstaller.BeforeGroupActivationSwitch = { _, _ in },
         beforeSubscriptionWrite: @escaping ManagedSkillInstaller.BeforeSubscriptionWrite = {}
     ) -> ManagedSkillInstaller {
-        ManagedSkillInstaller(
+        let trash = trashRoot
+        return ManagedSkillInstaller(
             managedRoot: managedRoot,
             pathAnchor: root,
             beforeGroupActivationSwitch: beforeGroupSwitch,
-            beforeSubscriptionWrite: beforeSubscriptionWrite
+            beforeSubscriptionWrite: beforeSubscriptionWrite,
+            moveToTrash: { item in
+                try FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true)
+                try FileManager.default.moveItem(at: item, to: trash.appendingPathComponent(item.lastPathComponent))
+            }
         )
     }
 
@@ -1268,5 +1358,251 @@ private struct GroupTransactionFixture: Sendable {
 
     private func relativePath(_ url: URL, under root: URL) -> String {
         String(url.standardizedFileURL.path.dropFirst(root.standardizedFileURL.path.count + 1))
+    }
+}
+
+private actor SwitchableManifests: DeviceGroupManifestServing {
+    private var manifest: GroupManifest
+    init(manifest: GroupManifest) { self.manifest = manifest }
+    func set(_ next: GroupManifest) { manifest = next }
+    func fetchManifest(route: DeviceGroupManifestRoute, credential: StoredDeviceCredential) async throws -> GroupManifest {
+        manifest
+    }
+}
+
+private struct FixedManifests: DeviceGroupManifestServing {
+    let manifest: GroupManifest
+    func fetchManifest(route: DeviceGroupManifestRoute, credential: StoredDeviceCredential) async throws -> GroupManifest {
+        manifest
+    }
+}
+
+@MainActor
+struct SetBackgroundUpdatesTests {
+    private func updates(_ fixture: GroupTransactionFixture, installer: ManagedSkillInstaller, manifest: GroupManifest,
+                         now: @escaping () -> Date = Date.init,
+                         isBlocked: @escaping @MainActor () -> Bool = { false }) -> SetBackgroundUpdates {
+        let other = fixture.root.appendingPathComponent("codex-skills", isDirectory: true)
+        return SetBackgroundUpdates(
+            credential: { fixture.credential }, manifests: FixedManifests(manifest: manifest), installer: installer,
+            packageLoader: RecordingGroupPackageLoader(package: fixture.package), coordinator: UpdateInstallCoordinator(),
+            home: fixture.root,
+            destination: { target in
+                target == .claude ? fixture.destination : ManagedGroupSnapshotDestination(
+                    agent: .codex, scope: .userGlobal, rootIdentifier: "codex-user-global", rootURL: other)
+            },
+            isBlocked: isBlocked, now: now, pause: { try await Task.sleep(for: .milliseconds(5)) })
+    }
+
+    private func followed(_ fixture: GroupTransactionFixture, installer: ManagedSkillInstaller) async throws {
+        let baseline = try fixture.manifest(revision: 7, items: [
+            fixture.installable(id: "example", name: "example", kind: "catalog",
+                                source: fixture.catalogSource(), releaseID: "release-old")
+        ])
+        _ = try await installer.installGroupSnapshot(
+            fixture.request(baseline, mode: .subscribed), credential: fixture.credential,
+            packageLoader: RecordingGroupPackageLoader(package: fixture.package))
+    }
+
+    private func nextVersion(_ fixture: GroupTransactionFixture, scan: [String: Any]? = nil) throws -> GroupManifest {
+        var item = fixture.installable(id: "example", name: "example", kind: "catalog",
+                                       source: fixture.catalogSource(), releaseID: "release-new")
+        if let scan { item["scan"] = scan }
+        return try fixture.manifest(revision: 8, items: [item])
+    }
+
+    @Test func aCleanFollowedSetUpdatesOnItsOwnWithANote() async throws {
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let installer = fixture.installer()
+        try await followed(fixture, installer: installer)
+        let updates = updates(fixture, installer: installer, manifest: try nextVersion(fixture))
+        var changed = 0
+        updates.onChanged = { changed += 1 }
+
+        await updates.requestRun(force: true)?.value
+
+        #expect(updates.notes.map(\.kind) == [.updated(count: 1)])
+        #expect(updates.notes.first?.setName == "Team Skills")
+        #expect(changed == 1)
+        #expect(try GroupSubscriptionStore.read(groupId: fixture.groupID, targetRoot: fixture.targetRoot)?.groupRevision == 8)
+        // Closed, the note stays gone.
+        updates.dismiss(updates.notes[0])
+        await updates.requestRun(force: true)?.value
+        #expect(updates.notes.isEmpty)
+    }
+
+    @Test func anEditedCopyWaitsForThePersonAndNothingChanges() async throws {
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let installer = fixture.installer()
+        try await followed(fixture, installer: installer)
+        let localFile = fixture.targetRoot.appendingPathComponent("example/references/info.txt")
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: localFile.path)
+        try Data("local edit\n".utf8).write(to: localFile)
+        let updates = updates(fixture, installer: installer, manifest: try nextVersion(fixture))
+
+        await updates.requestRun(force: true)?.value
+
+        #expect(updates.notes.map(\.kind) == [.waitingForEdits(names: ["example"])])
+        #expect(try String(contentsOf: localFile, encoding: .utf8) == "local edit\n")
+        #expect(try GroupSubscriptionStore.read(groupId: fixture.groupID, targetRoot: fixture.targetRoot)?.groupRevision == 7)
+        #expect(!FileManager.default.fileExists(atPath: fixture.trashRoot.path))
+    }
+
+    @Test func aNewVersionTheScanFlaggedWaitsForThePerson() async throws {
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let installer = fixture.installer()
+        try await followed(fixture, installer: installer)
+        let flagged: [String: Any] = ["status": "flagged", "scannedAt": "2026-11-29T10:00:00.000Z", "findingCount": 1,
+            "findings": [["rule": "download_and_run", "label": "download_and_run", "severity": "high", "path": "run.sh", "line": 2]]]
+        let updates = updates(fixture, installer: installer, manifest: try nextVersion(fixture, scan: flagged))
+
+        await updates.requestRun(force: true)?.value
+
+        #expect(updates.notes.map(\.kind) == [.waitingForScan(names: ["example"])])
+        #expect(try GroupSubscriptionStore.read(groupId: fixture.groupID, targetRoot: fixture.targetRoot)?.groupRevision == 7)
+    }
+
+    @Test func aPrivateVersionNotScannedYetWaitsQuietlyForTheNextRun() async throws {
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let installer = fixture.installer()
+        try await followed(fixture, installer: installer)
+        var item = fixture.installable(id: "example", name: "example", kind: "catalog",
+                                       source: fixture.catalogSource(), releaseID: "release-new")
+        item["scan"] = NSNull()
+        let updates = updates(fixture, installer: installer, manifest: try fixture.manifest(revision: 8, items: [item]))
+
+        await updates.requestRun(force: true)?.value
+
+        #expect(updates.notes.isEmpty)
+        #expect(try GroupSubscriptionStore.read(groupId: fixture.groupID, targetRoot: fixture.targetRoot)?.groupRevision == 7)
+    }
+
+    @Test func aSkillThePersonDeletedIsNotPutBackWithoutAsking() async throws {
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let installer = fixture.installer()
+        try await followed(fixture, installer: installer)
+        // The person deleted the skill from Claude's folder.
+        try FileManager.default.removeItem(at: fixture.targetRoot.appendingPathComponent("example", isDirectory: true))
+        let updates = updates(fixture, installer: installer, manifest: try nextVersion(fixture))
+
+        await updates.requestRun(force: true)?.value
+
+        #expect(updates.notes.map(\.kind) == [.waitingForEdits(names: ["example"])])
+        #expect(try GroupSubscriptionStore.read(groupId: fixture.groupID, targetRoot: fixture.targetRoot)?.groupRevision == 7)
+    }
+
+    @Test func aBlockedRunLeavesNotesAndDoesNotCountAsACheck() async throws {
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let installer = fixture.installer()
+        try await followed(fixture, installer: installer)
+        var blocked = false
+        let updates = updates(fixture, installer: installer, manifest: try nextVersion(fixture), isBlocked: { blocked })
+        await updates.requestRun(force: true)?.value
+        #expect(updates.notes.count == 1)
+        blocked = true
+        await updates.requestRun(force: true)?.value
+        #expect(updates.notes.count == 1)
+        blocked = false
+        // The blocked ask didn't count: a normal ask may still run once the interval allows; the note is still there.
+        #expect(updates.notes.first?.revision == 8)
+    }
+
+    @Test func aWaitingNoteClearsOnceAnUpdateAppliedInTheWindowAndTheWindowCloses() async throws {
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let installer = fixture.installer()
+        try await followed(fixture, installer: installer)
+        let localFile = fixture.targetRoot.appendingPathComponent("example/references/info.txt")
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: localFile.path)
+        try Data("local edit\n".utf8).write(to: localFile)
+        let next = try nextVersion(fixture)
+        var windowOpen = false
+        let updates = updates(fixture, installer: installer, manifest: next, isBlocked: { windowOpen })
+        await updates.requestRun(force: true)?.value
+        #expect(updates.notes.map(\.kind) == [.waitingForEdits(names: ["example"])])
+
+        // The person opens the Set and takes its version; the window's own check runs while it's still open.
+        windowOpen = true
+        let base = try fixture.request(next, mode: .subscribed)
+        _ = try await installer.applyGroupSubscriptionUpdate(
+            ManagedGroupSnapshotInstallRequest(manifest: base.manifest, route: base.route, destination: base.destination,
+                                               mode: .subscribed, replacingEdits: true),
+            credential: fixture.credential, packageLoader: RecordingGroupPackageLoader(package: fixture.package))
+        await updates.requestRun(force: true)?.value
+        #expect(updates.notes.count == 1)
+
+        windowOpen = false
+        for _ in 0..<200 where !updates.notes.isEmpty { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(updates.notes.isEmpty)
+    }
+
+    @Test func editedAndDeletedSkillsWaitTogetherInOneNote() throws {
+        func change(_ id: String, _ action: GroupSubscriptionPackageAction, _ state: GroupSubscriptionLocalState) -> GroupSubscriptionChange {
+            GroupSubscriptionChange(id: id, name: id, kind: .updated, wasReordered: false, isMetadataOnly: false,
+                                    localState: state, packageAction: action)
+        }
+        let diff = GroupSubscriptionDiff(groupId: "g", installedRevision: 7, currentRevision: 8, changes: [
+            change("edited", .update, .modified), change("deleted", .update, .missing), change("same", .none, .clean),
+        ])
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let manifest = try fixture.manifest(revision: 8, items: [])
+        #expect(SetUpdateDecision.decide(diff, manifest: manifest) == .waitForEdits(["edited", "deleted"]))
+    }
+
+    @Test func aClosedNoteHidesOnlyThatVersionsNews() async throws {
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let installer = fixture.installer()
+        try await followed(fixture, installer: installer)
+        let manifests = SwitchableManifests(manifest: try nextVersion(fixture))
+        let other = fixture.root.appendingPathComponent("codex-skills", isDirectory: true)
+        let updates = SetBackgroundUpdates(
+            credential: { fixture.credential }, manifests: manifests, installer: installer,
+            packageLoader: RecordingGroupPackageLoader(package: fixture.package), coordinator: UpdateInstallCoordinator(),
+            home: fixture.root,
+            destination: { target in
+                target == .claude ? fixture.destination : ManagedGroupSnapshotDestination(
+                    agent: .codex, scope: .userGlobal, rootIdentifier: "codex-user-global", rootURL: other)
+            },
+            isBlocked: { false })
+        await updates.requestRun(force: true)?.value
+        updates.dismiss(updates.notes[0])
+        await manifests.set(try fixture.manifest(revision: 9, items: [
+            fixture.installable(id: "example", name: "example", kind: "catalog",
+                                source: fixture.catalogSource(), releaseID: "release-third")
+        ]))
+        await updates.requestRun(force: true)?.value
+        #expect(updates.notes.map(\.revision) == [9])
+    }
+
+    @Test func checksAtMostEveryIntervalUnlessAsked() async throws {
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        var clock = Date(timeIntervalSince1970: 1_000_000)
+        let updates = updates(fixture, installer: fixture.installer(), manifest: try nextVersion(fixture), now: { clock })
+        await updates.requestRun()?.value
+        #expect(updates.requestRun() == nil)
+        clock.addTimeInterval(SetBackgroundUpdates.defaultInterval + 1)
+        #expect(updates.requestRun() != nil)
+    }
+
+    @Test func onlyAWellFormedRouteAndTheRecordsOwnFileCount() throws {
+        #expect(DeviceGroupManifestRoute(recordRoute: "/u/owner/sets/team-skills")?.groupSlug == "team-skills")
+        #expect(DeviceGroupManifestRoute(recordRoute: "/u/owner/sets") == nil)
+        #expect(DeviceGroupManifestRoute(recordRoute: "u/owner/sets/team-skills") == nil)
+        #expect(DeviceGroupManifestRoute(recordRoute: "/x/owner/sets/team-skills") == nil)
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let folder = fixture.targetRoot.appendingPathComponent(".omgskills/groups", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data("not json".utf8).write(to: folder.appendingPathComponent("junk.json"))
+        #expect(GroupSubscriptionStore.records(targetRoot: fixture.targetRoot).isEmpty)
     }
 }

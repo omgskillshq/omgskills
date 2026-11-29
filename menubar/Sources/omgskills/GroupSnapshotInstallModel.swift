@@ -166,6 +166,7 @@ final class GroupSnapshotInstallModel {
     @ObservationIgnored private let homeDirectory: URL
     @ObservationIgnored private var activeTask: Task<Void, Never>?
     @ObservationIgnored private var activeAttemptID: UUID?
+    @ObservationIgnored private var lastReplacingEdits = false
 
     init(
         manifest: GroupManifest,
@@ -252,6 +253,25 @@ final class GroupSnapshotInstallModel {
         return true
     }
 
+    /// Skills edited here that the update would replace, when edits are all that holds it back.
+    var editedNames: [String] {
+        guard let diff = existingSubscription else { return [] }
+        let conflicts = diff.changes.filter(\.hasBlockingLocalConflict)
+        guard !conflicts.isEmpty, conflicts.allSatisfy(\.isReplaceableEdit) else { return [] }
+        return conflicts.map(\.name)
+    }
+
+    /// Skills the person deleted here that applying this update puts back.
+    var restoredNames: [String] {
+        existingSubscription?.changes.filter(\.restoresRemovedSkill).map(\.name) ?? []
+    }
+
+    /// The person may take the Set's version over their edits; each edited copy goes to the Trash first.
+    var canReplaceEdits: Bool {
+        guard phase == .ready, activeTask == nil, let diff = existingSubscription, diff.hasUpstreamChanges else { return false }
+        return !editedNames.isEmpty
+    }
+
     func selectTarget(_ target: GroupSnapshotInstallTarget?) {
         guard selectedTarget != target else { return }
         selectedTarget = target
@@ -295,10 +315,11 @@ final class GroupSnapshotInstallModel {
     }
 
     @discardableResult
-    func startSubscriptionUpdate() -> Task<Void, Never>? {
-        guard canApplySubscriptionUpdate, let selectedTarget else { return nil }
+    func startSubscriptionUpdate(replacingEdits: Bool = false) -> Task<Void, Never>? {
+        guard replacingEdits ? canReplaceEdits : canApplySubscriptionUpdate, let selectedTarget else { return nil }
+        lastReplacingEdits = replacingEdits
 
-        return startOperation(.subscriptionUpdate, selectedTarget: selectedTarget)
+        return startOperation(.subscriptionUpdate, selectedTarget: selectedTarget, replacingEdits: replacingEdits)
     }
 
     private enum RequestedOperation: Equatable, Sendable {
@@ -308,13 +329,15 @@ final class GroupSnapshotInstallModel {
 
     private func startOperation(
         _ operation: RequestedOperation,
-        selectedTarget: GroupSnapshotInstallTarget
+        selectedTarget: GroupSnapshotInstallTarget,
+        replacingEdits: Bool = false
     ) -> Task<Void, Never> {
         let request = ManagedGroupSnapshotInstallRequest(
             manifest: manifest,
             route: route,
             destination: selectedTarget.destination(homeDirectory: homeDirectory),
-            mode: operation == .subscriptionUpdate ? .subscribed : installMode
+            mode: operation == .subscriptionUpdate ? .subscribed : installMode,
+            replacingEdits: operation == .subscriptionUpdate && replacingEdits
         )
         let attemptID = UUID()
         let activity = updateCoordinator.beginActivity(.skillInstall)
@@ -383,7 +406,7 @@ final class GroupSnapshotInstallModel {
         default:
             return nil
         }
-        return existingSubscription == nil ? startInstall() : startSubscriptionUpdate()
+        return existingSubscription == nil ? startInstall() : startSubscriptionUpdate(replacingEdits: lastReplacingEdits)
     }
 
     private func finishAttempt(_ attemptID: UUID) {
