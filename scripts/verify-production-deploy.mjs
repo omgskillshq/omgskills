@@ -8,7 +8,7 @@ import { verifyLiveHelperReleaseAssets } from "./helper-release-assets.mjs";
 import { consumeVerificationBody, fetchForVerification } from "./verification-fetch.mjs";
 
 const defaultOrigin = (process.env.PRODUCTION_ORIGIN || "https://omgskills.com").replace(/\/$/, "");
-export const defaultDownloadURL = "https://github.com/omgskillshq/omgskills/releases/download/connected-v0.0.52/OMGSkills-Connected-0.0.52-52-arm64.zip";
+export const defaultDownloadURL = "https://github.com/omgskillshq/omgskills/releases/download/connected-v0.0.53/OMGSkills-Connected-0.0.53-53-arm64.zip";
 const requiredStaticReleaseAssets = [
   "downloads/omgskills-mac.dmg",
   "downloads/omgskills-mac.dmg.sha256",
