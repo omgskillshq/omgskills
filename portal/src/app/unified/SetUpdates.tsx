@@ -101,7 +101,10 @@ function SkillUpdate({ name, load, apply, busy }: {
     <h3>{update.name}</h3>
     <p className="ua-muted">Saved {day(update.newest.savedAt)} · the Set has the {day(update.current.savedAt)} version</p>
     {update.skillMd && (update.skillMd.unreadable
-      ? <p className="ua-muted">SKILL.md changed. It couldn't be read right now, so try again before you update.</p>
+      ? <div className="ua-set-update-retry">
+        <p className="ua-muted">SKILL.md changed, but it couldn't be read right now. Load it again to see the changes before you update.</p>
+        <button type="button" className="ua-pill" onClick={() => setAttempt(n => n + 1)}>Try again</button>
+      </div>
       : update.skillMd.tooLong
       ? <p className="ua-muted">SKILL.md changed. It's too long to compare here.</p>
       : <Diff lines={update.skillMd.lines} />)}
@@ -112,7 +115,8 @@ function SkillUpdate({ name, load, apply, busy }: {
     <SetItemScan scan={update.newest.scan} />
     {error && <p role="alert">{error}</p>}
     {update.newest.shareable
-      ? <button type="button" className="ua-pill ua-primary" disabled={busy || applying} onClick={() => {
+      // Never moved in unseen: an unreadable SKILL.md has to load first.
+      ? <button type="button" className="ua-pill ua-primary" disabled={busy || applying || update.skillMd?.unreadable === true} onClick={() => {
         setApplying(true); setError("");
         apply(update).catch(failure => {
           setError(failure instanceof Error ? failure.message : "Couldn't update the Set.");

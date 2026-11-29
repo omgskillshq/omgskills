@@ -3773,3 +3773,5 @@ main:has(> .ua-az-anchor) .ua-content {
 .ua-file-change { display: inline-block; min-width: 64px; color: var(--ua-muted); font-size: 12px; }
 .ua-file-added { color: var(--ua-saved); }
 .ua-file-removed { color: var(--ua-danger); }
+.ua-set-update-retry { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ua-set-update-retry > p { flex: 1 1 220px; margin: 0; font-size: 13px; }
