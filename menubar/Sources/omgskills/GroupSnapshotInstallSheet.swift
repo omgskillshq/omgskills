@@ -37,7 +37,7 @@ struct GroupSnapshotInstallSheet: View {
             installModePicker(selection: $model.installMode)
             GroupScanSummary(names: model.worthALookNames)
             itemList
-            acknowledgement(isOn: $model.acknowledgesMetadataOnly)
+            skippedNote
             status
             actions
         }
@@ -147,15 +147,13 @@ struct GroupSnapshotInstallSheet: View {
         .accessibilityLabel("Skills in \(model.groupName)")
     }
 
+    /// Unavailable skills have nothing to install, so they're skipped without asking.
     @ViewBuilder
-    private func acknowledgement(isOn: Binding<Bool>) -> some View {
+    private var skippedNote: some View {
         if model.existingSubscription == nil, model.metadataOnlyCount > 0 {
-            Toggle(
-                acknowledgementLabel,
-                isOn: isOn
-            )
-            .font(.callout)
-            .disabled(model.isOperationActive)
+            Text(skippedLabel)
+                .font(.callout)
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -317,9 +315,9 @@ struct GroupSnapshotInstallSheet: View {
         return "\(available), \(model.metadataOnlyCount) unavailable"
     }
 
-    private var acknowledgementLabel: String {
-        let noun = model.metadataOnlyCount == 1 ? "skill" : "skills"
-        return "Install available skills and skip \(model.metadataOnlyCount) unavailable \(noun)"
+    private var skippedLabel: String {
+        let noun = model.metadataOnlyCount == 1 ? "skill is" : "skills are"
+        return "\(model.metadataOnlyCount) unavailable \(noun) skipped."
     }
 
     private func successMessage(_ summary: GroupSnapshotInstallSummary) -> String {

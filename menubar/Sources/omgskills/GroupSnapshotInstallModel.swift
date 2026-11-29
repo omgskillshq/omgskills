@@ -67,6 +67,36 @@ enum GroupSnapshotInstallTarget: String, CaseIterable, Hashable, Identifiable, S
     }
 }
 
+/// Where the Set window installs: one skills folder, or every one.
+enum GroupSnapshotInstallPlace: Hashable, Identifiable, Sendable {
+    case one(GroupSnapshotInstallTarget)
+    case all
+
+    static var choices: [Self] { GroupSnapshotInstallTarget.allCases.map(Self.one) + [.all] }
+
+    var id: String {
+        switch self {
+        case .one(let target): target.rawValue
+        case .all: "all"
+        }
+    }
+
+    var targets: [GroupSnapshotInstallTarget] {
+        switch self {
+        case .one(let target): [target]
+        case .all: GroupSnapshotInstallTarget.allCases
+        }
+    }
+
+    var title: String { GroupSnapshotInstallPlace.title(targets) }
+
+    static func title(_ targets: [GroupSnapshotInstallTarget]) -> String {
+        let names = targets.map(\.title)
+        guard let last = names.last else { return "" }
+        return names.count == 1 ? last : names.dropLast().joined(separator: ", ") + " and " + last
+    }
+}
+
 struct GroupSnapshotInstallItem: Identifiable, Equatable, Sendable {
     enum Availability: Equatable, Sendable {
         case installable
@@ -151,11 +181,30 @@ final class GroupSnapshotInstallModel {
     let groupRevision: Int
     let items: [GroupSnapshotInstallItem]
 
-    var selectedTarget: GroupSnapshotInstallTarget?
+    var selectedPlace: GroupSnapshotInstallPlace?
     var installMode: ManagedSkillInstallMode = .snapshot
-    var acknowledgesMetadataOnly = false
     private(set) var phase: Phase = .ready
     private(set) var subscriptionPhase: SubscriptionPhase = .none
+    /// With every place chosen: the places that already keep this Set updated, which an install leaves alone.
+    private(set) var followedTargets: [GroupSnapshotInstallTarget] = []
+    /// Each place this install finished in, in order, so a retry or cancel after a partial install is told apart.
+    private(set) var completedTargets: [GroupSnapshotInstallTarget] = []
+    /// What happened in each finished place; counts are per place, never added across places.
+    private(set) var completedSummaries: [GroupSnapshotInstallTarget: GroupSnapshotInstallSummary] = [:]
+
+    /// The one place chosen; nil with none or every place. Updating a followed Set works on one place at a time.
+    var selectedTarget: GroupSnapshotInstallTarget? {
+        get {
+            guard case .one(let target) = selectedPlace else { return nil }
+            return target
+        }
+        set { selectedPlace = newValue.map(GroupSnapshotInstallPlace.one) }
+    }
+
+    /// The places an install writes to: the chosen ones not already following this Set.
+    var installTargets: [GroupSnapshotInstallTarget] {
+        (selectedPlace?.targets ?? []).filter { !followedTargets.contains($0) }
+    }
 
     @ObservationIgnored private let manifest: GroupManifest
     @ObservationIgnored private let route: DeviceGroupManifestRoute
@@ -226,15 +275,13 @@ final class GroupSnapshotInstallModel {
         }
     }
 
+    /// View-only skills are skipped without asking: they have nothing to install.
     var canInstall: Bool {
-        guard phase == .ready,
-              activeTask == nil,
-              selectedTarget != nil,
-              subscriptionPhase == .none,
-              installableCount > 0 else {
-            return false
-        }
-        return metadataOnlyCount == 0 || acknowledgesMetadataOnly
+        phase == .ready
+            && activeTask == nil
+            && subscriptionPhase == .none
+            && !installTargets.isEmpty
+            && installableCount > 0
     }
 
     var existingSubscription: GroupSubscriptionDiff? {
@@ -273,32 +320,51 @@ final class GroupSnapshotInstallModel {
     }
 
     func selectTarget(_ target: GroupSnapshotInstallTarget?) {
-        guard selectedTarget != target else { return }
-        selectedTarget = target
-        installMode = .snapshot
-        subscriptionPhase = target == nil ? .none : .checking
+        selectPlace(target.map(GroupSnapshotInstallPlace.one))
     }
 
+    func selectPlace(_ place: GroupSnapshotInstallPlace?) {
+        guard selectedPlace != place, !isOperationActive else { return }
+        selectedPlace = place
+        installMode = .snapshot
+        followedTargets = []
+        completedTargets = []
+        completedSummaries = [:]
+        subscriptionPhase = place == nil ? .none : .checking
+    }
+
+    /// One place: its followed Set, if any, so the window offers its update. Every place: which already follow it.
     func refreshSubscription() async {
-        guard let selectedTarget else {
+        guard let place = selectedPlace else {
             subscriptionPhase = .none
             return
         }
-        let destination = selectedTarget.destination(homeDirectory: homeDirectory)
         subscriptionPhase = .checking
         do {
-            let diff = try await installer.detectGroupSubscription(
-                manifest: manifest,
-                route: route,
-                destination: destination
-            )
-            try Task.checkCancellation()
-            guard self.selectedTarget == selectedTarget else { return }
-            subscriptionPhase = diff.map(SubscriptionPhase.existing) ?? .none
+            var followed: [GroupSnapshotInstallTarget] = []
+            var single: GroupSubscriptionDiff?
+            for target in place.targets {
+                let diff = try await installer.detectGroupSubscription(
+                    manifest: manifest,
+                    route: route,
+                    destination: target.destination(homeDirectory: homeDirectory)
+                )
+                try Task.checkCancellation()
+                if diff != nil { followed.append(target) }
+                single = diff
+            }
+            guard selectedPlace == place else { return }
+            if case .one = place {
+                followedTargets = []
+                subscriptionPhase = single.map(SubscriptionPhase.existing) ?? .none
+            } else {
+                followedTargets = followed
+                subscriptionPhase = .none
+            }
         } catch is CancellationError {
             return
         } catch {
-            guard self.selectedTarget == selectedTarget else { return }
+            guard selectedPlace == place else { return }
             subscriptionPhase = .failure(error.localizedDescription)
         }
     }
@@ -309,9 +375,10 @@ final class GroupSnapshotInstallModel {
 
     @discardableResult
     func startInstall() -> Task<Void, Never>? {
-        guard canInstall, let selectedTarget else { return nil }
+        let targets = installTargets.filter { !completedTargets.contains($0) }
+        guard canInstall, !targets.isEmpty else { return nil }
 
-        return startOperation(.install, selectedTarget: selectedTarget)
+        return startOperation(.install, targets: targets)
     }
 
     @discardableResult
@@ -319,7 +386,7 @@ final class GroupSnapshotInstallModel {
         guard replacingEdits ? canReplaceEdits : canApplySubscriptionUpdate, let selectedTarget else { return nil }
         lastReplacingEdits = replacingEdits
 
-        return startOperation(.subscriptionUpdate, selectedTarget: selectedTarget, replacingEdits: replacingEdits)
+        return startOperation(.subscriptionUpdate, targets: [selectedTarget], replacingEdits: replacingEdits)
     }
 
     private enum RequestedOperation: Equatable, Sendable {
@@ -327,18 +394,22 @@ final class GroupSnapshotInstallModel {
         case subscriptionUpdate
     }
 
+    /// Installs in each place in turn. A place that finishes counts even if a later one fails or is cancelled,
+    /// so Try again picks up only the places still to do.
     private func startOperation(
         _ operation: RequestedOperation,
-        selectedTarget: GroupSnapshotInstallTarget,
+        targets: [GroupSnapshotInstallTarget],
         replacingEdits: Bool = false
     ) -> Task<Void, Never> {
-        let request = ManagedGroupSnapshotInstallRequest(
-            manifest: manifest,
-            route: route,
-            destination: selectedTarget.destination(homeDirectory: homeDirectory),
-            mode: operation == .subscriptionUpdate ? .subscribed : installMode,
-            replacingEdits: operation == .subscriptionUpdate && replacingEdits
-        )
+        let requests = targets.map { target in
+            (target, ManagedGroupSnapshotInstallRequest(
+                manifest: manifest,
+                route: route,
+                destination: target.destination(homeDirectory: homeDirectory),
+                mode: operation == .subscriptionUpdate ? .subscribed : installMode,
+                replacingEdits: operation == .subscriptionUpdate && replacingEdits
+            ))
+        }
         let attemptID = UUID()
         let activity = updateCoordinator.beginActivity(.skillInstall)
         let installer = installer
@@ -355,28 +426,35 @@ final class GroupSnapshotInstallModel {
             }
 
             do {
-                let result = switch operation {
-                case .install:
-                    try await installer.installGroupSnapshot(
-                        request,
-                        credential: credential,
-                        packageLoader: packageLoader
-                    )
-                case .subscriptionUpdate:
-                    try await installer.applyGroupSubscriptionUpdate(
-                        request,
-                        credential: credential,
-                        packageLoader: packageLoader
+                for (target, request) in requests {
+                    try Task.checkCancellation()
+                    let result = switch operation {
+                    case .install:
+                        try await installer.installGroupSnapshot(
+                            request,
+                            credential: credential,
+                            packageLoader: packageLoader
+                        )
+                    case .subscriptionUpdate:
+                        try await installer.applyGroupSubscriptionUpdate(
+                            request,
+                            credential: credential,
+                            packageLoader: packageLoader
+                        )
+                    }
+                    guard let self, activeAttemptID == attemptID else { return }
+                    completedTargets.append(target)
+                    completedSummaries[target] = GroupSnapshotInstallSummary(
+                        installedCount: result.installedCount,
+                        updatedCount: result.updatedCount,
+                        removedCount: result.removedCount,
+                        skippedCount: result.metadataOnlyItems.count,
+                        alreadyInstalledCount: result.alreadyPresentNames.count
                     )
                 }
-                guard self?.activeAttemptID == attemptID else { return }
-                self?.phase = .success(GroupSnapshotInstallSummary(
-                    installedCount: result.installedCount,
-                    updatedCount: result.updatedCount,
-                    removedCount: result.removedCount,
-                    skippedCount: result.metadataOnlyItems.count,
-                    alreadyInstalledCount: result.alreadyPresentNames.count
-                ))
+                guard let self, activeAttemptID == attemptID, let last = completedTargets.last,
+                      let summary = completedSummaries[last] else { return }
+                phase = .success(summary)
             } catch is CancellationError {
                 guard self?.activeAttemptID == attemptID else { return }
                 self?.phase = .cancelled
