@@ -9,10 +9,10 @@
 set -euo pipefail
 
 # Kept in step with portal/src/app/unified/production-distribution.ts (checked by tests).
-VERSION="0.0.51"
-BUILD="51"
-URL="https://github.com/omgskillshq/omgskills/releases/download/connected-v0.0.51/OMGSkills-Connected-0.0.51-51-arm64.zip"
-SHA256="95b3cace8159d6f7427c6f840e7d8f7b3963db28116dc5f99084d0d5826fca3f"
+VERSION="0.0.52"
+BUILD="52"
+URL="https://github.com/omgskillshq/omgskills/releases/download/connected-v0.0.52/OMGSkills-Connected-0.0.52-52-arm64.zip"
+SHA256="1298a516ae8b574919368382a8233a66d616fbfd445584cc522f84daa7b59b6f"
 TEAM_ID="S4R7UHY755"
 BUNDLE_ID="com.jonslimak.omgskills"
 APP="omgskills.app"
