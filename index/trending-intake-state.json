@@ -136,7 +136,7 @@
     },
     {
       "sourceId": "beltsh/superpowers:landing-page-design",
-      "checkedAt": "2026-11-22T19:31:05.026Z",
+      "checkedAt": "2026-11-29T20:26:45.057Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -148,7 +148,7 @@
     },
     {
       "sourceId": "beltsh/superpowers:product-photography",
-      "checkedAt": "2026-11-22T19:31:05.026Z",
+      "checkedAt": "2026-11-29T20:26:45.057Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -166,7 +166,7 @@
     },
     {
       "sourceId": "beltsh/superpowers:storyboard-creation",
-      "checkedAt": "2026-11-22T19:31:05.026Z",
+      "checkedAt": "2026-11-29T20:26:45.057Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -178,7 +178,7 @@
     },
     {
       "sourceId": "beltsh/superpowers:video-ad-specs",
-      "checkedAt": "2026-11-22T19:31:05.026Z",
+      "checkedAt": "2026-11-29T20:26:45.057Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -256,45 +256,63 @@
     },
     {
       "sourceId": "designed-by-ai/skills:design-mobile-apps",
-      "checkedAt": "2026-11-22T19:31:05.026Z",
+      "checkedAt": "2026-11-29T20:26:45.057Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
     },
     {
       "sourceId": "flowkit-labs/skills:reddit-automation",
-      "checkedAt": "2026-11-22T19:31:05.026Z",
+      "checkedAt": "2026-11-29T20:26:45.057Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
     },
     {
+      "sourceId": "gamedev-skills/awesome-gamedev-agent-skills:game-docs",
+      "checkedAt": "2026-11-29T20:26:45.057Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "gamedev-skills/awesome-gamedev-agent-skills:unity-build-size",
+      "checkedAt": "2026-11-29T20:26:45.057Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
       "sourceId": "gencraft-labs/skills:ai-image-generation",
-      "checkedAt": "2026-11-22T19:31:05.026Z",
+      "checkedAt": "2026-11-29T20:26:45.057Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
     },
     {
       "sourceId": "gencraft-labs/skills:ai-music",
-      "checkedAt": "2026-11-22T19:31:05.026Z",
+      "checkedAt": "2026-11-29T20:26:45.057Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
     },
     {
       "sourceId": "gencraft-labs/skills:ai-video-generation",
-      "checkedAt": "2026-11-22T19:31:05.026Z",
+      "checkedAt": "2026-11-29T20:26:45.057Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
     },
     {
       "sourceId": "gencraft-labs/skills:image-to-video",
-      "checkedAt": "2026-11-22T19:31:05.026Z",
+      "checkedAt": "2026-11-29T20:26:45.057Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
     },
     {
       "sourceId": "gencraft-labs/skills:video-edit",
-      "checkedAt": "2026-11-22T19:31:05.026Z",
+      "checkedAt": "2026-11-29T20:26:45.057Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
+    },
+    {
+      "sourceId": "google-gemini/demolab:deep-research",
+      "checkedAt": "2026-11-29T20:26:45.057Z",
+      "outcome": "added",
+      "reason": "verified-trending"
     },
     {
       "sourceId": "google-gemini/demolab:gemini-frontend-design",
@@ -328,7 +346,7 @@
     },
     {
       "sourceId": "heygen-com/hyperframes:media-use",
-      "checkedAt": "2026-11-22T19:31:05.026Z",
+      "checkedAt": "2026-11-29T20:26:45.057Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -586,19 +604,19 @@
     },
     {
       "sourceId": "qu-skills/superpowers:ai-avatar-video",
-      "checkedAt": "2026-11-22T19:31:05.026Z",
+      "checkedAt": "2026-11-29T20:26:45.057Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
     {
       "sourceId": "qu-skills/superpowers:ai-image-generation",
-      "checkedAt": "2026-11-22T19:31:05.026Z",
+      "checkedAt": "2026-11-29T20:26:45.057Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
     {
       "sourceId": "qu-skills/superpowers:ai-video-generation",
-      "checkedAt": "2026-11-22T19:31:05.026Z",
+      "checkedAt": "2026-11-29T20:26:45.057Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -622,7 +640,7 @@
     },
     {
       "sourceId": "qu-skills/superpowers:twitter-automation",
-      "checkedAt": "2026-11-22T19:31:05.026Z",
+      "checkedAt": "2026-11-29T20:26:45.057Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -814,7 +832,7 @@
     },
     {
       "sourceId": "whytryharder/superpowers:agent-browser",
-      "checkedAt": "2026-11-22T19:31:05.026Z",
+      "checkedAt": "2026-11-29T20:26:45.057Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
