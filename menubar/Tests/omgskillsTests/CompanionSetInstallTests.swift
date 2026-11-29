@@ -1,4 +1,6 @@
+import AppKit
 import Foundation
+import SwiftUI
 import Testing
 @testable import omgskills
 
@@ -56,6 +58,46 @@ struct CompanionSetInstallTests {
         #expect(!sets.isActive)
     }
 
+    /// The panel is narrow; every choice, Keep updated included, must fit without pushing the buttons out.
+    @Test func setWindowFitsThePanelForEveryInstallChoice() async throws {
+        let sets = try controller(enabled: true)
+        await sets.refreshAvailability()
+        #expect(sets.receive(setLink))
+        for _ in 0..<100 where sets.install == nil { await Task.yield() }
+        let install = try #require(sets.install)
+        let width = CatalogInstallView.panelWidth - 2 * CatalogInstallView.panelPadding
+        for place in [nil] + GroupSnapshotInstallPlace.choices.map(Optional.some) {
+            install.selectPlace(place)
+            await install.refreshSubscription()
+            install.installMode = place == nil ? .snapshot : .subscribed
+            let host = NSHostingController(rootView: CompanionSetInstallView(controller: sets, reconnect: {}))
+            #expect(host.sizeThatFits(in: CGSize(width: width, height: 2000)).width <= width)
+        }
+    }
+
+    /// Claude installs and Codex fails: Claude now has the Set, so the app reports it and checks for updates.
+    @Test func partialInstallInEveryPlaceStillTellsTheApp() async throws {
+        let installer = SetRecordingInstaller(succeeds: ["claude-user-global"])
+        let sets = try controller(enabled: true, installer: installer)
+        var installedCalls = 0
+        sets.onInstalled = { installedCalls += 1 }
+        await sets.refreshAvailability()
+        #expect(sets.receive(setLink))
+        for _ in 0..<100 where sets.install == nil { await Task.yield() }
+        let install = try #require(sets.install)
+        install.selectPlace(.all)
+        await install.refreshSubscription()
+        sets.startInstall()
+        for _ in 0..<200 where installedCalls == 0 { await Task.yield() }
+
+        #expect(install.completedTargets == [.claude])
+        guard case .failure = install.phase else {
+            Issue.record("Expected Codex to fail")
+            return
+        }
+        #expect(installedCalls == 1)
+    }
+
     @Test func readySetCannotStartWhenAppReplacementBegins() async throws {
         let coordinator = UpdateInstallCoordinator()
         let sets = try controller(enabled: true, coordinator: coordinator)
@@ -64,7 +106,6 @@ struct CompanionSetInstallTests {
         for _ in 0..<100 where sets.install == nil { await Task.yield() }
         let install = try #require(sets.install)
         install.selectTarget(.claude)
-        install.acknowledgesMetadataOnly = true
         await install.refreshSubscription()
         #expect(install.canInstall)
         coordinator.requestInstall {}
@@ -84,7 +125,6 @@ struct CompanionSetInstallTests {
         for _ in 0..<100 where sets.install == nil { await Task.yield() }
         let install = try #require(sets.install)
         install.selectTarget(.claude)
-        install.acknowledgesMetadataOnly = true
         await install.refreshSubscription()
         #expect(install.canInstall)
         checking = true
@@ -107,7 +147,6 @@ struct CompanionSetInstallTests {
         for _ in 0..<100 where sets.install == nil { await Task.yield() }
         let install = try #require(sets.install)
         install.selectTarget(.claude)
-        install.acknowledgesMetadataOnly = true
         await install.refreshSubscription()
         let diff = GroupSubscriptionDiff(groupId: "set", installedRevision: 6, currentRevision: 7,
             changes: [GroupSubscriptionChange(id: "skill", name: "Example", kind: .updated,
@@ -152,7 +191,10 @@ struct CompanionSetInstallTests {
 
 private actor SetRecordingInstaller: GroupSnapshotInstalling {
     private(set) var calls = 0
+    /// Skills folders whose install succeeds; every other install fails as temporarily unavailable.
+    private let succeeds: Set<String>
     private var subscription: GroupSubscriptionDiff?
+    init(succeeds: Set<String> = []) { self.succeeds = succeeds }
     func setSubscription(_ value: GroupSubscriptionDiff?) { subscription = value }
     func detectGroupSubscription(manifest: GroupManifest, route: DeviceGroupManifestRoute,
                                  destination: ManagedGroupSnapshotDestination) async throws -> GroupSubscriptionDiff? {
@@ -161,7 +203,10 @@ private actor SetRecordingInstaller: GroupSnapshotInstalling {
     func installGroupSnapshot(_ request: ManagedGroupSnapshotInstallRequest, credential: StoredDeviceCredential,
                               packageLoader: any GroupSkillPackageLoading) async throws -> ManagedGroupSnapshotInstallResult {
         calls += 1
-        throw GroupSkillPackageLoaderError.temporarilyUnavailable(retryAfter: nil)
+        guard succeeds.contains(request.destination.rootIdentifier) else {
+            throw GroupSkillPackageLoaderError.temporarilyUnavailable(retryAfter: nil)
+        }
+        return ManagedGroupSnapshotInstallResult(installedCount: 1, updatedCount: 0, metadataOnlyItems: [])
     }
     func applyGroupSubscriptionUpdate(_ request: ManagedGroupSnapshotInstallRequest, credential: StoredDeviceCredential,
                                       packageLoader: any GroupSkillPackageLoading) async throws -> ManagedGroupSnapshotInstallResult {

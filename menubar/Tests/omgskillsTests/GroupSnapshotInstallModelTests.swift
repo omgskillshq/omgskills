@@ -69,7 +69,7 @@ struct GroupSnapshotInstallModelTests {
         #expect(await installer.recordedRequests().isEmpty)
     }
 
-    @Test func installRequiresTargetInstallableContentAndMetadataAcknowledgement() throws {
+    @Test func installRequiresTargetAndInstallableContentAndSkipsViewOnlyWithoutAsking() throws {
         let mixedModel = try makeModel(manifest: manifest(items: [
             installableItem(id: "first", position: 0, name: "Alpha"),
             metadataOnlyItem(id: "second", position: 1, name: "Beta")
@@ -77,16 +77,92 @@ struct GroupSnapshotInstallModelTests {
 
         #expect(mixedModel.canInstall == false)
         mixedModel.selectedTarget = .claude
-        #expect(mixedModel.canInstall == false)
-        mixedModel.acknowledgesMetadataOnly = true
         #expect(mixedModel.canInstall == true)
 
         let metadataOnlyModel = try makeModel(manifest: manifest(items: [
             metadataOnlyItem(id: "only", position: 0, name: "Local note")
         ]))
         metadataOnlyModel.selectedTarget = .codex
-        metadataOnlyModel.acknowledgesMetadataOnly = true
         #expect(metadataOnlyModel.canInstall == false)
+    }
+
+    @Test func everyPlaceInstallsInEachPlaceWithItsOwnCounts() async throws {
+        let result = ManagedGroupSnapshotInstallResult(installedCount: 1, updatedCount: 0, metadataOnlyItems: [])
+        let installer = RecordingGroupSnapshotInstaller(outcomes: [.success(result), .success(result)])
+        let model = try makeModel(
+            manifest: manifest(items: [installableItem(id: "first", position: 0, name: "Alpha")]),
+            installer: installer
+        )
+        #expect(GroupSnapshotInstallPlace.all.title == "Claude and Codex")
+        model.selectPlace(.all)
+        await model.refreshSubscription()
+        #expect(model.installTargets == [.claude, .codex])
+        model.installMode = .subscribed
+
+        try await #require(model.startInstall()).value
+
+        let requests = await installer.recordedRequests()
+        #expect(requests.map(\.destination.rootIdentifier) == ["claude-user-global", "codex-user-global"])
+        #expect(requests.allSatisfy { $0.mode == .subscribed })
+        #expect(model.completedTargets == [.claude, .codex])
+        let one = GroupSnapshotInstallSummary(installedCount: 1, updatedCount: 0, skippedCount: 0)
+        #expect(model.completedSummaries == [.claude: one, .codex: one])
+        #expect(model.phase == .success(one))
+    }
+
+    @Test func everyPlaceLeavesPlacesThatAlreadyFollowTheSet() async throws {
+        let diff = GroupSubscriptionDiff(groupId: "set", installedRevision: 7, currentRevision: 7, changes: [])
+        let result = ManagedGroupSnapshotInstallResult(installedCount: 1, updatedCount: 0, metadataOnlyItems: [])
+        let installer = RecordingGroupSnapshotInstaller(
+            outcomes: [.success(result)], detectedSubscription: diff, followedRoots: ["claude-user-global"])
+        let model = try makeModel(
+            manifest: manifest(items: [installableItem(id: "first", position: 0, name: "Alpha")]),
+            installer: installer
+        )
+        model.selectPlace(.all)
+        await model.refreshSubscription()
+
+        #expect(model.subscriptionPhase == .none)
+        #expect(model.followedTargets == [.claude])
+        #expect(model.installTargets == [.codex])
+        try await #require(model.startInstall()).value
+        #expect(await installer.recordedRequests().map(\.destination.rootIdentifier) == ["codex-user-global"])
+
+        let bothFollowed = try makeModel(
+            manifest: manifest(items: [installableItem(id: "first", position: 0, name: "Alpha")]),
+            installer: RecordingGroupSnapshotInstaller(outcomes: [], detectedSubscription: diff)
+        )
+        bothFollowed.selectPlace(.all)
+        await bothFollowed.refreshSubscription()
+        #expect(bothFollowed.installTargets.isEmpty)
+        #expect(bothFollowed.canInstall == false)
+        #expect(bothFollowed.startInstall() == nil)
+    }
+
+    @Test func everyPlaceRetryInstallsOnlyThePlacesStillToDo() async throws {
+        let result = ManagedGroupSnapshotInstallResult(installedCount: 1, updatedCount: 0, metadataOnlyItems: [])
+        let installer = RecordingGroupSnapshotInstaller(outcomes: [
+            .success(result), .failure(.temporarilyUnavailable(retryAfter: nil)), .success(result)
+        ])
+        let model = try makeModel(
+            manifest: manifest(items: [installableItem(id: "first", position: 0, name: "Alpha")]),
+            installer: installer
+        )
+        model.selectPlace(.all)
+        await model.refreshSubscription()
+
+        try await #require(model.startInstall()).value
+        #expect(failure(from: model.phase)?.canRetry == true)
+        #expect(model.completedTargets == [.claude])
+
+        try await #require(model.retryInstall()).value
+        let roots = await installer.recordedRequests().map(\.destination.rootIdentifier)
+        #expect(roots == ["claude-user-global", "codex-user-global", "codex-user-global"])
+        #expect(model.completedTargets == [.claude, .codex])
+        guard case .success = model.phase else {
+            Issue.record("Expected the retry to finish")
+            return
+        }
     }
 
     @Test func targetDestinationsAreExactAndUserGlobal() {
@@ -123,7 +199,6 @@ struct GroupSnapshotInstallModelTests {
         )
         model.selectedTarget = .codex
         model.installMode = .subscribed
-        model.acknowledgesMetadataOnly = true
 
         let task = try #require(model.startInstall())
         #expect(model.phase == .installing)
@@ -443,15 +518,19 @@ private enum GroupSnapshotInstallerOutcome: Sendable {
 private actor RecordingGroupSnapshotInstaller: GroupSnapshotInstalling {
     private var outcomes: [GroupSnapshotInstallerOutcome]
     private let detectedSubscription: GroupSubscriptionDiff?
+    /// The skills folders that follow the Set; nil means every folder does.
+    private let followedRoots: Set<String>?
     private var requests: [ManagedGroupSnapshotInstallRequest] = []
     private var updateRequests: [ManagedGroupSnapshotInstallRequest] = []
 
     init(
         outcomes: [GroupSnapshotInstallerOutcome],
-        detectedSubscription: GroupSubscriptionDiff? = nil
+        detectedSubscription: GroupSubscriptionDiff? = nil,
+        followedRoots: Set<String>? = nil
     ) {
         self.outcomes = outcomes
         self.detectedSubscription = detectedSubscription
+        self.followedRoots = followedRoots
     }
 
     func detectGroupSubscription(
@@ -459,7 +538,8 @@ private actor RecordingGroupSnapshotInstaller: GroupSnapshotInstalling {
         route: DeviceGroupManifestRoute,
         destination: ManagedGroupSnapshotDestination
     ) async throws -> GroupSubscriptionDiff? {
-        detectedSubscription
+        guard followedRoots?.contains(destination.rootIdentifier) ?? true else { return nil }
+        return detectedSubscription
     }
 
     func installGroupSnapshot(

@@ -132,7 +132,8 @@ final class CompanionSetInstallController {
         guard let operation else { return }
         Task { [weak self] in
             await operation.value
-            guard let self, case .success = install?.phase else { return }
+            // A place that finished counts even when a later place failed or was cancelled.
+            guard let self, let install, !install.completedTargets.isEmpty else { return }
             onInstalled()
         }
     }
@@ -206,10 +207,14 @@ private struct SetInstallContent: View {
         if model.installableCount == 0 {
             Text("This Set has no skills you can install.").font(.callout)
         } else if model.phase == .ready {
-            Picker("Install in", selection: Binding(get: { model.selectedTarget }, set: { model.selectTarget($0) })) {
-                Text("Choose...").tag(GroupSnapshotInstallTarget?.none)
-                ForEach(GroupSnapshotInstallTarget.allCases) { Text($0.title).tag(Optional($0)) }
-            }.task(id: model.selectedTarget) { await model.refreshSubscription() }
+            // The label sits above the menu so the longest choice fits the panel's width.
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Install in").font(.caption).foregroundStyle(.secondary)
+                Picker("Install in", selection: Binding(get: { model.selectedPlace }, set: { model.selectPlace($0) })) {
+                    Text("Choose...").tag(GroupSnapshotInstallPlace?.none)
+                    ForEach(GroupSnapshotInstallPlace.choices) { Text($0.title).tag(Optional($0)) }
+                }.labelsHidden().frame(maxWidth: .infinity, alignment: .leading)
+            }.task(id: model.selectedPlace) { await model.refreshSubscription() }
             readyStatus
         }
         phaseStatus
@@ -243,15 +248,23 @@ private struct SetInstallContent: View {
 
     @ViewBuilder private var readyStatus: some View {
         switch model.subscriptionPhase {
-        case .none where model.selectedTarget != nil:
-            Picker("Mode", selection: $model.installMode) {
-                Text("This version").tag(ManagedSkillInstallMode.snapshot)
-                Text("Keep updated").tag(ManagedSkillInstallMode.subscribed)
-            }.pickerStyle(.segmented).labelsHidden()
-                .help("Keep updated installs the Set's new versions in the background. A skill you edit here waits for you to choose.")
-            if model.metadataOnlyCount > 0 {
-                Toggle("Skip \(model.metadataOnlyCount) view-only", isOn: $model.acknowledgesMetadataOnly)
+        case .none where model.selectedPlace != nil:
+            if !model.followedTargets.isEmpty {
+                Text(model.installTargets.isEmpty
+                     ? "Already kept updated in \(GroupSnapshotInstallPlace.title(model.followedTargets))."
+                     : "Already kept updated in \(GroupSnapshotInstallPlace.title(model.followedTargets)); "
+                       + "installs in \(GroupSnapshotInstallPlace.title(model.installTargets)).")
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            if !model.installTargets.isEmpty {
+                Toggle("Keep updated", isOn: Binding(get: { model.installMode == .subscribed },
+                                                     set: { model.installMode = $0 ? .subscribed : .snapshot }))
                     .font(.callout)
+                    .help("Keep updated installs the Set's new versions in the background. A skill you edit here waits for you to choose.")
+                if model.metadataOnlyCount > 0 {
+                    Text("\(model.metadataOnlyCount) view-only \(model.metadataOnlyCount == 1 ? "skill is" : "skills are") skipped.")
+                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
             }
         case .none:
             EmptyView()
@@ -290,12 +303,35 @@ private struct SetInstallContent: View {
         case .cancelling:
             HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Cancelling...").font(.callout) }
         case .success(let summary):
-            Label(Self.successMessage(summary, target: model.selectedTarget), systemImage: "checkmark")
-                .font(.callout).foregroundStyle(.green)
+            if model.completedTargets.count > 1 {
+                ForEach(model.completedTargets) { target in
+                    if let summary = model.completedSummaries[target] {
+                        Label(Self.successMessage(summary, place: target.title), systemImage: "checkmark")
+                            .font(.callout).foregroundStyle(.green).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            } else {
+                Label(Self.successMessage(summary, place: model.completedTargets.first?.title), systemImage: "checkmark")
+                    .font(.callout).foregroundStyle(.green).fixedSize(horizontal: false, vertical: true)
+            }
         case .failure(let failure):
+            partialInstallNote
             Text(failure.message).font(.callout).foregroundStyle(.red).textSelection(.enabled)
         case .cancelled:
-            Text("Cancelled. Your skills are unchanged.").font(.callout).foregroundStyle(.secondary)
+            if model.completedTargets.isEmpty {
+                Text("Cancelled. Your skills are unchanged.").font(.callout).foregroundStyle(.secondary)
+            } else {
+                Text("Cancelled.").font(.callout).foregroundStyle(.secondary)
+                partialInstallNote
+            }
+        }
+    }
+
+    /// Installing in several places stops at the first failure; the places already done stay installed.
+    @ViewBuilder private var partialInstallNote: some View {
+        if !model.completedTargets.isEmpty {
+            Text("Installed in \(GroupSnapshotInstallPlace.title(model.completedTargets)) only.")
+                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -311,7 +347,7 @@ private struct SetInstallContent: View {
                         Button { controller.startUpdate() } label: { Text("Apply update").frame(maxWidth: .infinity) }
                             .buttonStyle(.borderedProminent).disabled(!model.canApplySubscriptionUpdate || controller.requestsBlocked)
                     }
-                } else if model.installableCount > 0 {
+                } else if model.installableCount > 0, model.selectedPlace == nil || !model.installTargets.isEmpty {
                     Button { controller.startInstall() } label: { Text("Install").frame(maxWidth: .infinity) }
                         .buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction).disabled(!model.canInstall || controller.requestsBlocked)
                 }
@@ -355,15 +391,15 @@ private struct SetInstallContent: View {
         return parts.isEmpty ? "new Set version" : parts.joined(separator: ", ")
     }
 
-    static func successMessage(_ summary: GroupSnapshotInstallSummary, target: GroupSnapshotInstallTarget?) -> String {
+    static func successMessage(_ summary: GroupSnapshotInstallSummary, place: String?) -> String {
         var parts: [String] = []
         if summary.installedCount > 0 { parts.append("\(summary.installedCount) installed") }
         if summary.updatedCount > 0 { parts.append("\(summary.updatedCount) updated") }
         if summary.removedCount > 0 { parts.append("\(summary.removedCount) removed") }
         if summary.alreadyInstalledCount > 0 { parts.append("\(summary.alreadyInstalledCount) already installed") }
         if summary.skippedCount > 0 { parts.append("\(summary.skippedCount) view only") }
-        let place = target.map { " in \($0.title)" } ?? ""
-        return parts.isEmpty ? "Up to date\(place)." : parts.joined(separator: ", ").capitalized + place + "."
+        let suffix = place.map { " in \($0)" } ?? ""
+        return parts.isEmpty ? "Up to date\(suffix)." : parts.joined(separator: ", ").capitalized + suffix + "."
     }
 }
 #endif
