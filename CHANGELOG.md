@@ -4,6 +4,11 @@ All notable changes to omgskills are documented here.
 
 ## [Unreleased]
 
+## [0.0.53] - 2026-11-29
+
+### App
+- Install a Set in Claude, Codex, or both. View-only skills are skipped automatically, and the simpler Keep updated checkbox fits inside the panel.
+
 ## [0.0.52] - 2026-11-29
 
 ### App
