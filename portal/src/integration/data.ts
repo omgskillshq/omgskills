@@ -3,7 +3,7 @@ import { parseScan } from "../cloud-save/scan-findings";
 import { listOwnedGroups, listSharedGroups, loadGroupDetail } from "../groups/api";
 import type { SkillGroup } from "../groups/types";
 import type { SyncedSkill, ScanCoverage } from "../synced-skill-grouping";
-import type { PortalData, PortalSet } from "../app/model";
+import { setItemViewOnlyKinds, type PortalData, type PortalSet, type SetItemViewOnly } from "../app/model";
 import { isPortalRead } from "../portal-read-policy";
 
 export type AccountIdentity = { name: string; email: string };
@@ -249,6 +249,8 @@ export async function loadSetData(api: PortalApi, groupId: string): Promise<Port
       ...(typeof item.sharedReleaseId === "string" && /^[0-9a-f-]{16,100}$/i.test(item.sharedReleaseId)
         ? { sharedReleaseId: item.sharedReleaseId } : {}),
       ...scanField(item.scan),
+      ...(setItemViewOnlyKinds.includes(item.viewOnly as SetItemViewOnly) ? { viewOnly: item.viewOnly as SetItemViewOnly } : {}),
+      ...(group.accessRole === "owner" && item.syncedCopyReady === true ? { syncedCopyReady: true } : {}),
     })),
   };
 }

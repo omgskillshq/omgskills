@@ -25,6 +25,13 @@ type Request =
   | { kind: "remove"; set: PortalSet; skills: SkillDisplay[] }
   | { kind: "updates"; set: PortalSet };
 
+/** Added, but people in the Set can't install these yet: said with the confirmation, so it's not found out later. */
+function cannotInstall(names: string[] | undefined) {
+  if (!names?.length) return "";
+  const list = names.length <= 3 ? names.join(", ") : `${names.slice(0, 3).join(", ")} and ${names.length - 3} more`;
+  return ` People can't install ${list} yet; open ${names.length === 1 ? "it" : "them"} in the Set to see why.`;
+}
+
 export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveMembership, detail, base, local, installEnabled = false, readUpdate }: {
   data: PortalData; mine: SkillDisplay[]; busy: boolean; blocked: boolean; scope: string;
   saveSet: (command: SetCommand) => Promise<{ groupId: string; refreshed: boolean }>;
@@ -111,7 +118,7 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
           const saved = await saveSet({ kind: "create", name: name.trim() });
           if (!saved.refreshed) message = "Set created. Refresh to see the latest data.";
         }
-        if (message === "Saved.") message = "Set created.";
+        if (message === "Saved.") message = `Set created.${cannotInstall(result?.viewOnly)}`;
       } else if (request.kind === "favorite") {
         result = !request.add
           ? await saveMembership({ kind: "remove-favorite", catalogId: request.skill.catalogId, skillId: request.skill.installed?.id })
@@ -134,6 +141,7 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
         const messages: string[] = [];
         // Each set that took something, and how many of the skills went in.
         const added: { name: string; count: number }[] = [];
+        const viewOnly = new Set<string>();
         for (const [index, set] of targetSets.entries()) {
           let why = "";
           let stop = false;
@@ -145,6 +153,7 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
               why = next.failed.map(item => item.message).join(" ") || "Could not confirm the save. Refresh before continuing.";
               stop = next.uncertain;
             } else if (next.added) added.push({ name: set.name, count: next.added });
+            for (const skillName of next.viewOnly ?? []) viewOnly.add(skillName);
           } catch (error) {
             why = error instanceof Error ? error.message : "Could not save. Try again.";
             stop = true;
@@ -164,8 +173,10 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
           : added.length < targetSets.length ? `${added.length} of ${targetSets.length} sets` : `${added.length} sets`;
         const count = added[0]?.count ?? 0;
         if (!added.length) message = targetSets.length > 1 ? "Already in those sets." : targetSkills.length === 1 ? "This skill is already in the set." : "Already in the set.";
-        else toastText = targetSkills.length === 1 ? `Added ${targetSkills[0].name} to ${where}`
-          : added.length === 1 ? `Added ${count} ${count === 1 ? "skill" : "skills"} to ${where}` : `Added skills to ${where}`;
+        else toastText = (targetSkills.length === 1 ? `Added ${targetSkills[0].name} to ${where}`
+          : added.length === 1 ? `Added ${count} ${count === 1 ? "skill" : "skills"} to ${where}` : `Added skills to ${where}`);
+        // A toast is gone in seconds; what people can't install stays in the note until the next action.
+        if (toastText && viewOnly.size) { message = `${toastText}.${cannotInstall([...viewOnly])}`; toastText = ""; }
       }
       if (result?.failed.length || result?.uncertain) {
         // The Set was made; trying again adds what didn't go in, instead of making a second Set.
@@ -234,6 +245,16 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
       void saveMembership({ kind: "update-item", id: set.id, itemId }).then(result => {
         if (generation.current === version) setNotice(result.uncertain ? "Refresh to confirm the update." : "The Set now has your newest saved version.");
       }, error => { if (generation.current === version) setNotice(error instanceof Error ? error.message : "Could not update."); })
+        .finally(() => { pending.current = false; });
+    },
+    shareSynced: (set, itemId) => {
+      if (disabled || pending.current || set.role !== "owner" || !set.items.some(item => item.id === itemId && item.syncedCopyReady)) return;
+      pending.current = true;
+      const version = generation.current;
+      const name = set.items.find(item => item.id === itemId)?.name ?? "It";
+      void saveMembership({ kind: "share-synced", id: set.id, itemId }).then(result => {
+        if (generation.current === version) setToast({ text: result.uncertain ? "Refresh to confirm the change." : `People in ${set.name} can install ${name} now.`, id: Date.now() });
+      }, error => { if (generation.current === version) setNotice(error instanceof Error ? error.message : "Could not share it."); })
         .finally(() => { pending.current = false; });
     },
     reviewUpdates: readUpdate ? set => {

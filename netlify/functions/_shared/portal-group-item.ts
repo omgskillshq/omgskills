@@ -1,6 +1,7 @@
 import type { Pool } from "pg";
 import { scanSummarySql, type CloudScanSummary } from "./cloud-save.js";
 import type { GroupAccessRole } from "./group-access.js";
+import { itemsWithSyncedCopy, setItemViewOnly } from "./set-item-view-only.js";
 
 export type PortalGroupItemRow = {
   id: string;
@@ -27,6 +28,8 @@ export type PortalGroupItemRow = {
   sharedByOwner?: boolean | null;
   /** The background scan of the shared version; null before its first scan. Private items only. */
   scan?: CloudScanSummary | null;
+  /** Owner only: a view-only item whose skill has since synced, so the owner can share that version. */
+  syncedCopyReady?: boolean;
 };
 
 export function portalGroupItem(row: PortalGroupItemRow, role: GroupAccessRole) {
@@ -56,6 +59,9 @@ export function portalGroupItem(row: PortalGroupItemRow, role: GroupAccessRole) 
     ...(shared ? { scan: row.scan ?? null } : {}),
     ...(role === "owner" && row.sourceKind === "cloud" && row.sharedByOwner === true && !row.metadataOnlyReason
       && row.savedReleaseId && row.savedReleaseId !== row.releaseId ? { updateAvailable: true } : {}),
+    // People can't install it: the web says so, and why (anyone else just learns it can't be installed).
+    ...(row.metadataOnlyReason ? { viewOnly: role === "public" ? "unavailable" : setItemViewOnly(row.metadataOnlyReason) } : {}),
+    ...(role === "owner" && row.syncedCopyReady ? { syncedCopyReady: true } : {}),
   };
 }
 
@@ -104,5 +110,11 @@ export async function readPortalGroupItems(db: Queryable, groupId: string, role:
     `,
     [groupId, role]
   );
-  return result.rows.map((row) => portalGroupItem(row, role));
+  // The owner's view-only skills from a Mac that have synced since: the owner can share that version now.
+  const candidates = role === "owner" ? result.rows.flatMap(row => row.kind === "synced" && row.metadataOnlyReason
+    && row.syncedSkillId ? [{ id: row.id, syncedSkillId: row.syncedSkillId }] : []) : [];
+  const owner = candidates.length ? (await db.query<{ ownerUserId: string }>(
+    `SELECT owner_user_id AS "ownerUserId" FROM skill_groups WHERE id = $1`, [groupId])).rows[0]?.ownerUserId : undefined;
+  const ready = owner ? await itemsWithSyncedCopy(db, owner, groupId, candidates) : new Set<string>();
+  return result.rows.map((row) => portalGroupItem({ ...row, syncedCopyReady: ready.has(row.id) }, role));
 }

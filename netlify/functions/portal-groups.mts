@@ -14,6 +14,7 @@ import {
   sameSyncedGroupPublicationIdentity,
   type SyncedGroupPublicationIdentity,
 } from "./_shared/synced-group-publication.js";
+import { cloudKeyOf, keyInputs, type KeyInputs } from "./_shared/synced-cloud-key.js";
 import { requirePortalUser } from "./_shared/user.js";
 import { optionalString, requireJsonObject, requireString } from "./_shared/validation.js";
 
@@ -75,12 +76,12 @@ async function listGroups(req: Request, dependencies = readDependencies) {
 
 const createDependencies = {
   getPgPool, requirePortalUser, prepareSyncedGroupPublication,
-  resolveCatalogPublicRelease, addGroupItemWithClient,
+  resolveCatalogPublicRelease, addGroupItemWithClient, cloudKeyOf,
 };
 
 export async function createGroup(req: Request, dependencies = createDependencies) {
   const { getPgPool, requirePortalUser, prepareSyncedGroupPublication,
-    resolveCatalogPublicRelease, addGroupItemWithClient } = dependencies;
+    resolveCatalogPublicRelease, addGroupItemWithClient, cloudKeyOf } = dependencies;
   const user = await requirePortalUser(req);
   const body = await requireJsonObject(req);
   const name = requireString(body?.name, "name", 120);
@@ -110,6 +111,8 @@ export async function createGroup(req: Request, dependencies = createDependencie
   type OwnedSkill = SyncedGroupPublicationIdentity & {
     name: string;
     description: string | null;
+    stableKey: string;
+    source: string;
   };
   const ownedSkills = await pool.query<OwnedSkill>(
     `
@@ -119,7 +122,9 @@ export async function createGroup(req: Request, dependencies = createDependencie
         description,
         identity_status AS "identityStatus",
         catalog_skill_id AS "catalogSkillId",
-        skill_md_sha AS "skillMdSha"
+        skill_md_sha AS "skillMdSha",
+        stable_key AS "stableKey",
+        source
       FROM synced_skills
       WHERE user_id = $1
         AND is_current = true
@@ -132,11 +137,16 @@ export async function createGroup(req: Request, dependencies = createDependencie
   }
   const ownedSkillById = new Map(ownedSkills.rows.map((skill) => [skill.id, skill]));
   const publicationById = new Map<string, GroupItemPublication>();
+  // As when adding to a Set: a skill only on the owner's Macs is shared from its synced copy, when there is one.
+  let read: Promise<KeyInputs> | undefined;
+  const known = () => (read ??= keyInputs(pool, user.id));
   for (const syncedSkillId of syncedSkillIds) {
-    publicationById.set(
-      syncedSkillId,
-      await prepareSyncedGroupPublication(ownedSkillById.get(syncedSkillId)!),
-    );
+    const skill = ownedSkillById.get(syncedSkillId)!;
+    const prepared = await prepareSyncedGroupPublication(skill);
+    const cloudKey = prepared.kind === "metadata_only" ? await cloudKeyOf(pool, user.id, skill, known) : null;
+    publicationById.set(syncedSkillId, prepared.kind === "metadata_only" && cloudKey
+      ? { kind: "cloud", ownerUserId: user.id, skillKey: cloudKey, fallback: prepared.reason }
+      : prepared);
   }
   const catalogPublication: GroupItemPublication | undefined = catalogSkillId
     ? { kind: "release", ...await resolveCatalogPublicRelease(catalogSkillId) }
@@ -208,8 +218,14 @@ export async function createGroup(req: Request, dependencies = createDependencie
         { incrementRevision: false });
     }
 
+    // Said right away, so the owner learns which skills people can't install while making the Set.
+    const viewOnly = syncedSkillIds.length ? (await client.query<{ syncedSkillId: string }>(
+      `SELECT synced_skill_id AS "syncedSkillId" FROM skill_group_items
+       WHERE group_id = $1 AND metadata_only_reason IS NOT NULL AND synced_skill_id IS NOT NULL`,
+      [groupId]
+    )).rows.map(row => row.syncedSkillId) : [];
     await client.query("COMMIT");
-    return jsonResponse(req, { groupId, slug }, { status: 201 });
+    return jsonResponse(req, viewOnly.length ? { groupId, slug, viewOnlySkillIds: viewOnly } : { groupId, slug }, { status: 201 });
   } catch (error) {
     await client.query("ROLLBACK");
     if (error instanceof Response) {

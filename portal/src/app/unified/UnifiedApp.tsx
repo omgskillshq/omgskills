@@ -115,6 +115,7 @@ import {
   discoverCollectionPage,
   inventorySummary,
   cloudSharedLabel,
+  viewOnlyText,
   skillsByOrigin,
   skillsByCreator,
   notInstalledSkills,
@@ -502,6 +503,8 @@ function ManagedSetHeader({ set, skills, choices, management, theme, headingActi
     && (skill.setItemScan.status === "flagged" || installerView(skill.setItemScan).total > 0));
   const editable = set.role === "owner" && !set.hidden && !set.isFavorites;
   const disabled = management.busy || management.blocked;
+  // Skills people in the Set can't install, named up front so nobody finds out in the Mac app.
+  const viewOnly = skills.filter(skill => skill.setItemViewOnly);
   const updates = set.items.filter(item => item.updateAvailable).length;
   const access = setAccessSummary(set);
   const VisibilityIcon = set.visibility === "public" ? Globe : set.visibility === "restricted" ? Lock : User;
@@ -563,6 +566,15 @@ function ManagedSetHeader({ set, skills, choices, management, theme, headingActi
       <span>{updates === 1 ? "1 skill has" : `${updates} skills have`} a newer version you saved. People in this Set get it after you update.</span>
       <button type="button" className="ua-pill" disabled={disabled} onClick={() => management.reviewUpdates!(set)}>Review</button>
     </div>}
+    {viewOnly.length > 0 && <p className="ua-set-scan-note ua-set-view-only-note">
+      <PackageQuestionMark aria-hidden="true" />
+      <span>{set.role === "owner" ? `People in this Set can't install ${viewOnly.length === 1 ? "1 skill" : `${viewOnly.length} skills`}`
+        : `${viewOnly.length === 1 ? "1 skill" : `${viewOnly.length} skills`} can't be installed`}:{" "}
+        {viewOnly.map((skill, index) => <span key={skill.key}>
+          <button type="button" className="ua-link" onClick={() => open(skill)}>{skill.name}</button>
+          {index < viewOnly.length - 1 ? ", " : ""}
+        </span>)}.{set.role === "owner" ? " Open one to see why and how to fix it." : ""}</span>
+    </p>}
     {worthALook.length > 0 && <p className="ua-set-scan-note">
       <ShieldAlert aria-hidden="true" />
       <span>{worthALook.length === 1 ? "1 skill is" : `${worthALook.length} skills are`} worth a look before you install:{" "}
@@ -976,6 +988,7 @@ export function UnifiedApp({
     : undefined;
   // Shown when nothing installs it from here: what kind of skill it is, or why it can't be installed.
   const statusLabel = !detail || canInstall || savedInstall || (detail.installCommand && !canInstall) ? undefined
+    : detail.setItemViewOnly ? "Can't be installed"
     : detail.setItemCloudShared ? cloudSharedLabel(detail, activeSet?.role)
     : detail.cloudKey || detail.added ? "Not installed" : detail.catalogId || detail.setItemKind === "catalog" ? "Library skill"
     : detail.own ? "Personal skill" : detailGithubOwner ? "From GitHub" : "Source unavailable";
@@ -1485,6 +1498,7 @@ export function UnifiedApp({
               )}
               {!discovery && <CloudAttention status={cloudRow(skill)?.status} />}
               {(skill.cloudKey || skill.added) && <span className="ua-row-versions" title="In My skills, not on any of your Macs">Not installed</span>}
+              {skill.setItemViewOnly && <span className="ua-row-versions" title={viewOnlyText(skill, activeSet?.role)}>Can't install</span>}
               {versionCount > 1 && <span className="ua-row-versions" title="Your agents have different versions of this skill">
                 {versionCount} versions
               </span>}
@@ -1560,6 +1574,9 @@ export function UnifiedApp({
               </>}
               {management && skill.setItemId && activeSet && (editableSet || (activeSet.isFavorites && activeSet.role === "owner")) && <MenuItem icon={X} disabled={!canManage} onSelect={() => management.remove(activeSet, [skill])}>
                 Remove from set
+              </MenuItem>}
+              {management?.shareSynced && skill.setItemId && skill.setItemSyncedCopyReady && activeSet && editableSet && <MenuItem icon={RefreshCw} disabled={!canManage} onSelect={() => management.shareSynced!(activeSet, skill.setItemId!)}>
+                Share synced version
               </MenuItem>}
               {/* Updating goes through the review, so the owner sees what changed and the scan first. */}
               {management?.reviewUpdates && skill.setItemId && skill.setItemUpdateAvailable && activeSet && editableSet && <MenuItem icon={RefreshCw} disabled={!canManage} onSelect={() => management.reviewUpdates!(activeSet)}>
@@ -2764,6 +2781,16 @@ export function UnifiedApp({
                   </section>
                 )}
                 {detail.setItemReleaseId && detail.setItemScan !== undefined && <SetItemScan key={detail.key} scan={detail.setItemScan} />}
+                {detail.setItemViewOnly && <section className="ua-set-scan ua-set-view-only" aria-label="Why it can't be installed">
+                  <PackageQuestionMark aria-hidden="true" />
+                  <div>
+                    <strong>Can't be installed</strong>
+                    <p>{viewOnlyText(detail, activeSet?.role)}</p>
+                    {detail.setItemSyncedCopyReady && detail.setItemId && activeSet && editableSet && management?.shareSynced
+                      && <button type="button" className="ua-pill ua-primary" disabled={!canManage}
+                        onClick={() => management.shareSynced!(activeSet, detail.setItemId!)}>Share synced version</button>}
+                  </div>
+                </section>}
                 {detail.installed && chooseLibraryMatch && libraryMatchDetails && (() => {
                   // Any copy still unlinked with several library matches, even when another copy is linked.
                   const match = libraryMatchOf(detail.installed.sourceSkills.filter(copy => !copy.catalogSkillId?.trim()));

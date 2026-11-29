@@ -3705,6 +3705,10 @@ main:has(> .ua-az-anchor) .ua-content {
   font-size: 13px;
   overflow-wrap: anywhere;
 }
+/* A Set skill people can't install: why, and the owner's way to fix it. */
+.ua-set-view-only .ua-pill {
+  margin-top: 10px;
+}
 /* A personal skill several library skills share: the person picks which (most stars first). */
 .ua-library-match {
   margin: 12px 0;

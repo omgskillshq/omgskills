@@ -26,7 +26,17 @@ export type SetItem = {
   sharedReleaseId?: string;
   /** Private items: what the background scan found in that version; null before it's scanned. */
   scan?: CloudScan | null;
+  /** People in the Set can't install it, and why. */
+  viewOnly?: SetItemViewOnly;
+  /** Owner only: its skill has synced since it was added, so the owner can share that version. */
+  syncedCopyReady?: boolean;
 };
+/**
+ * Why a Set's skill can't be installed: not synced from the owner's Mac yet, its synced version has a key
+ * the owner confirmed, its synced copy was deleted, or its source can't be found.
+ */
+export type SetItemViewOnly = "not_synced" | "has_key" | "deleted" | "unavailable";
+export const setItemViewOnlyKinds: readonly SetItemViewOnly[] = ["not_synced", "has_key", "deleted", "unavailable"];
 export type PortalSet = {
   id: string;
   appDeepLink?: string | null;
@@ -93,6 +103,8 @@ export type MembershipResult = {
   unchanged: number;
   uncertain: boolean;
   groupId?: string;
+  /** Skills that went in but that people in the Set can't install yet, by name. */
+  viewOnly?: string[];
 };
 export type MembershipControls = {
   busy: boolean;

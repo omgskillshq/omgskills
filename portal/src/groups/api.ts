@@ -148,6 +148,14 @@ export async function updateGroupItem(api: PortalApi, groupId: string, itemId: s
   });
 }
 
+/** Puts the owner's synced version of a skill people couldn't install into the Set. */
+export async function shareSyncedGroupItem(api: PortalApi, groupId: string, itemId: string) {
+  return api(`/api/portal/groups/${groupId}/items`, {
+    method: "PATCH",
+    body: JSON.stringify({ shareSyncedItemId: itemId }),
+  });
+}
+
 /** The owner's look at a newer saved version of one of their skills in a Set: what changed and its scan. */
 export async function readGroupItemUpdate(api: PortalApi, groupId: string, itemId: string) {
   return api(`/api/portal/groups/${groupId}/items?update=${encodeURIComponent(itemId)}`);
