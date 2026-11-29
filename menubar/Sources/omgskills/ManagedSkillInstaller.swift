@@ -89,17 +89,21 @@ struct ManagedGroupSnapshotInstallRequest: Equatable, Sendable {
     let route: DeviceGroupManifestRoute
     let destination: ManagedGroupSnapshotDestination
     let mode: ManagedSkillInstallMode
+    /// A subscribed update may replace skills the person edited here: each edited copy goes to the Trash first.
+    let replacingEdits: Bool
 
     init(
         manifest: GroupManifest,
         route: DeviceGroupManifestRoute,
         destination: ManagedGroupSnapshotDestination,
-        mode: ManagedSkillInstallMode = .snapshot
+        mode: ManagedSkillInstallMode = .snapshot,
+        replacingEdits: Bool = false
     ) {
         self.manifest = manifest
         self.route = route
         self.destination = destination
         self.mode = mode
+        self.replacingEdits = replacingEdits
     }
 }
 
@@ -291,6 +295,9 @@ actor ManagedSkillInstaller {
     private let beforeActivationSwitch: BeforeActivationSwitch
     private let beforeGroupActivationSwitch: BeforeGroupActivationSwitch
     private let beforeSubscriptionWrite: BeforeSubscriptionWrite
+    /// Moves an item to the Trash (tests keep it in a folder of their own).
+    typealias MoveToTrash = @Sendable (URL) throws -> Void
+    private let moveToTrash: MoveToTrash
     private var mutationInProgress = false
 
     private struct PublicInstallBase: Equatable, Sendable {
@@ -315,8 +322,10 @@ actor ManagedSkillInstaller {
         limits: SkillPackageValidationLimits = .standard,
         beforeActivationSwitch: @escaping BeforeActivationSwitch = {},
         beforeGroupActivationSwitch: @escaping BeforeGroupActivationSwitch = { _, _ in },
-        beforeSubscriptionWrite: @escaping BeforeSubscriptionWrite = {}
+        beforeSubscriptionWrite: @escaping BeforeSubscriptionWrite = {},
+        moveToTrash: @escaping MoveToTrash = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) }
     ) {
+        self.moveToTrash = moveToTrash
         self.managedRoot = managedRoot
         self.pathAnchor = pathAnchor.standardizedFileURL
         self.limits = limits
@@ -507,8 +516,24 @@ actor ManagedSkillInstaller {
                 metadataOnlyItems: []
             )
         }
-        guard !diff.hasBlockingLocalConflicts else {
+        // Edited copies may be replaced only when the person chose to, and only once each one is safe in the Trash.
+        // A skill this Set doesn't own here, or one that can't be read, always blocks.
+        let conflicts = diff.changes.filter(\.hasBlockingLocalConflict)
+        guard conflicts.isEmpty || (request.replacingEdits && conflicts.allSatisfy { $0.localState == .modified }) else {
             throw InstallError.subscriptionHasLocalConflicts
+        }
+        let baselineByID = Dictionary(uniqueKeysWithValues: baseline.items.map { ($0.id, $0) })
+        var editsKept = Set<String>()
+        for change in conflicts {
+            guard let previous = baselineByID[change.id],
+                  let content = try managedPackageContentURL(
+                      at: request.destination.rootURL.appendingPathComponent(previous.name, isDirectory: true)
+                  )
+            else {
+                throw InstallError.subscriptionHasLocalConflicts
+            }
+            try moveEditedCopyToTrash(content, name: previous.name)
+            editsKept.insert(change.id)
         }
 
         let packageItemIDs = Set(diff.changes.compactMap { change in
@@ -538,7 +563,6 @@ actor ManagedSkillInstaller {
             guard case .installable = item.installability else { return nil }
             return portableTargetKey(item.name)
         })
-        let baselineByID = Dictionary(uniqueKeysWithValues: baseline.items.map { ($0.id, $0) })
         var removals: [PlannedGroupRemoval] = []
         for change in diff.changes where change.packageAction == .remove || change.packageAction == .rename {
             guard let previous = baselineByID[change.id],
@@ -570,8 +594,45 @@ actor ManagedSkillInstaller {
             removals: removals,
             credential: credential,
             packageLoader: packageLoader,
-            expectedInstalledRevision: diff.installedRevision
+            expectedInstalledRevision: diff.installedRevision,
+            editsKept: editsKept
         )
+    }
+
+    /// Puts a copy of an edited skill in the Trash as "<name> (your edits)", so replacing it loses nothing.
+    private func moveEditedCopyToTrash(_ content: URL, name: String) throws {
+        let fileManager = FileManager.default
+        let staging = fileManager.temporaryDirectory
+            .appendingPathComponent("omgskills-edits-\(UUID().uuidString)", isDirectory: true)
+        let copy = staging.appendingPathComponent("\(name) (your edits)", isDirectory: true)
+        do {
+            try fileManager.createDirectory(at: staging, withIntermediateDirectories: true)
+            try fileManager.copyItem(at: content, to: copy)
+            // Installed packages are read-only; the person's copy is theirs to open and edit (and to move).
+            try makeWritable(copy, fileManager: fileManager)
+            try moveToTrash(copy)
+            try? fileManager.removeItem(at: staging)
+        } catch {
+            makeRemovable(staging, fileManager: fileManager)
+            try? fileManager.removeItem(at: staging)
+            throw InstallError.filesystemFailure("Your edited copy of \(name) couldn't be put in the Trash, so nothing was changed")
+        }
+    }
+
+    /// Adds the owner's write permission to a folder and everything in it (symlinks are left as they are).
+    private func makeWritable(_ root: URL, fileManager: FileManager) throws {
+        var items = [root]
+        if let walker = fileManager.enumerator(at: root, includingPropertiesForKeys: [.isSymbolicLinkKey]) {
+            for case let item as URL in walker { items.append(item) }
+        }
+        for item in items where (try? item.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) != true {
+            let mode = (try fileManager.attributesOfItem(atPath: item.path)[.posixPermissions] as? NSNumber)?.int16Value ?? 0o444
+            try fileManager.setAttributes([.posixPermissions: NSNumber(value: mode | 0o200)], ofItemAtPath: item.path)
+        }
+    }
+
+    private func makeRemovable(_ root: URL, fileManager: FileManager) {
+        try? makeWritable(root, fileManager: fileManager)
     }
 
     private func performGroupTransaction(
@@ -580,7 +641,8 @@ actor ManagedSkillInstaller {
         removals: [PlannedGroupRemoval],
         credential: StoredDeviceCredential,
         packageLoader: any GroupSkillPackageLoading,
-        expectedInstalledRevision: Int? = nil
+        expectedInstalledRevision: Int? = nil,
+        editsKept: Set<String> = []
     ) async throws -> ManagedGroupSnapshotInstallResult {
         var stored: [StoredGroupItem] = []
         stored.reserveCapacity(plan.installable.count)
@@ -609,7 +671,10 @@ actor ManagedSkillInstaller {
             ), latestDiff.installedRevision == expectedInstalledRevision else {
                 throw InstallError.subscriptionChanged
             }
-            guard !latestDiff.hasBlockingLocalConflicts else {
+            // Only the edits already in the Trash may be replaced; anything edited since still blocks.
+            guard !latestDiff.changes.contains(where: {
+                $0.hasBlockingLocalConflict && !($0.localState == .modified && editsKept.contains($0.id))
+            }) else {
                 throw InstallError.subscriptionHasLocalConflicts
             }
         }

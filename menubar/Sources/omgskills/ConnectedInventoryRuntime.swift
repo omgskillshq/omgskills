@@ -11,6 +11,8 @@ final class ConnectedInventoryRuntime {
     private(set) var watchWarning: String?
     /// Saves this Mac's own skills after each inventory report, when the account has cloud save on.
     var cloudSave: CloudSaveController?
+    /// Keeps followed Sets up to date after each check (at most every half hour), when Sets are on.
+    var setUpdates: SetBackgroundUpdates?
     /// Where the once-ever first-launch Connect is recorded; nil turns the first-launch Connect off.
     @ObservationIgnored var firstLaunchDefaults: UserDefaults?
     @ObservationIgnored private let authorizer: any BrowserPairingAuthorizing
@@ -36,8 +38,8 @@ final class ConnectedInventoryRuntime {
             if current == session {
                 if let event = ConnectedAppEvent.inventoryResult(outcome) { track(event) }
                 if outcome == .reconnectRequired { stopAutomation() }
-                if case .reported = outcome { cloudSave?.requestRun() }
-                if outcome == .checked { cloudSave?.requestRun() }
+                if case .reported = outcome { cloudSave?.requestRun(); setUpdates?.requestRun() }
+                if outcome == .checked { cloudSave?.requestRun(); setUpdates?.requestRun() }
             }
             return outcome
         }

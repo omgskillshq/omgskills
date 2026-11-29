@@ -52,6 +52,8 @@ final class CompanionSetInstallController {
     }
 
     var isActive: Bool { flow.isPresented }
+    /// Sets are turned on for this account (the server's switch), so background Set updates may run.
+    var groupsEnabled: Bool { availability.isEnabled }
     var canClose: Bool { install?.canDismiss ?? true }
     var requestsBlocked: Bool { requestIsBlocked() }
 
@@ -78,10 +80,10 @@ final class CompanionSetInstallController {
         }
     }
 
-    func open(_ route: DeviceGroupManifestRoute) {
+    func open(_ route: DeviceGroupManifestRoute, target: GroupSnapshotInstallTarget? = nil) {
         guard canClose, !requestsBlocked else { return }
         install = nil
-        prepareInstall(after: flow.open(route))
+        prepareInstall(after: flow.open(route), target: target)
     }
 
     func retryLoad() {
@@ -95,9 +97,9 @@ final class CompanionSetInstallController {
         guard !requestsBlocked else { return }
         reportSuccess(of: install?.startInstall())
     }
-    func startUpdate() {
+    func startUpdate(replacingEdits: Bool = false) {
         guard !requestsBlocked else { return }
-        reportSuccess(of: install?.startSubscriptionUpdate())
+        reportSuccess(of: install?.startSubscriptionUpdate(replacingEdits: replacingEdits))
     }
     func retryInstall() {
         guard !requestsBlocked else { return }
@@ -110,13 +112,19 @@ final class CompanionSetInstallController {
         install = nil
     }
 
-    private func prepareInstall(after load: Task<Void, Never>) {
+    /// `target`: the skills folder to open on (a background update's note knows it); the person picks otherwise.
+    private func prepareInstall(after load: Task<Void, Never>, target: GroupSnapshotInstallTarget? = nil) {
         Task { [weak self] in
             await load.value
             guard let self, flow.phase == .ready, let context = flow.presentationContext else { return }
-            install = GroupSnapshotInstallModel(manifest: context.manifest, route: context.route,
+            let model = GroupSnapshotInstallModel(manifest: context.manifest, route: context.route,
                 credential: context.credential, installer: installer, packageLoader: packageLoader,
                 updateCoordinator: coordinator, homeDirectory: home)
+            install = model
+            if let target {
+                model.selectTarget(target)
+                await model.refreshSubscription()
+            }
         }
     }
 
@@ -240,7 +248,7 @@ private struct SetInstallContent: View {
                 Text("This version").tag(ManagedSkillInstallMode.snapshot)
                 Text("Keep updated").tag(ManagedSkillInstallMode.subscribed)
             }.pickerStyle(.segmented).labelsHidden()
-                .help("Keep updated shows changes when you open this Set again and asks before applying them.")
+                .help("Keep updated installs the Set's new versions in the background. A skill you edit here waits for you to choose.")
             if model.metadataOnlyCount > 0 {
                 Toggle("Skip \(model.metadataOnlyCount) view-only", isOn: $model.acknowledgesMetadataOnly)
                     .font(.callout)
@@ -250,7 +258,12 @@ private struct SetInstallContent: View {
         case .checking:
             HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Checking...").font(.callout) }
         case .existing(let diff):
-            if diff.hasBlockingLocalConflicts {
+            if diff.hasBlockingLocalConflicts, diff.hasUpstreamChanges, !model.editedNames.isEmpty {
+                Text("You changed \(SetInstallList.text(model.editedNames)) here. The Set's version replaces "
+                     + "\(model.editedNames.count == 1 ? "it" : "them"); your edited "
+                     + "\(model.editedNames.count == 1 ? "copy goes" : "copies go") to the Trash.")
+                    .font(.callout).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+            } else if diff.hasBlockingLocalConflicts {
                 Text("Local edits block this update.").font(.callout).foregroundStyle(.orange)
             } else if diff.hasUpstreamChanges {
                 Text("Update available: \(Self.changeSummary(diff)).").font(.callout)
@@ -286,7 +299,10 @@ private struct SetInstallContent: View {
             switch model.phase {
             case .ready:
                 if let diff = model.existingSubscription {
-                    if diff.hasUpstreamChanges {
+                    if diff.hasUpstreamChanges, model.canReplaceEdits {
+                        Button { controller.startUpdate(replacingEdits: true) } label: { Text("Use the Set's version").frame(maxWidth: .infinity) }
+                            .buttonStyle(.borderedProminent).disabled(controller.requestsBlocked)
+                    } else if diff.hasUpstreamChanges {
                         Button { controller.startUpdate() } label: { Text("Apply update").frame(maxWidth: .infinity) }
                             .buttonStyle(.borderedProminent).disabled(!model.canApplySubscriptionUpdate || controller.requestsBlocked)
                     }
