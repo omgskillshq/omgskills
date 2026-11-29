@@ -88,12 +88,10 @@ enum SetUpdateDecision: Equatable, Sendable {
     static func decide(_ diff: GroupSubscriptionDiff, manifest: GroupManifest) -> SetUpdateDecision {
         guard diff.hasUpstreamChanges else { return .upToDate }
         let conflicts = diff.changes.filter(\.hasBlockingLocalConflict)
-        if !conflicts.isEmpty {
-            return conflicts.allSatisfy { $0.localState == .modified } ? .waitForEdits(conflicts.map(\.name)) : .blocked
-        }
-        // A skill the person deleted here isn't put back without asking.
-        let removedHere = diff.changes.filter { $0.localState == .missing && [.update, .rename].contains($0.packageAction) }
-        if !removedHere.isEmpty { return .waitForEdits(removedHere.map(\.name)) }
+        if !conflicts.isEmpty, !conflicts.allSatisfy({ $0.localState == .modified }) { return .blocked }
+        // Edited skills aren't replaced, and a skill the person deleted here isn't put back, without asking.
+        let removedHere = diff.changes.filter(\.restoresRemovedSkill)
+        if !conflicts.isEmpty || !removedHere.isEmpty { return .waitForEdits((conflicts + removedHere).map(\.name)) }
         let incoming = Set(diff.changes.filter { [.install, .update, .rename].contains($0.packageAction) }.map(\.id))
         let verdicts = manifest.items.filter { incoming.contains($0.id) }
             .compactMap { item in item.scan.map { (item.name, GroupItemScanVerdict($0)) } }
@@ -129,6 +127,9 @@ final class SetBackgroundUpdates {
     @ObservationIgnored private let interval: TimeInterval
     @ObservationIgnored private var lastRun: Date?
     @ObservationIgnored private var task: Task<Void, Never>?
+    /// A check asked for while blocked: runs as soon as the block lifts (the Set window closes, say).
+    @ObservationIgnored private var waitingForUnblock: Task<Void, Never>?
+    @ObservationIgnored private let pause: @Sendable () async throws -> Void
     /// Notes the person closed, by note and what it said, so the same news isn't shown again.
     @ObservationIgnored private var dismissed: Set<String> = []
     /// Fires after a Set changed this Mac's skills, so sync reports it.
@@ -142,7 +143,9 @@ final class SetBackgroundUpdates {
          coordinator: UpdateInstallCoordinator, home: URL,
          destination: (@MainActor (GroupSnapshotInstallTarget) -> ManagedGroupSnapshotDestination)? = nil,
          isBlocked: @escaping @MainActor () -> Bool,
-         now: @escaping () -> Date = Date.init, interval: TimeInterval = SetBackgroundUpdates.defaultInterval) {
+         now: @escaping () -> Date = Date.init, interval: TimeInterval = SetBackgroundUpdates.defaultInterval,
+         pause: @escaping @Sendable () async throws -> Void = { try await Task.sleep(for: .seconds(15)) }) {
+        self.pause = pause
         self.credential = credential
         self.manifests = manifests
         self.installer = installer
@@ -168,6 +171,23 @@ final class SetBackgroundUpdates {
         return run
     }
 
+    private func runWhenUnblocked() {
+        guard waitingForUnblock == nil else { return }
+        waitingForUnblock = Task { @MainActor [weak self] in
+            // Up to an hour; after that the regular schedule takes over.
+            for _ in 0..<240 {
+                guard let self else { return }
+                do { try await pause() } catch { break }
+                if !isBlocked() {
+                    waitingForUnblock = nil
+                    requestRun(force: true)
+                    return
+                }
+            }
+            self?.waitingForUnblock = nil
+        }
+    }
+
     func dismiss(_ note: SetUpdateNote) {
         dismissed.insert(Self.key(note))
         notes.removeAll { $0.id == note.id }
@@ -176,8 +196,12 @@ final class SetBackgroundUpdates {
     private static func key(_ note: SetUpdateNote) -> String { "\(note.id):\(note.revision):\(note.kind)" }
 
     private func run() async {
-        // Blocked (the Set window is open, an app update is installing): leave everything as it is, check soon.
-        guard !isBlocked() else { return }
+        // Blocked (the Set window is open, an app update is installing): leave everything as it is, and check
+        // once the block lifts, so a note about an update applied in the window doesn't linger.
+        guard !isBlocked() else {
+            runWhenUnblocked()
+            return
+        }
         let followed = GroupSubscriptionStore.followedSets(destination: destination)
         guard !followed.isEmpty, let credential = credential() else {
             lastRun = now()

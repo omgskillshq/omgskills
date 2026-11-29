@@ -274,6 +274,11 @@ private struct SetInstallContent: View {
         case .failure(let message):
             Text(message).font(.callout).foregroundStyle(.red)
         }
+        // Said before either button: applying puts back a skill the person removed here.
+        if case .existing(let diff) = model.subscriptionPhase, diff.hasUpstreamChanges, !model.restoredNames.isEmpty {
+            Text("This also puts back \(SetInstallList.text(model.restoredNames)), which you removed here.")
+                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     @ViewBuilder private var phaseStatus: some View {

@@ -321,6 +321,11 @@ struct GroupSubscriptionChange: Identifiable, Equatable, Sendable {
         localState == .modified && (packageAction == .update || packageAction == .remove)
     }
 
+    /// Applying this change puts back a skill the person deleted here.
+    var restoresRemovedSkill: Bool {
+        localState == .missing && (packageAction == .update || packageAction == .rename)
+    }
+
     var hasBlockingLocalConflict: Bool {
         guard packageAction == .update || packageAction == .remove || packageAction == .rename
         else { return false }

@@ -261,6 +261,11 @@ final class GroupSnapshotInstallModel {
         return conflicts.map(\.name)
     }
 
+    /// Skills the person deleted here that applying this update puts back.
+    var restoredNames: [String] {
+        existingSubscription?.changes.filter(\.restoresRemovedSkill).map(\.name) ?? []
+    }
+
     /// The person may take the Set's version over their edits; each edited copy goes to the Trash first.
     var canReplaceEdits: Bool {
         guard phase == .ready, activeTask == nil, let diff = existingSubscription, diff.hasUpstreamChanges else { return false }

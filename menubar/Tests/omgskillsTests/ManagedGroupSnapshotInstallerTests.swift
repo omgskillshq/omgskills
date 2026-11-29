@@ -1391,7 +1391,7 @@ struct SetBackgroundUpdatesTests {
                 target == .claude ? fixture.destination : ManagedGroupSnapshotDestination(
                     agent: .codex, scope: .userGlobal, rootIdentifier: "codex-user-global", rootURL: other)
             },
-            isBlocked: isBlocked, now: now)
+            isBlocked: isBlocked, now: now, pause: { try await Task.sleep(for: .milliseconds(5)) })
     }
 
     private func followed(_ fixture: GroupTransactionFixture, installer: ManagedSkillInstaller) async throws {
@@ -1511,6 +1511,49 @@ struct SetBackgroundUpdatesTests {
         blocked = false
         // The blocked ask didn't count: a normal ask may still run once the interval allows; the note is still there.
         #expect(updates.notes.first?.revision == 8)
+    }
+
+    @Test func aWaitingNoteClearsOnceAnUpdateAppliedInTheWindowAndTheWindowCloses() async throws {
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let installer = fixture.installer()
+        try await followed(fixture, installer: installer)
+        let localFile = fixture.targetRoot.appendingPathComponent("example/references/info.txt")
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: localFile.path)
+        try Data("local edit\n".utf8).write(to: localFile)
+        let next = try nextVersion(fixture)
+        var windowOpen = false
+        let updates = updates(fixture, installer: installer, manifest: next, isBlocked: { windowOpen })
+        await updates.requestRun(force: true)?.value
+        #expect(updates.notes.map(\.kind) == [.waitingForEdits(names: ["example"])])
+
+        // The person opens the Set and takes its version; the window's own check runs while it's still open.
+        windowOpen = true
+        let base = try fixture.request(next, mode: .subscribed)
+        _ = try await installer.applyGroupSubscriptionUpdate(
+            ManagedGroupSnapshotInstallRequest(manifest: base.manifest, route: base.route, destination: base.destination,
+                                               mode: .subscribed, replacingEdits: true),
+            credential: fixture.credential, packageLoader: RecordingGroupPackageLoader(package: fixture.package))
+        await updates.requestRun(force: true)?.value
+        #expect(updates.notes.count == 1)
+
+        windowOpen = false
+        for _ in 0..<200 where !updates.notes.isEmpty { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(updates.notes.isEmpty)
+    }
+
+    @Test func editedAndDeletedSkillsWaitTogetherInOneNote() throws {
+        func change(_ id: String, _ action: GroupSubscriptionPackageAction, _ state: GroupSubscriptionLocalState) -> GroupSubscriptionChange {
+            GroupSubscriptionChange(id: id, name: id, kind: .updated, wasReordered: false, isMetadataOnly: false,
+                                    localState: state, packageAction: action)
+        }
+        let diff = GroupSubscriptionDiff(groupId: "g", installedRevision: 7, currentRevision: 8, changes: [
+            change("edited", .update, .modified), change("deleted", .update, .missing), change("same", .none, .clean),
+        ])
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let manifest = try fixture.manifest(revision: 8, items: [])
+        #expect(SetUpdateDecision.decide(diff, manifest: manifest) == .waitForEdits(["edited", "deleted"]))
     }
 
     @Test func aClosedNoteHidesOnlyThatVersionsNews() async throws {
