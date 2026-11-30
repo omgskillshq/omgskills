@@ -109,6 +109,12 @@ async function switchToLibrary(pool: Pool, row: Candidate, catalogSkillId: strin
   try {
     await client.query("BEGIN");
     await lockGroupForMutation(client, row.groupId);
+    // A frozen Set stays at the files it has; the library's version may differ from the copy.
+    const frozen = await client.query("SELECT 1 FROM skill_groups WHERE id = $1 AND update_policy = 'frozen'", [row.groupId]);
+    if (frozen.rowCount) {
+      await client.query("ROLLBACK");
+      return false;
+    }
     const duplicate = await client.query(
       "SELECT 1 FROM skill_group_items WHERE group_id = $1 AND kind = 'catalog' AND catalog_skill_id = $2 AND id <> $3",
       [row.groupId, catalogSkillId, row.itemId],

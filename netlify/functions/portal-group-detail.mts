@@ -49,7 +49,7 @@ export async function portalGroupDetail(req: Request, _context: Context, depende
             g.visibility,
             g.is_favorites AS "isFavorites",
             g.disabled_at AS "disabledAt",
-            g.update_policy AS "updatePolicy",
+            CASE WHEN $2 = 'owner' THEN g.update_policy END AS "updatePolicy",
             owner.display_name AS "ownerDisplayName",
             owner.handle AS "ownerHandle",
             count(DISTINCT i.id)::int AS "itemCount",

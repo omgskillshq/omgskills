@@ -221,10 +221,11 @@ export default async (req: Request, _context: Context) => {
           }
           const reviewed = body.releaseId as string | undefined;
           const itemId = requireGroupItemId(body.updateItemId);
-          await assertSetTakesUpdates(client, groupId);
           const update = await isLibraryItem(client, groupId, itemId)
             ? await updateLibraryGroupItemWithClient(client, groupId, itemId, reviewed)
             : await updateCloudGroupItemWithClient(client, groupId, itemId, user.id, reviewed);
+          // Read with the Set locked by the move, so freezing it meanwhile is seen (and the move rolled back).
+          await assertSetTakesUpdates(client, groupId);
           await client.query("COMMIT");
           return jsonResponse(req, update);
         }

@@ -1486,6 +1486,16 @@ test("a Set's updates setting: auto moves library skills and clean saved version
     assert.equal(revision.rows[0].revision, 3);
     assert.equal(savedNewer.length, 36);
 
+    // A version the scan couldn't fully read isn't scanned again: the owner is asked instead.
+    await savedRelease(tree("9"));
+    await pool.query(
+      `INSERT INTO skill_scans (tree_sha, scanner, scanner_version, status, started_at) VALUES ($1, 'omg-rules', '1', 'partial', now())`,
+      [tree("9")]
+    );
+    assert.deepEqual(await flags(), [false, true]);
+    assert.deepEqual(await count(), ["auto", 1]);
+    assert.equal((await applyAutoUpdates(pool)).found, 0);
+
     // Only these three values are allowed.
     await assert.rejects(setPolicy("sometimes"));
   });

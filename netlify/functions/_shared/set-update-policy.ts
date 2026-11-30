@@ -7,8 +7,8 @@ import { newerLibraryReleaseSql, updateLibraryGroupItemWithClient } from "./set-
  * How a Set takes new versions of its skills (the owner's saved skills and library skills):
  * - review (the default): the owner sees each newer version and decides.
  * - auto: newer versions go in on their own: library skills as soon as the library has them, the owner's saved
- *   skills once the background scan of that version came back clean. A version the scan flagged waits for the
- *   owner, as in review.
+ *   skills once the background scan of that version came back clean. A version the scan flagged, or couldn't fully
+ *   read, waits for the owner, as in review.
  * - frozen: the Set stays at the versions it has; no updates are offered.
  * Members' Macs follow whatever the Set holds, so this decides what reaches them.
  */
@@ -21,15 +21,16 @@ export function scanStatusSql(treeSha: string) {
 /**
  * SQL condition: the owner is shown a pending update under the Set's policy. `policy` is the Set's update_policy
  * column; `savedScanStatus` is the scan verdict of the newer saved version (library skills pass null). Under auto,
- * only what auto won't put in by itself shows: a saved version the scan flagged.
+ * only what auto won't put in by itself shows: a saved version the scan flagged, or one it couldn't fully read (too
+ * big, or it kept failing), which isn't scanned again. Not scanned yet stays hidden: it goes in once it's clean.
  */
 export function shownUpdateSql(policy: string, savedScanStatus: string | null) {
   return savedScanStatus === null
     ? `(${policy} = 'review')`
-    : `(${policy} = 'review' OR (${policy} = 'auto' AND ${savedScanStatus} = 'flagged'))`;
+    : `(${policy} = 'review' OR (${policy} = 'auto' AND ${savedScanStatus} IN ('flagged', 'incomplete')))`;
 }
 
-/** Refuses moving a skill to a newer version in a frozen Set. */
+/** Refuses moving a skill to a newer version in a frozen Set. Call it after the move, while the Set is locked. */
 export async function assertSetTakesUpdates(client: Pick<PoolClient, "query">, groupId: string) {
   const found = await client.query<{ policy: string }>("SELECT update_policy AS policy FROM skill_groups WHERE id = $1", [groupId]);
   if (found.rows[0]?.policy === "frozen") {
@@ -84,13 +85,19 @@ export async function applyAutoUpdates(pool: Pool, options: { groupId?: string }
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
-      // The owner may have changed the setting since this run looked.
-      const still = await client.query("SELECT 1 FROM skill_groups WHERE id = $1 AND update_policy = 'auto' AND disabled_at IS NULL", [due.groupId]);
-      const moved = !still.rowCount ? null : due.kind === "catalog"
+      const moved = due.kind === "catalog"
         ? await updateLibraryGroupItemWithClient(client, due.groupId, due.itemId, due.releaseId)
         : await updateCloudGroupItemWithClient(client, due.groupId, due.itemId, due.ownerUserId, due.releaseId);
+      // The owner may have changed the setting since this run looked. Read now, with the Set locked by the move, so a
+      // change made meanwhile is seen (locking the Set first would reverse the owner's update order).
+      const still = await client.query("SELECT 1 FROM skill_groups WHERE id = $1 AND update_policy = 'auto' AND disabled_at IS NULL", [due.groupId]);
+      if (!still.rowCount) {
+        await client.query("ROLLBACK");
+        result.skipped += 1;
+        continue;
+      }
       await client.query("COMMIT");
-      if (moved?.updated) result.updated += 1;
+      if (moved.updated) result.updated += 1;
       else result.skipped += 1;
     } catch (error) {
       await client.query("ROLLBACK").catch(() => undefined);
