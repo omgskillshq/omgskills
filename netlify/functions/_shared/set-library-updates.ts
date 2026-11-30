@@ -93,10 +93,10 @@ export async function checkLibraryVersions(pool: Pool, deps: LibraryCheckDeps): 
     } catch (error) {
       result.failed += 1;
       // What won't change until the library's listing does (GitHub's SKILL.md isn't the one the library lists yet,
-      // the repository or folder is gone or moved) waits for that. Anything else (rate limits, outages, a database
-      // hiccup) is tried again next run.
+      // the repository or folder is gone or moved) waits for that. Anything else (rate limits, outages, the full
+      // catalog not loading, a database hiccup) is tried again next run; a catalog failure costs no GitHub calls.
       const lasting = error instanceof GroupStorageError || (error instanceof PublicReleaseResolutionError
-        && error.code !== "rate_limited" && error.code !== "upstream_unavailable");
+        && (error.code === "skill_changed" || error.code === "repository_unavailable" || error.code === "invalid_source"));
       if (lasting) seen[row.sourceId] = tree;
     }
   }
