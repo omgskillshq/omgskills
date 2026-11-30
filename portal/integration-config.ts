@@ -64,7 +64,7 @@ export function isIntegrationRequest(path: string, method = "GET", connectedInve
     (/^\/api\/portal\/groups\/[a-zA-Z0-9_-]+$/.test(path) && ["PATCH", "DELETE"].includes(verb)) ||
     (/^\/api\/portal\/groups\/[a-zA-Z0-9_-]+\/moderation$/.test(path) && verb === "PATCH") ||
     (/^\/api\/portal\/groups\/[a-zA-Z0-9_-]+\/items$/.test(path) && ["POST", "PATCH", "DELETE"].includes(verb)) ||
-    (/^\/api\/portal\/groups\/[a-zA-Z0-9_-]+\/allowed-emails$/.test(path) && ["POST", "DELETE"].includes(verb));
+    (/^\/api\/portal\/groups\/[a-zA-Z0-9_-]+\/allowed-emails$/.test(path) && ["POST", "PATCH", "DELETE"].includes(verb));
 }
 
 // PKCE approval is opt-in; arbitrary callbacks, exchanges and uploads stay blocked.
@@ -84,7 +84,9 @@ export function isIntegrationBody(path: string, method: string, body: unknown, c
   const ids = (items: unknown) => Array.isArray(items) && items.every((id) => typeof id === "string" && /^[a-zA-Z0-9_-]+$/.test(id)) && new Set(items).size === items.length;
   if (path.endsWith("/allowed-emails")) return method === "POST"
     ? only(["email"]) && typeof value.email === "string" && value.email.length <= 320
-    : only(["emailId"]) && ids([value.emailId]);
+    : method === "PATCH"
+      ? only(["emailId", "canContribute"]) && ids([value.emailId]) && typeof value.canContribute === "boolean"
+      : only(["emailId"]) && ids([value.emailId]);
   if (path === "/api/portal/groups") return only(["name", "visibility", "syncedSkillIds", "isFavorites"])
     && typeof value.name === "string" && ids(value.syncedSkillIds)
     && (value.isFavorites === true ? value.name === "Favorite Skills" && value.visibility === "public" && (value.syncedSkillIds as string[]).length > 0

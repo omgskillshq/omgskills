@@ -82,7 +82,7 @@ export function managementRoute(url, method) {
   if (url === "/api/portal/groups" && method === "POST") return "groups";
   if (/^\/api\/portal\/groups\/[a-zA-Z0-9_-]+$/.test(url) && ["GET", "PATCH"].includes(method)) return "detail";
   if (/^\/api\/portal\/groups\/[a-zA-Z0-9_-]+\/items$/.test(url) && ["POST", "DELETE"].includes(method)) return "items";
-  if (/^\/api\/portal\/groups\/[a-zA-Z0-9_-]+\/allowed-emails$/.test(url) && ["POST", "DELETE"].includes(method)) return "emails";
+  if (/^\/api\/portal\/groups\/[a-zA-Z0-9_-]+\/allowed-emails$/.test(url) && ["POST", "PATCH", "DELETE"].includes(method)) return "emails";
   return null;
 }
 
@@ -105,6 +105,8 @@ export function allowedManagementBody(url, method, body) {
   if (route === "emails" && method === "POST") return only(["email"]) && typeof body.email === "string"
     && body.email.length <= 320 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim());
   if (route === "emails" && method === "DELETE") return only(["emailId"]) && id(body.emailId);
+  if (route === "emails" && method === "PATCH") return only(["emailId", "canContribute"]) && id(body.emailId)
+    && typeof body.canContribute === "boolean";
   if (route === "items" && method === "POST") return only(["kind", "syncedSkillId"]) && body.kind === "synced" && id(body.syncedSkillId);
   if (route === "items" && method === "DELETE") return only(["itemId"]) && id(body.itemId);
   return false;
