@@ -150,7 +150,7 @@ test("the owner's review of a newer version is read from the Set's items, and ap
     'PATCH /api/portal/groups/set-1/items {"updateItemId":"a","releaseId":"22222222-2222-4222-8222-222222222222"}',
   ]);
   const review = {
-    itemId: "a", name: "notes",
+    itemId: "a", name: "notes", source: "saved",
     current: { releaseId: "11111111-1111-4111-8111-111111111111", savedAt: "2026-11-20T10:00:00.000Z" },
     newest: { releaseId: "22222222-2222-4222-8222-222222222222", savedAt: "2026-11-28T10:00:00.000Z", scan: null, shareable: true },
     files: [{ path: "SKILL.md", change: "changed" }],
@@ -161,6 +161,9 @@ test("the owner's review of a newer version is read from the Set's items, and ap
   assert.equal(parseSetItemUpdate(review, "b"), null);
   assert.equal(parseSetItemUpdate({ ...review, newest: { ...review.newest, releaseId: "r2" } }, "a"), null);
   assert.equal(parseSetItemUpdate({ ...review, skillMd: { tooLong: false, lines: [{ kind: "added" }] } }, "a"), null);
+  // A library skill's newer version reads the same way; an unknown source is refused.
+  assert.equal(parseSetItemUpdate({ ...review, source: "library" }, "a")?.source, "library");
+  assert.equal(parseSetItemUpdate({ ...review, source: "elsewhere" }, "a"), null);
 });
 
 test("people learn which Set skills they can't install and why; only the owner can share a synced version", async () => {

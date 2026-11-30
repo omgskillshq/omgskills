@@ -1,4 +1,4 @@
-// The Set owner's review of newer saved versions of their own skills, before they go into the Set.
+// The Set owner's review of newer versions of skills in the Set (their own saves, or the library's), before they go in.
 // Each skill shows what changed and what the scan found in the new version; "Update in Set" moves exactly that version.
 
 import { useEffect, useState } from "react";
@@ -11,6 +11,8 @@ export type FileChange = { path: string; change: "added" | "changed" | "removed"
 export type SetItemUpdate = {
   itemId: string;
   name: string;
+  /** Saved by the owner, or a library skill's newer version. */
+  source: "saved" | "library";
   current: { releaseId: string; savedAt: string };
   newest: { releaseId: string; savedAt: string; scan: CloudScan | null; shareable: boolean };
   files: FileChange[];
@@ -23,7 +25,7 @@ const isText = (value: unknown): value is string => typeof value === "string";
 /** The server's review, checked field by field; null when it isn't one. */
 export function parseSetItemUpdate(value: unknown, itemId: string): SetItemUpdate | null {
   const v = value as Partial<Record<keyof SetItemUpdate, unknown>> | null;
-  if (!v || v.itemId !== itemId || !isText(v.name)) return null;
+  if (!v || v.itemId !== itemId || !isText(v.name) || (v.source !== "saved" && v.source !== "library")) return null;
   const current = v.current as { releaseId?: unknown; savedAt?: unknown } | undefined;
   const newest = v.newest as { releaseId?: unknown; savedAt?: unknown; scan?: unknown; shareable?: unknown } | undefined;
   if (!current || !isText(current.releaseId) || !uuid.test(current.releaseId) || !isText(current.savedAt)) return null;
@@ -44,7 +46,7 @@ export function parseSetItemUpdate(value: unknown, itemId: string): SetItemUpdat
     skillMd = { lines, tooLong: md.tooLong, ...(md.unreadable === true ? { unreadable: true } : {}) };
   }
   return {
-    itemId, name: v.name,
+    itemId, name: v.name, source: v.source,
     current: { releaseId: current.releaseId, savedAt: current.savedAt },
     newest: { releaseId: newest.releaseId, savedAt: newest.savedAt, scan, shareable: newest.shareable },
     files, skillMd,
@@ -99,7 +101,7 @@ function SkillUpdate({ name, load, apply, busy }: {
   const otherFiles = update.files.filter(file => file.path !== "SKILL.md");
   return <section className="ua-set-update" aria-label={update.name}>
     <h3>{update.name}</h3>
-    <p className="ua-muted">Saved {day(update.newest.savedAt)} · the Set has the {day(update.current.savedAt)} version</p>
+    <p className="ua-muted">{update.source === "library" ? "New in the library" : "Saved"} {day(update.newest.savedAt)} · the Set has the {day(update.current.savedAt)} version</p>
     {update.skillMd && (update.skillMd.unreadable
       ? <div className="ua-set-update-retry">
         <p className="ua-muted">SKILL.md changed, but it couldn't be read right now. Load it again to see the changes before you update.</p>
@@ -112,7 +114,8 @@ function SkillUpdate({ name, load, apply, busy }: {
     {otherFiles.length > 0 && <ul className="ua-set-update-files" aria-label="Other files">
       {otherFiles.map(file => <li key={file.path}><span className={`ua-file-change ua-file-${file.change}`}>{changeWord[file.change]}</span> {file.path}</li>)}
     </ul>}
-    <SetItemScan scan={update.newest.scan} />
+    {/* Library skills are scanned only when we've picked them for a collection: no "not scanned yet" for the rest. */}
+    {(update.source === "saved" || update.newest.scan) && <SetItemScan scan={update.newest.scan} />}
     {error && <p role="alert">{error}</p>}
     {update.newest.shareable
       // Never moved in unseen: an unreadable SKILL.md has to load first.
@@ -128,7 +131,7 @@ function SkillUpdate({ name, load, apply, busy }: {
   </section>;
 }
 
-/** Every skill in the Set with a newer saved version, reviewed one by one. */
+/** Every skill in the Set with a newer version, reviewed one by one. */
 export function SetUpdates({ items, load, apply, busy }: {
   items: { itemId: string; name: string }[];
   load: (itemId: string) => Promise<SetItemUpdate>;

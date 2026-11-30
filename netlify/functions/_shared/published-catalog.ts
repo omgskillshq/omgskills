@@ -319,13 +319,18 @@ export function createCatalogHintIdentityLoader(
 }
 
 /** What "Add skill" shows about a library skill: its name, who published it, and the folder version it lists. */
-export type CatalogSkillDetail = { id: string; name: string; author: string; treeSha: string | null };
+export type CatalogSkillDetail = {
+  id: string; name: string; author: string; treeSha: string | null;
+  /** "owner/repo" on GitHub, when listed. */
+  repoSlug?: string | null;
+};
 
 function skillDetail(row: unknown): CatalogSkillDetail | null {
   if (!isObject(row) || typeof row.id !== "string" || typeof row.name !== "string" || !row.name.trim()) return null;
   const author = typeof row.author_handle === "string" && row.author_handle.trim() ? row.author_handle : row.id.split("/")[0];
   const treeSha = typeof row.skill_tree_sha === "string" && /^[0-9a-f]{40}$/.test(row.skill_tree_sha) ? row.skill_tree_sha : null;
-  return { id: row.id, name: row.name.slice(0, 200), author: author.slice(0, 100), treeSha };
+  const repoSlug = typeof row.repo_slug === "string" && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(row.repo_slug) ? row.repo_slug : null;
+  return { id: row.id, name: row.name.slice(0, 200), author: author.slice(0, 100), treeSha, repoSlug };
 }
 
 /** These library skills' details, from the detail shards that hold them; a skill not listed is left out. */

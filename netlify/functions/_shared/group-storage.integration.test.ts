@@ -1312,3 +1312,57 @@ test("private source bindings enforce owner identity and preserve repository ide
     );
   });
 });
+
+test("a library skill's newer release shows as an update for the owner only, and Update in Set moves to it", async () => {
+  const { readPortalGroupItems } = await import("./portal-group-item.js");
+  const { updateLibraryGroupItemWithClient } = await import("./set-library-updates.js");
+  const { portalGroups } = await import("../portal-groups.mjs");
+  await withMigratedSchema(async (pool) => {
+    const owner = await createUser(pool, "library-owner");
+    const groupId = await createGroup(pool, owner);
+    const source = (await pool.query<{ id: string }>(
+      `INSERT INTO skill_sources (kind, normalized_root, catalog_skill_id) VALUES ('catalog', 'skills/notes', 'a/notes') RETURNING id`
+    )).rows[0].id;
+    const release = async (tree: string, commit: string, age: string) => (await pool.query<{ id: string }>(
+      `INSERT INTO skill_releases (source_id, commit_sha, tree_sha, skill_md_sha, created_by, created_at)
+       VALUES ($1, $2, $3, $4, 'catalog:a/notes', now() - $5::interval) RETURNING id`,
+      [source, commit, tree, sha.skill, age]
+    )).rows[0].id;
+    const pinned = await release(sha.tree, sha.commit, "2 days");
+    const item = (await pool.query<{ id: string }>(
+      `INSERT INTO skill_group_items (group_id, kind, catalog_skill_id, source_id, release_id)
+       VALUES ($1, 'catalog', 'a/notes', $2, $3) RETURNING id`,
+      [groupId, source, pinned]
+    )).rows[0].id;
+    const flag = async (role: "owner" | "invited") =>
+      (await readPortalGroupItems(pool, groupId, role))[0] as { updateAvailable?: boolean };
+    const listedCount = async () => {
+      const response = await portalGroups(new Request("https://example.test/api/portal/groups"), {} as never, {
+        getPgPool: () => pool,
+        requirePortalUser: async () => ({ id: owner, email: "owner@example.com" }) as never,
+        findOwnedGroupIds: async () => [groupId],
+        requireGroupAccess: async () => ({}) as never,
+      } as never);
+      return ((await response.json()) as { groups: { updateCount: number }[] }).groups[0].updateCount;
+    };
+    assert.equal((await flag("owner")).updateAvailable, undefined);
+    assert.equal(await listedCount(), 0);
+
+    // A new commit with the same folder isn't an update; an older release isn't either.
+    await release(sha.tree, "4444444444444444444444444444444444444444", "1 day");
+    await release("5555555555555555555555555555555555555555", "6666666666666666666666666666666666666666", "3 days");
+    assert.equal((await flag("owner")).updateAvailable, undefined);
+
+    const newer = await release("7777777777777777777777777777777777777777", "8888888888888888888888888888888888888888", "1 hour");
+    assert.equal((await flag("owner")).updateAvailable, true);
+    assert.equal((await flag("invited")).updateAvailable, undefined);
+    assert.equal(await listedCount(), 1);
+
+    const updated = await transaction(pool, (client) => updateLibraryGroupItemWithClient(client, groupId, item, newer));
+    assert.deepEqual(updated, { itemId: item, releaseId: newer, updated: true });
+    assert.equal((await flag("owner")).updateAvailable, undefined);
+    assert.equal(await listedCount(), 0);
+    const revision = await pool.query<{ revision: number }>("SELECT revision FROM skill_groups WHERE id = $1", [groupId]);
+    assert.equal(revision.rows[0].revision, 2);
+  });
+});

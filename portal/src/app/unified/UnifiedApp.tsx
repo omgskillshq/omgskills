@@ -563,7 +563,7 @@ function ManagedSetHeader({ set, skills, choices, management, theme, headingActi
     </div>
     {editable && management.reviewUpdates && updates > 0 && <div className="ua-set-update-note" role="status">
       <RefreshCw aria-hidden="true" />
-      <span>{updates === 1 ? "1 skill has" : `${updates} skills have`} a newer version you saved. People in this Set get it after you update.</span>
+      <span>{updates === 1 ? "1 skill has" : `${updates} skills have`} a newer version. People in this Set get it after you update.</span>
       <button type="button" className="ua-pill" disabled={disabled} onClick={() => management.reviewUpdates!(set)}>Review</button>
     </div>}
     {viewOnly.length > 0 && <p className="ua-set-scan-note ua-set-view-only-note">

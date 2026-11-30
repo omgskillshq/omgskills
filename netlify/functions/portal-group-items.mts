@@ -22,11 +22,14 @@ import { cloudKeyOf, getSyncedSkill, keyInputs, type KeyInputs, type QueryClient
 import { installationFolderFromKey } from "./_shared/sync-skill.js";
 import { errorResponse, jsonResponse, optionsResponse, secretJsonResponse, withTimeout } from "./_shared/http.js";
 import { readPortalGroupItems } from "./_shared/portal-group-item.js";
-import { readSetItemUpdate } from "./_shared/set-item-update.js";
+import { readLibraryItemUpdate, readSetItemUpdate, type LibraryFileReader } from "./_shared/set-item-update.js";
+import { updateLibraryGroupItemWithClient } from "./_shared/set-library-updates.js";
 import { createCloudObjectStore } from "./_shared/cloud-store.js";
-import { loadPublishedCatalogIdentity } from "./_shared/published-catalog.js";
+import { loadCatalogSkillDetails, loadPublishedCatalogIdentity } from "./_shared/published-catalog.js";
 import {
   PublicReleaseResolutionError,
+  readPublicBlob,
+  readPublicSkillTree,
   resolveCatalogPublicRelease,
   resolveGithubPublicRelease,
   type PreparedPublicRelease,
@@ -128,14 +131,41 @@ export async function listGroupItems(req: Request, groupId: string, dependencies
   return secretJsonResponse(req, { items });
 }
 
-const reviewDependencies = { ...defaultReadDependencies, store: () => createCloudObjectStore() };
+const libraryFiles: LibraryFileReader = {
+  repoSlug: async (catalogSkillId) => (await loadCatalogSkillDetails([catalogSkillId])).get(catalogSkillId)?.repoSlug ?? null,
+  tree: (repoSlug, treeSha) => readPublicSkillTree(repoSlug, treeSha),
+  blob: (repoSlug, blobSha, maxBytes) => readPublicBlob(repoSlug, blobSha, maxBytes),
+};
 
-/** The owner's look at a newer saved version of one of their skills in the Set, before it goes in. */
+const reviewDependencies = { ...defaultReadDependencies, store: () => createCloudObjectStore(), library: libraryFiles };
+
+/** Whether a Set item is a library skill (its newer versions come from the library, not the owner's saves). */
+async function isLibraryItem(client: QueryClient, groupId: string, itemId: string) {
+  const found = await client.query<{ kind: string }>(
+    `SELECT source.kind FROM skill_group_items item JOIN skill_sources source ON source.id = item.source_id
+     WHERE item.id = $1 AND item.group_id = $2`,
+    [itemId, groupId]
+  );
+  return found.rows[0]?.kind === "catalog";
+}
+
+/** The owner's look at a newer version of a skill in the Set (one they saved, or the library's), before it goes in. */
 export async function reviewItemUpdate(req: Request, groupId: string, itemId: string, dependencies = reviewDependencies) {
   const user = await dependencies.requirePortalUser(req);
   const pool = dependencies.getPgPool();
   await dependencies.requireGroupAccess(user, groupId, "manage", pool);
-  const update = await readSetItemUpdate(pool, dependencies.store(), { groupId, itemId: requireGroupItemId(itemId), ownerUserId: user.id });
+  const id = requireGroupItemId(itemId);
+  let update;
+  try {
+    update = await isLibraryItem(pool, groupId, id)
+      ? await readLibraryItemUpdate(pool, dependencies.library, { groupId, itemId: id })
+      : await readSetItemUpdate(pool, dependencies.store(), { groupId, itemId: id, ownerUserId: user.id });
+  } catch (error) {
+    if (error instanceof PublicReleaseResolutionError) {
+      throw new Response("Couldn't read the library's files from GitHub right now. Try again in a minute.", { status: 503 });
+    }
+    throw error;
+  }
   if (!update) throw new Response("No newer version of this skill to review", { status: 404 });
   return secretJsonResponse(req, update);
 }
@@ -186,8 +216,10 @@ export default async (req: Request, _context: Context) => {
             throw new Response("releaseId is invalid", { status: 400 });
           }
           const reviewed = body.releaseId as string | undefined;
-          const update = await updateCloudGroupItemWithClient(
-            client, groupId, requireGroupItemId(body.updateItemId), user.id, reviewed);
+          const itemId = requireGroupItemId(body.updateItemId);
+          const update = await isLibraryItem(client, groupId, itemId)
+            ? await updateLibraryGroupItemWithClient(client, groupId, itemId, reviewed)
+            : await updateCloudGroupItemWithClient(client, groupId, itemId, user.id, reviewed);
           await client.query("COMMIT");
           return jsonResponse(req, update);
         }

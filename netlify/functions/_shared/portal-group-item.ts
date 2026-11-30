@@ -2,6 +2,7 @@ import type { Pool } from "pg";
 import { scanSummarySql, type CloudScanSummary } from "./cloud-save.js";
 import type { GroupAccessRole } from "./group-access.js";
 import { itemsWithSyncedCopy, setItemViewOnly } from "./set-item-view-only.js";
+import { newerLibraryReleaseSql } from "./set-library-updates.js";
 
 export type PortalGroupItemRow = {
   id: string;
@@ -32,6 +33,8 @@ export type PortalGroupItemRow = {
   syncedCopyReady?: boolean;
   /** Owner only: the item was added from one of the owner's own Macs, so its synced version can be shared here. */
   ownSyncedSkill?: boolean | null;
+  /** Owner only: the library's newer version of a library skill in the Set. */
+  libraryReleaseId?: string | null;
 };
 
 export function portalGroupItem(row: PortalGroupItemRow, role: GroupAccessRole) {
@@ -61,6 +64,8 @@ export function portalGroupItem(row: PortalGroupItemRow, role: GroupAccessRole) 
     ...(shared ? { scan: row.scan ?? null } : {}),
     ...(role === "owner" && row.sourceKind === "cloud" && row.sharedByOwner === true && !row.metadataOnlyReason
       && row.savedReleaseId && row.savedReleaseId !== row.releaseId ? { updateAvailable: true } : {}),
+    // A library skill the library has changed since it went in the Set; the owner decides whether to move it.
+    ...(role === "owner" && row.sourceKind === "catalog" && row.libraryReleaseId ? { updateAvailable: true } : {}),
     // People can't install it: the web says so, and why (anyone else just learns it can't be installed).
     ...(row.metadataOnlyReason ? { viewOnly: role === "public" ? "unavailable" : setItemViewOnly(row.metadataOnlyReason) } : {}),
     // Only a skill from the owner's own Mac can be fixed here; another person's (a copied Set) or one whose saved
@@ -102,6 +107,8 @@ export async function readPortalGroupItems(db: Queryable, groupId: string, role:
           THEN saved.current_release_id ELSE NULL END AS "savedReleaseId",
         CASE WHEN $2 = 'owner' THEN saved.skill_key ELSE NULL END AS "savedKey",
         CASE WHEN $2 = 'owner' THEN s.user_id = (SELECT owner_user_id FROM skill_groups WHERE id = $1) END AS "ownSyncedSkill",
+        CASE WHEN $2 = 'owner' AND src.kind = 'catalog' AND i.release_id IS NOT NULL
+          THEN ${newerLibraryReleaseSql("i.source_id", "i.release_id")} END AS "libraryReleaseId",
         -- The background scan of the version people install, for private items only (public ones aren't scanned yet).
         CASE WHEN $2 <> 'public' AND src.kind IN ('cloud', 'private_github') AND i.metadata_only_reason IS NULL
           THEN ${scanSummarySql("release.tree_sha")} END AS scan
