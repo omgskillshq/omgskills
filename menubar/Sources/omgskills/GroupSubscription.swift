@@ -57,8 +57,31 @@ struct GroupSubscriptionRecord: Codable, Equatable, Sendable {
         manifest: GroupManifest,
         route: DeviceGroupManifestRoute,
         destination: ManagedGroupSnapshotDestination,
-        skipping itemIDs: Set<String> = []
+        skipping itemIDs: Set<String> = [],
+        keeping kept: [Item] = []
     ) throws -> GroupSubscriptionRecord {
+        // A kept skill (one the person changed or removed here) stays at the version this Mac has: its name, wording
+        // and release stay as recorded, so the Set's newer version isn't put in. One the Set no longer has stays at
+        // the end, still this Set's, so it isn't taken away either.
+        let keptByID = Dictionary(uniqueKeysWithValues: kept.map { ($0.id, $0) })
+        var items = manifest.items.map { item in
+            if let previous = keptByID[item.id] {
+                return Item(id: item.id, name: previous.name, position: item.position,
+                            presentationDigest: previous.presentationDigest, state: previous.state)
+            }
+            return Item(
+                id: item.id,
+                name: item.name,
+                position: item.position,
+                presentationDigest: presentationDigest(for: item),
+                state: itemIDs.contains(item.id) ? .alreadyInstalled : state(for: item.installability)
+            )
+        }
+        let inManifest = Set(manifest.items.map(\.id))
+        for previous in kept where !inManifest.contains(previous.id) {
+            items.append(Item(id: previous.id, name: previous.name, position: items.count,
+                              presentationDigest: previous.presentationDigest, state: previous.state))
+        }
         let record = GroupSubscriptionRecord(
             version: supportedVersion,
             groupId: manifest.group.id,
@@ -68,15 +91,7 @@ struct GroupSubscriptionRecord: Codable, Equatable, Sendable {
             targetAgent: destination.agent.rawValue,
             targetScope: destination.scope.rawValue,
             targetRootIdentifier: destination.rootIdentifier,
-            items: manifest.items.map { item in
-                Item(
-                    id: item.id,
-                    name: item.name,
-                    position: item.position,
-                    presentationDigest: presentationDigest(for: item),
-                    state: itemIDs.contains(item.id) ? .alreadyInstalled : state(for: item.installability)
-                )
-            }
+            items: items
         )
         try record.validate()
         return record

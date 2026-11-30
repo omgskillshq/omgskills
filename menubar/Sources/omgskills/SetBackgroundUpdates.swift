@@ -55,10 +55,9 @@ extension DeviceGroupManifestRoute {
 /// What happened to one followed Set in the background, for the panel.
 struct SetUpdateNote: Identifiable, Equatable, Sendable {
     enum Kind: Equatable, Sendable {
-        /// Applied on its own: how many skills were added, changed or removed.
-        case updated(count: Int)
-        /// Waiting for the person: skills they edited here would be replaced.
-        case waitingForEdits(names: [String])
+        /// Applied on its own: how many skills were added, changed or removed, and the ones kept as the person has
+        /// them (changed or removed here), which the Set's new version didn't replace.
+        case updated(count: Int, kept: KeptSkills)
         /// Waiting for the person: the new version of these skills has something worth a look in its scan.
         case waitingForScan(names: [String])
     }
@@ -74,11 +73,21 @@ struct SetUpdateNote: Identifiable, Equatable, Sendable {
     var id: String { "\(target.rawValue):\(groupId)" }
 }
 
+/// Skills a background update left as the person has them: changed here (their version stays) or removed here
+/// (they stay removed). The Set's window still offers the Set's version.
+struct KeptSkills: Equatable, Sendable {
+    var changed: [String] = []
+    var removed: [String] = []
+    var isEmpty: Bool { changed.isEmpty && removed.isEmpty }
+}
+
 /// What to do with one followed Set's new version, decided before anything changes.
 enum SetUpdateDecision: Equatable, Sendable {
     case upToDate
-    case apply
-    case waitForEdits([String])
+    /// Update on its own, leaving the kept skills as the person has them.
+    case apply(kept: KeptSkills)
+    /// The only news is for skills the person changed or removed here: nothing to update, only to say so.
+    case keepOnly(KeptSkills)
     case waitForScan([String])
     /// A new private version our scan hasn't finished with yet: try again next time, say nothing now.
     case notYet
@@ -89,10 +98,14 @@ enum SetUpdateDecision: Equatable, Sendable {
         guard diff.hasUpstreamChanges else { return .upToDate }
         let conflicts = diff.changes.filter(\.hasBlockingLocalConflict)
         if !conflicts.isEmpty, !conflicts.allSatisfy({ $0.localState == .modified }) { return .blocked }
-        // Edited skills aren't replaced, and a skill the person deleted here isn't put back, without asking.
+        // Edited skills aren't replaced, and a skill the person deleted here isn't put back: they stay as the person
+        // has them (no question), and the rest of the Set updates.
         let removedHere = diff.changes.filter(\.restoresRemovedSkill)
-        if !conflicts.isEmpty || !removedHere.isEmpty { return .waitForEdits((conflicts + removedHere).map(\.name)) }
-        let incoming = Set(diff.changes.filter { [.install, .update, .rename].contains($0.packageAction) }.map(\.id))
+        let kept = KeptSkills(changed: conflicts.map(\.name), removed: removedHere.map(\.name))
+        let keptIDs = Set((conflicts + removedHere).map(\.id))
+        let rest = diff.changes.filter { $0.kind != .unchanged && !keptIDs.contains($0.id) }
+        if rest.isEmpty { return .keepOnly(kept) }
+        let incoming = Set(rest.filter { [.install, .update, .rename].contains($0.packageAction) }.map(\.id))
         let verdicts = manifest.items.filter { incoming.contains($0.id) }
             .compactMap { item in item.scan.map { (item.name, GroupItemScanVerdict($0)) } }
         // A skill whose new files the scan flagged waits for the person to look, as on first install.
@@ -102,12 +115,13 @@ enum SetUpdateDecision: Equatable, Sendable {
         // (Public library items carry no scan here; they were installable from the library already.)
         if verdicts.contains(where: { $0.1 == .notScanned || $0.1 == .unfinished }) { return .notYet }
         // Only a new order or wording: the record catches up, nothing on disk changes.
-        return .apply
+        return .apply(kept: kept)
     }
 }
 
-/// Keeps followed Sets up to date in the background: a clean update applies on its own with a note; one that would
-/// replace the person's edits, or brings something the scan flagged, waits for them in the Set's window.
+/// Keeps followed Sets up to date in the background: an update applies on its own with a note, leaving skills the
+/// person changed or removed here as they have them; one that brings something the scan flagged waits for them in
+/// the Set's window.
 @MainActor
 @Observable
 final class SetBackgroundUpdates {
@@ -193,7 +207,12 @@ final class SetBackgroundUpdates {
         notes.removeAll { $0.id == note.id }
     }
 
-    private static func key(_ note: SetUpdateNote) -> String { "\(note.id):\(note.revision):\(note.kind)" }
+    /// What a closed note was about. An update note is about the Set's version: closing it also closes what later
+    /// checks of that version say about the kept skills.
+    private static func key(_ note: SetUpdateNote) -> String {
+        if case .updated = note.kind { return "\(note.id):\(note.revision):updated" }
+        return "\(note.id):\(note.revision):\(note.kind)"
+    }
 
     private func run() async {
         // Blocked (the Set window is open, an app update is installing): leave everything as it is, and check
@@ -209,6 +228,8 @@ final class SetBackgroundUpdates {
             return
         }
         var next: [SetUpdateNote] = []
+        /// Sets found up to date this run: what an earlier note said about kept skills no longer holds there.
+        var settled = Set<String>()
         var changed = false
         for set in followed {
             if Task.isCancelled || isBlocked() {
@@ -224,22 +245,26 @@ final class SetBackgroundUpdates {
                     manifest: manifest, route: set.route, destination: destination) else { continue }
                 let note: SetUpdateNote.Kind?
                 switch SetUpdateDecision.decide(diff, manifest: manifest) {
-                case .upToDate, .blocked, .notYet:
+                case .upToDate:
+                    settled.insert("\(set.target.rawValue):\(set.record.groupId)")
                     note = nil
-                case .waitForEdits(let names):
-                    note = .waitingForEdits(names: names)
+                case .blocked, .notYet:
+                    note = nil
+                case .keepOnly(let kept):
+                    note = .updated(count: 0, kept: kept)
                 case .waitForScan(let names):
                     note = .waitingForScan(names: names)
-                case .apply:
+                case .apply(let kept):
                     let activity = coordinator.beginActivity(.skillInstall)
                     defer { activity.finish() }
                     let result = try await installer.applyGroupSubscriptionUpdate(
                         ManagedGroupSnapshotInstallRequest(manifest: manifest, route: set.route,
-                                                           destination: destination, mode: .subscribed),
+                                                           destination: destination, mode: .subscribed,
+                                                           keepingEdits: true),
                         credential: credential, packageLoader: packageLoader)
                     let count = result.installedCount + result.updatedCount + result.removedCount
                     if count > 0 { changed = true }
-                    note = count > 0 ? .updated(count: count) : nil
+                    note = count > 0 || !kept.isEmpty ? .updated(count: count, kept: kept) : nil
                 }
                 if let note {
                     next.append(SetUpdateNote(setName: manifest.group.name, target: set.target, route: set.route,
@@ -250,12 +275,18 @@ final class SetBackgroundUpdates {
                 continue
             }
         }
-        // An earlier "updated" note stays until closed; anything waiting reflects this run only.
-        let kept = notes.filter { note in
-            if case .updated = note.kind { return !next.contains { $0.id == note.id } }
+        // An earlier "updated" note stays until closed; anything waiting reflects this run only. A later check of the
+        // same Set version that only finds the kept skills again leaves the earlier note as it is.
+        let earlier = notes.filter { note in
+            guard case .updated(_, let kept) = note.kind else { return false }
+            // The person took the Set's version since: "we kept your version" isn't true any more.
+            if !kept.isEmpty, settled.contains(note.id) { return false }
+            guard let fresh = next.first(where: { $0.id == note.id }) else { return true }
+            if fresh.revision == note.revision, case .updated(0, _) = fresh.kind { return true }
             return false
         }
-        notes = (kept + next).filter { !dismissed.contains(Self.key($0)) }
+        let fresh = next.filter { note in !earlier.contains { $0.id == note.id } }
+        notes = (earlier + fresh).filter { !dismissed.contains(Self.key($0)) }
         lastRun = now()
         if changed { onChanged() }
     }
@@ -294,8 +325,7 @@ struct SetUpdateNotesView: View {
 
     static func symbol(_ kind: SetUpdateNote.Kind) -> String {
         switch kind {
-        case .updated: "checkmark.circle"
-        case .waitingForEdits: "pencil.circle"
+        case .updated(let count, _): count > 0 ? "checkmark.circle" : "pencil.circle"
         case .waitingForScan: "exclamationmark.shield"
         }
     }
@@ -303,13 +333,26 @@ struct SetUpdateNotesView: View {
     static func text(_ note: SetUpdateNote) -> String {
         let place = note.target.title
         switch note.kind {
-        case .updated(let count):
-            return "\(note.setName) updated \(count) \(count == 1 ? "skill" : "skills") in \(place)."
-        case .waitingForEdits(let names):
-            return "\(note.setName) has an update. You changed or removed \(SetInstallList.text(names)) in \(place), so it waits for you."
+        case .updated(let count, let kept):
+            let updated = count > 0
+                ? "\(note.setName) updated \(count) \(count == 1 ? "skill" : "skills") in \(place)."
+                : "\(note.setName) has a new version of \(SetInstallList.text(kept.changed + kept.removed))."
+            return ([updated] + keptText(kept)).joined(separator: " ")
         case .waitingForScan(let names):
             return "\(note.setName) has an update. The new \(SetInstallList.text(names)) is worth a look first."
         }
+    }
+
+    /// "You changed a here, so we kept your version." / "You removed b here, so it stays removed."
+    static func keptText(_ kept: KeptSkills) -> [String] {
+        var lines: [String] = []
+        if !kept.changed.isEmpty {
+            lines.append("You changed \(SetInstallList.text(kept.changed)) here, so we kept your version.")
+        }
+        if !kept.removed.isEmpty {
+            lines.append("You removed \(SetInstallList.text(kept.removed)) here, so \(kept.removed.count == 1 ? "it stays" : "they stay") removed.")
+        }
+        return lines
     }
 }
 #endif

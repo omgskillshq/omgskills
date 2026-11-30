@@ -182,7 +182,8 @@ final class GroupSnapshotInstallModel {
     let items: [GroupSnapshotInstallItem]
 
     var selectedPlace: GroupSnapshotInstallPlace?
-    var installMode: ManagedSkillInstallMode = .snapshot
+    /// Keep updated unless the person turns it off: new versions come in the background.
+    var installMode: ManagedSkillInstallMode = .subscribed
     private(set) var phase: Phase = .ready
     private(set) var subscriptionPhase: SubscriptionPhase = .none
     /// With every place chosen: the places that already keep this Set updated, which an install leaves alone.
@@ -289,15 +290,27 @@ final class GroupSnapshotInstallModel {
         return diff
     }
 
+    /// Updating keeps what the person changed or removed here as they have it, so only a skill this Set doesn't own
+    /// here, or one that can't be read, holds it back. Nothing to do when the only news is for kept skills.
     var canApplySubscriptionUpdate: Bool {
         guard phase == .ready,
               activeTask == nil,
               let diff = existingSubscription,
               diff.hasUpstreamChanges,
-              !diff.hasBlockingLocalConflicts else {
+              diff.changes.filter(\.hasBlockingLocalConflict).allSatisfy({ $0.localState == .modified }),
+              !onlyKeptChanges else {
             return false
         }
         return true
+    }
+
+    /// The Set's only news is for skills the person changed or removed here, which updating keeps as they are.
+    var onlyKeptChanges: Bool {
+        guard let diff = existingSubscription else { return false }
+        return diff.changes.allSatisfy { change in
+            change.kind == .unchanged || (change.hasBlockingLocalConflict && change.localState == .modified)
+                || change.restoresRemovedSkill
+        }
     }
 
     /// Skills edited here that the update would replace, when edits are all that holds it back.
@@ -313,10 +326,13 @@ final class GroupSnapshotInstallModel {
         existingSubscription?.changes.filter(\.restoresRemovedSkill).map(\.name) ?? []
     }
 
-    /// The person may take the Set's version over their edits; each edited copy goes to the Trash first.
+    /// The person may take the Set's version over their edits (each edited copy goes to the Trash first), and get
+    /// back skills they removed here.
     var canReplaceEdits: Bool {
         guard phase == .ready, activeTask == nil, let diff = existingSubscription, diff.hasUpstreamChanges else { return false }
-        return !editedNames.isEmpty
+        let conflicts = diff.changes.filter(\.hasBlockingLocalConflict)
+        guard conflicts.allSatisfy(\.isReplaceableEdit) else { return false }
+        return !editedNames.isEmpty || !restoredNames.isEmpty
     }
 
     func selectTarget(_ target: GroupSnapshotInstallTarget?) {
@@ -326,7 +342,7 @@ final class GroupSnapshotInstallModel {
     func selectPlace(_ place: GroupSnapshotInstallPlace?) {
         guard selectedPlace != place, !isOperationActive else { return }
         selectedPlace = place
-        installMode = .snapshot
+        installMode = .subscribed
         followedTargets = []
         completedTargets = []
         completedSummaries = [:]
@@ -407,7 +423,9 @@ final class GroupSnapshotInstallModel {
                 route: route,
                 destination: target.destination(homeDirectory: homeDirectory),
                 mode: operation == .subscriptionUpdate ? .subscribed : installMode,
-                replacingEdits: operation == .subscriptionUpdate && replacingEdits
+                replacingEdits: operation == .subscriptionUpdate && replacingEdits,
+                // A plain update leaves what the person changed or removed here as they have it.
+                keepingEdits: operation == .subscriptionUpdate && !replacingEdits
             ))
         }
         let attemptID = UUID()

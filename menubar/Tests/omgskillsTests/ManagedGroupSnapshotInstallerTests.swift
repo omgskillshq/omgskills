@@ -1422,7 +1422,7 @@ struct SetBackgroundUpdatesTests {
 
         await updates.requestRun(force: true)?.value
 
-        #expect(updates.notes.map(\.kind) == [.updated(count: 1)])
+        #expect(updates.notes.map(\.kind) == [.updated(count: 1, kept: KeptSkills())])
         #expect(updates.notes.first?.setName == "Team Skills")
         #expect(changed == 1)
         #expect(try GroupSubscriptionStore.read(groupId: fixture.groupID, targetRoot: fixture.targetRoot)?.groupRevision == 8)
@@ -1432,7 +1432,7 @@ struct SetBackgroundUpdatesTests {
         #expect(updates.notes.isEmpty)
     }
 
-    @Test func anEditedCopyWaitsForThePersonAndNothingChanges() async throws {
+    @Test func anEditedCopyKeepsThePersonsVersionWithANoteAndNoQuestion() async throws {
         let fixture = try GroupTransactionFixture()
         defer { fixture.remove() }
         let installer = fixture.installer()
@@ -1444,10 +1444,59 @@ struct SetBackgroundUpdatesTests {
 
         await updates.requestRun(force: true)?.value
 
-        #expect(updates.notes.map(\.kind) == [.waitingForEdits(names: ["example"])])
+        let kept = SetUpdateNote.Kind.updated(count: 0, kept: KeptSkills(changed: ["example"]))
+        #expect(updates.notes.map(\.kind) == [kept])
+        #expect(!SetUpdateNotesView.isWaiting(kept))
+        #expect(SetUpdateNotesView.text(updates.notes[0])
+            == "Team Skills has a new version of example. You changed example here, so we kept your version.")
         #expect(try String(contentsOf: localFile, encoding: .utf8) == "local edit\n")
-        #expect(try GroupSubscriptionStore.read(groupId: fixture.groupID, targetRoot: fixture.targetRoot)?.groupRevision == 7)
         #expect(!FileManager.default.fileExists(atPath: fixture.trashRoot.path))
+        // Checked again, the same news isn't said twice once closed.
+        updates.dismiss(updates.notes[0])
+        await updates.requestRun(force: true)?.value
+        #expect(updates.notes.isEmpty)
+    }
+
+    @Test func theRestOfTheSetUpdatesWhileAnEditedSkillKeepsItsVersion() async throws {
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let installer = fixture.installer()
+        let other = fixture.catalogSource(id: "source-other", catalogSkillID: "owner/repo:other", normalizedRoot: "skills/other")
+        let baseline = try fixture.manifest(revision: 7, items: [
+            fixture.installable(id: "example", name: "example", kind: "catalog", source: fixture.catalogSource(), releaseID: "release-old"),
+            fixture.installable(id: "other", name: "other", kind: "catalog", source: other, releaseID: "release-old-other"),
+        ])
+        _ = try await installer.installGroupSnapshot(
+            fixture.request(baseline, mode: .subscribed), credential: fixture.credential,
+            packageLoader: RecordingGroupPackageLoader(package: fixture.package))
+        let before = try #require(try GroupSubscriptionStore.read(groupId: fixture.groupID, targetRoot: fixture.targetRoot))
+        let localFile = fixture.targetRoot.appendingPathComponent("example/references/info.txt")
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: localFile.path)
+        try Data("local edit\n".utf8).write(to: localFile)
+        let next = try fixture.manifest(revision: 8, items: [
+            fixture.installable(id: "example", name: "example", kind: "catalog", source: fixture.catalogSource(), releaseID: "release-new"),
+            fixture.installable(id: "other", name: "other", kind: "catalog", source: other, releaseID: "release-new-other"),
+        ])
+        let updates = updates(fixture, installer: installer, manifest: next)
+
+        await updates.requestRun(force: true)?.value
+
+        #expect(updates.notes.map(\.kind) == [.updated(count: 1, kept: KeptSkills(changed: ["example"]))])
+        #expect(SetUpdateNotesView.text(updates.notes[0])
+            == "Team Skills updated 1 skill in Claude. You changed example here, so we kept your version.")
+        #expect(try String(contentsOf: localFile, encoding: .utf8) == "local edit\n")
+        let after = try #require(try GroupSubscriptionStore.read(groupId: fixture.groupID, targetRoot: fixture.targetRoot))
+        #expect(after.groupRevision == 8)
+        // The edited skill stays at the version this Mac had; the other one moved on.
+        #expect(after.items.first { $0.id == "example" }?.state == before.items.first { $0.id == "example" }?.state)
+        #expect(after.items.first { $0.id == "other" }?.state != before.items.first { $0.id == "other" }?.state)
+        // The Set's version is still on offer (in the Set's window), never forced: the edit shows as an update.
+        let diff = try #require(try await installer.detectGroupSubscription(manifest: next, route: fixture.route, destination: fixture.destination))
+        #expect(diff.changes.first { $0.id == "example" }?.isReplaceableEdit == true)
+        // Checked again: nothing more to do, and the note stays as it was.
+        await updates.requestRun(force: true)?.value
+        #expect(updates.notes.map(\.kind) == [.updated(count: 1, kept: KeptSkills(changed: ["example"]))])
+        #expect(try String(contentsOf: localFile, encoding: .utf8) == "local edit\n")
     }
 
     @Test func aNewVersionTheScanFlaggedWaitsForThePerson() async throws {
@@ -1481,7 +1530,7 @@ struct SetBackgroundUpdatesTests {
         #expect(try GroupSubscriptionStore.read(groupId: fixture.groupID, targetRoot: fixture.targetRoot)?.groupRevision == 7)
     }
 
-    @Test func aSkillThePersonDeletedIsNotPutBackWithoutAsking() async throws {
+    @Test func aSkillThePersonDeletedStaysRemovedWithoutAsking() async throws {
         let fixture = try GroupTransactionFixture()
         defer { fixture.remove() }
         let installer = fixture.installer()
@@ -1492,8 +1541,10 @@ struct SetBackgroundUpdatesTests {
 
         await updates.requestRun(force: true)?.value
 
-        #expect(updates.notes.map(\.kind) == [.waitingForEdits(names: ["example"])])
-        #expect(try GroupSubscriptionStore.read(groupId: fixture.groupID, targetRoot: fixture.targetRoot)?.groupRevision == 7)
+        #expect(updates.notes.map(\.kind) == [.updated(count: 0, kept: KeptSkills(removed: ["example"]))])
+        #expect(SetUpdateNotesView.text(updates.notes[0])
+            == "Team Skills has a new version of example. You removed example here, so it stays removed.")
+        #expect(!FileManager.default.fileExists(atPath: fixture.targetRoot.appendingPathComponent("example").path))
     }
 
     @Test func aBlockedRunLeavesNotesAndDoesNotCountAsACheck() async throws {
@@ -1513,7 +1564,7 @@ struct SetBackgroundUpdatesTests {
         #expect(updates.notes.first?.revision == 8)
     }
 
-    @Test func aWaitingNoteClearsOnceAnUpdateAppliedInTheWindowAndTheWindowCloses() async throws {
+    @Test func aKeptNoteClearsOnceThePersonTakesTheSetsVersionAndTheWindowCloses() async throws {
         let fixture = try GroupTransactionFixture()
         defer { fixture.remove() }
         let installer = fixture.installer()
@@ -1525,7 +1576,7 @@ struct SetBackgroundUpdatesTests {
         var windowOpen = false
         let updates = updates(fixture, installer: installer, manifest: next, isBlocked: { windowOpen })
         await updates.requestRun(force: true)?.value
-        #expect(updates.notes.map(\.kind) == [.waitingForEdits(names: ["example"])])
+        #expect(updates.notes.map(\.kind) == [.updated(count: 0, kept: KeptSkills(changed: ["example"]))])
 
         // The person opens the Set and takes its version; the window's own check runs while it's still open.
         windowOpen = true
@@ -1542,18 +1593,28 @@ struct SetBackgroundUpdatesTests {
         #expect(updates.notes.isEmpty)
     }
 
-    @Test func editedAndDeletedSkillsWaitTogetherInOneNote() throws {
+    @Test func editedAndDeletedSkillsAreKeptAndTheRestStillUpdates() throws {
         func change(_ id: String, _ action: GroupSubscriptionPackageAction, _ state: GroupSubscriptionLocalState) -> GroupSubscriptionChange {
             GroupSubscriptionChange(id: id, name: id, kind: .updated, wasReordered: false, isMetadataOnly: false,
                                     localState: state, packageAction: action)
         }
         let diff = GroupSubscriptionDiff(groupId: "g", installedRevision: 7, currentRevision: 8, changes: [
-            change("edited", .update, .modified), change("deleted", .update, .missing), change("same", .none, .clean),
+            change("edited", .update, .modified), change("deleted", .update, .missing),
+            GroupSubscriptionChange(id: "same", name: "same", kind: .unchanged, wasReordered: false, isMetadataOnly: false,
+                                    localState: .clean, packageAction: .none),
         ])
         let fixture = try GroupTransactionFixture()
         defer { fixture.remove() }
         let manifest = try fixture.manifest(revision: 8, items: [])
-        #expect(SetUpdateDecision.decide(diff, manifest: manifest) == .waitForEdits(["edited", "deleted"]))
+        let kept = KeptSkills(changed: ["edited"], removed: ["deleted"])
+        #expect(SetUpdateDecision.decide(diff, manifest: manifest) == .keepOnly(kept))
+        let more = GroupSubscriptionDiff(groupId: "g", installedRevision: 7, currentRevision: 8,
+                                         changes: diff.changes + [change("fresh", .update, .clean)])
+        #expect(SetUpdateDecision.decide(more, manifest: manifest) == .apply(kept: kept))
+        // Something here the Set doesn't own still stops it.
+        let replaced = GroupSubscriptionDiff(groupId: "g", installedRevision: 7, currentRevision: 8,
+                                             changes: [change("mine", .update, .replaced), change("fresh", .update, .clean)])
+        #expect(SetUpdateDecision.decide(replaced, manifest: manifest) == .blocked)
     }
 
     @Test func aClosedNoteHidesOnlyThatVersionsNews() async throws {

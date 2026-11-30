@@ -298,6 +298,35 @@ struct GroupSnapshotInstallModelTests {
         #expect(await installer.recordedUpdateRequests().count == 1)
     }
 
+    @Test func anUpdateKeepsSkillsChangedHereAndTheSetsVersionIsASecondChoice() async throws {
+        func change(_ id: String, _ state: GroupSubscriptionLocalState) -> GroupSubscriptionChange {
+            GroupSubscriptionChange(id: id, name: id, kind: .updated, wasReordered: false, isMetadataOnly: false,
+                                    localState: state, packageAction: .update)
+        }
+        let diff = GroupSubscriptionDiff(groupId: "10000000-0000-4000-8000-000000000001", installedRevision: 6,
+                                         currentRevision: 7, changes: [change("first", .modified), change("second", .clean)])
+        let installer = RecordingGroupSnapshotInstaller(
+            outcomes: [.success(ManagedGroupSnapshotInstallResult(installedCount: 0, updatedCount: 1, removedCount: 0,
+                                                                  metadataOnlyItems: []))],
+            detectedSubscription: diff)
+        let model = try makeModel(manifest: manifest(items: [
+            installableItem(id: "first", position: 0, name: "first"), installableItem(id: "second", position: 1, name: "second"),
+        ]), installer: installer)
+        // Keep updated is the default.
+        #expect(model.installMode == .subscribed)
+        model.selectTarget(.claude)
+        #expect(model.installMode == .subscribed)
+        await model.refreshSubscription()
+
+        #expect(model.canApplySubscriptionUpdate)
+        #expect(!model.onlyKeptChanges)
+        #expect(model.canReplaceEdits)
+        #expect(model.editedNames == ["first"])
+        try await #require(model.startSubscriptionUpdate()).value
+        let request = try #require(await installer.recordedUpdateRequests().first)
+        #expect(request.keepingEdits && !request.replacingEdits)
+    }
+
     @Test func locallyModifiedChangedSkillBlocksSubscriptionUpdate() async throws {
         let diff = GroupSubscriptionDiff(
             groupId: "10000000-0000-4000-8000-000000000001",
@@ -326,7 +355,10 @@ struct GroupSnapshotInstallModelTests {
         model.selectTarget(.claude)
         await model.refreshSubscription()
 
+        // The only news is for the skill changed here: nothing to apply; the Set's version is still a choice.
+        #expect(model.onlyKeptChanges)
         #expect(model.canApplySubscriptionUpdate == false)
+        #expect(model.canReplaceEdits)
         #expect(model.startSubscriptionUpdate() == nil)
         #expect(await installer.recordedUpdateRequests().isEmpty)
     }
