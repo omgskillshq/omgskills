@@ -45,6 +45,8 @@ export function historyText(entry: SetHistoryEntry) {
   if (entry.event === "update_approved") return `${who} updated ${entry.skill}`;
   if (entry.event === "item_added") return `${who} added ${entry.skill}`;
   if (entry.event === "item_removed") return `${who} took out ${entry.skill}`;
+  // No person: omgskills changed it (Sets switched to Automatic), or the person's account is gone.
+  if (entry.by === null) return `Updates set to ${updatePolicyLabels[entry.policy!]}`;
   return `${who} set updates to ${updatePolicyLabels[entry.policy!]}`;
 }
 

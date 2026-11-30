@@ -2146,7 +2146,8 @@ test("a contributor adds their saved skill: people in the Set get it, the owner 
       }
     };
     const group = (await pool.query<{ id: string }>(
-      "INSERT INTO skill_groups (owner_user_id, name, slug, visibility) VALUES ($1, 'Team', 'team', 'restricted') RETURNING id",
+      // "Ask me first", so the owner reviews the contributor's new versions.
+      "INSERT INTO skill_groups (owner_user_id, name, slug, visibility, update_policy) VALUES ($1, 'Team', 'team', 'restricted', 'review') RETURNING id",
       [owner.userId])).rows[0].id;
     await pool.query("INSERT INTO skill_group_allowed_emails (group_id, email, can_contribute) VALUES ($1, $2, true), ($1, $3, false)",
       [group, await email(ada.userId), await email(member.userId)]);

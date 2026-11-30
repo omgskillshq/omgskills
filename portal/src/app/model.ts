@@ -10,15 +10,16 @@ export const visibilityLabels: Record<Visibility, string> = {
 };
 /** How a Set takes its skills' newer versions. */
 export type UpdatePolicy = "review" | "auto" | "frozen";
-export const updatePolicies: readonly UpdatePolicy[] = ["review", "auto", "frozen"];
+/** Automatic first: the default, and what most Sets should use. */
+export const updatePolicies: readonly UpdatePolicy[] = ["auto", "review", "frozen"];
 export const updatePolicyLabels: Record<UpdatePolicy, string> = {
-  review: "Review updates",
-  auto: "Auto-update",
-  frozen: "Frozen",
+  auto: "Automatic",
+  review: "Ask me first",
+  frozen: "Keep current versions",
 };
 export const updatePolicyDescriptions: Record<UpdatePolicy, string> = {
+  auto: "Recommended. New versions reach people on their own. We only ask you if the safety scan finds something.",
   review: "You look at each new version before people get it.",
-  auto: "New versions go in on their own. Ones the scan flags wait for you.",
   frozen: "Skills stay at the versions they have now.",
 };
 export type SetItem = {

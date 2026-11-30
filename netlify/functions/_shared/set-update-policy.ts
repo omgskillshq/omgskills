@@ -6,11 +6,11 @@ import { takesSourceUpdatesSql } from "./set-contributors.js";
 
 /*
  * How a Set takes new versions of its skills (the owner's saved skills and library skills):
- * - review (the default): the owner sees each newer version and decides.
- * - auto: newer versions go in on their own: library skills as soon as the library has them, the owner's saved
+ * - auto (the default, "Automatic"): newer versions go in on their own: library skills as soon as the library has them, the owner's saved
  *   skills once the background scan of that version came back clean. A version the scan flagged, or couldn't fully
  *   read, waits for the owner, as in review.
- * - frozen: the Set stays at the versions it has; no updates are offered.
+ * - review ("Ask me first"; Favorites always): the owner sees each newer version and decides.
+ * - frozen ("Keep current versions"): the Set stays at the versions it has; no updates are offered.
  * Members' Macs follow whatever the Set holds, so this decides what reaches them.
  */
 

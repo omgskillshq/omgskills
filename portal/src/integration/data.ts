@@ -82,7 +82,7 @@ export function setSummary(
     // Owner only: own saved skills with a newer saved version than the Set has.
     ...(owner && Number.isInteger(group.updateCount) && group.updateCount! > 0 ? { updateCount: group.updateCount } : {}),
     // Owner only; an older response without it means the default.
-    ...(owner && !group.isFavorites ? { updatePolicy: updatePolicies.includes(group.updatePolicy as UpdatePolicy) ? group.updatePolicy as UpdatePolicy : "review" } : {}),
+    ...(owner && !group.isFavorites ? { updatePolicy: updatePolicies.includes(group.updatePolicy as UpdatePolicy) ? group.updatePolicy as UpdatePolicy : "auto" } : {}),
     membershipSkillIds: owner ? group.syncedSkillIds : undefined,
     items: [], // Summaries are not detail responses. Never invent item records.
   };
