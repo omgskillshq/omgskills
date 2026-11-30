@@ -15,17 +15,20 @@ test("a Set's history is read entry by entry and said in a sentence", () => {
     { id: "6", at, event: "library_linked", skill: "a/notes", policy: null, by: null },
     { id: "7", at, event: "item_added", skill: "draft", policy: null, by: "Ada" },
     { id: "8", at, event: "item_removed", skill: "draft", policy: null, by: "you" },
+    { id: "9", at, event: "policy_changed", skill: null, policy: "auto", by: null },
   ] });
   assert.ok(entries);
   assert.deepEqual(entries.map(historyText), [
     "You updated notes",
     "draft updated automatically",
-    "You set updates to Frozen",
+    "You set updates to Keep current versions",
     "Someone updated notes",
-    "Ada set updates to Auto-update",
+    "Ada set updates to Automatic",
     "a/notes switched to the library's version",
     "Ada added draft",
     "You took out draft",
+    // omgskills switched the Set to Automatic (no person).
+    "Updates set to Automatic",
   ]);
 });
 

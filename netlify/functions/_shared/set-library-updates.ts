@@ -7,7 +7,8 @@ import { recordSetUpdate, type SetUpdateApproval } from "./set-history.js";
  * Library skills in Sets are pinned to the release they were added at. Hourly, for each library skill some Set
  * holds, the library's listed folder version is compared with the releases we know; a new one is resolved exactly
  * as adding the skill today would pin it (its GitHub default branch), and becomes the library's current release.
- * The Set's owner then sees it in the Set's updates and decides; nothing in a Set changes on its own.
+ * Automatic Sets take it on their own (see set-update-policy.ts); in a Set on "Ask me first" the owner sees it in
+ * the Set's updates and decides.
  */
 
 /**

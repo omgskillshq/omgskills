@@ -546,17 +546,6 @@ function ManagedSetHeader({ set, skills, choices, contributorChoices, management
           <span className="ua-visibility-option"><strong>{visibilityLabels[value]}</strong><span>{descriptions[value]}</span></span>
         </MenuItem>)}
       </Menu> : <span className="ua-muted">{visibilityLabels[set.visibility]}</span>}
-      {editable && set.updatePolicy && management.updatePolicy && <Menu theme={theme} label="Set updates" trigger={
-        <button type="button" className="ua-pill" disabled={disabled} aria-label={`Set updates: ${updatePolicyLabels[set.updatePolicy]}`}>
-          {set.updatePolicy === "frozen" ? <Snowflake /> : <RefreshCw />}<span className="ua-set-visibility-label">{updatePolicyLabels[set.updatePolicy]}</span><ChevronDown />
-        </button>
-      }>
-        {updatePolicies.map(value => <MenuItem key={value} disabled={disabled}
-          onSelect={() => management.updatePolicy!(set, value)}>
-          <span className="ua-visibility-check">{set.updatePolicy === value && <Check />}</span>
-          <span className="ua-visibility-option"><strong>{updatePolicyLabels[value]}</strong><span>{updatePolicyDescriptions[value]}</span></span>
-        </MenuItem>)}
-      </Menu>}
       </div>
     </div>
     {!set.isFavorites && <div className="ua-set-access-bar">
@@ -578,6 +567,21 @@ function ManagedSetHeader({ set, skills, choices, contributorChoices, management
       <IconButton label="Copy link" onClick={() => management.copyLink(set)}><Copy /></IconButton>
       {set.hidden && <span className="ua-muted">Hidden from other people</span>}
       {set.role === "owner" && !set.isFavorites && <Menu theme={theme} label="Set options" trigger={<IconButton label="Set options" disabled={disabled}><MoreHorizontal /></IconButton>}>
+        {/* Updates are automatic unless the owner chose otherwise, so the setting sits here, not in the header. */}
+        {editable && set.updatePolicy && management.updatePolicy && <DropdownMenu.Sub>
+          <DropdownMenu.SubTrigger className="ua-menu-item" disabled={disabled} aria-label={`Updates: ${updatePolicyLabels[set.updatePolicy]}`}>
+            {set.updatePolicy === "frozen" ? <Snowflake /> : <RefreshCw />}Updates: {updatePolicyLabels[set.updatePolicy]}<ChevronRight className="ua-menu-sub-chevron" />
+          </DropdownMenu.SubTrigger>
+          <DropdownMenu.Portal>
+            <DropdownMenu.SubContent className="ua-menu ua-theme" data-theme={theme} aria-label="Set updates" sideOffset={4} collisionPadding={12}>
+              {updatePolicies.map(value => <MenuItem key={value} disabled={disabled}
+                onSelect={() => management.updatePolicy!(set, value)}>
+                <span className="ua-visibility-check">{set.updatePolicy === value && <Check />}</span>
+                <span className="ua-visibility-option"><strong>{updatePolicyLabels[value]}</strong><span>{updatePolicyDescriptions[value]}</span></span>
+              </MenuItem>)}
+            </DropdownMenu.SubContent>
+          </DropdownMenu.Portal>
+        </DropdownMenu.Sub>}
         {management.history && <MenuItem icon={History} onSelect={() => management.history!(set)}>Set history</MenuItem>}
         <MenuItem icon={EyeOff} disabled={disabled} onSelect={() => management.moderate(set)}>{set.hidden ? "Restore set" : "Hide set"}</MenuItem>
       </Menu>}
@@ -585,7 +589,10 @@ function ManagedSetHeader({ set, skills, choices, contributorChoices, management
     </div>
     {editable && management.reviewUpdates && updates > 0 && <div className="ua-set-update-note" role="status">
       <RefreshCw aria-hidden="true" />
-      <span>{updates === 1 ? "1 skill has" : `${updates} skills have`} a newer version. People in this Set get it after you update.</span>
+      <span>{set.updatePolicy === "auto"
+        // Automatic Sets only show what the safety scan held back: it found something, or couldn't finish.
+        ? `${updates === 1 ? "A new version of 1 skill needs" : `New versions of ${updates} skills need`} a look: the safety scan found something or couldn't finish. People in this Set get ${updates === 1 ? "it" : "them"} only if you update.`
+        : `${updates === 1 ? "1 skill has" : `${updates} skills have`} a newer version. People in this Set get it after you update.`}</span>
       <button type="button" className="ua-pill" disabled={disabled} onClick={() => management.reviewUpdates!(set)}>Review</button>
     </div>}
     {viewOnly.length > 0 && <p className="ua-set-scan-note ua-set-view-only-note">
@@ -2377,7 +2384,7 @@ export function UnifiedApp({
                           {set.itemCount ?? set.items.length} skills ·{" "}
                           {visibilityLabels[set.visibility]}
                           {set.hidden ? " · Hidden" : ""}
-                          {set.role === "owner" && set.updateCount ? ` · ${set.updateCount === 1 ? "1 update" : `${set.updateCount} updates`} to review` : ""}
+                          {set.role === "owner" && set.updateCount ? ` · ${set.updateCount === 1 ? "1 update" : `${set.updateCount} updates`} ${set.updatePolicy === "auto" ? (set.updateCount === 1 ? "needs a look" : "need a look") : "to review"}` : ""}
                           {set.role !== "owner"
                             ? ` · Shared by ${set.ownerName}`
                             : ""}

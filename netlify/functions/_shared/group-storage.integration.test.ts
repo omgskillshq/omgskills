@@ -208,6 +208,43 @@ test("legacy synced references repair transactionally without changing snapshots
   });
 });
 
+test("Sets switch to updating automatically, with a history line; Favorites and frozen Sets stay as they are", async () => {
+  const automatic = "20261201130000_sets_update_automatically";
+  const schema = schemaName();
+  const pool = new pg.Pool({ connectionString });
+  const client = await pool.connect();
+  try {
+    await createSchema(client, schema);
+    await applyMigrations(client, (name) => name < automatic);
+    const userId = randomUUID();
+    await client.query("INSERT INTO users (id, clerk_user_id, email) VALUES ($1, $2, $3)", [userId, `auto-${userId}`, `${userId}@example.com`]);
+    const make = async (slug: string, policy: string | null, favorites = false) => (await client.query<{ id: string }>(
+      `INSERT INTO skill_groups (owner_user_id, name, slug, is_favorites, update_policy)
+       VALUES ($1, $2, $2, $3, COALESCE($4, 'review')) RETURNING id`, [userId, slug, favorites, policy],
+    )).rows[0].id;
+    const review = await make("review", null);
+    const frozen = await make("frozen", "frozen");
+    const auto = await make("auto", "auto");
+    const favorites = await make("favorites", null, true);
+    // An owner who chose "review" themselves keeps it.
+    const chosen = await make("chosen", null);
+    await client.query("INSERT INTO skill_group_history (group_id, event, update_policy, actor_user_id) VALUES ($1, 'policy_changed', 'review', $2)", [chosen, userId]);
+
+    await applyMigrations(client, (name) => name === automatic);
+    const policies = Object.fromEntries((await client.query<{ id: string; update_policy: string }>(
+      "SELECT id, update_policy FROM skill_groups")).rows.map((row) => [row.id, row.update_policy]));
+    assert.deepEqual([policies[review], policies[frozen], policies[auto], policies[favorites], policies[chosen]],
+      ["auto", "frozen", "auto", "review", "review"]);
+    // Only the switched Set gets a line, with no person (omgskills did it).
+    const history = await client.query("SELECT group_id, event, update_policy, actor_user_id FROM skill_group_history WHERE actor_user_id IS NULL");
+    assert.deepEqual(history.rows, [{ group_id: review, event: "policy_changed", update_policy: "auto", actor_user_id: null }]);
+  } finally {
+    await client.query(`DROP SCHEMA "${schema}" CASCADE`);
+    client.release();
+    await pool.end();
+  }
+});
+
 test("shared storage migration preserves production-shaped legacy groups", async () => {
   const schema = schemaName();
   const pool = new pg.Pool({ connectionString });
@@ -1321,8 +1358,10 @@ test("a library skill's current release shows as an update for the owner only, a
   await withMigratedSchema(async (pool) => {
     const owner = await createUser(pool, "library-owner");
     const groupId = await createGroup(pool, owner);
+    // The owner reviews this Set's updates ("Ask me first"); Favorites are made that way too.
+    await pool.query("UPDATE skill_groups SET update_policy = 'review' WHERE id = $1", [groupId]);
     const favorites = (await pool.query<{ id: string }>(
-      `INSERT INTO skill_groups (owner_user_id, name, slug, is_favorites) VALUES ($1, 'Favorites', 'favorites', true) RETURNING id`,
+      `INSERT INTO skill_groups (owner_user_id, name, slug, is_favorites, update_policy) VALUES ($1, 'Favorites', 'favorites', true, 'review') RETURNING id`,
       [owner]
     )).rows[0].id;
     const source = (await pool.query<{ id: string }>(
@@ -1451,7 +1490,8 @@ test("a Set's updates setting: auto moves library skills and clean saved version
     )).rows.map((row) => row.release_id);
     const setPolicy = (policy: string) => pool.query("UPDATE skill_groups SET update_policy = $2 WHERE id = $1", [groupId, policy]);
 
-    // Review (the default): both are offered; nothing moves on its own.
+    // Ask me first: both are offered; nothing moves on its own.
+    await setPolicy("review");
     assert.deepEqual(await flags(), [true, true]);
     assert.deepEqual(await count(), ["review", 2]);
     assert.deepEqual(await applyAutoUpdates(pool), { found: 0, updated: 0, skipped: 0, failed: 0 });

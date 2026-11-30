@@ -65,7 +65,8 @@ test("catalog Favorites create the public reserved set and its first item in one
   assert.equal(response.status, 201);
   assert.deepEqual(await response.json(), { groupId: "group", slug: "favorites" });
   const insert = f.queries.find(q => q.sql.includes("INSERT INTO skill_groups"))!;
-  assert.deepEqual(insert.values, [user.id, "Favorite Skills", null, "favorites", "public", true]);
+  // Favorites don't take automatic updates, so they're made on "Ask me first".
+  assert.deepEqual(insert.values, [user.id, "Favorite Skills", null, "favorites", "public", true, "review"]);
   assert.deepEqual(f.items, [{ kind: "catalog", catalogSkillId: catalogId }]);
   assert.equal(f.resolutions(), 1);
   assert.equal(f.queries.at(-1)?.sql, "COMMIT");
@@ -119,6 +120,9 @@ test("existing synced Favorites and empty ordinary-set creation still work", asy
     assert.equal(f.resolutions(), 0);
     assert.equal(f.items.length, "isFavorites" in body ? 1 : 0);
     assert.equal(f.queries.at(-1)?.sql, "COMMIT");
+    // Sets update automatically; Favorites are reviewed (the column's default is "review", so it's always named).
+    const insert = f.queries.find(q => q.sql.includes("INSERT INTO skill_groups"))!;
+    assert.equal(insert.values?.at(-1), "isFavorites" in body ? "review" : "auto");
   }
   const f = creation({ foreignSkill: true });
   await assert.rejects(createGroup(request({ name: "Favorites", isFavorites: true, syncedSkillIds: ["foreign"] }), f.deps), status(400));

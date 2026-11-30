@@ -177,11 +177,13 @@ export async function createGroup(req: Request, dependencies = createDependencie
     await client.query("BEGIN");
     const groupResult = await client.query<{ id: string }>(
       `
-        INSERT INTO skill_groups (owner_user_id, name, description, slug, visibility, is_favorites)
-        VALUES ($1, $2, $3, $4, $5, $6)
+        INSERT INTO skill_groups (owner_user_id, name, description, slug, visibility, is_favorites, update_policy)
+        VALUES ($1, $2, $3, $4, $5, $6, $7)
         RETURNING id
       `,
-      [user.id, isFavorites ? "Favorite Skills" : name, description, slug, visibility, isFavorites]
+      // Sets update automatically; Favorites don't take automatic updates, so the owner reviews them. (Named here: the
+      // column's default is "review".)
+      [user.id, isFavorites ? "Favorite Skills" : name, description, slug, visibility, isFavorites, isFavorites ? "review" : "auto"]
     );
     const groupId = groupResult.rows[0].id;
 

@@ -161,9 +161,9 @@ test("owner UI distinguishes saved emails from active access and protects Favori
   assert.doesNotMatch(render({ ...set, visibility: "restricted", isFavorites: true }), /Add email|Remove access/);
 });
 
-test("a Set's updates setting: owners see it (review when the response leaves it out), saving it is confirmed", async () => {
-  assert.equal(setSummary({ ...group, updatePolicy: "auto" }, true, "Me").updatePolicy, "auto");
-  assert.equal(setSummary(group, true, "Me").updatePolicy, "review");
+test("a Set's updates setting: owners see it (Automatic when the response leaves it out), saving it is confirmed", async () => {
+  assert.equal(setSummary({ ...group, updatePolicy: "review" }, true, "Me").updatePolicy, "review");
+  assert.equal(setSummary(group, true, "Me").updatePolicy, "auto");
   assert.equal(setSummary({ ...group, updatePolicy: "auto" }, false, "Me").updatePolicy, undefined);
   assert.equal(setSummary({ ...group, isFavorites: true }, true, "Me").updatePolicy, undefined);
   const reply = (updatePolicy: string): PortalApi => async <T>(_path: string, init?: RequestInit) => {
