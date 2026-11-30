@@ -32,7 +32,7 @@ test("accepts every stable group visibility and rejects unknown values", async (
   });
 });
 
-test("parses partial group updates without changing omitted fields", () => {
+test("parses partial group updates without changing omitted fields", async () => {
   assert.deepEqual(
     parseGroupPatch({ name: "  Review team  ", description: "  Useful skills  " }, normalGroup),
     {
@@ -42,6 +42,8 @@ test("parses partial group updates without changing omitted fields", () => {
       description: "Useful skills",
       hasVisibility: false,
       visibility: null,
+      hasUpdatePolicy: false,
+      updatePolicy: null,
     }
   );
   assert.deepEqual(parseGroupPatch({ visibility: "restricted" }, normalGroup), {
@@ -51,18 +53,26 @@ test("parses partial group updates without changing omitted fields", () => {
     description: null,
     hasVisibility: true,
     visibility: "restricted",
+    hasUpdatePolicy: false,
+    updatePolicy: null,
+  });
+  assert.equal(parseGroupPatch({ updatePolicy: "frozen" }, normalGroup).updatePolicy, "frozen");
+  assert.deepEqual(await responseFrom(() => parseGroupPatch({ updatePolicy: "sometimes" }, normalGroup)), {
+    status: 400,
+    message: "updatePolicy is invalid",
   });
 });
 
 test("protects Favorites identity, visibility, and group record", async () => {
   assert.deepEqual(await responseFrom(() => parseGroupPatch({ name: "Pinned" }, favorites)), {
     status: 409,
-    message: "Favorites name and visibility are protected",
+    message: "Favorites name, visibility and updates are protected",
   });
   assert.deepEqual(await responseFrom(() => parseGroupPatch({ visibility: "private" }, favorites)), {
     status: 409,
-    message: "Favorites name and visibility are protected",
+    message: "Favorites name, visibility and updates are protected",
   });
+  assert.equal((await responseFrom(() => parseGroupPatch({ updatePolicy: "auto" }, favorites)))?.status, 409);
   assert.deepEqual(await responseFrom(() => assertGroupCanBeDeleted(favorites)), {
     status: 409,
     message: "Favorites cannot be deleted",

@@ -24,6 +24,7 @@ import { errorResponse, jsonResponse, optionsResponse, secretJsonResponse, withT
 import { readPortalGroupItems } from "./_shared/portal-group-item.js";
 import { readLibraryItemUpdate, readSetItemUpdate, type LibraryFileReader } from "./_shared/set-item-update.js";
 import { updateLibraryGroupItemWithClient } from "./_shared/set-library-updates.js";
+import { assertSetTakesUpdates } from "./_shared/set-update-policy.js";
 import { createCloudObjectStore } from "./_shared/cloud-store.js";
 import { loadCatalogSkillDetails, loadPublishedCatalogIdentity } from "./_shared/published-catalog.js";
 import {
@@ -223,6 +224,8 @@ export default async (req: Request, _context: Context) => {
           const update = await isLibraryItem(client, groupId, itemId)
             ? await updateLibraryGroupItemWithClient(client, groupId, itemId, reviewed)
             : await updateCloudGroupItemWithClient(client, groupId, itemId, user.id, reviewed);
+          // Read with the Set locked by the move, so freezing it meanwhile is seen (and the move rolled back).
+          await assertSetTakesUpdates(client, groupId);
           await client.query("COMMIT");
           return jsonResponse(req, update);
         }

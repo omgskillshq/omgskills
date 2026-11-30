@@ -17,7 +17,18 @@ export type GroupPatch = {
   description: string | null;
   hasVisibility: boolean;
   visibility: GroupVisibility | null;
+  hasUpdatePolicy: boolean;
+  updatePolicy: UpdatePolicy | null;
 };
+
+/** How a Set takes its skills' newer versions; see set-update-policy.ts. */
+export const updatePolicies = ["review", "auto", "frozen"] as const;
+export type UpdatePolicy = (typeof updatePolicies)[number];
+
+export function parseUpdatePolicy(value: unknown): UpdatePolicy {
+  if (!updatePolicies.includes(value as UpdatePolicy)) throw new Response("updatePolicy is invalid", { status: 400 });
+  return value as UpdatePolicy;
+}
 
 export function parseGroupVisibility(value: unknown, field = "visibility"): GroupVisibility {
   if (!groupVisibilities.includes(value as GroupVisibility)) {
@@ -33,11 +44,12 @@ export function parseGroupPatch(
   const hasName = Object.hasOwn(body, "name");
   const hasDescription = Object.hasOwn(body, "description");
   const hasVisibility = Object.hasOwn(body, "visibility");
-  if (!hasName && !hasDescription && !hasVisibility) {
+  const hasUpdatePolicy = Object.hasOwn(body, "updatePolicy");
+  if (!hasName && !hasDescription && !hasVisibility && !hasUpdatePolicy) {
     throw new Response("No group changes provided", { status: 400 });
   }
-  if (group.isFavorites && (hasName || hasVisibility)) {
-    throw new Response("Favorites name and visibility are protected", { status: 409 });
+  if (group.isFavorites && (hasName || hasVisibility || hasUpdatePolicy)) {
+    throw new Response("Favorites name, visibility and updates are protected", { status: 409 });
   }
 
   return {
@@ -47,6 +59,8 @@ export function parseGroupPatch(
     description: hasDescription ? optionalString(body.description, 1000) : null,
     hasVisibility,
     visibility: hasVisibility ? parseGroupVisibility(body.visibility) : null,
+    hasUpdatePolicy,
+    updatePolicy: hasUpdatePolicy ? parseUpdatePolicy(body.updatePolicy) : null,
   };
 }
 

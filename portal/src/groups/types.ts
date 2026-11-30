@@ -11,6 +11,8 @@ export type SkillGroup = {
   itemCount: number;
   /** Owner's Set list only: own saved skills with a newer saved version than the Set has. */
   updateCount?: number;
+  /** Owner only: "review", "auto" or "frozen". */
+  updatePolicy?: string;
   allowedEmailCount?: number;
   allowedEmails?: { id: string; email: string }[];
   ownerDisplayName?: string;

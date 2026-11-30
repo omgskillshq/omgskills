@@ -3,6 +3,10 @@ import { scanSummarySql, type CloudScanSummary } from "./cloud-save.js";
 import type { GroupAccessRole } from "./group-access.js";
 import { itemsWithSyncedCopy, setItemViewOnly } from "./set-item-view-only.js";
 import { newerLibraryReleaseSql } from "./set-library-updates.js";
+import { scanStatusSql, shownUpdateSql } from "./set-update-policy.js";
+
+/** The Set's updates setting, in readPortalGroupItems' query. */
+const SET_POLICY = "(SELECT update_policy FROM skill_groups WHERE id = $1)";
 
 export type PortalGroupItemRow = {
   id: string;
@@ -21,7 +25,7 @@ export type PortalGroupItemRow = {
   sourceKind?: string | null;
   metadataOnlyReason?: string | null;
   releaseId?: string | null;
-  /** The owner's newest saved version, for owners only. */
+  /** The owner's newest saved version when the owner is asked about it (the Set's updates setting), for owners only. */
   savedReleaseId?: string | null;
   /** Owner only: the cloud save key of the item's saved skill, so My skills can tell it's in the Set. */
   savedKey?: string | null;
@@ -33,7 +37,7 @@ export type PortalGroupItemRow = {
   syncedCopyReady?: boolean;
   /** Owner only: the item was added from one of the owner's own Macs, so its synced version can be shared here. */
   ownSyncedSkill?: boolean | null;
-  /** Owner only: the library's newer version of a library skill in the Set. */
+  /** Owner only: the library's newer version of a library skill in the Set, when the owner is asked about it. */
   libraryReleaseId?: string | null;
 };
 
@@ -101,14 +105,17 @@ export async function readPortalGroupItems(db: Queryable, groupId: string, role:
         -- A duplicated Set holds someone else's version, which only that person's Sets can share.
         (src.owner_user_id = (SELECT owner_user_id FROM skill_groups WHERE id = $1)) AS "sharedByOwner",
         -- The owner's newer saved version, only for their own skill (not one copied from another person's Set) and
-        -- only when it can be shared (a version with a key or password they confirmed never goes in a Set).
+        -- only when it can be shared (a version with a key or password they confirmed never goes in a Set), and
+        -- only when the Set's updates setting asks the owner about it.
         CASE WHEN $2 = 'owner' AND src.owner_user_id = (SELECT owner_user_id FROM skill_groups WHERE id = $1)
           AND NOT COALESCE('confirmed_secret' = ANY(newest_cloud.labels), false)
+          AND saved.current_release_id IS DISTINCT FROM i.release_id
+          AND ${shownUpdateSql(SET_POLICY, scanStatusSql("newest_saved.tree_sha"))}
           THEN saved.current_release_id ELSE NULL END AS "savedReleaseId",
         CASE WHEN $2 = 'owner' THEN saved.skill_key ELSE NULL END AS "savedKey",
         CASE WHEN $2 = 'owner' THEN s.user_id = (SELECT owner_user_id FROM skill_groups WHERE id = $1) END AS "ownSyncedSkill",
         CASE WHEN $2 = 'owner' AND src.kind = 'catalog' AND i.release_id IS NOT NULL
-          AND NOT (SELECT is_favorites FROM skill_groups WHERE id = $1)
+          AND NOT (SELECT is_favorites FROM skill_groups WHERE id = $1) AND ${shownUpdateSql(SET_POLICY, null)}
           THEN ${newerLibraryReleaseSql("i.source_id", "i.release_id")} END AS "libraryReleaseId",
         -- The background scan of the version people install, for private items only (public ones aren't scanned yet).
         CASE WHEN $2 <> 'public' AND src.kind IN ('cloud', 'private_github') AND i.metadata_only_reason IS NULL
@@ -118,6 +125,7 @@ export async function readPortalGroupItems(db: Queryable, groupId: string, role:
       LEFT JOIN skill_sources src ON src.id = i.source_id
       LEFT JOIN cloud_saved_skills saved ON saved.source_id = i.source_id
       LEFT JOIN cloud_releases newest_cloud ON newest_cloud.release_id = saved.current_release_id
+      LEFT JOIN skill_releases newest_saved ON newest_saved.id = saved.current_release_id
       LEFT JOIN skill_releases release ON release.id = i.release_id
       WHERE i.group_id = $1
       ORDER BY i.position ASC

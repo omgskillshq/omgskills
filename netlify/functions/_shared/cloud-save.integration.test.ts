@@ -2042,6 +2042,11 @@ test("a Set item shared from My skills follows the library once it's recognized 
     // The library release can't be resolved: left as it is.
     const index = { [contentKey(sha)]: { ids: ["acme/skills:notes"] } };
     assert.equal((await run(index, async () => { throw new Error("catalog down"); })).linked, 0);
+    // A frozen Set keeps the copy it has, and isn't looked at (so it costs no lookups).
+    await pool.query("UPDATE skill_groups SET update_policy = 'frozen' WHERE id = $1", [group]);
+    assert.deepEqual(await run(index), { checked: 1, linked: 0, skipped: 0, cursor: null });
+    assert.equal(await revision(group), before);
+    await pool.query("UPDATE skill_groups SET update_policy = 'review' WHERE id = $1", [group]);
     // Recognized: the item becomes the library skill, pinned to its release (installable), its private note cleared,
     // and the Set's revision moves so members see it.
     assert.deepEqual(await run(index), { checked: 2, linked: 1, skipped: 0, cursor: null });

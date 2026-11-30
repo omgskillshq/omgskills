@@ -57,6 +57,7 @@ import {
   Plus,
   Presentation,
   RefreshCw,
+  Snowflake,
   LoaderCircle,
   Search,
   SearchCheck,
@@ -89,6 +90,9 @@ import {
   macAddsAgent,
   macTakesRemoveChoice,
   visibilityLabels,
+  updatePolicies,
+  updatePolicyLabels,
+  updatePolicyDescriptions,
   type PortalData,
   type PortalSet,
   type Visibility,
@@ -537,6 +541,17 @@ function ManagedSetHeader({ set, skills, choices, management, theme, headingActi
           <span className="ua-visibility-option"><strong>{visibilityLabels[value]}</strong><span>{descriptions[value]}</span></span>
         </MenuItem>)}
       </Menu> : <span className="ua-muted">{visibilityLabels[set.visibility]}</span>}
+      {editable && set.updatePolicy && management.updatePolicy && <Menu theme={theme} label="Set updates" trigger={
+        <button type="button" className="ua-pill" disabled={disabled} aria-label={`Set updates: ${updatePolicyLabels[set.updatePolicy]}`}>
+          {set.updatePolicy === "frozen" ? <Snowflake /> : <RefreshCw />}<span className="ua-set-visibility-label">{updatePolicyLabels[set.updatePolicy]}</span><ChevronDown />
+        </button>
+      }>
+        {updatePolicies.map(value => <MenuItem key={value} disabled={disabled}
+          onSelect={() => management.updatePolicy!(set, value)}>
+          <span className="ua-visibility-check">{set.updatePolicy === value && <Check />}</span>
+          <span className="ua-visibility-option"><strong>{updatePolicyLabels[value]}</strong><span>{updatePolicyDescriptions[value]}</span></span>
+        </MenuItem>)}
+      </Menu>}
       </div>
     </div>
     {!set.isFavorites && <div className="ua-set-access-bar">
