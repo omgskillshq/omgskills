@@ -65,6 +65,10 @@ test("local management must opt in; access is narrow and bulk and unrelated writ
   assert.equal(allowedManagementBody(access, "POST", { email: "invalid" }), false);
   assert.equal(allowedManagementBody(access, "POST", { email: "test@example.test", role: "owner" }), false);
   assert.equal(allowedManagementBody(access, "DELETE", { emailId: "one" }), true);
+  assert.equal(allowedRequest(access, "PATCH", headers, true), true);
+  assert.equal(allowedManagementBody(access, "PATCH", { emailId: "one", canContribute: true }), true);
+  assert.equal(allowedManagementBody(access, "PATCH", { emailId: "one", canContribute: "true" }), false);
+  assert.equal(allowedManagementBody(access, "PATCH", { emailId: "one", canContribute: false, email: "x@example.test" }), false);
   assert.equal(allowedManagementBody(`${groups}/one/items`, "POST", { kind: "synced", syncedSkillId: "one" }), true);
   assert.equal(allowedManagementBody(`${groups}/one/items`, "POST", { kind: "catalog", catalogSkillId: "one" }), false);
   assert.equal(allowedManagementBody(`${groups}/one/items`, "DELETE", { itemId: "one" }), true);

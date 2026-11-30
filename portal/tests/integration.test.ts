@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { isIntegrationRead, isIntegrationRequest, isIntegrationBody, testBackendOrigin } from "../integration-config";
+import { managementApi } from "../src/integration/unified/management-api";
 import {
   isLocalIntegration,
   integrationConfigurationError,
@@ -70,8 +71,8 @@ test("local mutation allowlist permits profile, sets, items and email access onl
   assert.equal(isIntegrationRequest("/api/portal/groups/a", "DELETE"), true);
   assert.equal(isIntegrationRequest("/api/portal/groups/a/moderation", "PATCH"), true);
   for (const method of ["POST", "PATCH", "DELETE"]) assert.equal(isIntegrationRequest("/api/portal/groups/a/items", method), true);
-  for (const method of ["POST", "DELETE"]) assert.equal(isIntegrationRequest("/api/portal/groups/a/allowed-emails", method), true);
-  assert.equal(isIntegrationRequest("/api/portal/groups/a/allowed-emails", "PATCH"), false);
+  for (const method of ["POST", "PATCH", "DELETE"]) assert.equal(isIntegrationRequest("/api/portal/groups/a/allowed-emails", method), true);
+  assert.equal(isIntegrationRequest("/api/portal/groups/a/allowed-emails", "PUT"), false);
   for (const path of ["/api/portal/devices", "/api/portal/profile?x=1", "/api/portal/sync-upload"]) {
     for (const method of ["POST", "PATCH", "DELETE"]) assert.equal(isIntegrationRequest(path, method), false);
   }
@@ -103,6 +104,17 @@ test("local body guard allows synced membership and narrow email bodies without 
   assert.equal(isIntegrationBody(`${path}/a/allowed-emails`, "DELETE", { emailId: "record-id" }), true);
   assert.equal(isIntegrationBody(`${path}/a/allowed-emails`, "DELETE", { email: "reader@example.test" }), false);
   assert.equal(isIntegrationBody(`${path}/a/allowed-emails`, "POST", { email: "reader@example.test", role: "owner" }), false);
+  assert.equal(isIntegrationBody(`${path}/a/allowed-emails`, "PATCH", { emailId: "record-id", canContribute: true }), true);
+  assert.equal(isIntegrationBody(`${path}/a/allowed-emails`, "PATCH", { emailId: "record-id", canContribute: "yes" }), false);
+  assert.equal(isIntegrationBody(`${path}/a/allowed-emails`, "PATCH", { emailId: "record-id", canContribute: true, email: "x@example.test" }), false);
+});
+
+test("the account app may send the Set contributor change", async () => {
+  const sent: { path: string; method?: string }[] = [];
+  const api = managementApi(async (path, init) => { sent.push({ path, method: init?.method }); return undefined as never; });
+  await api("/api/portal/groups/a/allowed-emails", { method: "PATCH", body: JSON.stringify({ emailId: "e", canContribute: true }) });
+  assert.deepEqual(sent, [{ path: "/api/portal/groups/a/allowed-emails", method: "PATCH" }]);
+  await assert.rejects(api("/api/portal/groups/a/allowed-emails", { method: "PUT" }));
 });
 
 test("integration requires development, loopback, a dedicated path, and explicit opt-in", () => {

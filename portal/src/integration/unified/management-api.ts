@@ -11,7 +11,7 @@ export function managementApi(api: PortalApi, connectedInventory = false, invent
       (/^\/api\/portal\/groups\/[a-zA-Z0-9_-]+$/.test(path) && method === "PATCH") ||
       (/^\/api\/portal\/groups\/[a-zA-Z0-9_-]+\/moderation$/.test(path) && method === "PATCH") ||
       (/^\/api\/portal\/groups\/[a-zA-Z0-9_-]+\/items$/.test(path) && ["POST", "PATCH", "DELETE"].includes(method)) ||
-      (/^\/api\/portal\/groups\/[a-zA-Z0-9_-]+\/allowed-emails$/.test(path) && ["POST", "DELETE"].includes(method));
+      (/^\/api\/portal\/groups\/[a-zA-Z0-9_-]+\/allowed-emails$/.test(path) && ["POST", "PATCH", "DELETE"].includes(method));
     if (!allowed) return Promise.reject(new Error("This action is not enabled in the local management test."));
     return api(path, { ...init, redirect: "error", cache: "no-store" });
   };
