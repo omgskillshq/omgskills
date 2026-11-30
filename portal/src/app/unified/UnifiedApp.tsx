@@ -569,7 +569,7 @@ function ManagedSetHeader({ set, skills, choices, management, theme, headingActi
     <div className="ua-set-actions">
       {(editable || contributes) && <>
         <button className="ua-pill ua-primary ua-set-add" type="button" disabled={disabled}
-          onClick={() => management.add([], set, editable ? choices : choices.filter(skill => skill.cloudKey || skill.catalogId))}>Add Skills</button>
+          onClick={() => management.add([], set, editable ? choices : choices.filter(skill => skill.cloudKey || skill.catalogId || skill.installed))}>Add Skills</button>
       </>}
       {installLink && !disabled && <a className="ua-pill ua-set-action" href={installLink} title="Install this Set with the omgskills Mac app">
         <Download /><span>Install on Mac</span></a>}
@@ -1595,7 +1595,7 @@ export function UnifiedApp({
               </MenuItem>
               </>}
               {management && skill.setItemId && activeSet && (editableSet || (activeSet.isFavorites && activeSet.role === "owner")
-                || (skill.setItemRemovable && activeSet.canContribute && !activeSet.hidden)) && <MenuItem icon={X} disabled={!canManage} onSelect={() => management.remove(activeSet, [skill])}>
+                || (skill.setItemRemovable && !activeSet.hidden)) && <MenuItem icon={X} disabled={!canManage} onSelect={() => management.remove(activeSet, [skill])}>
                 Remove from set
               </MenuItem>}
               {management?.shareSynced && skill.setItemId && skill.setItemSyncedCopyReady && activeSet && editableSet && <MenuItem icon={RefreshCw} disabled={!canManage} onSelect={() => management.shareSynced!(activeSet, skill.setItemId!)}>

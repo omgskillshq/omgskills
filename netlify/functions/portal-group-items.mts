@@ -110,6 +110,8 @@ async function persistGroupItem(
       }
     }
     const result = await addGroupItemWithClient(client, groupId, item, publication, { addedBy: user.id });
+    // Read again with the Set locked by the add: taken off the list, or the Set no longer invite-only, meanwhile.
+    if (access.accessRole !== "owner") await requireGroupAccess(user, groupId, "contribute", client);
     const { metadataOnlyReason } = (await client.query<{ metadataOnlyReason: string | null }>(
       `SELECT metadata_only_reason AS "metadataOnlyReason" FROM skill_group_items WHERE id = $1`, [result.itemId])).rows[0] ?? {};
     await client.query("COMMIT");
@@ -216,8 +218,8 @@ export default async (req: Request, _context: Context) => {
         await client.query("BEGIN");
 
         if (req.method === "DELETE") {
-          // The owner takes out anything; a contributor only what they added.
-          const access = await requireGroupAccess(user, groupId, "contribute", client);
+          // The owner takes out anything; anyone else only what they added (also once they're no longer a contributor).
+          const access = await requireGroupAccess(user, groupId, "read", client);
           const body = await requireJsonObject(req);
           const itemId = requireGroupItemId(body.itemId);
           const deleted = await deleteGroupItemWithClient(client, groupId, itemId,

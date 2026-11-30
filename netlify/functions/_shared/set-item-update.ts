@@ -139,7 +139,9 @@ export async function readSetItemUpdate(
   );
   const before = files.rows.filter(file => file.releaseId === row.currentReleaseId);
   const after = files.rows.filter(file => file.releaseId === row.newestReleaseId);
-  const changes = fileChanges(before, after);
+  // A version with a key or password its owner confirmed is never shared, so what's in it isn't shown either (the
+  // Set's owner may not be the skill's owner: a contributor's skill).
+  const changes = row.newestSecret ? [] : fileChanges(before, after);
   return {
     itemId: input.itemId,
     name: row.name,

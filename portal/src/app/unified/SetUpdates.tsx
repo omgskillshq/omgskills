@@ -102,7 +102,7 @@ function SkillUpdate({ name, load, apply, busy }: {
   return <section className="ua-set-update" aria-label={update.name}>
     <h3>{update.name}</h3>
     <p className="ua-muted">{update.source === "library" ? "New in the library" : "Saved"} {day(update.newest.savedAt)} · the Set has the {day(update.current.savedAt)} version</p>
-    {update.skillMd && (update.skillMd.unreadable
+    {update.newest.shareable && update.skillMd && (update.skillMd.unreadable
       ? <div className="ua-set-update-retry">
         <p className="ua-muted">SKILL.md changed, but it couldn't be read right now. Load it again to see the changes before you update.</p>
         <button type="button" className="ua-pill" onClick={() => setAttempt(n => n + 1)}>Try again</button>
@@ -110,8 +110,8 @@ function SkillUpdate({ name, load, apply, busy }: {
       : update.skillMd.tooLong
       ? <p className="ua-muted">SKILL.md changed. It's too long to compare here.</p>
       : <Diff lines={update.skillMd.lines} />)}
-    {!update.skillMd && <p className="ua-muted">SKILL.md is the same.</p>}
-    {otherFiles.length > 0 && <ul className="ua-set-update-files" aria-label="Other files">
+    {update.newest.shareable && !update.skillMd && <p className="ua-muted">SKILL.md is the same.</p>}
+    {update.newest.shareable && otherFiles.length > 0 && <ul className="ua-set-update-files" aria-label="Other files">
       {otherFiles.map(file => <li key={file.path}><span className={`ua-file-change ua-file-${file.change}`}>{changeWord[file.change]}</span> {file.path}</li>)}
     </ul>}
     {/* Library skills are scanned only when we've picked them for a collection: no "not scanned yet" for the rest. */}

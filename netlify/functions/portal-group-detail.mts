@@ -117,6 +117,13 @@ export async function portalGroupDetail(req: Request, _context: Context, depende
           -- The setting as it was, read with the Set locked (so two changes at once each see the other's result).
           FROM (SELECT id, update_policy FROM skill_groups WHERE id = $1 FOR UPDATE) prior
           WHERE g.id = prior.id
+            -- Contributors' saved skills were shared with the people invited, not the public: a Set holding one isn't
+            -- made public (the owner takes those out first).
+            AND NOT ($6 AND $7 = 'public' AND EXISTS (
+              SELECT 1 FROM skill_group_items item JOIN skill_sources source ON source.id = item.source_id
+              WHERE item.group_id = g.id AND source.kind IN ('cloud', 'private_github')
+                AND source.owner_user_id <> g.owner_user_id AND source.owner_user_id = item.added_by_user_id
+            ))
           RETURNING g.name, g.description, g.visibility, g.update_policy, prior.update_policy AS prior_policy
         ), logged AS (
           -- A change to the updates setting goes in the Set's history, with who made it.
@@ -140,6 +147,9 @@ export async function portalGroupDetail(req: Request, _context: Context, depende
         user.id,
       ]
     );
+    if (!result.rows[0]) {
+      throw new Response("This set has private skills contributors added. Take them out before making it public.", { status: 409 });
+    }
     // Turned to auto: what's ready goes in now rather than at the next background pass. Only a head start: if it
     // fails, that pass does it.
     if (patch.updatePolicy === "auto") {

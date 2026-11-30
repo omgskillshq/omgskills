@@ -2189,6 +2189,17 @@ test("a contributor adds their saved skill: people in the Set get it, the owner 
       { reviewedReleaseId: second.skill.currentVersion.id, approvedBy: owner.userId }));
     assert.equal(moved.updated, true);
 
+    // A version Ada confirmed holds a key: the owner learns it can't be shared, and sees none of it.
+    const keyed: File[] = [{ ...v1[0], text: `${v2[0].text}TOKEN=${fakeToken}\n` }, v1[1]];
+    for (const file of keyed) {
+      const data = Buffer.from(file.text);
+      await storeCloudBlob(pool, store, { userId: ada.userId, blobSha: gitObjectSha("blob", data), data, confirmSecrets: true });
+    }
+    const secret = await saveCloudVersion(pool, { ...ada, skillKey: "notes", files: manifest(keyed) });
+    assert.ok(secret.status === "saved" && secret.skill.currentVersion.labels.includes("confirmed_secret"));
+    const hidden = await readSetItemUpdate(pool, store, { groupId: group, itemId: added.itemId, ownerUserId: owner.userId });
+    assert.deepEqual([hidden?.newest.shareable, hidden?.files, hidden?.skillMd], [false, [], null]);
+
     // No longer a contributor: what Ada added stays at its version for the people in the Set, with no more updates.
     const v3: File[] = [{ ...v1[0], text: `${v2[0].text}Even more.\n` }, v1[1]];
     await uploadAll(pool, store, ada.userId, v3);
@@ -2201,11 +2212,30 @@ test("a contributor adds their saved skill: people in the Set get it, the owner 
     assert.equal((await seen("invited", member.userId)).sharedReleaseId, second.skill.currentVersion.id);
     await assert.rejects(requireGroupAccess(await actor(ada), group, "contribute", pool));
 
+    // Ada's skill was shared with the people invited: the Set isn't made public while it holds it.
+    const { portalGroupDetail } = await import("../portal-group-detail.mjs");
+    const makePublic = await portalGroupDetail(new Request(`https://example.test/api/portal/groups/${group}`, {
+      method: "PATCH", body: JSON.stringify({ visibility: "public" }), headers: { "content-type": "application/json" },
+    }), {} as never, {
+      getPgPool: () => pool,
+      requirePortalUser: async () => ({ id: owner.userId, email: await email(owner.userId) }) as never,
+      requireGroupAccess: async () => ({ id: group, accessRole: "owner", isFavorites: false }) as never,
+    });
+    assert.equal(makePublic.status, 409);
+    assert.equal((await pool.query("SELECT visibility FROM skill_groups WHERE id = $1", [group])).rows[0].visibility, "restricted");
+
     // A contributor takes out only what they added; the owner anything. Both go in the history.
     assert.equal(await inTransaction((client) => deleteGroupItemWithClient(client, group, added.itemId,
       { removedBy: member.userId, onlyAddedBy: member.userId })), false);
     assert.equal(await inTransaction((client) => deleteGroupItemWithClient(client, group, added.itemId,
       { removedBy: ada.userId, onlyAddedBy: ada.userId })), true);
+    assert.equal((await portalGroupDetail(new Request(`https://example.test/api/portal/groups/${group}`, {
+      method: "PATCH", body: JSON.stringify({ visibility: "public" }), headers: { "content-type": "application/json" },
+    }), {} as never, {
+      getPgPool: () => pool,
+      requirePortalUser: async () => ({ id: owner.userId, email: await email(owner.userId) }) as never,
+      requireGroupAccess: async () => ({ id: group, accessRole: "owner", isFavorites: false }) as never,
+    })).status, 200);
     const history = (await readSetHistory(pool, group, owner.userId)).map((entry) => [entry.event, entry.skill, entry.by]);
     assert.deepEqual(history, [["item_removed", "notes", "Someone"], ["update_approved", "notes", "you"], ["item_added", "notes", "Someone"]]);
   });

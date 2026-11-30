@@ -1,5 +1,6 @@
 import type { PortalSet } from "../../app/model";
 import { membershipStatus } from "../../app/model";
+import { scanCopyKeys } from "../../cloud-save/cloud-save";
 import type { SkillDisplay } from "../../app/unified/model";
 
 /** Splits skills for one add: installed copies, saved library skills, and saved personal skills (by saved copy). */
@@ -28,11 +29,16 @@ export function setStatus(set: PortalSet, skill: SkillDisplay): boolean | null {
  * copy, or as the library skill it is; one that's neither can't be added to someone else's Set.
  */
 export function contributorAddable(skills: SkillDisplay[]) {
-  const unsaved = skills.find(skill => !skill.cloudKey && !skill.catalogId);
+  const unsaved = skills.find(skill => !skill.catalogId && !savedKey(skill));
   if (unsaved) throw new Error(`${unsaved.name} isn't saved to My skills, so it can't be added to someone else's set.`);
   return {
     skills: [],
     catalogIds: skills.flatMap(skill => skill.catalogId ? [skill.catalogId] : []),
-    saved: skills.flatMap(skill => !skill.catalogId && skill.cloudKey ? [{ key: skill.cloudKey, name: skill.name }] : []),
+    saved: skills.flatMap(skill => !skill.catalogId ? [{ key: savedKey(skill)!, name: skill.name }] : []),
   };
+}
+
+/** The key a skill is saved to My skills under: its saved copy's, or the one its installed copy saves under. */
+export function savedKey(skill: SkillDisplay): string | undefined {
+  return skill.cloudKey ?? (skill.installed ? scanCopyKeys(skill.installed.sourceSkills)[0] : undefined);
 }

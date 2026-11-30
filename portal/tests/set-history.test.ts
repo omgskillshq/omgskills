@@ -53,5 +53,8 @@ test("a contributor's adds go in by saved copy or as library skills; anything el
     skill({ name: "notes", cloudKey: "notes", installed: { id: "x" } }),
     skill({ name: "lib", catalogId: "a/b:lib", installed: { id: "y" } }),
   ]), { skills: [], catalogIds: ["a/b:lib"], saved: [{ key: "notes", name: "notes" }] });
-  assert.throws(() => contributorAddable([skill({ name: "local", installed: { id: "z" } })]), /isn't saved to My skills/);
+  // An installed skill goes in by the saved copy it saves under.
+  assert.deepEqual(contributorAddable([skill({ name: "mine", installed: { id: "w", sourceSkills: [{ name: "mine", cloudKey: "mine" }] } })]).saved,
+    [{ key: "mine", name: "mine" }]);
+  assert.throws(() => contributorAddable([skill({ name: "local", installed: { id: "z", sourceSkills: [] } })]), /isn't saved to My skills/);
 });

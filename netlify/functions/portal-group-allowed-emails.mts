@@ -37,7 +37,9 @@ export async function portalGroupAllowedEmails(req: Request, _context: Context, 
       if (typeof body.canContribute !== "boolean") throw new Response("canContribute must be true or false", { status: 400 });
       if (access.isFavorites) throw new Response("Favorites can't have contributors", { status: 409 });
       const changed = await pool.query(
-        "UPDATE skill_group_allowed_emails SET can_contribute = $3 WHERE id = $1 AND group_id = $2 RETURNING id",
+        // With the Set locked, as its changes are: a version going in meanwhile sees the change, or comes first.
+        `WITH locked AS (SELECT id FROM skill_groups WHERE id = $2 FOR UPDATE)
+         UPDATE skill_group_allowed_emails SET can_contribute = $3 WHERE id = $1 AND group_id = (SELECT id FROM locked) RETURNING id`,
         [emailId, groupId, body.canContribute]
       );
       if (!changed.rowCount) throw new Response("Email not found", { status: 404 });
@@ -46,10 +48,11 @@ export async function portalGroupAllowedEmails(req: Request, _context: Context, 
 
     if (req.method === "DELETE") {
       const emailId = requireString(body?.emailId, "emailId", 100);
-      await pool.query("DELETE FROM skill_group_allowed_emails WHERE id = $1 AND group_id = $2", [
-        emailId,
-        groupId
-      ]);
+      await pool.query(
+        `WITH locked AS (SELECT id FROM skill_groups WHERE id = $2 FOR UPDATE)
+         DELETE FROM skill_group_allowed_emails WHERE id = $1 AND group_id = (SELECT id FROM locked)`,
+        [emailId, groupId]
+      );
       return jsonResponse(req, { emailId });
     }
 

@@ -72,8 +72,9 @@ export async function addCatalogMembership(api: PortalApi, sets: PortalSet[], co
   if (set.hidden || (command.favorite ? !set.isFavorites : set.isFavorites)) throw new PortalApiError("This set is not available for this action.", 409);
   const result = { ...emptyMembershipResult(), groupId: id, completedIds: [command.catalogId] };
   if (set.items.some(item => item.catalogSkillId === command.catalogId)) return { ...result, unchanged: 1 };
-  // Older read responses omit catalog identity, so a repeated save cannot be verified.
-  if (set.items.some(item => item.kind === "catalog" && !item.catalogSkillId)) {
+  // Older read responses omit catalog identity, so a repeated save cannot be verified. Contributors aren't told the
+  // Set's library ids; the server turns away one already in the Set.
+  if (set.role === "owner" && set.items.some(item => item.kind === "catalog" && !item.catalogSkillId)) {
     throw new PortalApiError("This set contains catalog skills whose identity is unavailable. Adding is paused to avoid duplicates.", 409);
   }
   try {
@@ -89,6 +90,7 @@ export async function addCatalogMembership(api: PortalApi, sets: PortalSet[], co
   } catch (error) {
     checkSignal(signal);
     if (!(error instanceof PortalApiError) || error.status !== 409) throw error;
+    if (error.message === alreadyInSet) return { ...result, unchanged: 1 };
     set = command.favorite ? await ownedSet(api, id, signal) : await addableSet(api, id, signal);
     if (!set.items.some(item => item.catalogSkillId === command.catalogId)) throw error;
     return { ...result, unchanged: 1 };
@@ -164,7 +166,8 @@ export async function removeMembershipItem(api: PortalApi, id: string, itemId: s
     if (value?.itemId !== itemId || value.deleted !== true) throw new Error("Unexpected removal response. Refresh before trying again.");
   } catch (error) {
     if (!(error instanceof PortalApiError) || error.status !== 404) throw error;
-    const set = await addableSet(api, id, signal);
+    const set = await loadSetData(api, id);
+    checkSignal(signal);
     if (set.items.some((item) => item.id === itemId)) throw error;
   }
 }

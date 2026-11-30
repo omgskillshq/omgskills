@@ -54,7 +54,7 @@ test("the panel's MCP link opens the app's Developers page in place, keeping the
 
 test("a Set you own (or add to as a contributor) shows a blue Add Skills button, labelled on phones too", () => {
   const app = readFileSync(new URL("../src/app/unified/UnifiedApp.tsx", import.meta.url), "utf8");
-  assert.match(app, /\{\(editable \|\| contributes\) && <>\s*<button className="ua-pill ua-primary ua-set-add" type="button" disabled=\{disabled\}\s*onClick=\{\(\) => management\.add\(\[\], set, editable \? choices : choices\.filter\(skill => skill\.cloudKey \|\| skill\.catalogId\)\)\}>Add Skills<\/button>/);
+  assert.match(app, /\{\(editable \|\| contributes\) && <>\s*<button className="ua-pill ua-primary ua-set-add" type="button" disabled=\{disabled\}\s*onClick=\{\(\) => management\.add\(\[\], set, editable \? choices : choices\.filter\(skill => skill\.cloudKey \|\| skill\.catalogId \|\| skill\.installed\)\)\}>Add Skills<\/button>/);
   assert.match(app, /const contributes = set\.role === "invited" && !!set\.canContribute && !set\.hidden;/);
 });
 
