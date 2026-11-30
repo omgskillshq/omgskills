@@ -161,6 +161,11 @@ export async function readGroupItemUpdate(api: PortalApi, groupId: string, itemI
   return api(`/api/portal/groups/${groupId}/items?update=${encodeURIComponent(itemId)}`);
 }
 
+/** The Set's history for its owner: who updated which skill, and changes to its updates setting. */
+export async function readGroupHistory(api: PortalApi, groupId: string) {
+  return api(`/api/portal/groups/${groupId}/items?history=1`);
+}
+
 export async function reorderGroupItems(api: PortalApi, groupId: string, itemIds: string[]) {
   return api(`/api/portal/groups/${groupId}/items`, {
     method: "PATCH",

@@ -26,6 +26,8 @@ export type UnifiedManagement = {
   shareSynced?: (set: PortalSet, itemId: string) => void;
   /** Opens the owner's review of newer saved versions of their skills in the Set. */
   reviewUpdates?: (set: PortalSet) => void;
+  /** Opens the Set's history for the owner: who updated which skill, and updates-setting changes. */
+  history?: (set: PortalSet) => void;
   moderate: (set: PortalSet) => void;
   copyLink: (set: PortalSet) => void;
   /** The companion's Set install link, or null while Mac Set installs are off. */

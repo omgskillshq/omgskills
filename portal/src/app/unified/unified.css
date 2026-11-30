@@ -3745,6 +3745,13 @@ main:has(> .ua-az-anchor) .ua-content {
 .ua-set-update-note > span { flex: 1 1 200px; min-width: 0; }
 .ua-set-update-note > .ua-pill { height: 30px; padding: 0 14px; font-size: 13px; }
 .ua-modal.ua-set-updates-modal { width: min(640px, calc(100vw - 32px)); }
+.ua-modal.ua-set-history-modal { width: min(560px, calc(100vw - 32px)); }
+.ua-set-history { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; list-style: none; min-width: 0; max-height: min(60vh, 480px); overflow: auto; }
+.ua-set-history li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--ua-line); font-size: 14px; min-width: 0; }
+.ua-set-history li:first-child { border-top: 0; }
+.ua-set-history li > span { overflow-wrap: anywhere; min-width: 0; }
+.ua-set-history time { flex: none; font-size: 13px; white-space: nowrap; }
+div.ua-set-history { gap: 8px; align-items: flex-start; }
 .ua-set-updates { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .ua-set-updates > p { margin: 0; font-size: 13px; }
 .ua-set-update { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding-top: 16px; border-top: 1px solid var(--ua-line); }

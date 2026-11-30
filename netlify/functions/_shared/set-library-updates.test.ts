@@ -108,7 +108,7 @@ test("at most 25 lookups a run; the next run carries on after the last one handl
   assert.equal(result.cursor, rows[24].sourceId);
 });
 
-function fakeClient(row: { sourceId: string; newerReleaseId: string | null } | null) {
+function fakeClient(row: { sourceId: string; releaseId?: string; newerReleaseId: string | null } | null) {
   const calls: { text: string; values?: unknown[] }[] = [];
   const client = {
     calls,
@@ -118,6 +118,7 @@ function fakeClient(row: { sourceId: string; newerReleaseId: string | null } | n
       if (text.includes("SELECT item.source_id")) return { rows: row ? [row] : [], rowCount: row ? 1 : 0 };
       if (text.startsWith("UPDATE skill_group_items")) return { rows: [], rowCount: 1 };
       if (text.includes("revision = revision + 1")) return { rows: [{ revision: 2 }], rowCount: 1 };
+      if (text.includes("INSERT INTO skill_group_history")) return { rows: [], rowCount: 1 };
       throw new Error(`unexpected query ${text}`);
     },
   };
@@ -125,18 +126,21 @@ function fakeClient(row: { sourceId: string; newerReleaseId: string | null } | n
 }
 
 test("Update in Set moves a library skill to the newer version the owner reviewed, and bumps the Set", async () => {
-  const client = fakeClient({ sourceId: s1, newerReleaseId: r2 });
-  const updated = await updateLibraryGroupItemWithClient(client as unknown as PoolClient, "g", "i", r2);
+  const client = fakeClient({ sourceId: s1, releaseId: r1, newerReleaseId: r2 });
+  const updated = await updateLibraryGroupItemWithClient(client as unknown as PoolClient, "g", "i", { reviewedReleaseId: r2, approvedBy: "owner" });
   assert.deepEqual(updated, { itemId: "i", releaseId: r2, updated: true });
   assert.ok(client.calls.some((call) => call.text.includes("revision = revision + 1")));
+  // Who approved it, from which version to which, goes in the Set's history.
+  const logged = client.calls.find((call) => call.text.includes("INSERT INTO skill_group_history"));
+  assert.deepEqual(logged?.values, ["g", "i", "update_approved", "owner", r1, r2]);
 });
 
 test("a newer library version than the one reviewed, or none at all, is refused", async () => {
-  await assert.rejects(updateLibraryGroupItemWithClient(fakeClient({ sourceId: s1, newerReleaseId: r2 }) as unknown as PoolClient, "g", "i", r1),
+  await assert.rejects(updateLibraryGroupItemWithClient(fakeClient({ sourceId: s1, newerReleaseId: r2 }) as unknown as PoolClient, "g", "i", { reviewedReleaseId: r1, approvedBy: "owner" }),
     (error: Response) => error.status === 409);
-  await assert.rejects(updateLibraryGroupItemWithClient(fakeClient({ sourceId: s1, newerReleaseId: null }) as unknown as PoolClient, "g", "i", r2),
+  await assert.rejects(updateLibraryGroupItemWithClient(fakeClient({ sourceId: s1, newerReleaseId: null }) as unknown as PoolClient, "g", "i", { reviewedReleaseId: r2, approvedBy: "owner" }),
     (error: Response) => error.status === 409);
-  await assert.rejects(updateLibraryGroupItemWithClient(fakeClient(null) as unknown as PoolClient, "g", "i"),
+  await assert.rejects(updateLibraryGroupItemWithClient(fakeClient(null) as unknown as PoolClient, "g", "i", { approvedBy: "owner" }),
     (error: Response) => error.status === 404);
 });
 

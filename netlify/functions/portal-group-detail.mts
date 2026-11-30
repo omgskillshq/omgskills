@@ -104,15 +104,26 @@ export async function portalGroupDetail(req: Request, _context: Context, depende
       updatePolicy: string;
     }>(
       `
-        UPDATE skill_groups
-        SET
-          name = CASE WHEN $2 THEN $3 ELSE name END,
-          description = CASE WHEN $4 THEN $5 ELSE description END,
-          visibility = CASE WHEN $6 THEN $7 ELSE visibility END,
-          update_policy = CASE WHEN $8 THEN $9 ELSE update_policy END,
-          updated_at = now()
-        WHERE id = $1
-        RETURNING name, description, visibility, update_policy AS "updatePolicy"
+        WITH changed AS (
+          UPDATE skill_groups g
+          SET
+            name = CASE WHEN $2 THEN $3 ELSE g.name END,
+            description = CASE WHEN $4 THEN $5 ELSE g.description END,
+            visibility = CASE WHEN $6 THEN $7 ELSE g.visibility END,
+            update_policy = CASE WHEN $8 THEN $9 ELSE g.update_policy END,
+            updated_at = now()
+          -- The setting as it was, read with the Set locked (so two changes at once each see the other's result).
+          FROM (SELECT id, update_policy FROM skill_groups WHERE id = $1 FOR UPDATE) prior
+          WHERE g.id = prior.id
+          RETURNING g.name, g.description, g.visibility, g.update_policy, prior.update_policy AS prior_policy
+        ), logged AS (
+          -- A change to the updates setting goes in the Set's history, with who made it.
+          INSERT INTO skill_group_history (group_id, event, actor_user_id, update_policy)
+          SELECT $1, 'policy_changed', $10, changed.update_policy
+          FROM changed
+          WHERE changed.update_policy IS DISTINCT FROM changed.prior_policy
+        )
+        SELECT name, description, visibility, update_policy AS "updatePolicy" FROM changed
       `,
       [
         groupId,
@@ -124,6 +135,7 @@ export async function portalGroupDetail(req: Request, _context: Context, depende
         patch.visibility,
         patch.hasUpdatePolicy,
         patch.updatePolicy,
+        user.id,
       ]
     );
     // Turned to auto: what's ready goes in now rather than at the next background pass. Only a head start: if it

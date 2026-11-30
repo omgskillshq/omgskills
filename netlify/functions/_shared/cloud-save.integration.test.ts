@@ -1715,16 +1715,16 @@ test("adding your own skill to a Set shares its saved version; Update Set moves 
     assert.ok(second.status === "saved");
     assert.equal((await item(added.itemId)).release_id, first.skill.currentVersion.id);
     const before = await revision(group);
-    const update = await inTransaction((client) => updateCloudGroupItemWithClient(client, group, added.itemId, owner.userId));
+    const update = await inTransaction((client) => updateCloudGroupItemWithClient(client, group, added.itemId, owner.userId, { approvedBy: owner.userId }));
     assert.deepEqual(update, { itemId: added.itemId, releaseId: second.skill.currentVersion.id, updated: true });
     assert.equal(await revision(group), before + 1);
-    const again = await inTransaction((client) => updateCloudGroupItemWithClient(client, group, added.itemId, owner.userId));
+    const again = await inTransaction((client) => updateCloudGroupItemWithClient(client, group, added.itemId, owner.userId, { approvedBy: owner.userId }));
     assert.equal(again.updated, false);
     // Only the skill's owner can move it, and only items shared from the cloud.
     const stranger = await createUser(pool);
-    await assert.rejects(inTransaction((client) => updateCloudGroupItemWithClient(client, group, added.itemId, stranger.userId)),
+    await assert.rejects(inTransaction((client) => updateCloudGroupItemWithClient(client, group, added.itemId, stranger.userId, { approvedBy: stranger.userId })),
       (error) => error instanceof Response && error.status === 404);
-    await assert.rejects(inTransaction((client) => updateCloudGroupItemWithClient(client, group, unsaved.itemId, owner.userId)),
+    await assert.rejects(inTransaction((client) => updateCloudGroupItemWithClient(client, group, unsaved.itemId, owner.userId, { approvedBy: owner.userId })),
       (error) => error instanceof Response && error.status === 404);
 
     // A version with a confirmed key is never put in a Set.
@@ -2056,6 +2056,10 @@ test("a Set item shared from My skills follows the library once it's recognized 
        JOIN skill_releases release ON release.id = item.release_id WHERE item.id = $1`, [itemId])).rows[0];
     assert.deepEqual(item, { kind: "catalog", catalog_skill_id: "acme/skills:notes", note: null, source_kind: "catalog", skill_md_sha: sha });
     assert.equal(await revision(group), before + 1);
+    // The switch is in the Set's history, made by no one.
+    const logged = await pool.query(
+      "SELECT event, actor_user_id, item_id, to_release_id IS NOT NULL AS has_to, from_release_id IS NOT NULL AS has_from FROM skill_group_history WHERE group_id = $1", [group]);
+    assert.deepEqual(logged.rows, [{ event: "library_linked", actor_user_id: null, item_id: itemId, has_to: true, has_from: true }]);
     // A Set that already lists that library skill keeps the shared copy rather than listing it twice.
     assert.equal((await pool.query("SELECT source_id FROM skill_group_items WHERE id = $1", [twinId])).rows[0].source_id !== null, true);
     // An item that can't switch (its library source moved folders) is counted and skipped; the run goes on.

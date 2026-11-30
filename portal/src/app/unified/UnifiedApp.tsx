@@ -58,6 +58,7 @@ import {
   Presentation,
   RefreshCw,
   Snowflake,
+  History,
   LoaderCircle,
   Search,
   SearchCheck,
@@ -572,6 +573,7 @@ function ManagedSetHeader({ set, skills, choices, management, theme, headingActi
       <IconButton label="Copy link" onClick={() => management.copyLink(set)}><Copy /></IconButton>
       {set.hidden && <span className="ua-muted">Hidden from other people</span>}
       {set.role === "owner" && !set.isFavorites && <Menu theme={theme} label="Set options" trigger={<IconButton label="Set options" disabled={disabled}><MoreHorizontal /></IconButton>}>
+        {management.history && <MenuItem icon={History} onSelect={() => management.history!(set)}>Update history</MenuItem>}
         <MenuItem icon={EyeOff} disabled={disabled} onSelect={() => management.moderate(set)}>{set.hidden ? "Restore set" : "Hide set"}</MenuItem>
       </Menu>}
       {headingActions}

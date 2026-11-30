@@ -9,6 +9,7 @@ import {
   type PublicSkillSourceInput,
 } from "./group-storage.js";
 import type { SkillPackageCoordinates } from "./skill-package.js";
+import { recordSetUpdate, type SetUpdateApproval } from "./set-history.js";
 
 export type GroupItemInput = {
   kind: "synced" | "catalog" | "github";
@@ -290,8 +291,8 @@ export async function updateCloudGroupItemWithClient(
   groupId: string,
   itemId: string,
   ownerUserId: string,
-  /** The version the owner reviewed: refused when a newer one was saved since. */
-  reviewedReleaseId?: string
+  /** Who approved it (null: auto-update), and the version they reviewed: refused when a newer one was saved since. */
+  { reviewedReleaseId, approvedBy }: SetUpdateApproval
 ): Promise<CloudGroupItemUpdate> {
   const item = await client.query<{ sourceId: string; releaseId: string }>(
     `
@@ -313,14 +314,20 @@ export async function updateCloudGroupItemWithClient(
     throw new Response("A newer version was saved since you looked. Review it again.", { status: 409 });
   }
   await lockGroupForMutation(client, groupId);
-  const moved = await client.query(
+  // The version it had, read with the Set locked, for its history.
+  const moved = await client.query<{ fromReleaseId: string }>(
     `
-      UPDATE skill_group_items SET release_id = $3
-      WHERE id = $1 AND group_id = $2 AND source_id = $4 AND release_id IS DISTINCT FROM $3
+      UPDATE skill_group_items item SET release_id = $3
+      FROM (SELECT id, release_id FROM skill_group_items WHERE id = $1) prior
+      WHERE item.id = prior.id AND item.group_id = $2 AND item.source_id = $4 AND item.release_id IS DISTINCT FROM $3
+      RETURNING prior.release_id AS "fromReleaseId"
     `,
     [itemId, groupId, current.releaseId, found.sourceId]
   );
-  if (moved.rowCount) await incrementGroupRevision(client, groupId);
+  if (moved.rowCount) {
+    await incrementGroupRevision(client, groupId);
+    await recordSetUpdate(client, { groupId, itemId, fromReleaseId: moved.rows[0].fromReleaseId, toReleaseId: current.releaseId, approvedBy });
+  }
   return { itemId, releaseId: current.releaseId, updated: Boolean(moved.rowCount) };
 }
 

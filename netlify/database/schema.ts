@@ -472,6 +472,35 @@ export const analyticsEvents = pgTable(
   ]
 );
 
+/** A Set's history: skills moved to newer versions (approved, auto-update, or linked to the library) and updates-setting changes. */
+export const skillGroupHistory = pgTable(
+  "skill_group_history",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    groupId: uuid("group_id").notNull().references(() => skillGroups.id, { onDelete: "cascade" }),
+    event: text("event").notNull(),
+    actorUserId: uuid("actor_user_id").references(() => users.id, { onDelete: "set null" }),
+    itemId: uuid("item_id").references(() => skillGroupItems.id, { onDelete: "set null" }),
+    skillName: text("skill_name"),
+    fromReleaseId: uuid("from_release_id").references(() => skillReleases.id, { onDelete: "set null" }),
+    toReleaseId: uuid("to_release_id").references(() => skillReleases.id, { onDelete: "set null" }),
+    updatePolicy: text("update_policy"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+  },
+  (table) => [
+    index("skill_group_history_group_created_idx").on(table.groupId, table.createdAt.desc()),
+    index("skill_group_history_actor_idx").on(table.actorUserId).where(sql`${table.actorUserId} IS NOT NULL`),
+    index("skill_group_history_item_idx").on(table.itemId).where(sql`${table.itemId} IS NOT NULL`),
+    index("skill_group_history_from_release_idx").on(table.fromReleaseId).where(sql`${table.fromReleaseId} IS NOT NULL`),
+    index("skill_group_history_to_release_idx").on(table.toReleaseId).where(sql`${table.toReleaseId} IS NOT NULL`),
+    check(
+      "skill_group_history_event_check",
+      sql`(${table.event} IN ('update_approved', 'update_auto', 'library_linked') AND ${table.skillName} IS NOT NULL AND ${table.updatePolicy} IS NULL)
+        OR (${table.event} = 'policy_changed' AND ${table.updatePolicy} IN ('review', 'auto', 'frozen') AND ${table.skillName} IS NULL)`
+    )
+  ]
+);
+
 export const cloudSaveSettings = pgTable(
   "cloud_save_settings",
   {

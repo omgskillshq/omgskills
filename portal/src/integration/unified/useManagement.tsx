@@ -10,6 +10,7 @@ import type { MembershipCommand } from "../membership-data";
 import { SetPermissions } from "./SetPermissions";
 import { SetAddSheet } from "./SetAddSheet";
 import { SetUpdates, type SetItemUpdate } from "../../app/unified/SetUpdates";
+import { SetHistory, type SetHistoryEntry } from "../../app/unified/SetHistory";
 import { copySetLink, setLink } from "../../app/set-link";
 import { setInstallLink } from "../../app/set-install";
 import { navigationSearch, initialNavigation } from "../../app/unified/model";
@@ -23,7 +24,8 @@ type Request =
   | { kind: "add"; skills: SkillDisplay[]; set?: PortalSet; choices?: SkillDisplay[] }
   | { kind: "favorite"; skill: SkillDisplay; add: boolean }
   | { kind: "remove"; set: PortalSet; skills: SkillDisplay[] }
-  | { kind: "updates"; set: PortalSet };
+  | { kind: "updates"; set: PortalSet }
+  | { kind: "history"; set: PortalSet };
 
 /** Added, but people in the Set can't install these yet: said with the confirmation, so it's not found out later. */
 function cannotInstall(names: string[] | undefined) {
@@ -32,7 +34,7 @@ function cannotInstall(names: string[] | undefined) {
   return ` People can't install ${list} yet; open ${names.length === 1 ? "it" : "them"} in the Set to see why.`;
 }
 
-export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveMembership, detail, base, local, installEnabled = false, readUpdate }: {
+export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveMembership, detail, base, local, installEnabled = false, readUpdate, readHistory }: {
   data: PortalData; mine: SkillDisplay[]; busy: boolean; blocked: boolean; scope: string;
   saveSet: (command: SetCommand) => Promise<{ groupId: string; refreshed: boolean }>;
   saveMembership: (command: MembershipCommand) => Promise<MembershipResult>;
@@ -40,6 +42,8 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
   base: string; local: boolean; installEnabled?: boolean;
   /** The owner's look at a newer saved version of one of their skills in a Set. */
   readUpdate?: (groupId: string, itemId: string) => Promise<SetItemUpdate>;
+  /** The Set's history, for its owner. */
+  readHistory?: (groupId: string) => Promise<SetHistoryEntry[]>;
 }): UnifiedManagement {
   const [request, setRequest] = useState<Request | null>(null);
   const [name, setName] = useState("");
@@ -274,6 +278,9 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
     reviewUpdates: readUpdate ? set => {
       if (set.role === "owner" && !set.hidden && !set.isFavorites) show({ kind: "updates", set });
     } : undefined,
+    history: readHistory ? set => {
+      if (set.role === "owner" && !set.isFavorites) show({ kind: "history", set });
+    } : undefined,
     copyLink,
     installLink: set => setInstallLink(set.appDeepLink, installEnabled, local),
     dialog: theme => request?.kind === "add" && request.set && !request.skills.length ? <SetAddSheet key={request.set.id} set={detail.set?.id === request.set.id ? detail.set : request.set}
@@ -291,6 +298,11 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
             setToast({ text: result.uncertain ? "Refresh to confirm the update." : `${update.name} updated in the Set.`, id: Date.now() });
           }} />
         <div className="ua-toolbar"><button type="button" className="ua-pill" disabled={busy} onClick={close}>Done</button></div>
+      </Modal>
+      : request?.kind === "history" && readHistory ? <Modal theme={theme} close={close} className="ua-set-history-modal"
+        title={`History of ${request.set.name}`}>
+        <SetHistory load={() => readHistory(request.set.id)} />
+        <div className="ua-toolbar"><button type="button" className="ua-pill" onClick={close}>Done</button></div>
       </Modal>
       : request?.kind === "access" ? <SetPermissions key={request.set.id} theme={theme} close={close}
       detail={detail} busy={busy} blocked={blocked} save={saveSet} copyLink={() => copyLink(detail.set ?? request.set)} copyNotice={notice} /> : request && <Modal theme={theme} close={close} title={

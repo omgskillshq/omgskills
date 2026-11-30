@@ -1381,7 +1381,7 @@ test("a library skill's current release shows as an update for the owner only, a
     assert.equal(await readLibraryItemUpdate(pool, library, { groupId, itemId: item }), null);
 
     await release("7777777777777777777777777777777777777777", "8888888888888888888888888888888888888888");
-    const updated = await transaction(pool, (client) => updateLibraryGroupItemWithClient(client, groupId, item, newer));
+    const updated = await transaction(pool, (client) => updateLibraryGroupItemWithClient(client, groupId, item, { reviewedReleaseId: newer, approvedBy: null }));
     assert.deepEqual(updated, { itemId: item, releaseId: newer, updated: true });
     assert.deepEqual(await flags(groupId, "owner"), [false, true]);
     assert.deepEqual(await counts(), [1, 0]);
@@ -1485,6 +1485,13 @@ test("a Set's updates setting: auto moves library skills and clean saved version
     const revision = await pool.query<{ revision: number }>("SELECT revision FROM skill_groups WHERE id = $1", [groupId]);
     assert.equal(revision.rows[0].revision, 3);
     assert.equal(savedNewer.length, 36);
+    // Each move is in the Set's history, as put in by auto-update.
+    const { readSetHistory } = await import("./set-history.js");
+    const history = async () => (await readSetHistory(pool, groupId, owner)).map((entry) => [entry.event, entry.skill ?? entry.policy, entry.by]);
+    assert.deepEqual(await history(), [["update_auto", "draft", null], ["update_auto", "notes", null]]);
+    const moved = await pool.query("SELECT from_release_id, to_release_id FROM skill_group_history WHERE group_id = $1 ORDER BY created_at, skill_name", [groupId]);
+    assert.deepEqual(moved.rows.map((row) => [row.from_release_id, row.to_release_id]).sort(),
+      [[libraryPinned, libraryNewer], [savedPinned, savedClean]].sort());
 
     // A version the scan couldn't fully read isn't scanned again: the owner is asked instead.
     await savedRelease(tree("9"));
@@ -1498,5 +1505,31 @@ test("a Set's updates setting: auto moves library skills and clean saved version
 
     // Only these three values are allowed.
     await assert.rejects(setPolicy("sometimes"));
+
+    // The owner changing the setting goes in the history, once per real change; a frozen Set refuses an update and
+    // leaves no entry.
+    const { portalGroupDetail } = await import("../portal-group-detail.mjs");
+    const patch = (updatePolicy: string) => portalGroupDetail(new Request(`https://example.test/api/portal/groups/${groupId}`, {
+      method: "PATCH", body: JSON.stringify({ updatePolicy }), headers: { "content-type": "application/json" },
+    }), {} as never, {
+      getPgPool: () => pool,
+      requirePortalUser: async () => ({ id: owner, email: "owner@example.com" }) as never,
+      requireGroupAccess: async () => ({ id: groupId, accessRole: "owner", isFavorites: false }) as never,
+      applyAutoUpdates: async () => ({ found: 0, updated: 0, skipped: 0, failed: 0 }),
+    });
+    assert.equal((await patch("frozen")).status, 200);
+    assert.equal((await patch("frozen")).status, 200);
+    const entries = await history();
+    assert.deepEqual(entries[0], ["policy_changed", "frozen", "you"]);
+    assert.equal(entries.filter((entry) => entry[0] === "policy_changed").length, 1);
+    const { updateLibraryGroupItemWithClient } = await import("./set-library-updates.js");
+    await libraryRelease(tree("a"));
+    const libraryItem = (await pool.query<{ id: string }>(
+      "SELECT id FROM skill_group_items WHERE group_id = $1 AND position = 0", [groupId])).rows[0].id;
+    await assert.rejects(transaction(pool, async (client) => {
+      await updateLibraryGroupItemWithClient(client, groupId, libraryItem, { approvedBy: owner });
+      await assertSetTakesUpdates(client, groupId);
+    }), (error: Response) => error.status === 409 && error instanceof Response);
+    assert.equal((await history()).length, entries.length);
   });
 });

@@ -14,7 +14,8 @@ import { useSetDetail } from "./useSetDetail";
 import { useAddedCatalog, useSetCatalog } from "../../app/unified/use-set-catalog";
 import { useManagement } from "./useManagement";
 import { parseSetItemUpdate } from "../../app/unified/SetUpdates";
-import { readGroupItemUpdate } from "../../groups/api";
+import { parseSetHistory } from "../../app/unified/SetHistory";
+import { readGroupHistory, readGroupItemUpdate } from "../../groups/api";
 import { DevicesPanel } from "../DevicesPanel";
 import { PrivateSourcesPanel } from "../PrivateSourcesPanel";
 import { McpPanel } from "../../app/unified/McpPanel";
@@ -350,6 +351,11 @@ function AccountView({ identity, signedIn, accountKey, base, local, connectedInv
       const update = parseSetItemUpdate(await readGroupItemUpdate(api, groupId, itemId), itemId);
       if (!update) throw new Error("Unexpected response. Refresh before trying again.");
       return update;
+    },
+    readHistory: async groupId => {
+      const entries = parseSetHistory(await readGroupHistory(api, groupId));
+      if (!entries) throw new Error("Unexpected response. Refresh before trying again.");
+      return entries;
     },
     // Follows skillGroupsAuthEnabled, like the companion's own Set gate.
     installEnabled: isFeatureEnabled(import.meta.env.VITE_SKILLGROUPS_MAC_ENABLED) });
