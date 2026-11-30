@@ -44,6 +44,8 @@ export async function linkSetItemsToLibrary(pool: Pool, deps: SetLinkDeps): Prom
       JOIN skill_sources source ON source.id = item.source_id AND source.kind = 'cloud'
       JOIN skill_releases release ON release.id = item.release_id
       LEFT JOIN cloud_saved_skills saved ON saved.source_id = source.id
+      -- A frozen Set keeps the copy it has, so it isn't looked at (checked again when switching, with the Set locked).
+      JOIN skill_groups g ON g.id = item.group_id AND g.update_policy <> 'frozen'
       WHERE $1::uuid IS NULL OR item.id > $1::uuid
       ORDER BY item.id
       LIMIT $2
