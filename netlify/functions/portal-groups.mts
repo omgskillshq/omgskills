@@ -65,9 +65,10 @@ async function listGroups(req: Request, dependencies = readDependencies) {
       LEFT JOIN skill_sources src ON src.id = i.source_id AND src.kind = 'cloud'
       LEFT JOIN cloud_saved_skills saved ON saved.source_id = i.source_id
       LEFT JOIN cloud_releases newest_cloud ON newest_cloud.release_id = saved.current_release_id
+      -- Any item holding a library release (one added from a Mac too); Favorites aren't reviewed.
       LEFT JOIN LATERAL (
         SELECT ${newerLibraryReleaseSql("i.source_id", "i.release_id")} AS release_id
-        WHERE i.kind = 'catalog' AND i.release_id IS NOT NULL
+        WHERE i.release_id IS NOT NULL AND NOT g.is_favorites
       ) library ON true
       LEFT JOIN skill_group_allowed_emails a ON a.group_id = g.id
       WHERE g.id = ANY($1::uuid[])

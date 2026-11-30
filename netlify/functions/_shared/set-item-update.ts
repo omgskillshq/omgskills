@@ -210,16 +210,19 @@ export async function readLibraryItemUpdate(
 ): Promise<SetItemUpdate | null> {
   const found = await db.query<LibraryRow>(
     `
-      SELECT COALESCE(NULLIF(btrim(item.name), ''), item.catalog_skill_id) AS name, item.catalog_skill_id AS "catalogSkillId",
+      SELECT COALESCE(NULLIF(btrim(item.name), ''), synced.name, source.catalog_skill_id) AS name,
+        source.catalog_skill_id AS "catalogSkillId",
         item.release_id AS "currentReleaseId", newest_release.id AS "newestReleaseId",
         ${savedAt("current_release.created_at")} AS "currentSavedAt", ${savedAt("newest_release.created_at")} AS "newestSavedAt",
         current_release.tree_sha AS "currentTree", newest_release.tree_sha AS "newestTree",
         ${scanSummarySql("newest_release.tree_sha")} AS "newestScan"
       FROM skill_group_items item
+      -- A library skill added from a Mac (kind synced) holds the library's release too: the source decides.
       JOIN skill_sources source ON source.id = item.source_id AND source.kind = 'catalog'
+      LEFT JOIN synced_skills synced ON synced.id = item.synced_skill_id
       JOIN skill_releases current_release ON current_release.id = item.release_id
       JOIN skill_releases newest_release ON newest_release.id = ${newerLibraryReleaseSql("item.source_id", "item.release_id")}
-      WHERE item.id = $1 AND item.group_id = $2 AND item.catalog_skill_id IS NOT NULL
+      WHERE item.id = $1 AND item.group_id = $2
     `,
     [input.itemId, input.groupId]
   );

@@ -162,7 +162,10 @@ export async function reviewItemUpdate(req: Request, groupId: string, itemId: st
       : await readSetItemUpdate(pool, dependencies.store(), { groupId, itemId: id, ownerUserId: user.id });
   } catch (error) {
     if (error instanceof PublicReleaseResolutionError) {
-      throw new Response("Couldn't read the library's files from GitHub right now. Try again in a minute.", { status: 503 });
+      if (error.code === "rate_limited" || error.code === "upstream_unavailable") {
+        throw new Response("Couldn't read the library's files from GitHub right now. Try again in a minute.", { status: 503 });
+      }
+      throw new Response("This skill's files on GitHub moved or are gone, so its changes can't be shown. Remove it, or add it again from the library.", { status: 409 });
     }
     throw error;
   }

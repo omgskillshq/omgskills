@@ -12,7 +12,7 @@ const s3 = "33333333-3333-4333-8333-333333333333";
 const r1 = "aaaaaaaa-1111-4111-8111-111111111111";
 const r2 = "bbbbbbbb-2222-4222-8222-222222222222";
 
-type Row = { sourceId: string; catalogSkillId: string; trees: string[] };
+type Row = { sourceId: string; catalogSkillId: string; currentTree: string | null };
 
 /** A pool whose source listing is `rows`; every release write is recorded. */
 function fakePool(rows: Row[], sourceIdFor: (catalogSkillId: string) => string = (id) => rows.find((row) => row.catalogSkillId === id)!.sourceId) {
@@ -23,6 +23,7 @@ function fakePool(rows: Row[], sourceIdFor: (catalogSkillId: string) => string =
       if (text.includes("INSERT INTO skill_sources")) return { rows: [{ id: sourceIdFor(values![1] as string), normalized_root: values![0], tombstoned_at: null }] };
       if (text.includes("FROM skill_sources WHERE id")) return { rows: [{ id: values![0], kind: "catalog" }], rowCount: 1 };
       if (text.includes("INSERT INTO skill_releases")) { writes.push(values!); return { rows: [{ id: "new" }], rowCount: 1 }; }
+      if (text.includes("INSERT INTO library_current_releases")) return { rows: [], rowCount: 1 };
       throw new Error(`unexpected query ${text}`);
     },
     release() {},
@@ -43,11 +44,11 @@ const release = (catalogSkillId: string, tree: string): PreparedPublicRelease =>
   createdBy: `catalog:${catalogSkillId}`,
 });
 
-test("a library skill whose listed version is new is looked up and recorded; known or already-checked ones aren't", async () => {
+test("a library skill listed at a version other than its current one is looked up and recorded; the rest aren't", async () => {
   const { pool, writes } = fakePool([
-    { sourceId: s1, catalogSkillId: "a/known", trees: [sha("1")] },
-    { sourceId: s2, catalogSkillId: "a/changed", trees: [sha("1")] },
-    { sourceId: s3, catalogSkillId: "a/seen", trees: [sha("1")] },
+    { sourceId: s1, catalogSkillId: "a/known", currentTree: sha("1") },
+    { sourceId: s2, catalogSkillId: "a/changed", currentTree: sha("1") },
+    { sourceId: s3, catalogSkillId: "a/seen", currentTree: sha("1") },
   ]);
   const resolved: string[] = [];
   const result = await checkLibraryVersions(pool, {
@@ -66,8 +67,8 @@ test("a library skill whose listed version is new is looked up and recorded; kno
 
 test("GitHub not matching the library yet is remembered; a rate limit is tried again next run", async () => {
   const { pool, writes } = fakePool([
-    { sourceId: s1, catalogSkillId: "a/ahead", trees: [sha("1")] },
-    { sourceId: s2, catalogSkillId: "a/limited", trees: [sha("1")] },
+    { sourceId: s1, catalogSkillId: "a/ahead", currentTree: sha("1") },
+    { sourceId: s2, catalogSkillId: "a/limited", currentTree: sha("1") },
   ]);
   const result = await checkLibraryVersions(pool, {
     listedTrees: async () => new Map([["a/ahead", sha("2")], ["a/limited", sha("2")]]),
@@ -83,7 +84,7 @@ test("GitHub not matching the library yet is remembered; a rate limit is tried a
 });
 
 test("a library skill that moved to another folder isn't recorded against the old one", async () => {
-  const { pool, writes } = fakePool([{ sourceId: s1, catalogSkillId: "a/moved", trees: [sha("1")] }], () => s2);
+  const { pool, writes } = fakePool([{ sourceId: s1, catalogSkillId: "a/moved", currentTree: sha("1") }], () => s2);
   const result = await checkLibraryVersions(pool, {
     listedTrees: async () => new Map([["a/moved", sha("2")]]),
     resolveRelease: async (id) => release(id, sha("2")),
@@ -95,7 +96,7 @@ test("a library skill that moved to another folder isn't recorded against the ol
 
 test("at most 25 lookups a run; the next run carries on after the last one handled", async () => {
   const rows = Array.from({ length: 30 }, (_, index) => ({
-    sourceId: `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`, catalogSkillId: `a/${index}`, trees: [sha("1")],
+    sourceId: `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`, catalogSkillId: `a/${index}`, currentTree: sha("1"),
   }));
   const { pool } = fakePool(rows);
   const result = await checkLibraryVersions(pool, {
@@ -178,4 +179,25 @@ test("a library skill the library no longer lists can't be reviewed; no newer ve
   await assert.rejects(readLibraryItemUpdate({ query: async <T>() => ({ rows: [row] as T[] }) }, reader, { groupId: "g", itemId: "i" }),
     (error: Response) => error.status === 409);
   assert.equal(await readLibraryItemUpdate({ query: async <T>() => ({ rows: [] as T[] }) }, reader, { groupId: "g", itemId: "i" }), null);
+});
+
+test("a library that went back to an earlier version is looked up again", async () => {
+  const { pool, writes } = fakePool([{ sourceId: s1, catalogSkillId: "a/reverted", currentTree: sha("2") }]);
+  const result = await checkLibraryVersions(pool, {
+    listedTrees: async () => new Map([["a/reverted", sha("1")]]),
+    resolveRelease: async (id) => release(id, sha("1")),
+    cursor: null, seen: {},
+  });
+  assert.equal(writes.length, 1);
+  assert.equal(result.newer, 1);
+});
+
+test("a repository or folder that's gone isn't looked up again until the library's listing changes", async () => {
+  const { pool } = fakePool([{ sourceId: s1, catalogSkillId: "a/gone", currentTree: sha("1") }]);
+  const result = await checkLibraryVersions(pool, {
+    listedTrees: async () => new Map([["a/gone", sha("2")]]),
+    resolveRelease: async () => { throw new PublicReleaseResolutionError("repository_unavailable", "gone"); },
+    cursor: null, seen: {},
+  });
+  assert.deepEqual(result.seen, { [s1]: sha("2") });
 });

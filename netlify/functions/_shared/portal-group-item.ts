@@ -108,6 +108,7 @@ export async function readPortalGroupItems(db: Queryable, groupId: string, role:
         CASE WHEN $2 = 'owner' THEN saved.skill_key ELSE NULL END AS "savedKey",
         CASE WHEN $2 = 'owner' THEN s.user_id = (SELECT owner_user_id FROM skill_groups WHERE id = $1) END AS "ownSyncedSkill",
         CASE WHEN $2 = 'owner' AND src.kind = 'catalog' AND i.release_id IS NOT NULL
+          AND NOT (SELECT is_favorites FROM skill_groups WHERE id = $1)
           THEN ${newerLibraryReleaseSql("i.source_id", "i.release_id")} END AS "libraryReleaseId",
         -- The background scan of the version people install, for private items only (public ones aren't scanned yet).
         CASE WHEN $2 <> 'public' AND src.kind IN ('cloud', 'private_github') AND i.metadata_only_reason IS NULL

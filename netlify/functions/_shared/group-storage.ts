@@ -168,8 +168,20 @@ export async function appendSkillRelease(client: PoolClient, input: SkillRelease
     `,
     [input.sourceId, input.commitSha, input.treeSha, input.skillMdSha, input.createdBy]
   );
+  // A library release is resolved from the library's current version, so it becomes the current one (again).
+  const markCurrent = async (releaseId: string) => {
+    if (source.rows[0].kind !== "catalog") return;
+    await client.query(
+      `
+        INSERT INTO library_current_releases (source_id, release_id) VALUES ($1, $2)
+        ON CONFLICT (source_id) DO UPDATE SET release_id = EXCLUDED.release_id, seen_at = now()
+      `,
+      [input.sourceId, releaseId]
+    );
+  };
   if (inserted.rowCount) {
     const releaseId = inserted.rows[0].id;
+    await markCurrent(releaseId);
     // Private versions (saved and private GitHub) get scanned; public ones come later, on the same queue.
     if (source.rows[0].kind === "cloud" || source.rows[0].kind === "private_github") {
       await client.query(
@@ -191,6 +203,7 @@ export async function appendSkillRelease(client: PoolClient, input: SkillRelease
     `,
     [input.sourceId, input.commitSha, input.treeSha, input.skillMdSha]
   );
+  await markCurrent(existing.rows[0].id);
   return existing.rows[0].id;
 }
 
