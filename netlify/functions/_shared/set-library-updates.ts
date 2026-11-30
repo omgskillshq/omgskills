@@ -92,11 +92,12 @@ export async function checkLibraryVersions(pool: Pool, deps: LibraryCheckDeps): 
       seen[row.sourceId] = tree;
     } catch (error) {
       result.failed += 1;
-      // Only rate limits and outages are tried again next run. Anything else (GitHub's SKILL.md isn't the one the
-      // library lists yet, the repository or folder is gone or moved) waits for the library's listing to change.
-      const passing = error instanceof PublicReleaseResolutionError
-        && (error.code === "rate_limited" || error.code === "upstream_unavailable");
-      if (!passing) seen[row.sourceId] = tree;
+      // What won't change until the library's listing does (GitHub's SKILL.md isn't the one the library lists yet,
+      // the repository or folder is gone or moved) waits for that. Anything else (rate limits, outages, a database
+      // hiccup) is tried again next run.
+      const lasting = error instanceof GroupStorageError || (error instanceof PublicReleaseResolutionError
+        && error.code !== "rate_limited" && error.code !== "upstream_unavailable");
+      if (lasting) seen[row.sourceId] = tree;
     }
   }
   return result;

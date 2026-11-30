@@ -201,3 +201,15 @@ test("a repository or folder that's gone isn't looked up again until the library
   });
   assert.deepEqual(result.seen, { [s1]: sha("2") });
 });
+
+test("a database hiccup while recording is tried again next run", async () => {
+  const { pool } = fakePool([{ sourceId: s1, catalogSkillId: "a/x", currentTree: sha("1") }]);
+  (pool as unknown as { connect: () => Promise<never> }).connect = async () => { throw new Error("connection reset"); };
+  const result = await checkLibraryVersions(pool, {
+    listedTrees: async () => new Map([["a/x", sha("2")]]),
+    resolveRelease: async (id) => release(id, sha("2")),
+    cursor: null, seen: {},
+  });
+  assert.equal(result.failed, 1);
+  assert.deepEqual(result.seen, {});
+});
