@@ -1,6 +1,6 @@
 import type { PortalApi } from "../portal-api";
 import { PortalApiError, isAccessError } from "../api-error";
-import { addSavedSkillToGroup, addSyncedSkillToGroup, createCatalogFavoritesGroup, createFavoritesGroup, createGroup, listOwnedGroups, removeGroupItem, reorderGroupItems, updateGroupItem } from "../groups/api";
+import { addSavedSkillToGroup, addSyncedSkillToGroup, createCatalogFavoritesGroup, createFavoritesGroup, createGroup, listOwnedGroups, removeGroupItem, reorderGroupItems, shareSyncedGroupItem, updateGroupItem } from "../groups/api";
 import { groupSyncedSkills, hasCatalogId, type GroupedSyncedSkill } from "../synced-skill-grouping";
 import { isMember, type MembershipResult, type PortalData, type PortalSet } from "../app/model";
 import { loadSetData } from "./data";
@@ -19,7 +19,8 @@ export type MembershipCommand =
   /** Several items out of one Set, one at a time; the first failure stops the rest. */
   | { kind: "remove-items"; id: string; itemIds: string[] }
   | { kind: "reorder"; id: string; itemIds: string[] }
-  | { kind: "update-item"; id: string; itemId: string; releaseId?: string };
+  | { kind: "update-item"; id: string; itemId: string; releaseId?: string }
+  | { kind: "share-synced"; id: string; itemId: string };
 /** The server's answer when a skill is already in the Set, however it got there. */
 const alreadyInSet = "Skill is already in this group";
 const message = (error: unknown) => error instanceof Error ? error.message : "Could not update this skill.";
@@ -72,7 +73,10 @@ export async function addCatalogMembership(api: PortalApi, sets: PortalSet[], co
     });
     checkSignal(signal);
     if (typeof value?.itemId !== "string" || !value.itemId) throw new Error("Unexpected add response. Refresh before trying again.");
-    return { ...result, added: 1 };
+    const added: MembershipResult = { ...result, added: 1 };
+    // A library skill is named by the end of its id ("owner/repo:skills/name").
+    noteViewOnly(added, value, command.catalogId.split(/[:/]/).pop() || command.catalogId);
+    return added;
   } catch (error) {
     checkSignal(signal);
     if (!(error instanceof PortalApiError) || error.status !== 409) throw error;
@@ -110,6 +114,7 @@ export async function changeMembership(api: PortalApi, id: string, skills: Group
             const value = await addSyncedSkillToGroup(api, id, skill.id) as { itemId?: unknown };
             checkSignal(signal);
             if (typeof value?.itemId !== "string" || !value.itemId) throw new Error("Unexpected add response. Refresh before trying again.");
+            noteViewOnly(result, value, skill.name);
             set.items.push({ id: value.itemId, syncedSkillId: skill.id, name: skill.name,
               description: skill.description ?? "", githubUrl: skill.githubUrl, kind: "synced" });
             result.added++;
@@ -173,10 +178,25 @@ export async function updateMembershipItem(api: PortalApi, id: string, itemId: s
   if (value?.itemId !== itemId || typeof value.releaseId !== "string") throw new Error("Unexpected update response. Refresh before trying again.");
 }
 
-export async function createSelectedSet(api: PortalApi, name: string, skills: GroupedSyncedSkill[], signal: AbortSignal): Promise<MembershipResult> {
-  const id = groupId(await createGroup(api, name, "private", skills.map((skill) => skill.id)));
+export async function shareSyncedMembershipItem(api: PortalApi, id: string, itemId: string, signal: AbortSignal) {
+  const value = await shareSyncedGroupItem(api, id, itemId) as { itemId?: unknown; releaseId?: unknown };
   checkSignal(signal);
-  return { ...emptyMembershipResult(), groupId: id, added: skills.length, completedIds: skills.map((skill) => skill.id) };
+  if (value?.itemId !== itemId || typeof value.releaseId !== "string") throw new Error("Unexpected share response. Refresh before trying again.");
+}
+
+/** Adds a name to the skills people can't install yet when the add response says so. */
+function noteViewOnly(result: MembershipResult, value: unknown, name: string) {
+  if ((value as { viewOnly?: unknown })?.viewOnly) result.viewOnly = [...result.viewOnly ?? [], name];
+}
+
+export async function createSelectedSet(api: PortalApi, name: string, skills: GroupedSyncedSkill[], signal: AbortSignal): Promise<MembershipResult> {
+  const value = await createGroup(api, name, "private", skills.map((skill) => skill.id));
+  const id = groupId(value);
+  checkSignal(signal);
+  const viewOnlyIds = (value as { viewOnlySkillIds?: unknown })?.viewOnlySkillIds;
+  const viewOnly = Array.isArray(viewOnlyIds) ? skills.filter((skill) => viewOnlyIds.includes(skill.id)).map((skill) => skill.name) : [];
+  return { ...emptyMembershipResult(), groupId: id, added: skills.length, completedIds: skills.map((skill) => skill.id),
+    ...(viewOnly.length ? { viewOnly } : {}) };
 }
 
 /** Adds saved skills no Mac has now, by their saved copy. Already in the Set counts as done. */
@@ -232,7 +252,8 @@ export async function addManyMembership(api: PortalApi, sets: PortalSet[], comma
   }
   const merge = (next: MembershipResult) => {
     total = { ...total, completedIds: [...total.completedIds, ...next.completedIds], failed: [...total.failed, ...next.failed],
-      added: total.added + next.added, unchanged: total.unchanged + next.unchanged, uncertain: total.uncertain || next.uncertain };
+      added: total.added + next.added, unchanged: total.unchanged + next.unchanged, uncertain: total.uncertain || next.uncertain,
+      ...(total.viewOnly || next.viewOnly ? { viewOnly: [...total.viewOnly ?? [], ...next.viewOnly ?? []] } : {}) };
   };
   for (const catalogId of command.catalogIds) {
     if (total.uncertain) { total.failed.push({ id: catalogId, name: catalogId, message: "Not attempted. Refresh before continuing." }); continue; }

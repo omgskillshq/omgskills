@@ -13,10 +13,12 @@ import {
   type GroupItemInput,
   type GroupItemPublication,
   reorderGroupItemsWithClient,
+  shareSyncedCopyWithClient,
   updateCloudGroupItemWithClient
 } from "./_shared/group-items.js";
-import { normalizeSkillKey, readCloudRecordNames, readReportedCloudKeys } from "./_shared/cloud-save.js";
-import { cloudSkillKeys } from "./_shared/cloud-skill-keys.js";
+import { savedKeyForSetItem, setItemViewOnly } from "./_shared/set-item-view-only.js";
+import { normalizeSkillKey } from "./_shared/cloud-save.js";
+import { cloudKeyOf, getSyncedSkill, keyInputs, type KeyInputs, type QueryClient, type SyncedSkill } from "./_shared/synced-cloud-key.js";
 import { installationFolderFromKey } from "./_shared/sync-skill.js";
 import { errorResponse, jsonResponse, optionsResponse, secretJsonResponse, withTimeout } from "./_shared/http.js";
 import { readPortalGroupItems } from "./_shared/portal-group-item.js";
@@ -39,54 +41,6 @@ import { optionalString, requireJsonObject, requireString } from "./_shared/vali
 function groupIdFromPath(req: Request): string | undefined {
   const parts = new URL(req.url).pathname.split("/").filter(Boolean);
   return parts[3];
-}
-
-type SyncedSkill = {
-  id: string;
-  name: string;
-  description: string | null;
-  identityStatus: string;
-  catalogSkillId: string | null;
-  skillMdSha: string;
-  stableKey: string;
-  source: string;
-};
-
-/**
- * The cloud save key of one synced skill: the one its Mac reported using, else its folder name, unless another
- * skill in a same-name folder holds that key (see cloud-skill-keys.ts). Its Mac's other current copies and the
- * saved skills decide.
- */
-async function cloudKeyOf(client: QueryClient, userId: string, skill: SyncedSkill,
-  known: () => Promise<KeyInputs> = () => keyInputs(client, userId)): Promise<string | null> {
-  const rows = await client.query<{ id: string; name: string; source: string; stableKey: string; deviceId: string | null;
-    isCurrent: boolean }>(
-    `SELECT id, name, source, stable_key AS "stableKey", device_id AS "deviceId", is_current AS "isCurrent"
-     FROM synced_skills
-     WHERE user_id = $1 AND is_current = true
-       AND device_id IS NOT DISTINCT FROM (SELECT device_id FROM synced_skills WHERE id = $2 AND user_id = $1)
-     ORDER BY lower(name), source, id`,
-    [userId, skill.id]
-  );
-  const copies = rows.rows.map(row => ({ ...row, installationFolder: installationFolderFromKey(row.stableKey, row.source) }));
-  const own = copies.find(copy => copy.id === skill.id);
-  if (!own) return null;
-  const { records, reported } = await known();
-  const key = cloudSkillKeys(copies, records, reported).get(own);
-  try {
-    return key ? normalizeSkillKey(key) : null;
-  } catch {
-    return null;
-  }
-}
-
-type QueryClient = Pick<ReturnType<typeof getPgPool>, "query">;
-
-/** What decides keys besides the copies: the saved skills' names and each Mac's reported keys. Read once per request. */
-type KeyInputs = { records: Awaited<ReturnType<typeof readCloudRecordNames>>; reported: Awaited<ReturnType<typeof readReportedCloudKeys>> };
-async function keyInputs(client: QueryClient, userId: string): Promise<KeyInputs> {
-  const [records, reported] = await Promise.all([readCloudRecordNames(client, userId), readReportedCloudKeys(client, userId)]);
-  return { records, reported };
 }
 
 /**
@@ -125,35 +79,6 @@ export async function savedSkillInSetFromMac(client: QueryClient, userId: string
   return false;
 }
 
-async function getSyncedSkill(
-  client: QueryClient,
-  userId: string,
-  syncedSkillId: string,
-  lock = false,
-): Promise<SyncedSkill | null> {
-  const result = await client.query<SyncedSkill>(
-    `
-      SELECT
-        id,
-        name,
-        description,
-        identity_status AS "identityStatus",
-        catalog_skill_id AS "catalogSkillId",
-        skill_md_sha AS "skillMdSha",
-        stable_key AS "stableKey",
-        source
-      FROM synced_skills
-      WHERE id = $1
-        AND user_id = $2
-        AND is_current = true
-      LIMIT 1
-      ${lock ? "FOR SHARE" : ""}
-    `,
-    [syncedSkillId, userId]
-  );
-  return result.rows[0] ?? null;
-}
-
 function publicReleasePublication(release: PreparedPublicRelease): GroupItemPublication {
   return { kind: "release", ...release };
 }
@@ -176,8 +101,12 @@ async function persistGroupItem(
       }
     }
     const result = await addGroupItemWithClient(client, groupId, item, publication);
+    const { metadataOnlyReason } = (await client.query<{ metadataOnlyReason: string | null }>(
+      `SELECT metadata_only_reason AS "metadataOnlyReason" FROM skill_group_items WHERE id = $1`, [result.itemId])).rows[0] ?? {};
     await client.query("COMMIT");
-    return result;
+    // Said right away, so the owner learns people can't install it while they're adding it.
+    const viewOnly = setItemViewOnly(metadataOnlyReason);
+    return viewOnly ? { ...result, viewOnly } : result;
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
@@ -261,6 +190,22 @@ export default async (req: Request, _context: Context) => {
             client, groupId, requireGroupItemId(body.updateItemId), user.id, reviewed);
           await client.query("COMMIT");
           return jsonResponse(req, update);
+        }
+        if (body.shareSyncedItemId !== undefined) {
+          const itemId = requireGroupItemId(body.shareSyncedItemId);
+          const found = await client.query<{ syncedSkillId: string | null }>(
+            // Managing the Set (checked above) is the owner's; the skill is looked up among their own below.
+            `SELECT synced_skill_id AS "syncedSkillId" FROM skill_group_items
+             WHERE id = $1 AND group_id = $2 AND kind = 'synced' AND metadata_only_reason IS NOT NULL`,
+            [itemId, groupId]
+          );
+          const syncedSkillId = found.rows[0]?.syncedSkillId;
+          if (!syncedSkillId) throw new Response("Nothing to share for this skill", { status: 404 });
+          const key = await savedKeyForSetItem(client, user.id, syncedSkillId);
+          if (!key) throw new Response("This skill hasn't synced yet. Check it in My skills.", { status: 409 });
+          const shared = await shareSyncedCopyWithClient(client, groupId, itemId, user.id, key);
+          await client.query("COMMIT");
+          return jsonResponse(req, shared);
         }
         const { itemIds } = await reorderGroupItemsWithClient(client, groupId, body.itemIds);
         await client.query("COMMIT");

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { loadSetData } from "../src/integration/data";
-import { cloudSharedLabel, setSkillDisplays } from "../src/app/unified/model";
+import { cloudSharedLabel, setSkillDisplays, viewOnlyText } from "../src/app/unified/model";
 import { cloudSkillRows, setsNote, type CloudSaveState } from "../src/cloud-save/cloud-save";
-import { updateMembershipItem } from "../src/integration/membership-data";
+import { changeMembership, createSelectedSet, shareSyncedMembershipItem, updateMembershipItem } from "../src/integration/membership-data";
 
 const group = { id: "set-1", name: "Team", description: "", visibility: "restricted", isFavorites: false, ownerDisplayName: "Jon" };
 const items = [
@@ -161,4 +161,55 @@ test("the owner's review of a newer version is read from the Set's items, and ap
   assert.equal(parseSetItemUpdate(review, "b"), null);
   assert.equal(parseSetItemUpdate({ ...review, newest: { ...review.newest, releaseId: "r2" } }, "a"), null);
   assert.equal(parseSetItemUpdate({ ...review, skillMd: { tooLong: false, lines: [{ kind: "added" }] } }, "a"), null);
+});
+
+test("people learn which Set skills they can't install and why; only the owner can share a synced version", async () => {
+  const viewOnly = [
+    { id: "a", kind: "synced", name: "data-scientist", description: "", githubUrl: null, position: 0, viewOnly: "not_synced", syncedCopyReady: true, fixableHere: true },
+    { id: "b", kind: "synced", name: "keys", description: "", githubUrl: null, position: 1, viewOnly: "has_key", fixableHere: true },
+    { id: "c", kind: "catalog", name: "pdf", description: "", githubUrl: null, position: 2, viewOnly: "something new" },
+  ];
+  const owner = await loadSetData(async <T>() => ({ group, accessRole: "owner", items: viewOnly }) as T, "set-1");
+  assert.equal(owner.items[0].viewOnly, "not_synced");
+  assert.equal(owner.items[0].syncedCopyReady, true);
+  assert.equal(owner.items[2].viewOnly, undefined, "an unknown reason isn't passed on");
+  const member = await loadSetData(async <T>() => ({ group, accessRole: "invited", items: viewOnly }) as T, "set-1");
+  assert.equal(member.items[0].syncedCopyReady, undefined, "only the owner can share it");
+  assert.equal(member.items[0].fixableHere, undefined);
+
+  const [ready, keyed] = setSkillDisplays(owner, []);
+  assert.equal(ready.setItemViewOnly, "not_synced");
+  assert.equal(ready.setItemSyncedCopyReady, true);
+  assert.match(viewOnlyText(ready, "owner"), /synced since you added it; share that version/);
+  assert.match(viewOnlyText({ setItemViewOnly: "not_synced", setItemFixableHere: true }, "owner"), /Only on your Mac/);
+  // Someone else's skill in a copied Set, or a saved copy that's gone: no fix here, so it isn't promised.
+  assert.match(viewOnlyText({ setItemViewOnly: "deleted" }, "owner"), /can't be fixed from here/);
+  assert.match(viewOnlyText({ setItemViewOnly: "unavailable" }, "owner"), /source can't be found/);
+  assert.match(viewOnlyText(keyed, "owner"), /key or password/);
+  assert.equal(viewOnlyText(setSkillDisplays(member, [])[0], "invited"), "The owner hasn't shared a version you can install yet.");
+  assert.equal(viewOnlyText({ setItemViewOnly: "not_synced" }, "public"), "This skill can't be installed.");
+  assert.equal(viewOnlyText({}, "owner"), "");
+});
+
+test("sharing a synced version calls the item route and checks the answer", async () => {
+  const calls: string[] = [];
+  await shareSyncedMembershipItem(async <T>(path: string, init?: RequestInit) => {
+    calls.push(`${init?.method} ${path} ${init?.body}`);
+    return { itemId: "a", releaseId: "r1" } as T;
+  }, "set-1", "a", new AbortController().signal);
+  assert.deepEqual(calls, ['PATCH /api/portal/groups/set-1/items {"shareSyncedItemId":"a"}']);
+  await assert.rejects(shareSyncedMembershipItem(async <T>() => ({ itemId: "a" }) as T, "set-1", "a", new AbortController().signal));
+});
+
+test("adding or making a Set reports which skills people can't install yet", async () => {
+  const skill = { id: "s1", name: "data-scientist", description: "", githubUrl: null, allSkillIds: ["s1"] };
+  const added = await changeMembership(async <T>(path: string, init?: RequestInit) => {
+    if (init?.method === "POST") return { itemId: "i1", position: 0, viewOnly: "not_synced" } as T;
+    return { group, accessRole: "owner", items: [] } as T;
+  }, "set-1", [skill as never], true, new AbortController().signal);
+  assert.equal(added.added, 1);
+  assert.deepEqual(added.viewOnly, ["data-scientist"]);
+  const made = await createSelectedSet(async <T>() => ({ groupId: "set-2", slug: "team", viewOnlySkillIds: ["s1"] }) as T,
+    "Team", [skill as never], new AbortController().signal);
+  assert.deepEqual(made.viewOnly, ["data-scientist"]);
 });

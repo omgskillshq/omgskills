@@ -51,6 +51,7 @@ export function useMembershipControls({ data, busy, blocked, save, refresh, noti
     if (active.current && window.location.pathname === path) notify(command.kind === "remove-item" ? "Item removed from the set."
       : command.kind === "reorder" ? "Set order saved."
       : command.kind === "update-item" ? "The Set now has your newest saved version."
+      : command.kind === "share-synced" ? "People in the Set can install it now."
       : `${result.added} added, ${result.removed} removed, ${result.unchanged} already up to date${result.failed.length ? `, ${result.failed.length} failed` : ""}.`);
     return result;
   }

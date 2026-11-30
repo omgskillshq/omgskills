@@ -36,6 +36,12 @@ export type SkillGroupItem = {
   updateAvailable?: boolean;
   /** Private items: the background scan of the version people install; null before it's scanned. */
   scan?: unknown;
+  /** People can't install it, and why (public viewers only learn that they can't). */
+  viewOnly?: unknown;
+  /** Owner only: its skill has synced since it was added, so the owner can share that version. */
+  syncedCopyReady?: boolean;
+  /** Owner only: added from the owner's own Mac, so a synced version can be shared from the Set. */
+  fixableHere?: boolean;
 };
 
 export type SkillGroupDetail = SkillGroup & {

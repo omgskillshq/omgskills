@@ -22,7 +22,8 @@ import { CloudStoreError, type CloudObjectStore } from "./cloud-store.js";
 import { requirePrivateReleaseAccess } from "./private-release-access.js";
 import { savedSkillInSetFromMac } from "../portal-group-items.mjs";
 import { readPortalGroupItems } from "./portal-group-item.js";
-import { addGroupItemWithClient, updateCloudGroupItemWithClient, type GroupItemPublication } from "./group-items.js";
+import { addGroupItemWithClient, shareSyncedCopyWithClient, updateCloudGroupItemWithClient, type GroupItemPublication } from "./group-items.js";
+import { savedKeyForSetItem } from "./set-item-view-only.js";
 import { gitObjectSha, validateSkillPackage, type SkillManifestEntry } from "./skill-package.js";
 import { skillMdBody } from "./skill-readme.js";
 import { GithubImportError, type GithubSkill } from "./github-skill-import.js";
@@ -1744,6 +1745,89 @@ test("adding your own skill to a Set shares its saved version; Update Set moves 
     assert.equal(await revision(group), beforeDelete + 1);
     const all = await deleteCloudSkills(pool, store, { userId: owner.userId });
     assert.equal(all.deletedSkills, 1);
+  });
+});
+
+test("a skill added from a Mac before it synced says why it can't be installed; once synced, the owner shares it", async () => {
+  await withMigratedSchema(async (pool) => {
+    const store = new MemoryStore();
+    const owner = await createUser(pool);
+    const inTransaction = async <T>(run: (client: pg.PoolClient) => Promise<T>) => {
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        const value = await run(client);
+        await client.query("COMMIT");
+        return value;
+      } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+      } finally {
+        client.release();
+      }
+    };
+    const revision = async () =>
+      (await pool.query<{ revision: number }>("SELECT revision FROM skill_groups WHERE id = $1", [group])).rows[0].revision;
+    await updateCloudSaveSettings(pool, owner.userId, { enabled: true });
+    const group = (await pool.query<{ id: string }>(
+      "INSERT INTO skill_groups (owner_user_id, name, slug, visibility) VALUES ($1, 'Team', 'team', 'restricted') RETURNING id",
+      [owner.userId])).rows[0].id;
+    const run = randomUUID();
+    await pool.query("INSERT INTO sync_runs(id,user_id,device_id,status,completed_at) VALUES($1,$2,$3,'completed',now())", [run, owner.userId, owner.deviceId]);
+    const synced = (await pool.query<{ id: string }>(`INSERT INTO synced_skills(user_id,sync_run_id,device_id,stable_key,name,source,identity_status,is_local_only)
+      VALUES($1,$2,$3,'location:v1:claude:notes','notes','claude','localOnly',true) RETURNING id`, [owner.userId, run, owner.deviceId])).rows[0].id;
+    const added = await inTransaction((client) => addGroupItemWithClient(client, group, { kind: "synced", syncedSkillId: synced },
+      { kind: "cloud", ownerUserId: owner.userId, skillKey: "notes", fallback: "synced_local_only" }));
+    const read = async (role: "owner" | "invited" | "public") => (await readPortalGroupItems(pool, group, role))[0] as Record<string, unknown>;
+
+    // Not synced yet: everyone learns it can't be installed; the owner and members learn why.
+    assert.equal((await read("owner")).viewOnly, "not_synced");
+    assert.equal((await read("owner")).fixableHere, true);
+    assert.equal((await read("invited")).fixableHere, undefined);
+    assert.equal((await read("owner")).syncedCopyReady, undefined);
+    assert.equal((await read("invited")).viewOnly, "not_synced");
+    assert.equal((await read("public")).viewOnly, "unavailable");
+    await assert.rejects(inTransaction((client) => shareSyncedCopyWithClient(client, group, added.itemId, owner.userId, "notes")),
+      (error) => error instanceof Response && error.status === 409);
+
+    // It syncs: the owner can share that version, found by the key its Mac saves under.
+    await uploadAll(pool, store, owner.userId, v1);
+    const saved = await saveCloudVersion(pool, { ...owner, skillKey: "notes", files: manifest(v1) });
+    assert.ok(saved.status === "saved");
+    assert.equal(await savedKeyForSetItem(pool, owner.userId, synced), "notes");
+    assert.equal((await read("owner")).syncedCopyReady, true);
+    assert.equal((await read("invited")).syncedCopyReady, undefined, "only the owner can share it");
+    const before = await revision();
+    assert.deepEqual(await inTransaction((client) => shareSyncedCopyWithClient(client, group, added.itemId, owner.userId, "notes")),
+      { itemId: added.itemId, releaseId: saved.skill.currentVersion.id });
+    assert.equal(await revision(), before + 1);
+    const shared = await read("owner");
+    assert.equal(shared.viewOnly, undefined);
+    assert.equal(shared.cloudShared, true);
+    assert.equal(shared.sharedReleaseId, saved.skill.currentVersion.id);
+    // Shared once: a second try finds nothing to share.
+    await assert.rejects(inTransaction((client) => shareSyncedCopyWithClient(client, group, added.itemId, owner.userId, "notes")),
+      (error) => error instanceof Response && error.status === 409);
+
+    // A copied Set holding this skill belongs to someone else: they can't fix it there, nor share the owner's copy.
+    const other = await createUser(pool);
+    const copied = (await pool.query<{ id: string }>(
+      "INSERT INTO skill_groups (owner_user_id, name, slug, visibility) VALUES ($1, 'Copy', 'copy', 'private') RETURNING id",
+      [other.userId])).rows[0].id;
+    const copiedItem = await inTransaction((client) => addGroupItemWithClient(client, copied, { kind: "synced", syncedSkillId: synced },
+      { kind: "metadata_only", reason: "synced_local_only" }));
+    const copiedRow = (await readPortalGroupItems(pool, copied, "owner"))[0] as Record<string, unknown>;
+    assert.equal(copiedRow.viewOnly, "not_synced");
+    assert.equal(copiedRow.fixableHere, undefined);
+    assert.equal(copiedRow.syncedCopyReady, undefined);
+    assert.equal(await savedKeyForSetItem(pool, other.userId, synced), null);
+    assert.ok(copiedItem.itemId);
+
+    // Once no Mac has it, its saved copy is still found by folder and name, but not one named differently.
+    await pool.query("UPDATE synced_skills SET is_current = false WHERE id = $1", [synced]);
+    assert.equal(await savedKeyForSetItem(pool, owner.userId, synced), "notes");
+    await pool.query("UPDATE synced_skills SET name = 'Other' WHERE id = $1", [synced]);
+    assert.equal(await savedKeyForSetItem(pool, owner.userId, synced), null);
   });
 });
 

@@ -323,3 +323,37 @@ export async function updateCloudGroupItemWithClient(
   if (moved.rowCount) await incrementGroupRevision(client, groupId);
   return { itemId, releaseId: current.releaseId, updated: Boolean(moved.rowCount) };
 }
+
+/**
+ * Puts the owner's synced version of a view-only Set item in the Set, so people can install it: the item was
+ * added from a Mac before the skill synced, or while its synced version held a key the owner confirmed.
+ */
+export async function shareSyncedCopyWithClient(
+  client: PoolClient,
+  groupId: string,
+  itemId: string,
+  ownerUserId: string,
+  skillKey: string,
+): Promise<{ itemId: string; releaseId: string }> {
+  const cloud = await lockCurrentCloudVersion(client, { ownerUserId, skillKey });
+  if (!cloud) throw new Response("This skill hasn't synced yet. Check it in My skills.", { status: 409 });
+  if (cloud.confirmedSecret) {
+    throw new Response("Its synced version has a key or password, so it can't be shared", { status: 409 });
+  }
+  await lockGroupForMutation(client, groupId);
+  const duplicate = await client.query(
+    "SELECT 1 FROM skill_group_items WHERE group_id = $1 AND source_id = $2 AND id <> $3 LIMIT 1",
+    [groupId, cloud.sourceId, itemId]
+  );
+  if (duplicate.rowCount) throw new Response("Its synced copy is already in this Set", { status: 409 });
+  const shared = await client.query(
+    `
+      UPDATE skill_group_items SET source_id = $3, release_id = $4, metadata_only_reason = NULL
+      WHERE id = $1 AND group_id = $2 AND kind = 'synced' AND metadata_only_reason IS NOT NULL
+    `,
+    [itemId, groupId, cloud.sourceId, cloud.releaseId]
+  );
+  if (!shared.rowCount) throw new Response("This skill changed. Refresh and try again.", { status: 409 });
+  await incrementGroupRevision(client, groupId);
+  return { itemId, releaseId: cloud.releaseId };
+}

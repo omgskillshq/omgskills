@@ -15,14 +15,17 @@ const status = (code: number) => (error: unknown) => error instanceof Response &
 const favorites = { name: "Favorite Skills", isFavorites: true, catalogSkillId: catalogId };
 
 // Only dependencies are simulated: exercise real parsing, transaction control and responses.
-function creation(options: { failItem?: boolean; unavailable?: boolean; collision?: boolean; denied?: boolean; foreignSkill?: boolean } = {}) {
+function creation(options: { failItem?: boolean; unavailable?: boolean; collision?: boolean; denied?: boolean; foreignSkill?: boolean;
+  syncedKey?: string; twoCopies?: boolean } = {}) {
   const queries: { sql: string; values?: unknown[] }[] = [];
   const items: Parameters<typeof addGroupItemWithClient>[2][] = [];
+  const publications: Parameters<typeof addGroupItemWithClient>[3][] = [];
   let released = false, resolutions = 0;
   const query = async (sql: string, values?: unknown[]) => {
     queries.push({ sql, values });
     if (sql.includes("FROM synced_skills")) {
       assert.equal(values?.[0], user.id);
+      if (options.twoCopies) return { rows: [skill, { ...skill, id: "copy-2" }] };
       return { rows: (values?.[1] as string[]).length && !options.foreignSkill ? [skill] : [] };
     }
     if (sql.includes("INSERT INTO skill_groups")) {
@@ -47,12 +50,13 @@ function creation(options: { failItem?: boolean; unavailable?: boolean; collisio
       assert.equal(args[0], client); assert.equal(args[1], "group");
       assert.equal(queries.at(-1)?.sql.includes("FOR SHARE"), true);
       assert.equal(args[4]?.incrementRevision, false);
-      assert.ok(args[3]); items.push(args[2]);
+      assert.ok(args[3]); items.push(args[2]); publications.push(args[3]);
       if (options.failItem) throw new Error("item write failed");
       return { itemId: "item", position: 0 };
     },
+    cloudKeyOf: async () => options.syncedKey ?? null,
   };
-  return { deps, queries, items, released: () => released, resolutions: () => resolutions };
+  return { deps, queries, items, publications, released: () => released, resolutions: () => resolutions };
 }
 
 test("catalog Favorites create the public reserved set and its first item in one transaction", async () => {
@@ -119,6 +123,20 @@ test("existing synced Favorites and empty ordinary-set creation still work", asy
   const f = creation({ foreignSkill: true });
   await assert.rejects(createGroup(request({ name: "Favorites", isFavorites: true, syncedSkillIds: ["foreign"] }), f.deps), status(400));
   assert.ok(!f.queries.some(q => q.sql === "BEGIN"));
+});
+
+test("a new Set with a skill only on the owner's Mac shares its synced copy, as adding one does", async () => {
+  const synced = creation({ syncedKey: "notes" });
+  assert.equal((await createGroup(request({ name: "Favorites", isFavorites: true, syncedSkillIds: [skill.id] }), synced.deps)).status, 201);
+  assert.deepEqual(synced.publications, [{ kind: "cloud", ownerUserId: user.id, skillKey: "notes", fallback: "local" }]);
+  const notSynced = creation();
+  assert.equal((await createGroup(request({ name: "Favorites", isFavorites: true, syncedSkillIds: [skill.id] }), notSynced.deps)).status, 201);
+  assert.deepEqual(notSynced.publications, [{ kind: "metadata_only", reason: "local" }]);
+  // The same skill picked twice (copies on two Macs) is shared once; the Set is still made.
+  const twice = creation({ syncedKey: "notes", twoCopies: true });
+  assert.equal((await createGroup(request({ name: "Team", syncedSkillIds: [skill.id, "copy-2"] }), twice.deps)).status, 201);
+  assert.deepEqual(twice.publications, [{ kind: "cloud", ownerUserId: user.id, skillKey: "notes", fallback: "local" },
+    { kind: "metadata_only", reason: "local" }]);
 });
 
 // Simulate row-lock serialization, not a live database or a disposable server.
