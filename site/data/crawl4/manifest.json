@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-30T16:30:25.488Z",
+  "generatedAt": "2026-11-30T19:05:01.545Z",
   "skills": {
-    "path": "skills-458d3ec558c3.json",
-    "sha256": "458d3ec558c312f2145413cf1dac01cce43641946ec55126b208712ff3494ec2",
-    "bytes": 88358238
+    "path": "skills-93c42d511149.json",
+    "sha256": "93c42d5111499763ea502f59bbe057b443e4a40a5a265e93758a1f92cb9f2fd5",
+    "bytes": 88366340
   },
   "trending": {
-    "path": "trending-78038d6e9d92.json",
-    "sha256": "78038d6e9d92bc6e95b9e3ea0c37087566b8ba8ad686c6a1a8385d3dab4594a5",
-    "bytes": 60341
+    "path": "trending-7047c28756e1.json",
+    "sha256": "7047c28756e1fe8f6c1c92f68f235448069e74ebca6e8bc0c1c68ef68dc76f8f",
+    "bytes": 59543
   },
   "xTrending": {
     "path": "x-trending-c2ec558d316a.json",
@@ -22,9 +22,9 @@
     "bytes": 393175
   },
   "shaHistory": {
-    "path": "sha-history-ec9f2816fb39.json",
-    "sha256": "ec9f2816fb39e238292d7fce6777e12961d0630e2dddc1cf79def274f446baa3",
-    "bytes": 9553668
+    "path": "sha-history-77deb704daa6.json",
+    "sha256": "77deb704daa62ec5a942ee2fa7d1f9c191f6e690a4b088fd6001d2d7df2042e7",
+    "bytes": 9554264
   },
   "skillEquivalence": {
     "path": "skill-equivalence-82d96da53728.json",
@@ -32,14 +32,14 @@
     "bytes": 18837
   },
   "searchCatalog": {
-    "path": "search-catalog-86ad9288377a.json",
-    "sha256": "86ad9288377a435e764e274ff168e63e0c43d18d8da0172da02b3af862a159fc",
-    "bytes": 813
+    "path": "search-catalog-f6f3b696de2d.json",
+    "sha256": "f6f3b696de2de57ad52f825acb74372e3cf6d121c82eee11c437c8397a1d0bca",
+    "bytes": 812
   },
   "sourceTrending": {
-    "path": "source-trending-e9f38ad338b7.json",
-    "sha256": "e9f38ad338b77ca8e351e345067285ad09ee217e1033c9dc74a6336d77e5f6d6",
-    "bytes": 131833
+    "path": "source-trending-ed00114d4ef5.json",
+    "sha256": "ed00114d4ef5845163f586c0920d96508ae324ff805c6c226d1065a6fe87f322",
+    "bytes": 132281
   },
   "descriptionHistory": {
     "path": "description-history-3ec51f256584.json",
