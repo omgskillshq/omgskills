@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { SkillSourceInput } from "./group-storage.js";
 import type { ValidatedGithubSkill } from "./github-skill-resolution.js";
 import {
@@ -354,4 +355,50 @@ export async function resolveGithubPublicRelease(
     coordinates: resolved.coordinates,
     createdBy: `github:${resolved.repository.slug}`,
   };
+}
+
+/** Every file under a public skill folder at one version: path (relative to the folder) and blob SHA. */
+export async function readPublicSkillTree(
+  repositorySlug: string,
+  treeSha: string,
+  options: PublicReleaseResolverOptions = {},
+): Promise<{ path: string; blobSha: string }[]> {
+  const [owner, name] = repositorySlug.split("/");
+  if (!owner || !name || repositorySlug.split("/").length !== 2) {
+    throw new PublicReleaseResolutionError("invalid_source", "GitHub repository is invalid");
+  }
+  const tree = await githubJson<{
+    truncated?: boolean;
+    tree?: Array<{ path?: string; type?: string; sha?: string }>;
+  }>(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/git/trees/${requireSha(treeSha, "tree SHA")}?recursive=1`, options);
+  if (tree.truncated) {
+    throw new PublicReleaseResolutionError("repository_unavailable", "Skill folder is too large to list");
+  }
+  return (tree.tree ?? []).flatMap((entry) => entry.type === "blob" && typeof entry.path === "string"
+    ? [{ path: entry.path, blobSha: requireSha(entry.sha, "blob SHA") }] : []);
+}
+
+/** One public file's bytes by blob SHA, or null when it's bigger than `maxBytes`. */
+export async function readPublicBlob(
+  repositorySlug: string,
+  blobSha: string,
+  maxBytes: number,
+  options: PublicReleaseResolverOptions = {},
+): Promise<Uint8Array | null> {
+  const [owner, name] = repositorySlug.split("/");
+  if (!owner || !name || repositorySlug.split("/").length !== 2) {
+    throw new PublicReleaseResolutionError("invalid_source", "GitHub repository is invalid");
+  }
+  const blob = await githubJson<{ size?: number; encoding?: string; content?: string }>(
+    `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/git/blobs/${requireSha(blobSha, "blob SHA")}`, options);
+  if (typeof blob.size === "number" && blob.size > maxBytes) return null;
+  if (blob.encoding !== "base64" || typeof blob.content !== "string") {
+    throw new PublicReleaseResolutionError("upstream_unavailable", "GitHub returned an invalid response");
+  }
+  const bytes = Buffer.from(blob.content, "base64");
+  if (bytes.byteLength > maxBytes) return null;
+  // Exactly the blob asked for: git's own hash of the bytes.
+  const sha = createHash("sha1").update(`blob ${bytes.byteLength}\0`).update(bytes).digest("hex");
+  if (sha !== blobSha) throw new PublicReleaseResolutionError("upstream_unavailable", "GitHub returned a different file");
+  return new Uint8Array(bytes);
 }

@@ -2,9 +2,10 @@ import { getStore } from "@netlify/blobs";
 import { ensureContentIndex, readBlobContentIndex } from "./_shared/catalog-content-index.js";
 import { getPgPool } from "./_shared/db.js";
 import { linkSetItemsToLibrary } from "./_shared/set-library-links.js";
+import { checkLibraryVersions } from "./_shared/set-library-updates.js";
 import { computeContentMatches } from "./_shared/content-match.js";
 import { createCloudObjectStore } from "./_shared/cloud-store.js";
-import { loadPublishedSkills } from "./_shared/published-catalog.js";
+import { loadCatalogSkillDetails, loadPublishedSkills } from "./_shared/published-catalog.js";
 import { resolveCatalogPublicRelease } from "./_shared/public-releases.js";
 import { scanDriverConfigFromEnv } from "./_shared/scan-driver.js";
 import { SIGNATURE_HEADER, TIMESTAMP_HEADER, verifyRequest } from "../../scanner/src/signature.js";
@@ -86,5 +87,23 @@ export default async (request: Request) => {
     if (linked.linked || linked.skipped) console.info("set items linked to the library", { ...linked, cursor: undefined });
   } catch (error) {
     console.error("set items not linked", { error: error instanceof Error ? error.message : String(error) });
+  }
+  try {
+    // Library skills in Sets: notice newer library versions, for their Sets' owners to review.
+    const blobs = getStore("catalog-index");
+    const saved = await blobs.get("set-library-versions.json", { type: "json" }) as { cursor?: unknown; seen?: unknown } | null;
+    const seen = saved?.seen && typeof saved.seen === "object" && !Array.isArray(saved.seen)
+      ? Object.fromEntries(Object.entries(saved.seen).filter((entry): entry is [string, string] => typeof entry[1] === "string"))
+      : {};
+    const checked = await checkLibraryVersions(getPgPool(), {
+      listedTrees: async (ids) => new Map([...(await loadCatalogSkillDetails(ids))].map(([id, detail]) => [id, detail.treeSha])),
+      resolveRelease: (catalogSkillId) => resolveCatalogPublicRelease(catalogSkillId),
+      cursor: typeof saved?.cursor === "string" ? saved.cursor : null,
+      seen,
+    });
+    await blobs.setJSON("set-library-versions.json", { cursor: checked.cursor, seen: checked.seen });
+    if (checked.resolved) console.info("library versions checked", { ...checked, cursor: undefined, seen: undefined });
+  } catch (error) {
+    console.error("library versions not checked", { error: error instanceof Error ? error.message : String(error) });
   }
 };

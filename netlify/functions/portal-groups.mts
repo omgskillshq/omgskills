@@ -15,6 +15,7 @@ import {
   type SyncedGroupPublicationIdentity,
 } from "./_shared/synced-group-publication.js";
 import { cloudKeyOf, keyInputs, type KeyInputs } from "./_shared/synced-cloud-key.js";
+import { newerLibraryReleaseSql } from "./_shared/set-library-updates.js";
 import { requirePortalUser } from "./_shared/user.js";
 import { optionalString, requireJsonObject, requireString } from "./_shared/validation.js";
 
@@ -46,9 +47,10 @@ async function listGroups(req: Request, dependencies = readDependencies) {
         g.disabled_at AS "disabledAt",
         count(DISTINCT i.id)::int AS "itemCount",
         -- The owner's own saved skills with a newer saved version than the Set has (same rule as the item's flag).
-        count(DISTINCT i.id) FILTER (WHERE src.owner_user_id = g.owner_user_id AND i.metadata_only_reason IS NULL
+        -- Library skills count too, once the library has a newer version.
+        count(DISTINCT i.id) FILTER (WHERE (src.owner_user_id = g.owner_user_id AND i.metadata_only_reason IS NULL
           AND saved.current_release_id IS DISTINCT FROM i.release_id
-          AND NOT COALESCE('confirmed_secret' = ANY(newest_cloud.labels), false))::int AS "updateCount",
+          AND NOT COALESCE('confirmed_secret' = ANY(newest_cloud.labels), false)) OR library.release_id IS NOT NULL)::int AS "updateCount",
         count(DISTINCT a.id)::int AS "allowedEmailCount",
         COALESCE(
           jsonb_agg(DISTINCT jsonb_build_object('id', a.id, 'email', a.email)) FILTER (WHERE a.id IS NOT NULL),
@@ -63,6 +65,11 @@ async function listGroups(req: Request, dependencies = readDependencies) {
       LEFT JOIN skill_sources src ON src.id = i.source_id AND src.kind = 'cloud'
       LEFT JOIN cloud_saved_skills saved ON saved.source_id = i.source_id
       LEFT JOIN cloud_releases newest_cloud ON newest_cloud.release_id = saved.current_release_id
+      -- Any item holding a library release (one added from a Mac too); Favorites aren't reviewed.
+      LEFT JOIN LATERAL (
+        SELECT ${newerLibraryReleaseSql("i.source_id", "i.release_id")} AS release_id
+        WHERE i.release_id IS NOT NULL AND NOT g.is_favorites
+      ) library ON true
       LEFT JOIN skill_group_allowed_emails a ON a.group_id = g.id
       WHERE g.id = ANY($1::uuid[])
       GROUP BY g.id

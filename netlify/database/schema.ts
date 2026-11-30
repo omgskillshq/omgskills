@@ -192,6 +192,23 @@ export const skillReleases = pgTable(
   ]
 );
 
+/** A library skill's current version: the release adding it today pins, as last seen. Set items are offered it. */
+export const libraryCurrentReleases = pgTable(
+  "library_current_releases",
+  {
+    sourceId: uuid("source_id").primaryKey().references(() => skillSources.id, { onDelete: "restrict" }),
+    releaseId: uuid("release_id").notNull(),
+    seenAt: timestamp("seen_at", { withTimezone: true }).notNull().defaultNow()
+  },
+  (table) => [
+    foreignKey({
+      name: "library_current_releases_release_fk",
+      columns: [table.releaseId, table.sourceId],
+      foreignColumns: [skillReleases.id, skillReleases.sourceId]
+    }).onDelete("restrict")
+  ]
+);
+
 export const skillGroups = pgTable(
   "skill_groups",
   {

@@ -1312,3 +1312,80 @@ test("private source bindings enforce owner identity and preserve repository ide
     );
   });
 });
+
+test("a library skill's current release shows as an update for the owner only, and Update in Set moves to it", async () => {
+  const { readPortalGroupItems } = await import("./portal-group-item.js");
+  const { updateLibraryGroupItemWithClient } = await import("./set-library-updates.js");
+  const { readLibraryItemUpdate } = await import("./set-item-update.js");
+  const { portalGroups } = await import("../portal-groups.mjs");
+  await withMigratedSchema(async (pool) => {
+    const owner = await createUser(pool, "library-owner");
+    const groupId = await createGroup(pool, owner);
+    const favorites = (await pool.query<{ id: string }>(
+      `INSERT INTO skill_groups (owner_user_id, name, slug, is_favorites) VALUES ($1, 'Favorites', 'favorites', true) RETURNING id`,
+      [owner]
+    )).rows[0].id;
+    const source = (await pool.query<{ id: string }>(
+      `INSERT INTO skill_sources (kind, normalized_root, catalog_skill_id) VALUES ('catalog', 'skills/notes', 'a/notes') RETURNING id`
+    )).rows[0].id;
+    // Every library release comes from the library's current version, so appending one makes it current.
+    const release = (tree: string, commit: string) => transaction(pool, (client) => appendSkillRelease(client, {
+      sourceId: source, commitSha: commit, treeSha: tree, skillMdSha: sha.skill, createdBy: "catalog:a/notes",
+    }));
+    const pinned = await release(sha.tree, sha.commit);
+    const addItem = async (group: string, kind: "catalog" | "synced") => (await pool.query<{ id: string }>(
+      `INSERT INTO skill_group_items (group_id, kind, catalog_skill_id, name, source_id, release_id, position)
+       VALUES ($1, $2, $3, 'notes', $4, $5, $6) RETURNING id`,
+      [group, kind, kind === "catalog" ? "a/notes" : null, source, pinned, kind === "catalog" ? 0 : 1]
+    )).rows[0].id;
+    const item = await addItem(groupId, "catalog");
+    // A library skill added from a Mac holds the library's release too.
+    const fromMac = await addItem(groupId, "synced");
+    await addItem(favorites, "catalog");
+    const flags = async (group: string, role: "owner" | "invited") =>
+      (await readPortalGroupItems(pool, group, role)).map((row) => (row as { updateAvailable?: boolean }).updateAvailable ?? false);
+    const counts = async () => {
+      const response = await portalGroups(new Request("https://example.test/api/portal/groups"), {} as never, {
+        getPgPool: () => pool,
+        requirePortalUser: async () => ({ id: owner, email: "owner@example.com" }) as never,
+        findOwnedGroupIds: async () => [groupId, favorites],
+        requireGroupAccess: async () => ({}) as never,
+      } as never);
+      const body = (await response.json()) as { groups: { id: string; updateCount: number }[] };
+      return [groupId, favorites].map((id) => body.groups.find((group) => group.id === id)!.updateCount);
+    };
+    assert.deepEqual(await flags(groupId, "owner"), [false, false]);
+    assert.deepEqual(await counts(), [0, 0]);
+
+    // A new commit with the same folder isn't an update.
+    await release(sha.tree, "4444444444444444444444444444444444444444");
+    assert.deepEqual(await flags(groupId, "owner"), [false, false]);
+
+    const newer = await release("7777777777777777777777777777777777777777", "8888888888888888888888888888888888888888");
+    assert.deepEqual(await flags(groupId, "owner"), [true, true]);
+    assert.deepEqual(await flags(groupId, "invited"), [false, false]);
+    assert.deepEqual(await flags(favorites, "owner"), [false], "Favorites aren't reviewed");
+    assert.deepEqual(await counts(), [2, 0]);
+    const library = {
+      repoSlug: async () => "a/notes",
+      tree: async (_slug: string, tree: string) => [{ path: "SKILL.md", blobSha: tree === sha.tree ? "a".repeat(40) : "b".repeat(40) }],
+      blob: async (_slug: string, blob: string) => new TextEncoder().encode(blob.startsWith("a") ? "old" : "new"),
+    };
+    const review = await readLibraryItemUpdate(pool, library, { groupId, itemId: fromMac });
+    assert.equal(review?.newest.releaseId, newer);
+    assert.equal(review?.name, "notes");
+
+    // The library went back to the Set's version: nothing to update any more.
+    await release(sha.tree, sha.commit);
+    assert.deepEqual(await flags(groupId, "owner"), [false, false]);
+    assert.equal(await readLibraryItemUpdate(pool, library, { groupId, itemId: item }), null);
+
+    await release("7777777777777777777777777777777777777777", "8888888888888888888888888888888888888888");
+    const updated = await transaction(pool, (client) => updateLibraryGroupItemWithClient(client, groupId, item, newer));
+    assert.deepEqual(updated, { itemId: item, releaseId: newer, updated: true });
+    assert.deepEqual(await flags(groupId, "owner"), [false, true]);
+    assert.deepEqual(await counts(), [1, 0]);
+    const revision = await pool.query<{ revision: number }>("SELECT revision FROM skill_groups WHERE id = $1", [groupId]);
+    assert.equal(revision.rows[0].revision, 2);
+  });
+});

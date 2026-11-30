@@ -1,6 +1,7 @@
 // A Set owner's review of a newer saved version before it goes into the Set: what changed, and what its scan found.
 import { scanSummarySql, type CloudScanSummary } from "./cloud-save.js";
 import { cloudBlobKey, type CloudObjectStore } from "./cloud-store.js";
+import { newerLibraryReleaseSql } from "./set-library-updates.js";
 
 type Queryable = { query<T = unknown>(text: string, values?: unknown[]): Promise<{ rows: T[] }> };
 
@@ -14,9 +15,11 @@ export type FileChange = { path: string; change: "added" | "changed" | "removed"
 export type SetItemUpdate = {
   itemId: string;
   name: string;
+  /** Where the newer version comes from: the owner's own saves, or the library (its GitHub folder). */
+  source: "saved" | "library";
   /** The version the Set has now. */
   current: { releaseId: string; savedAt: string };
-  /** The owner's newest saved version, which the Set would move to. */
+  /** The newest version, which the Set would move to: saved by the owner, or first seen in the library. */
   newest: {
     releaseId: string; savedAt: string;
     /** Its background scan; null before the first one. */
@@ -138,6 +141,7 @@ export async function readSetItemUpdate(
   return {
     itemId: input.itemId,
     name: row.name,
+    source: "saved",
     current: { releaseId: row.currentReleaseId, savedAt: row.currentSavedAt },
     newest: { releaseId: row.newestReleaseId, savedAt: row.newestSavedAt, scan: row.newestScan ?? null, shareable: !row.newestSecret },
     files: changes,
@@ -152,11 +156,16 @@ async function readText(store: Pick<CloudObjectStore, "get">, userId: string, fi
   if (!file) return { text: "" };
   if (Number(file.byteSize) > MAX_SKILL_MD_BYTES) return { problem: "tooLong" };
   try {
-    const text = new TextDecoder("utf-8", { fatal: true }).decode(await store.get(file.storageKey ?? cloudBlobKey(userId, file.blobSha)));
-    return text.split("\n").length > MAX_DIFF_LINES ? { problem: "tooLong" } : { text: text.replace(/\r\n/g, "\n") };
+    return decodeText(await store.get(file.storageKey ?? cloudBlobKey(userId, file.blobSha)));
   } catch {
     return { problem: "unreadable" };
   }
+}
+
+/** UTF-8 text with plain line ends; throws when it isn't text. */
+function decodeText(bytes: Uint8Array): Text {
+  const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  return text.split("\n").length > MAX_DIFF_LINES ? { problem: "tooLong" } : { text: text.replace(/\r\n/g, "\n") };
 }
 
 async function skillMdDiff(store: Pick<CloudObjectStore, "get">, userId: string, before: FileRow[], after: FileRow[]) {
@@ -164,9 +173,83 @@ async function skillMdDiff(store: Pick<CloudObjectStore, "get">, userId: string,
     readText(store, userId, before.find(file => file.path === "SKILL.md")),
     readText(store, userId, after.find(file => file.path === "SKILL.md")),
   ]);
+  return compareTexts(old, now);
+}
+
+function compareTexts(old: Text, now: Text): NonNullable<SetItemUpdate["skillMd"]> {
   if ("problem" in old || "problem" in now) {
     const unreadable = ("problem" in old && old.problem === "unreadable") || ("problem" in now && now.problem === "unreadable");
     return unreadable ? { lines: [], tooLong: false, unreadable: true } : { lines: [], tooLong: true };
   }
   return { lines: lineDiff(old.text, now.text), tooLong: false };
+}
+
+/** Reads a library skill's files on GitHub, by version. */
+export type LibraryFileReader = {
+  /** "owner/repo" for the library skill, or null when the library no longer lists it. */
+  repoSlug(catalogSkillId: string): Promise<string | null>;
+  tree(repoSlug: string, treeSha: string): Promise<{ path: string; blobSha: string }[]>;
+  /** The file's bytes, or null when it's bigger than `maxBytes`. */
+  blob(repoSlug: string, blobSha: string, maxBytes: number): Promise<Uint8Array | null>;
+};
+
+type LibraryRow = {
+  name: string; catalogSkillId: string; currentReleaseId: string; newestReleaseId: string;
+  currentSavedAt: string; newestSavedAt: string; currentTree: string; newestTree: string;
+  newestScan: CloudScanSummary | null;
+};
+
+/**
+ * The owner's review of a library skill's newer version, or null when the Set has the newest one. Its files are read
+ * from GitHub at both versions. The caller has checked that the user may manage the Set.
+ */
+export async function readLibraryItemUpdate(
+  db: Queryable,
+  library: LibraryFileReader,
+  input: { groupId: string; itemId: string },
+): Promise<SetItemUpdate | null> {
+  const found = await db.query<LibraryRow>(
+    `
+      SELECT COALESCE(NULLIF(btrim(item.name), ''), synced.name, source.catalog_skill_id) AS name,
+        source.catalog_skill_id AS "catalogSkillId",
+        item.release_id AS "currentReleaseId", newest_release.id AS "newestReleaseId",
+        ${savedAt("current_release.created_at")} AS "currentSavedAt", ${savedAt("newest_release.created_at")} AS "newestSavedAt",
+        current_release.tree_sha AS "currentTree", newest_release.tree_sha AS "newestTree",
+        ${scanSummarySql("newest_release.tree_sha")} AS "newestScan"
+      FROM skill_group_items item
+      -- A library skill added from a Mac (kind synced) holds the library's release too: the source decides.
+      JOIN skill_sources source ON source.id = item.source_id AND source.kind = 'catalog'
+      LEFT JOIN synced_skills synced ON synced.id = item.synced_skill_id
+      JOIN skill_releases current_release ON current_release.id = item.release_id
+      JOIN skill_releases newest_release ON newest_release.id = ${newerLibraryReleaseSql("item.source_id", "item.release_id")}
+      WHERE item.id = $1 AND item.group_id = $2
+    `,
+    [input.itemId, input.groupId]
+  );
+  const row = found.rows[0];
+  if (!row) return null;
+  const slug = await library.repoSlug(row.catalogSkillId);
+  if (!slug) throw new Response("The library no longer lists this skill, so its changes can't be shown", { status: 409 });
+  const [before, after] = await Promise.all([library.tree(slug, row.currentTree), library.tree(slug, row.newestTree)]);
+  const changes = fileChanges(before, after);
+  const readMd = async (files: { path: string; blobSha: string }[]): Promise<Text> => {
+    const file = files.find(entry => entry.path === "SKILL.md");
+    if (!file) return { text: "" };
+    try {
+      const bytes = await library.blob(slug, file.blobSha, MAX_SKILL_MD_BYTES);
+      return bytes ? decodeText(bytes) : { problem: "tooLong" };
+    } catch {
+      return { problem: "unreadable" };
+    }
+  };
+  return {
+    itemId: input.itemId,
+    name: row.name,
+    source: "library",
+    current: { releaseId: row.currentReleaseId, savedAt: row.currentSavedAt },
+    newest: { releaseId: row.newestReleaseId, savedAt: row.newestSavedAt, scan: row.newestScan ?? null, shareable: true },
+    files: changes,
+    skillMd: changes.some(change => change.path === "SKILL.md")
+      ? compareTexts(...await Promise.all([readMd(before), readMd(after)])) : null,
+  };
 }
