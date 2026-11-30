@@ -2,8 +2,9 @@ import type { QueryResult, QueryResultRow } from "pg";
 import { getPgPool } from "./db.js";
 import type { PortalUser } from "./user.js";
 
-export type GroupAccessCapability = "read" | "manage" | "public";
-export type GroupAccessRole = "owner" | "invited" | "public";
+/** "contribute": add skills and take out one's own additions (the owner, or a contributor). */
+export type GroupAccessCapability = "read" | "manage" | "public" | "contribute";
+export type GroupAccessRole = "owner" | "invited" | "public" | "contributor";
 
 export type GroupAccessFacts = {
   id: string;
@@ -14,6 +15,8 @@ export type GroupAccessFacts = {
   isFavorites: boolean;
   disabledAt: string | null;
   invited: boolean;
+  /** Invited, and the owner lets them add skills. */
+  contributor?: boolean;
 };
 
 export type GroupAccess = GroupAccessFacts & {
@@ -43,6 +46,13 @@ export function decideGroupAccess(
   const isOwner = actor?.id === group.ownerUserId;
   if (capability === "manage") {
     return isOwner ? "owner" : null;
+  }
+
+  if (capability === "contribute") {
+    if (isOwner) return "owner";
+    // Only on an invite-only Set that's live: a contributor's private skills go only to the people invited.
+    return actor && group.disabledAt === null && group.visibility === "restricted" && group.invited && group.contributor
+      ? "contributor" : null;
   }
 
   if (capability === "public") {
@@ -87,7 +97,15 @@ export async function requireGroupAccess(
             FROM skill_group_allowed_emails a
             WHERE a.group_id = g.id AND a.email = $2
           )
-        END AS invited
+        END AS invited,
+        CASE
+          WHEN $2::text IS NULL THEN false
+          ELSE EXISTS (
+            SELECT 1
+            FROM skill_group_allowed_emails a
+            WHERE a.group_id = g.id AND a.email = $2 AND a.can_contribute
+          )
+        END AS contributor
       FROM skill_groups g
       WHERE g.id = $1
       LIMIT 1

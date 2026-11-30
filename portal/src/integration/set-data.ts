@@ -1,6 +1,6 @@
 import type { PortalApi } from "../portal-api";
 import { updatePolicies, type UpdatePolicy, type Visibility } from "../app/model";
-import { createGroup, deleteGroup, updateGroup, updateGroupModeration, addGroupAllowedEmail, removeGroupAllowedEmail } from "../groups/api";
+import { createGroup, deleteGroup, updateGroup, updateGroupModeration, addGroupAllowedEmail, removeGroupAllowedEmail, setGroupContributor } from "../groups/api";
 import { loadSetData } from "./data";
 import { PortalApiError } from "../api-error";
 
@@ -13,6 +13,8 @@ export type SetCommand =
   | { kind: "update"; id: string; changes: { name?: string; description?: string; visibility?: Visibility; updatePolicy?: UpdatePolicy } }
   | { kind: "moderate"; id: string; hidden: boolean }
   | { kind: "delete"; id: string }
+  /** Lets an invited person add skills (their saved skills and library skills), or stops them. */
+  | { kind: "contributor"; id: string; emailId: string; canContribute: boolean }
   | EmailCommand;
 
 export async function saveSetData(api: PortalApi, command: SetCommand, signal: AbortSignal) {
@@ -39,6 +41,19 @@ export async function saveSetData(api: PortalApi, command: SetCommand, signal: A
       if (result?.emailId !== command.emailId) throw new Error("Unexpected access response.");
     }
     return { groupId: command.id, fields: { allowedEmails: records, emails: records.map((entry) => entry.email) } };
+  }
+  if (command.kind === "contributor") {
+    const set = await loadSetData(scoped, command.id);
+    if (signal.aborted) throw new DOMException("Account changed", "AbortError");
+    // Not 403: that reads as signed out.
+    if (set.role !== "owner") throw new PortalApiError("Only the owner can edit access.", 409);
+    if (set.isFavorites || set.hidden || set.visibility !== "restricted") throw new PortalApiError("Use an active Invite-only set to choose who can add skills.", 409);
+    if (!set.allowedEmails?.some((entry) => entry.id === command.emailId)) throw new PortalApiError("This email changed. Refresh this set.", 409);
+    const result = await setGroupContributor(scoped, command.id, command.emailId, command.canContribute) as { emailId?: unknown; canContribute?: unknown };
+    if (result?.emailId !== command.emailId || result.canContribute !== command.canContribute) throw new Error("Unexpected access response.");
+    const records = set.allowedEmails.map((entry) => entry.id !== command.emailId ? entry
+      : { id: entry.id, email: entry.email, ...(command.canContribute ? { canContribute: true } : {}) });
+    return { groupId: command.id, fields: { allowedEmails: records } };
   }
   const result = await (command.kind === "create" ? createGroup(scoped, command.name)
     : command.kind === "update" ? updateGroup(scoped, command.id, command.changes)

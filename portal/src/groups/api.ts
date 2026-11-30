@@ -92,9 +92,10 @@ export async function loadGroupDetail(api: PortalApi, groupId: string) {
     group: SkillGroup;
     items: SkillGroupItem[];
     accessRole: SkillGroupDetail["accessRole"];
+    canContribute?: boolean;
   }>(`/api/portal/groups/${groupId}`);
   return {
-    group: { ...result.group, accessRole: result.accessRole },
+    group: { ...result.group, accessRole: result.accessRole, ...(result.canContribute === true ? { canContribute: true } : {}) },
     items: result.items,
   };
 }
@@ -103,6 +104,14 @@ export async function addGroupAllowedEmail(api: PortalApi, groupId: string, emai
   return api(`/api/portal/groups/${groupId}/allowed-emails`, {
     method: "POST",
     body: JSON.stringify({ email }),
+  });
+}
+
+/** Lets an invited person add skills to the Set, or stops them. */
+export async function setGroupContributor(api: PortalApi, groupId: string, emailId: string, canContribute: boolean) {
+  return api(`/api/portal/groups/${groupId}/allowed-emails`, {
+    method: "PATCH",
+    body: JSON.stringify({ emailId, canContribute }),
   });
 }
 

@@ -7,14 +7,14 @@ import { updatePolicies, updatePolicyLabels, type UpdatePolicy } from "../model"
 export type SetHistoryEntry = {
   id: string;
   at: string;
-  event: "update_approved" | "update_auto" | "library_linked" | "policy_changed";
+  event: "update_approved" | "update_auto" | "library_linked" | "item_added" | "item_removed" | "policy_changed";
   skill: string | null;
   policy: UpdatePolicy | null;
   /** "you", the person's name, or null: auto-update, or a person whose account is gone. */
   by: string | null;
 };
 
-const events = ["update_approved", "update_auto", "library_linked", "policy_changed"] as const;
+const events = ["update_approved", "update_auto", "library_linked", "item_added", "item_removed", "policy_changed"] as const;
 const isText = (value: unknown): value is string => typeof value === "string";
 
 /** The server's history, checked entry by entry; null when it isn't one. */
@@ -43,6 +43,8 @@ export function historyText(entry: SetHistoryEntry) {
   if (entry.event === "update_auto") return `${entry.skill} updated automatically`;
   if (entry.event === "library_linked") return `${entry.skill} switched to the library's version`;
   if (entry.event === "update_approved") return `${who} updated ${entry.skill}`;
+  if (entry.event === "item_added") return `${who} added ${entry.skill}`;
+  if (entry.event === "item_removed") return `${who} took out ${entry.skill}`;
   return `${who} set updates to ${updatePolicyLabels[entry.policy!]}`;
 }
 
@@ -69,7 +71,7 @@ export function SetHistory({ load }: { load: () => Promise<SetHistoryEntry[]> })
     <p role="alert">{loaded.message}</p>
     <button type="button" className="ua-pill" onClick={() => setAttempt(n => n + 1)}>Try again</button>
   </div>;
-  if (!loaded.entries.length) return <p className="ua-muted">No updates yet. When a skill in this Set moves to a newer version, it shows here with who approved it.</p>;
+  if (!loaded.entries.length) return <p className="ua-muted">Nothing yet. Skills added, taken out or moved to a newer version show here, with who did it.</p>;
   return <ol className="ua-set-history" aria-label="Set history">
     {loaded.entries.map(entry => <li key={entry.id}>
       <span>{historyText(entry)}</span>

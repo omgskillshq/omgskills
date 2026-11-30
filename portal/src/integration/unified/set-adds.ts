@@ -22,3 +22,17 @@ export function setStatus(set: PortalSet, skill: SkillDisplay): boolean | null {
   if (skill.cloudKey) return set.items.some(item => item.cloudKey === skill.cloudKey);
   return null;
 }
+
+/**
+ * A contributor's add: their saved skills (by saved copy) and library skills. An installed skill goes in by its saved
+ * copy, or as the library skill it is; one that's neither can't be added to someone else's Set.
+ */
+export function contributorAddable(skills: SkillDisplay[]) {
+  const unsaved = skills.find(skill => !skill.cloudKey && !skill.catalogId);
+  if (unsaved) throw new Error(`${unsaved.name} isn't saved to My skills, so it can't be added to someone else's set.`);
+  return {
+    skills: [],
+    catalogIds: skills.flatMap(skill => skill.catalogId ? [skill.catalogId] : []),
+    saved: skills.flatMap(skill => !skill.catalogId && skill.cloudKey ? [{ key: skill.cloudKey, name: skill.name }] : []),
+  };
+}

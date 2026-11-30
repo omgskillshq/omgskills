@@ -1715,16 +1715,13 @@ test("adding your own skill to a Set shares its saved version; Update Set moves 
     assert.ok(second.status === "saved");
     assert.equal((await item(added.itemId)).release_id, first.skill.currentVersion.id);
     const before = await revision(group);
-    const update = await inTransaction((client) => updateCloudGroupItemWithClient(client, group, added.itemId, owner.userId, { approvedBy: owner.userId }));
+    const update = await inTransaction((client) => updateCloudGroupItemWithClient(client, group, added.itemId, { approvedBy: owner.userId }));
     assert.deepEqual(update, { itemId: added.itemId, releaseId: second.skill.currentVersion.id, updated: true });
     assert.equal(await revision(group), before + 1);
-    const again = await inTransaction((client) => updateCloudGroupItemWithClient(client, group, added.itemId, owner.userId, { approvedBy: owner.userId }));
+    const again = await inTransaction((client) => updateCloudGroupItemWithClient(client, group, added.itemId, { approvedBy: owner.userId }));
     assert.equal(again.updated, false);
-    // Only the skill's owner can move it, and only items shared from the cloud.
-    const stranger = await createUser(pool);
-    await assert.rejects(inTransaction((client) => updateCloudGroupItemWithClient(client, group, added.itemId, stranger.userId, { approvedBy: stranger.userId })),
-      (error) => error instanceof Response && error.status === 404);
-    await assert.rejects(inTransaction((client) => updateCloudGroupItemWithClient(client, group, unsaved.itemId, owner.userId, { approvedBy: owner.userId })),
+    // Only items shared from the cloud move.
+    await assert.rejects(inTransaction((client) => updateCloudGroupItemWithClient(client, group, unsaved.itemId, { approvedBy: owner.userId })),
       (error) => error instanceof Response && error.status === 404);
 
     // A version with a confirmed key is never put in a Set.
@@ -2118,5 +2115,98 @@ test("the background job compares a saved copy's text with same-named library sk
     await pool.query("DELETE FROM synced_skills WHERE user_id = $1", [owner.userId]);
     await deleteCloudSkills(pool, store, { userId: owner.userId, skillKey: "notes" });
     assert.equal((await pool.query("SELECT 1 FROM content_match_results WHERE skill_md_sha = $1", [sha])).rowCount, 0);
+  });
+});
+
+test("a contributor adds their saved skill: people in the Set get it, the owner reviews its new versions, and once they stop contributing it stays as it is", async () => {
+  const { requireGroupAccess } = await import("./group-access.js");
+  const { deleteGroupItemWithClient } = await import("./group-items.js");
+  const { readSetItemUpdate } = await import("./set-item-update.js");
+  const { readSetHistory } = await import("./set-history.js");
+  await withMigratedSchema(async (pool) => {
+    const store = new MemoryStore();
+    const owner = await createUser(pool);
+    const ada = await createUser(pool);
+    const member = await createUser(pool);
+    const email = async (userId: string) =>
+      (await pool.query<{ email: string }>("SELECT email FROM users WHERE id = $1", [userId])).rows[0].email;
+    const actor = async (user: { userId: string }) => ({ id: user.userId, email: await email(user.userId) });
+    const inTransaction = async <T>(run: (client: pg.PoolClient) => Promise<T>) => {
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        const value = await run(client);
+        await client.query("COMMIT");
+        return value;
+      } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+      } finally {
+        client.release();
+      }
+    };
+    const group = (await pool.query<{ id: string }>(
+      "INSERT INTO skill_groups (owner_user_id, name, slug, visibility) VALUES ($1, 'Team', 'team', 'restricted') RETURNING id",
+      [owner.userId])).rows[0].id;
+    await pool.query("INSERT INTO skill_group_allowed_emails (group_id, email, can_contribute) VALUES ($1, $2, true), ($1, $3, false)",
+      [group, await email(ada.userId), await email(member.userId)]);
+
+    // Ada may add; someone only invited may not.
+    assert.equal((await requireGroupAccess(await actor(ada), group, "contribute", pool)).accessRole, "contributor");
+    await assert.rejects(requireGroupAccess(await actor(member), group, "contribute", pool));
+    assert.equal((await requireGroupAccess(await actor(owner), group, "contribute", pool)).accessRole, "owner");
+
+    await updateCloudSaveSettings(pool, ada.userId, { enabled: true });
+    await uploadAll(pool, store, ada.userId, v1);
+    const first = await saveCloudVersion(pool, { ...ada, skillKey: "notes", files: manifest(v1) });
+    assert.ok(first.status === "saved");
+    const added = await inTransaction((client) => addGroupItemWithClient(client, group, { kind: "synced", name: "notes" },
+      { kind: "cloud", ownerUserId: ada.userId, skillKey: "notes", fallback: "synced_local_only", required: true }, { addedBy: ada.userId }));
+
+    // People in the Set can read and install it; the owner too.
+    const asMember = { userId: member.userId, email: await email(member.userId) };
+    assert.equal((await requirePrivateReleaseAccess(pool, asMember, first.skill.currentVersion.id)).accessRole, "invited");
+    assert.equal((await requirePrivateReleaseAccess(pool, { userId: owner.userId, email: await email(owner.userId) },
+      first.skill.currentVersion.id)).groupId, group);
+    const seen = async (role: "owner" | "invited", viewer: string) => (await readPortalGroupItems(pool, group, role, viewer))[0] as Record<string, unknown>;
+    const memberView = await seen("invited", member.userId);
+    assert.equal(memberView.sharedReleaseId, first.skill.currentVersion.id);
+    assert.equal(memberView.addedBy, "Someone");
+    assert.equal(memberView.removable, undefined);
+    const adaView = await seen("invited", ada.userId);
+    assert.deepEqual([adaView.addedBy, adaView.removable, adaView.cloudKey], ["you", true, "notes"]);
+    assert.equal((await seen("owner", owner.userId)).cloudKey, undefined, "Ada's skill isn't the owner's to add again");
+
+    // Ada saves a newer version: the owner is asked, reviews it, and puts it in.
+    await uploadAll(pool, store, ada.userId, v2);
+    const second = await saveCloudVersion(pool, { ...ada, skillKey: "notes", files: manifest(v2) });
+    assert.ok(second.status === "saved");
+    assert.equal((await seen("owner", owner.userId)).updateAvailable, true);
+    const review = await readSetItemUpdate(pool, store, { groupId: group, itemId: added.itemId, ownerUserId: owner.userId });
+    assert.equal(review?.newest.releaseId, second.skill.currentVersion.id);
+    assert.ok(review?.skillMd?.lines.some((line) => line.kind === "added"));
+    const moved = await inTransaction((client) => updateCloudGroupItemWithClient(client, group, added.itemId,
+      { reviewedReleaseId: second.skill.currentVersion.id, approvedBy: owner.userId }));
+    assert.equal(moved.updated, true);
+
+    // No longer a contributor: what Ada added stays at its version for the people in the Set, with no more updates.
+    const v3: File[] = [{ ...v1[0], text: `${v2[0].text}Even more.\n` }, v1[1]];
+    await uploadAll(pool, store, ada.userId, v3);
+    assert.ok((await saveCloudVersion(pool, { ...ada, skillKey: "notes", files: manifest(v3) })).status === "saved");
+    await pool.query("UPDATE skill_group_allowed_emails SET can_contribute = false WHERE group_id = $1", [group]);
+    assert.equal((await seen("owner", owner.userId)).updateAvailable, undefined);
+    await assert.rejects(inTransaction((client) => updateCloudGroupItemWithClient(client, group, added.itemId, { approvedBy: owner.userId })),
+      (error: unknown) => error instanceof Response && error.status === 404);
+    assert.equal(await readSetItemUpdate(pool, store, { groupId: group, itemId: added.itemId, ownerUserId: owner.userId }), null);
+    assert.equal((await seen("invited", member.userId)).sharedReleaseId, second.skill.currentVersion.id);
+    await assert.rejects(requireGroupAccess(await actor(ada), group, "contribute", pool));
+
+    // A contributor takes out only what they added; the owner anything. Both go in the history.
+    assert.equal(await inTransaction((client) => deleteGroupItemWithClient(client, group, added.itemId,
+      { removedBy: member.userId, onlyAddedBy: member.userId })), false);
+    assert.equal(await inTransaction((client) => deleteGroupItemWithClient(client, group, added.itemId,
+      { removedBy: ada.userId, onlyAddedBy: ada.userId })), true);
+    const history = (await readSetHistory(pool, group, owner.userId)).map((entry) => [entry.event, entry.skill, entry.by]);
+    assert.deepEqual(history, [["item_removed", "notes", "Someone"], ["update_approved", "notes", "you"], ["item_added", "notes", "Someone"]]);
   });
 });

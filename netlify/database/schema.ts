@@ -307,10 +307,13 @@ export const skillGroupItems = pgTable(
     releaseId: uuid("release_id").references(() => skillReleases.id, { onDelete: "restrict" }),
     metadataOnlyReason: text("metadata_only_reason"),
     position: integer("position").notNull().default(0),
+    /** Who added it; a contributor's saved skill is shared through the Set because they added it. */
+    addedByUserId: uuid("added_by_user_id").references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
   },
   (table) => [
     index("skill_group_items_group_position_idx").on(table.groupId, table.position),
+    index("skill_group_items_added_by_idx").on(table.addedByUserId).where(sql`${table.addedByUserId} IS NOT NULL`),
     index("skill_group_items_source_idx").on(table.sourceId),
     index("skill_group_items_release_idx").on(table.releaseId),
     check(
@@ -343,6 +346,8 @@ export const skillGroupAllowedEmails = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     groupId: uuid("group_id").notNull().references(() => skillGroups.id, { onDelete: "cascade" }),
     email: text("email").notNull(),
+    /** A contributor: may add their own saved skills and library skills, and take out what they added. */
+    canContribute: boolean("can_contribute").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
   },
   (table) => [
@@ -495,7 +500,7 @@ export const skillGroupHistory = pgTable(
     index("skill_group_history_to_release_idx").on(table.toReleaseId).where(sql`${table.toReleaseId} IS NOT NULL`),
     check(
       "skill_group_history_event_check",
-      sql`(${table.event} IN ('update_approved', 'update_auto', 'library_linked') AND ${table.skillName} IS NOT NULL AND ${table.updatePolicy} IS NULL)
+      sql`(${table.event} IN ('update_approved', 'update_auto', 'library_linked', 'item_added', 'item_removed') AND ${table.skillName} IS NOT NULL AND ${table.updatePolicy} IS NULL)
         OR (${table.event} = 'policy_changed' AND ${table.updatePolicy} IN ('review', 'auto', 'frozen') AND ${table.skillName} IS NULL)`
     )
   ]

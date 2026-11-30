@@ -507,6 +507,8 @@ function ManagedSetHeader({ set, skills, choices, management, theme, headingActi
   const worthALook = skills.filter(skill => skill.setItemScan && !installerView(skill.setItemScan).clean
     && (skill.setItemScan.status === "flagged" || installerView(skill.setItemScan).total > 0));
   const editable = set.role === "owner" && !set.hidden && !set.isFavorites;
+  // A contributor adds their saved skills and library skills.
+  const contributes = set.role === "invited" && !!set.canContribute && !set.hidden;
   const disabled = management.busy || management.blocked;
   // Skills people in the Set can't install, named up front so nobody finds out in the Mac app.
   const viewOnly = skills.filter(skill => skill.setItemViewOnly);
@@ -565,15 +567,16 @@ function ManagedSetHeader({ set, skills, choices, management, theme, headingActi
       {editable && <button type="button" className="ua-pill ua-invite" disabled={disabled} onClick={() => management.access(set)}>Invite</button>}
     </div>}
     <div className="ua-set-actions">
-      {editable && <>
-        <button className="ua-pill ua-primary ua-set-add" type="button" disabled={disabled} onClick={() => management.add([], set, choices)}>Add Skills</button>
+      {(editable || contributes) && <>
+        <button className="ua-pill ua-primary ua-set-add" type="button" disabled={disabled}
+          onClick={() => management.add([], set, editable ? choices : choices.filter(skill => skill.cloudKey || skill.catalogId))}>Add Skills</button>
       </>}
       {installLink && !disabled && <a className="ua-pill ua-set-action" href={installLink} title="Install this Set with the omgskills Mac app">
         <Download /><span>Install on Mac</span></a>}
       <IconButton label="Copy link" onClick={() => management.copyLink(set)}><Copy /></IconButton>
       {set.hidden && <span className="ua-muted">Hidden from other people</span>}
       {set.role === "owner" && !set.isFavorites && <Menu theme={theme} label="Set options" trigger={<IconButton label="Set options" disabled={disabled}><MoreHorizontal /></IconButton>}>
-        {management.history && <MenuItem icon={History} onSelect={() => management.history!(set)}>Update history</MenuItem>}
+        {management.history && <MenuItem icon={History} onSelect={() => management.history!(set)}>Set history</MenuItem>}
         <MenuItem icon={EyeOff} disabled={disabled} onSelect={() => management.moderate(set)}>{set.hidden ? "Restore set" : "Hide set"}</MenuItem>
       </Menu>}
       {headingActions}
@@ -1516,6 +1519,8 @@ export function UnifiedApp({
               {!discovery && <CloudAttention status={cloudRow(skill)?.status} />}
               {(skill.cloudKey || skill.added) && <span className="ua-row-versions" title="In My skills, not on any of your Macs">Not installed</span>}
               {skill.setItemViewOnly && <span className="ua-row-versions" title={viewOnlyText(skill, activeSet?.role)}>Can't install</span>}
+              {skill.setItemAddedBy && <span className="ua-row-versions" title="Added to this Set by a contributor">
+                {skill.setItemAddedBy === "you" ? "Added by you" : `Added by ${skill.setItemAddedBy}`}</span>}
               {versionCount > 1 && <span className="ua-row-versions" title="Your agents have different versions of this skill">
                 {versionCount} versions
               </span>}
@@ -1589,7 +1594,8 @@ export function UnifiedApp({
                   : "Add to favorites"}
               </MenuItem>
               </>}
-              {management && skill.setItemId && activeSet && (editableSet || (activeSet.isFavorites && activeSet.role === "owner")) && <MenuItem icon={X} disabled={!canManage} onSelect={() => management.remove(activeSet, [skill])}>
+              {management && skill.setItemId && activeSet && (editableSet || (activeSet.isFavorites && activeSet.role === "owner")
+                || (skill.setItemRemovable && activeSet.canContribute && !activeSet.hidden)) && <MenuItem icon={X} disabled={!canManage} onSelect={() => management.remove(activeSet, [skill])}>
                 Remove from set
               </MenuItem>}
               {management?.shareSynced && skill.setItemId && skill.setItemSyncedCopyReady && activeSet && editableSet && <MenuItem icon={RefreshCw} disabled={!canManage} onSelect={() => management.shareSynced!(activeSet, skill.setItemId!)}>

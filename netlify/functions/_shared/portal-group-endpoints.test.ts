@@ -33,7 +33,7 @@ function dependencies(role: GroupAccessRole, deny = false) {
         allowedEmails: [{ id: emailId, email: "member@example.test" }],
       }] };
       if (sql.includes("FROM skill_group_items i")) {
-        assert.deepEqual(values, [groupId, role]);
+        assert.deepEqual(values, [groupId, role, user.id]);
         assert.match(sql, /CASE WHEN \$2 = 'owner' THEN i\.synced_skill_id ELSE NULL END/);
         // Deliberately return private values even for non-owners to test response redaction too.
         return { rows: [row, { ...row, id: "orphan", syncedSkillId: null, skillName: null, skillDescription: null },

@@ -62,6 +62,10 @@ export type SkillDisplay = Omit<CatalogSummary, "id" | "githubUrl"> & {
   setItemSyncedCopyReady?: boolean;
   /** Owner only: added from the owner's own Mac, so a synced version can be shared from the Set. */
   setItemFixableHere?: boolean;
+  /** Who added it, when that's not the Set's owner (a contributor): "you", or their name. */
+  setItemAddedBy?: string;
+  /** The reader added it as a contributor, so they can take it out. */
+  setItemRemovable?: boolean;
   /** In My skills but on none of your Macs: its saved copy's key. */
   cloudKey?: string;
   /** Not a library skill and the person said it's their own: their name shows as its creator. */
@@ -537,6 +541,8 @@ export function setSkillDisplays(set: PortalSet, mine: SkillDisplay[], catalog: 
       ...(item.viewOnly ? { setItemViewOnly: item.viewOnly } : {}),
       ...(item.syncedCopyReady ? { setItemSyncedCopyReady: true } : {}),
       ...(item.fixableHere ? { setItemFixableHere: true } : {}),
+      ...(item.addedBy ? { setItemAddedBy: item.addedBy } : {}),
+      ...(item.removable ? { setItemRemovable: true } : {}),
       catalogId: item.catalogSkillId ?? undefined,
       description: publicSkill?.description || item.description || installed?.description || "",
       githubUrl: publicSkill?.githubUrl || item.githubUrl || installed?.githubUrl || null,
@@ -584,6 +590,9 @@ export function viewOnlyText(skill: Pick<SkillDisplay, "setItemViewOnly" | "setI
 
 /** How a skill shared from its owner's cloud save reads in a Set. */
 export function cloudSharedLabel(skill: SkillDisplay, role: PortalSet["role"] | undefined) {
+  if (skill.setItemAddedBy === "you") return "Shared from your My skills";
+  if (role === "owner" && skill.setItemAddedBy) return skill.setItemUpdateAvailable
+    ? `Shared by ${skill.setItemAddedBy} · newer version saved` : `Shared by ${skill.setItemAddedBy}`;
   if (role === "owner") return skill.setItemUpdateAvailable ? "Shared from My skills · newer version synced" : "Shared from My skills";
   return "Private skill · installs with the Set";
 }

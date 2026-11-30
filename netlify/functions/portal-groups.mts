@@ -1,4 +1,5 @@
 import type { Config, Context } from "@netlify/functions";
+import { takesSourceUpdatesSql } from "./_shared/set-contributors.js";
 import { getPgPool } from "./_shared/db.js";
 import { parseGroupVisibility } from "./_shared/group-behavior.js";
 import {
@@ -48,17 +49,18 @@ async function listGroups(req: Request, dependencies = readDependencies) {
         g.disabled_at AS "disabledAt",
         g.update_policy AS "updatePolicy",
         count(DISTINCT i.id)::int AS "itemCount",
-        -- The owner's own saved skills with a newer saved version than the Set has (same rule as the item's flag).
+        -- The owner's own saved skills (and those contributors added) with a newer saved version than the Set has (same
+        -- rule as the item's flag).
         -- Library skills count too, once the library has a newer version. Only what the Set's updates setting asks
         -- the owner about: none when frozen, and under auto only a saved version the scan flagged.
-        count(DISTINCT i.id) FILTER (WHERE (src.owner_user_id = g.owner_user_id AND i.metadata_only_reason IS NULL
+        count(DISTINCT i.id) FILTER (WHERE (${takesSourceUpdatesSql("src", "i", "g")} AND i.metadata_only_reason IS NULL
           AND saved.current_release_id IS DISTINCT FROM i.release_id
           AND NOT COALESCE('confirmed_secret' = ANY(newest_cloud.labels), false)
           AND ${shownUpdateSql("g.update_policy", scanStatusSql("newest_saved.tree_sha"))})
           OR (library.release_id IS NOT NULL AND ${shownUpdateSql("g.update_policy", null)}))::int AS "updateCount",
         count(DISTINCT a.id)::int AS "allowedEmailCount",
         COALESCE(
-          jsonb_agg(DISTINCT jsonb_build_object('id', a.id, 'email', a.email)) FILTER (WHERE a.id IS NOT NULL),
+          jsonb_agg(DISTINCT jsonb_build_object('id', a.id, 'email', a.email, 'canContribute', a.can_contribute)) FILTER (WHERE a.id IS NOT NULL),
           '[]'::jsonb
         ) AS "allowedEmails",
         COALESCE(
@@ -226,14 +228,14 @@ export async function createGroup(req: Request, dependencies = createDependencie
           description: syncedSkill.description,
         },
         publication,
-        { incrementRevision: false },
+        { incrementRevision: false, addedBy: user.id },
       );
     }
 
     if (catalogSkillId && catalogPublication) {
       await addGroupItemWithClient(client, groupId,
         { kind: "catalog", catalogSkillId }, catalogPublication,
-        { incrementRevision: false });
+        { incrementRevision: false, addedBy: user.id });
     }
 
     // Said right away, so the owner learns which skills people can't install while making the Set.

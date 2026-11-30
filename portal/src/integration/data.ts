@@ -77,7 +77,7 @@ export function setSummary(
     emails: owner
       ? (group.allowedEmails ?? []).map((entry) => entry.email)
       : [],
-    allowedEmails: owner ? group.allowedEmails?.map((entry) => ({ ...entry })) : undefined,
+    allowedEmails: owner ? group.allowedEmails?.map((entry) => ({ id: entry.id, email: entry.email, ...(entry.canContribute === true ? { canContribute: true } : {}) })) : undefined,
     itemCount: group.itemCount,
     // Owner only: own saved skills with a newer saved version than the Set has.
     ...(owner && Number.isInteger(group.updateCount) && group.updateCount! > 0 ? { updateCount: group.updateCount } : {}),
@@ -235,6 +235,7 @@ export async function loadSetData(api: PortalApi, groupId: string): Promise<Port
   return {
     ...setSummary(group, group.accessRole === "owner", group.ownerDisplayName || "Owner"),
     role: group.accessRole,
+    ...(group.accessRole === "invited" && group.canContribute === true ? { canContribute: true } : {}),
     appDeepLink: typeof group.appDeepLink === "string" ? group.appDeepLink : null,
     items: [...items].sort((a, b) => a.position - b.position).map((item) => ({
       id: item.id,
@@ -246,7 +247,10 @@ export async function loadSetData(api: PortalApi, groupId: string): Promise<Port
       githubUrl: item.githubUrl,
       kind: item.kind as "synced" | "catalog" | "github",
       ...(item.cloudShared === true ? { cloudShared: true } : {}),
-      ...(group.accessRole === "owner" && typeof item.cloudKey === "string" && item.cloudKey ? { cloudKey: item.cloudKey } : {}),
+      // The reader's own saved skill (the owner's, or a contributor's they added).
+      ...(group.accessRole !== "public" && typeof item.cloudKey === "string" && item.cloudKey ? { cloudKey: item.cloudKey } : {}),
+      ...(group.accessRole !== "public" && typeof item.addedBy === "string" && item.addedBy ? { addedBy: item.addedBy } : {}),
+      ...(group.accessRole === "invited" && item.removable === true ? { removable: true } : {}),
       ...(group.accessRole === "owner" && item.updateAvailable === true ? { updateAvailable: true } : {}),
       ...(typeof item.sharedReleaseId === "string" && /^[0-9a-f-]{16,100}$/i.test(item.sharedReleaseId)
         ? { sharedReleaseId: item.sharedReleaseId } : {}),

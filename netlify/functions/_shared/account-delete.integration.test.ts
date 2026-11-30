@@ -245,7 +245,8 @@ test("deleting an account removes its data, empties its record, retires its priv
       ["sync_runs", "user_id"], ["synced_skills", "user_id"], ["install_acks", "user_id"],
       ["my_skill_additions", "user_id"], ["skill_link_choices", "user_id"], ["library_agent_connections", "user_id"],
       ["cloud_save_settings", "user_id"], ["cloud_blobs", "user_id"], ["cloud_saved_skills", "user_id"],
-      ["analytics_events", "actor_user_id"], ["analytics_events", "profile_user_id"], ["skill_group_history", "actor_user_id"]
+      ["analytics_events", "actor_user_id"], ["analytics_events", "profile_user_id"], ["skill_group_history", "actor_user_id"],
+      ["skill_group_items", "added_by_user_id"]
     ]) {
       assert.equal(await count(pool, table, column, ada.userId), 0, `${table}.${column}`);
     }

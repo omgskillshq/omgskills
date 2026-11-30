@@ -1,7 +1,7 @@
 import type { Config, Context } from "@netlify/functions";
 import { getPgPool } from "./_shared/db.js";
 import { assertGroupCanBeDeleted, parseGroupPatch } from "./_shared/group-behavior.js";
-import { requireGroupAccess } from "./_shared/group-access.js";
+import { decideGroupAccess, requireGroupAccess } from "./_shared/group-access.js";
 import { errorResponse, jsonResponse, optionsResponse, secretJsonResponse } from "./_shared/http.js";
 import { readPortalGroupItems } from "./_shared/portal-group-item.js";
 import { requirePortalUser } from "./_shared/user.js";
@@ -54,7 +54,7 @@ export async function portalGroupDetail(req: Request, _context: Context, depende
             owner.handle AS "ownerHandle",
             count(DISTINCT i.id)::int AS "itemCount",
             COALESCE(
-              jsonb_agg(DISTINCT jsonb_build_object('id', a.id, 'email', a.email)) FILTER (WHERE a.id IS NOT NULL AND $2 = 'owner'),
+              jsonb_agg(DISTINCT jsonb_build_object('id', a.id, 'email', a.email, 'canContribute', a.can_contribute)) FILTER (WHERE a.id IS NOT NULL AND $2 = 'owner'),
               '[]'::jsonb
             ) AS "allowedEmails"
           FROM skill_groups g
@@ -72,7 +72,7 @@ export async function portalGroupDetail(req: Request, _context: Context, depende
       }
       const { ownerHandle, ...publicGroup } = group;
 
-      const items = await readPortalGroupItems(pool, groupId, access.accessRole);
+      const items = await readPortalGroupItems(pool, groupId, access.accessRole, user?.id ?? null);
 
       return secretJsonResponse(req, {
         group: {
@@ -84,6 +84,8 @@ export async function portalGroupDetail(req: Request, _context: Context, depende
         },
         items,
         accessRole: access.accessRole,
+        // An invited person the owner lets add skills.
+        ...(user && decideGroupAccess(access, user, "contribute") === "contributor" ? { canContribute: true } : {}),
       });
     }
 

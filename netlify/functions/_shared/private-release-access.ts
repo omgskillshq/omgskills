@@ -53,6 +53,8 @@ export type PrivateReleaseAccessRow = {
   groupDisabledAt: string | null;
   invited: boolean;
   skillItemId: string | null;
+  /** Who added the Set's item: a contributor's own skill is shared through the Set they added it to. */
+  itemAddedBy?: string | null;
   /** A cloud version where the owner confirmed a key or password is never shared. */
   confirmedSecret?: boolean;
 };
@@ -78,7 +80,7 @@ function linkedGroup(row: PrivateReleaseAccessRow): GroupAccessFacts | null {
     || !row.groupSlug
     || !row.groupVisibility
     || row.groupIsFavorites === null
-    || row.groupOwnerUserId !== row.ownerUserId
+    || (row.groupOwnerUserId !== row.ownerUserId && row.itemAddedBy !== row.ownerUserId)
   ) {
     return null;
   }
@@ -146,7 +148,8 @@ export function decidePrivateReleaseAccess(
       { id: actor.userId, email: actor.email },
       "read"
     );
-    if (role === "invited") {
+    // People invited to the Set, and its owner when the skill is a contributor's.
+    if (role === "invited" || role === "owner") {
       return grant(row, actor, role, group);
     }
   }
@@ -190,6 +193,7 @@ export async function requirePrivateReleaseAccess(
           )
         END AS invited,
         CASE WHEN group_row.id IS NULL THEN NULL ELSE item.id END AS "skillItemId",
+        item.added_by_user_id AS "itemAddedBy",
         COALESCE('confirmed_secret' = ANY(cloud.labels), false) AS "confirmedSecret"
       FROM skill_releases release
       JOIN skill_sources source ON source.id = release.source_id
@@ -199,7 +203,7 @@ export async function requirePrivateReleaseAccess(
         AND item.source_id = source.id
       LEFT JOIN skill_groups group_row
         ON group_row.id = item.group_id
-        AND group_row.owner_user_id = source.owner_user_id
+        AND (group_row.owner_user_id = source.owner_user_id OR item.added_by_user_id = source.owner_user_id)
       WHERE release.id = $1
         AND source.kind IN ('private_github', 'cloud')
         AND source.tombstoned_at IS NULL

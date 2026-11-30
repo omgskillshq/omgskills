@@ -2683,6 +2683,7 @@
 }
 .ua-access-members .ua-icon { flex-shrink: 0; }
 .ua-access-email { flex: 1; }
+.ua-access-contribute { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 13px; color: var(--ua-muted); white-space: nowrap; }
 .ua-modal form.ua-invite-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; }
 .ua-invite-form > p { grid-column: 1 / -1; }
 .ua-membership label {

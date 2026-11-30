@@ -1,4 +1,5 @@
 // A Set owner's review of a newer saved version before it goes into the Set: what changed, and what its scan found.
+import { takesSourceUpdatesSql } from "./set-contributors.js";
 import { scanSummarySql, type CloudScanSummary } from "./cloud-save.js";
 import { cloudBlobKey, type CloudObjectStore } from "./cloud-store.js";
 import { newerLibraryReleaseSql } from "./set-library-updates.js";
@@ -96,8 +97,8 @@ type FileRow = { releaseId: string; path: string; blobSha: string; byteSize: str
 const savedAt = (column: string) => `to_char(${column} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`;
 
 /**
- * The owner's review of a Set item's newer saved version, or null when the item isn't the owner's own saved skill
- * or the Set already has the newest version. The caller has checked that the user may manage the Set.
+ * The owner's review of a Set item's newer saved version, or null when the item isn't the owner's own saved skill (or
+ * one a contributor added while they still are) or the Set already has the newest version. The caller has checked that the user may manage the Set.
  */
 export async function readSetItemUpdate(
   db: Queryable,
@@ -113,8 +114,9 @@ export async function readSetItemUpdate(
         COALESCE('confirmed_secret' = ANY(newest_cloud.labels), false) AS "newestSecret"
       FROM skill_group_items item
       JOIN skill_groups g ON g.id = item.group_id
-      JOIN skill_sources source ON source.id = item.source_id AND source.kind = 'cloud' AND source.owner_user_id = g.owner_user_id
-      JOIN cloud_saved_skills saved ON saved.source_id = item.source_id AND saved.user_id = $3
+      -- The owner's own saved skill, or one a contributor added while they still are.
+      JOIN skill_sources source ON source.id = item.source_id AND source.kind = 'cloud' AND ${takesSourceUpdatesSql("source", "item", "g")}
+      JOIN cloud_saved_skills saved ON saved.source_id = item.source_id AND saved.user_id = source.owner_user_id
       JOIN skill_releases current_release ON current_release.id = item.release_id
       JOIN skill_releases newest_release ON newest_release.id = saved.current_release_id
       JOIN cloud_releases newest_cloud ON newest_cloud.release_id = saved.current_release_id
@@ -133,7 +135,7 @@ export async function readSetItemUpdate(
       WHERE file.release_id IN ($1, $2)
       ORDER BY file.path COLLATE "C"
     `,
-    [row.currentReleaseId, row.newestReleaseId, input.ownerUserId]
+    [row.currentReleaseId, row.newestReleaseId, row.ownerUserId]
   );
   const before = files.rows.filter(file => file.releaseId === row.currentReleaseId);
   const after = files.rows.filter(file => file.releaseId === row.newestReleaseId);
@@ -146,7 +148,7 @@ export async function readSetItemUpdate(
     newest: { releaseId: row.newestReleaseId, savedAt: row.newestSavedAt, scan: row.newestScan ?? null, shareable: !row.newestSecret },
     files: changes,
     skillMd: changes.some(change => change.path === "SKILL.md")
-      ? await skillMdDiff(store, input.ownerUserId, before, after) : null,
+      ? await skillMdDiff(store, row.ownerUserId, before, after) : null,
   };
 }
 

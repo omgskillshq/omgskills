@@ -14,7 +14,8 @@ export type SkillGroup = {
   /** Owner only: "review", "auto" or "frozen". */
   updatePolicy?: string;
   allowedEmailCount?: number;
-  allowedEmails?: { id: string; email: string }[];
+  /** Owner only. `canContribute`: they may add skills too. */
+  allowedEmails?: { id: string; email: string; canContribute?: boolean }[];
   ownerDisplayName?: string;
   appDeepLink?: string | null;
   syncedSkillIds?: string[];
@@ -44,10 +45,16 @@ export type SkillGroupItem = {
   syncedCopyReady?: boolean;
   /** Owner only: added from the owner's own Mac, so a synced version can be shared from the Set. */
   fixableHere?: boolean;
+  /** Who added it, when that's not the owner (a contributor): "you", or their name. */
+  addedBy?: string;
+  /** The reader added it, so they can take it out (a contributor). */
+  removable?: boolean;
 };
 
 export type SkillGroupDetail = SkillGroup & {
   accessRole: "owner" | "invited" | "public";
+  /** The reader is invited and may add skills too. */
+  canContribute?: boolean;
 };
 
 export type GroupProfile = {
