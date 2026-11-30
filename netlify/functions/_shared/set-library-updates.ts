@@ -1,6 +1,7 @@
 import type { Pool, PoolClient } from "pg";
 import { appendSkillRelease, GroupStorageError, incrementGroupRevision, lockGroupForMutation, upsertPublicSkillSource } from "./group-storage.js";
 import { PublicReleaseResolutionError, type PreparedPublicRelease } from "./public-releases.js";
+import { recordSetUpdate, type SetUpdateApproval } from "./set-history.js";
 
 /*
  * Library skills in Sets are pinned to the release they were added at. Hourly, for each library skill some Set
@@ -131,12 +132,14 @@ export async function updateLibraryGroupItemWithClient(
   client: PoolClient,
   groupId: string,
   itemId: string,
-  reviewedReleaseId?: string,
+  /** Who approved it (null: auto-update), and the version they reviewed. */
+  { reviewedReleaseId, approvedBy }: SetUpdateApproval,
 ): Promise<LibraryGroupItemUpdate> {
   await lockGroupForMutation(client, groupId);
-  const found = await client.query<{ sourceId: string; newerReleaseId: string | null }>(
+  const found = await client.query<{ sourceId: string; releaseId: string; newerReleaseId: string | null }>(
     `
-      SELECT item.source_id AS "sourceId", ${newerLibraryReleaseSql("item.source_id", "item.release_id")} AS "newerReleaseId"
+      SELECT item.source_id AS "sourceId", item.release_id AS "releaseId",
+        ${newerLibraryReleaseSql("item.source_id", "item.release_id")} AS "newerReleaseId"
       FROM skill_group_items item
       JOIN skill_sources source ON source.id = item.source_id AND source.kind = 'catalog'
       WHERE item.id = $1 AND item.group_id = $2 AND item.release_id IS NOT NULL
@@ -153,6 +156,9 @@ export async function updateLibraryGroupItemWithClient(
     "UPDATE skill_group_items SET release_id = $3 WHERE id = $1 AND group_id = $2 AND source_id = $4",
     [itemId, groupId, row.newerReleaseId, row.sourceId],
   );
-  if (moved.rowCount) await incrementGroupRevision(client, groupId);
+  if (moved.rowCount) {
+    await incrementGroupRevision(client, groupId);
+    await recordSetUpdate(client, { groupId, itemId, fromReleaseId: row.releaseId, toReleaseId: row.newerReleaseId, approvedBy });
+  }
   return { itemId, releaseId: row.newerReleaseId, updated: Boolean(moved.rowCount) };
 }

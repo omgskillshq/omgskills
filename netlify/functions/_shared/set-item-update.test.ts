@@ -103,24 +103,27 @@ test("a version with a confirmed key or password is shown as not shareable", asy
 
 test("updating applies only the version the owner reviewed; a newer save since then is refused", async () => {
   const updates: unknown[][] = [];
+  const logged: unknown[][] = [];
   const client = {
     async query(text: string, values?: unknown[]) {
+      if (text.includes("INSERT INTO skill_group_history")) { logged.push(values ?? []); return { rows: [], rowCount: 1 }; }
       if (text.includes("FROM skill_group_items item")) return { rows: [{ sourceId: "s", releaseId: r1 }], rowCount: 1 };
       if (text.includes("FROM cloud_saved_skills saved")) return { rows: [{ sourceId: "s", releaseId: r2, confirmedSecret: false }], rowCount: 1 };
       if (text.includes("FOR UPDATE")) return { rows: [{ revision: 1 }], rowCount: 1 };
       if (text.includes("UPDATE skill_groups")) return { rows: [{ revision: 2 }], rowCount: 1 };
-      if (text.includes("UPDATE skill_group_items SET release_id")) {
-        updates.push(values ?? []); return { rows: [], rowCount: 1 };
+      if (text.includes("UPDATE skill_group_items item SET release_id")) {
+        updates.push(values ?? []); return { rows: [{ fromReleaseId: r1 }], rowCount: 1 };
       }
       return { rows: [], rowCount: 0 };
     },
   };
   await assert.rejects(
-    updateCloudGroupItemWithClient(client as never, "g", "i", "owner", r1),
+    updateCloudGroupItemWithClient(client as never, "g", "i", "owner", { reviewedReleaseId: r1, approvedBy: "owner" }),
     (error: unknown) => error instanceof Response && error.status === 409,
   );
   assert.equal(updates.length, 0);
-  const done = await updateCloudGroupItemWithClient(client as never, "g", "i", "owner", r2);
+  const done = await updateCloudGroupItemWithClient(client as never, "g", "i", "owner", { reviewedReleaseId: r2, approvedBy: "owner" });
   assert.deepEqual([done.releaseId, done.updated], [r2, true]);
   assert.equal(updates.length, 1);
+  assert.deepEqual(logged, [["g", "i", "update_approved", "owner", r1, r2]]);
 });

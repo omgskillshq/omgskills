@@ -25,6 +25,7 @@ import { readPortalGroupItems } from "./_shared/portal-group-item.js";
 import { readLibraryItemUpdate, readSetItemUpdate, type LibraryFileReader } from "./_shared/set-item-update.js";
 import { updateLibraryGroupItemWithClient } from "./_shared/set-library-updates.js";
 import { assertSetTakesUpdates } from "./_shared/set-update-policy.js";
+import { readSetHistory } from "./_shared/set-history.js";
 import { createCloudObjectStore } from "./_shared/cloud-store.js";
 import { loadCatalogSkillDetails, loadPublishedCatalogIdentity } from "./_shared/published-catalog.js";
 import {
@@ -174,6 +175,14 @@ export async function reviewItemUpdate(req: Request, groupId: string, itemId: st
   return secretJsonResponse(req, update);
 }
 
+/** The Set's history (who updated which skill, and changes to its updates setting), for the owner. */
+export async function readGroupHistory(req: Request, groupId: string, dependencies: Pick<typeof reviewDependencies, "requirePortalUser" | "getPgPool" | "requireGroupAccess"> = reviewDependencies) {
+  const user = await dependencies.requirePortalUser(req);
+  const pool = dependencies.getPgPool();
+  await dependencies.requireGroupAccess(user, groupId, "manage", pool);
+  return secretJsonResponse(req, { entries: await readSetHistory(pool, groupId, user.id) });
+}
+
 export default async (req: Request, _context: Context) => {
   if (req.method === "OPTIONS") {
     return optionsResponse(req);
@@ -188,7 +197,9 @@ export default async (req: Request, _context: Context) => {
       throw new Response("Missing group id", { status: 400 });
     }
     if (req.method === "GET") {
-      const reviewItemId = new URL(req.url).searchParams.get("update");
+      const params = new URL(req.url).searchParams;
+      if (params.has("history")) return await readGroupHistory(req, groupId);
+      const reviewItemId = params.get("update");
       return reviewItemId !== null ? await reviewItemUpdate(req, groupId, reviewItemId) : await listGroupItems(req, groupId);
     }
 
@@ -222,8 +233,8 @@ export default async (req: Request, _context: Context) => {
           const reviewed = body.releaseId as string | undefined;
           const itemId = requireGroupItemId(body.updateItemId);
           const update = await isLibraryItem(client, groupId, itemId)
-            ? await updateLibraryGroupItemWithClient(client, groupId, itemId, reviewed)
-            : await updateCloudGroupItemWithClient(client, groupId, itemId, user.id, reviewed);
+            ? await updateLibraryGroupItemWithClient(client, groupId, itemId, { reviewedReleaseId: reviewed, approvedBy: user.id })
+            : await updateCloudGroupItemWithClient(client, groupId, itemId, user.id, { reviewedReleaseId: reviewed, approvedBy: user.id });
           // Read with the Set locked by the move, so freezing it meanwhile is seen (and the move rolled back).
           await assertSetTakesUpdates(client, groupId);
           await client.query("COMMIT");

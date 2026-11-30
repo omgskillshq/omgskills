@@ -203,6 +203,8 @@ async function deleteRecords(pool: Pool, userId: string): Promise<{ deletedSets:
       await client.query(`DELETE FROM ${table} WHERE user_id = $1`, [userId]);
     }
     await client.query("UPDATE analytics_events SET actor_user_id = NULL WHERE actor_user_id = $1", [userId]);
+    // What they did in other people's Sets stays in those Sets' history, without who did it.
+    await client.query("UPDATE skill_group_history SET actor_user_id = NULL WHERE actor_user_id = $1", [userId]);
     await client.query("UPDATE analytics_events SET profile_user_id = NULL WHERE profile_user_id = $1", [userId]);
     await forgetContentMatches(client, matchShas.rows.map((row) => row.sha));
     await client.query(`${emptyRecord} WHERE id = $1`, [userId]);

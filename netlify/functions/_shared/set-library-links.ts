@@ -3,6 +3,7 @@ import { keysFor, linkChoiceOf, resolveCopy, type ContentIndexEntry, type LinkCh
 import { readTextMatches } from "./content-match.js";
 import { appendSkillRelease, incrementGroupRevision, lockGroupForMutation, upsertPublicSkillSource } from "./group-storage.js";
 import type { PreparedPublicRelease } from "./public-releases.js";
+import { recordSetUpdate } from "./set-history.js";
 
 /*
  * A Set item shared from someone's My skills holds their saved copy, pinned to a version. Once that
@@ -141,6 +142,8 @@ async function switchToLibrary(pool: Pool, row: Candidate, catalogSkillId: strin
       return false;
     }
     await incrementGroupRevision(client, row.groupId);
+    // In the Set's history: the library's version may differ from the copy it replaces.
+    await recordSetUpdate(client, { groupId: row.groupId, itemId: row.itemId, fromReleaseId: row.releaseId, toReleaseId: releaseId, approvedBy: null, linked: true });
     await client.query("COMMIT");
     return true;
   } catch (error) {

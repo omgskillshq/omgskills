@@ -86,8 +86,8 @@ export async function applyAutoUpdates(pool: Pool, options: { groupId?: string }
     try {
       await client.query("BEGIN");
       const moved = due.kind === "catalog"
-        ? await updateLibraryGroupItemWithClient(client, due.groupId, due.itemId, due.releaseId)
-        : await updateCloudGroupItemWithClient(client, due.groupId, due.itemId, due.ownerUserId, due.releaseId);
+        ? await updateLibraryGroupItemWithClient(client, due.groupId, due.itemId, { reviewedReleaseId: due.releaseId, approvedBy: null })
+        : await updateCloudGroupItemWithClient(client, due.groupId, due.itemId, due.ownerUserId, { reviewedReleaseId: due.releaseId, approvedBy: null });
       // The owner may have changed the setting since this run looked. Read now, with the Set locked by the move, so a
       // change made meanwhile is seen (locking the Set first would reverse the owner's update order).
       const still = await client.query("SELECT 1 FROM skill_groups WHERE id = $1 AND update_policy = 'auto' AND disabled_at IS NULL", [due.groupId]);
