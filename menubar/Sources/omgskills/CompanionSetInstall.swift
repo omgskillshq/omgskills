@@ -271,12 +271,18 @@ private struct SetInstallContent: View {
         case .checking:
             HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Checking...").font(.callout) }
         case .existing(let diff):
-            if diff.hasUpstreamChanges, !model.editedNames.isEmpty {
+            if diff.hasUpstreamChanges, !model.editedNames.isEmpty, diff.canKeepEdits {
                 // Updating keeps their version; the Set's version is theirs to choose, not a question.
                 Text("You changed \(SetInstallList.text(model.editedNames)) here, so \(model.editedNames.count == 1 ? "it keeps" : "they keep") "
                      + "your version. \u{201C}Use the Set's version\u{201D} replaces \(model.editedNames.count == 1 ? "it" : "them"); your edited "
                      + "\(model.editedNames.count == 1 ? "copy goes" : "copies go") to the Trash.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            } else if diff.hasUpstreamChanges, !model.editedNames.isEmpty {
+                // This update can't keep them (the Set gives a kept skill's folder to another skill).
+                Text("You changed \(SetInstallList.text(model.editedNames)) here. The Set's version replaces "
+                     + "\(model.editedNames.count == 1 ? "it" : "them"); your edited "
+                     + "\(model.editedNames.count == 1 ? "copy goes" : "copies go") to the Trash.")
+                    .font(.callout).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
             } else if diff.hasBlockingLocalConflicts, !model.canApplySubscriptionUpdate, !model.onlyKeptChanges {
                 Text("Local edits block this update.").font(.callout).foregroundStyle(.orange)
             } else if model.onlyKeptChanges {
@@ -292,7 +298,8 @@ private struct SetInstallContent: View {
             Text(message).font(.callout).foregroundStyle(.red)
         }
         // Said before the buttons: updating leaves a skill the person removed here removed.
-        if case .existing(let diff) = model.subscriptionPhase, diff.hasUpstreamChanges, !model.restoredNames.isEmpty {
+        if case .existing(let diff) = model.subscriptionPhase, diff.hasUpstreamChanges, !model.restoredNames.isEmpty,
+           model.canReplaceEdits {
             Text("You removed \(SetInstallList.text(model.restoredNames)) here, so \(model.restoredNames.count == 1 ? "it stays" : "they stay") removed. "
                  + "\u{201C}Use the Set's version\u{201D} puts \(model.restoredNames.count == 1 ? "it" : "them") back.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

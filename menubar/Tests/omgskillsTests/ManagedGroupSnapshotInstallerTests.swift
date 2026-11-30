@@ -1530,6 +1530,39 @@ struct SetBackgroundUpdatesTests {
         #expect(try GroupSubscriptionStore.read(groupId: fixture.groupID, targetRoot: fixture.targetRoot)?.groupRevision == 7)
     }
 
+    @Test func anEditedSkillWhoseFolderTheSetGivesToAnotherSkillWaitsAndIsNeverOverwritten() async throws {
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let installer = fixture.installer()
+        try await followed(fixture, installer: installer)
+        let localFile = fixture.targetRoot.appendingPathComponent("example/references/info.txt")
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: localFile.path)
+        try Data("local edit\n".utf8).write(to: localFile)
+        // The Set swaps the edited skill for a different one with the same name.
+        let swapped = try fixture.manifest(revision: 8, items: [
+            fixture.installable(id: "replacement", name: "example", kind: "catalog",
+                                source: fixture.catalogSource(id: "source-replacement", catalogSkillID: "owner/repo:replacement",
+                                                              normalizedRoot: "skills/replacement"),
+                                releaseID: "release-replacement"),
+        ])
+        let updates = updates(fixture, installer: installer, manifest: swapped)
+
+        await updates.requestRun(force: true)?.value
+
+        #expect(updates.notes.map(\.kind) == [.waitingForEdits(names: ["example"])])
+        #expect(try String(contentsOf: localFile, encoding: .utf8) == "local edit\n")
+        #expect(try GroupSubscriptionStore.read(groupId: fixture.groupID, targetRoot: fixture.targetRoot)?.groupRevision == 7)
+        // Asked directly, the installer refuses to keep it too.
+        let base = try fixture.request(swapped, mode: .subscribed)
+        await #expect(throws: (any Error).self) {
+            _ = try await installer.applyGroupSubscriptionUpdate(
+                ManagedGroupSnapshotInstallRequest(manifest: base.manifest, route: base.route, destination: base.destination,
+                                                   mode: .subscribed, keepingEdits: true),
+                credential: fixture.credential, packageLoader: RecordingGroupPackageLoader(package: fixture.package))
+        }
+        #expect(try String(contentsOf: localFile, encoding: .utf8) == "local edit\n")
+    }
+
     @Test func aSkillThePersonDeletedStaysRemovedWithoutAsking() async throws {
         let fixture = try GroupTransactionFixture()
         defer { fixture.remove() }

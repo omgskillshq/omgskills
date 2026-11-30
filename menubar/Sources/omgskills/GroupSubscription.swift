@@ -82,6 +82,15 @@ struct GroupSubscriptionRecord: Codable, Equatable, Sendable {
             items.append(Item(id: previous.id, name: previous.name, position: items.count,
                               presentationDigest: previous.presentationDigest, state: previous.state))
         }
+        // A kept skill's folder is the person's: no other entry may name it.
+        if !kept.isEmpty {
+            var folders = Set<String>()
+            for item in items where !item.isMetadataOnly {
+                guard folders.insert(GroupSubscriptionDiff.folderKey(item.name)).inserted else {
+                    throw GroupSubscriptionError.invalidRecord
+                }
+            }
+        }
         let record = GroupSubscriptionRecord(
             version: supportedVersion,
             groupId: manifest.group.id,
@@ -341,6 +350,14 @@ struct GroupSubscriptionChange: Identifiable, Equatable, Sendable {
         localState == .missing && (packageAction == .update || packageAction == .rename)
     }
 
+    /// Left as the person has it by an update that keeps edits: a skill they changed here that the Set updates or
+    /// takes out, or one they removed here that the Set updates. Never a rename: the folder name moves, so the Set's
+    /// version and the person's copy can't both keep it.
+    var isKeptByUpdate: Bool {
+        (localState == .modified && (packageAction == .update || packageAction == .remove))
+            || (localState == .missing && packageAction == .update)
+    }
+
     var hasBlockingLocalConflict: Bool {
         guard packageAction == .update || packageAction == .remove || packageAction == .rename
         else { return false }
@@ -372,6 +389,31 @@ struct GroupSubscriptionDiff: Equatable, Sendable {
 
     var hasBlockingLocalConflicts: Bool {
         changes.contains(where: \.hasBlockingLocalConflict)
+    }
+
+    /// What an update that keeps edits leaves as the person has it.
+    var keptChanges: [GroupSubscriptionChange] {
+        changes.filter(\.isKeptByUpdate)
+    }
+
+    /// An update can keep the person's edits: every conflict is one it keeps, nothing else in the update takes a kept
+    /// skill's folder name (that would replace the person's copy), and the record still fits.
+    var canKeepEdits: Bool {
+        guard changes.filter({ $0.hasBlockingLocalConflict || $0.restoresRemovedSkill }).allSatisfy(\.isKeptByUpdate)
+        else { return false }
+        let kept = keptChanges
+        let keptFolders = Set(kept.map { Self.folderKey($0.name) })
+        let takesKeptFolder = changes.contains { change in
+            !change.isKeptByUpdate && (change.packageAction == .install || change.packageAction == .rename)
+                && keptFolders.contains(Self.folderKey(change.name))
+        }
+        let recordCount = changes.filter { $0.kind != .removed }.count + kept.filter { $0.kind == .removed }.count
+        return !takesKeptFolder && recordCount <= GroupManifest.maximumItemCount
+    }
+
+    /// Folder names as the installer compares them (case and Unicode form don't make a different folder).
+    static func folderKey(_ name: String) -> String {
+        name.precomposedStringWithCanonicalMapping.lowercased(with: Locale(identifier: "en_US_POSIX"))
     }
 }
 

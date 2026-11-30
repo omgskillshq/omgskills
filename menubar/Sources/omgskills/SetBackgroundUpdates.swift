@@ -58,6 +58,9 @@ struct SetUpdateNote: Identifiable, Equatable, Sendable {
         /// Applied on its own: how many skills were added, changed or removed, and the ones kept as the person has
         /// them (changed or removed here), which the Set's new version didn't replace.
         case updated(count: Int, kept: KeptSkills)
+        /// Waiting for the person: their edits here can't be kept by this update (a renamed skill, or the Set gives
+        /// its folder to another skill), so it waits in the Set's window.
+        case waitingForEdits(names: [String])
         /// Waiting for the person: the new version of these skills has something worth a look in its scan.
         case waitingForScan(names: [String])
     }
@@ -88,6 +91,8 @@ enum SetUpdateDecision: Equatable, Sendable {
     case apply(kept: KeptSkills)
     /// The only news is for skills the person changed or removed here: nothing to update, only to say so.
     case keepOnly(KeptSkills)
+    /// Edits this update can't keep: it waits for the person, as before.
+    case waitForEdits([String])
     case waitForScan([String])
     /// A new private version our scan hasn't finished with yet: try again next time, say nothing now.
     case notYet
@@ -101,8 +106,11 @@ enum SetUpdateDecision: Equatable, Sendable {
         // Edited skills aren't replaced, and a skill the person deleted here isn't put back: they stay as the person
         // has them (no question), and the rest of the Set updates.
         let removedHere = diff.changes.filter(\.restoresRemovedSkill)
-        let kept = KeptSkills(changed: conflicts.map(\.name), removed: removedHere.map(\.name))
-        let keptIDs = Set((conflicts + removedHere).map(\.id))
+        guard diff.canKeepEdits else { return .waitForEdits((conflicts + removedHere).map(\.name)) }
+        let keptChanges = diff.keptChanges
+        let kept = KeptSkills(changed: keptChanges.filter { $0.localState == .modified }.map(\.name),
+                              removed: keptChanges.filter { $0.localState == .missing }.map(\.name))
+        let keptIDs = Set(keptChanges.map(\.id))
         let rest = diff.changes.filter { $0.kind != .unchanged && !keptIDs.contains($0.id) }
         if rest.isEmpty { return .keepOnly(kept) }
         let incoming = Set(rest.filter { [.install, .update, .rename].contains($0.packageAction) }.map(\.id))
@@ -204,13 +212,19 @@ final class SetBackgroundUpdates {
 
     func dismiss(_ note: SetUpdateNote) {
         dismissed.insert(Self.key(note))
+        // Closing "updated, and kept your version" also closes what later checks of that version say about the kept
+        // skills alone; a later real update of that version is still news.
+        if case .updated(let count, let kept) = note.kind, count > 0, !kept.isEmpty {
+            dismissed.insert(Self.key(SetUpdateNote(setName: note.setName, target: note.target, route: note.route,
+                                                    groupId: note.groupId, revision: note.revision,
+                                                    kind: .updated(count: 0, kept: kept))))
+        }
         notes.removeAll { $0.id == note.id }
     }
 
-    /// What a closed note was about. An update note is about the Set's version: closing it also closes what later
-    /// checks of that version say about the kept skills.
+    /// What a closed note was about: the Set's version, and whether it updated skills or only kept the person's.
     private static func key(_ note: SetUpdateNote) -> String {
-        if case .updated = note.kind { return "\(note.id):\(note.revision):updated" }
+        if case .updated(let count, _) = note.kind { return "\(note.id):\(note.revision):\(count > 0 ? "updated" : "kept")" }
         return "\(note.id):\(note.revision):\(note.kind)"
     }
 
@@ -252,6 +266,8 @@ final class SetBackgroundUpdates {
                     note = nil
                 case .keepOnly(let kept):
                     note = .updated(count: 0, kept: kept)
+                case .waitForEdits(let names):
+                    note = .waitingForEdits(names: names)
                 case .waitForScan(let names):
                     note = .waitingForScan(names: names)
                 case .apply(let kept):
@@ -326,6 +342,7 @@ struct SetUpdateNotesView: View {
     static func symbol(_ kind: SetUpdateNote.Kind) -> String {
         switch kind {
         case .updated(let count, _): count > 0 ? "checkmark.circle" : "pencil.circle"
+        case .waitingForEdits: "pencil.circle"
         case .waitingForScan: "exclamationmark.shield"
         }
     }
@@ -338,6 +355,8 @@ struct SetUpdateNotesView: View {
                 ? "\(note.setName) updated \(count) \(count == 1 ? "skill" : "skills") in \(place)."
                 : "\(note.setName) has a new version of \(SetInstallList.text(kept.changed + kept.removed))."
             return ([updated] + keptText(kept)).joined(separator: " ")
+        case .waitingForEdits(let names):
+            return "\(note.setName) has an update. You changed or removed \(SetInstallList.text(names)) in \(place), so it waits for you."
         case .waitingForScan(let names):
             return "\(note.setName) has an update. The new \(SetInstallList.text(names)) is worth a look first."
         }

@@ -297,7 +297,7 @@ final class GroupSnapshotInstallModel {
               activeTask == nil,
               let diff = existingSubscription,
               diff.hasUpstreamChanges,
-              diff.changes.filter(\.hasBlockingLocalConflict).allSatisfy({ $0.localState == .modified }),
+              diff.canKeepEdits,
               !onlyKeptChanges else {
             return false
         }
@@ -306,11 +306,8 @@ final class GroupSnapshotInstallModel {
 
     /// The Set's only news is for skills the person changed or removed here, which updating keeps as they are.
     var onlyKeptChanges: Bool {
-        guard let diff = existingSubscription else { return false }
-        return diff.changes.allSatisfy { change in
-            change.kind == .unchanged || (change.hasBlockingLocalConflict && change.localState == .modified)
-                || change.restoresRemovedSkill
-        }
+        guard let diff = existingSubscription, diff.hasUpstreamChanges, diff.canKeepEdits else { return false }
+        return diff.changes.allSatisfy { $0.kind == .unchanged || $0.isKeptByUpdate }
     }
 
     /// Skills edited here that the update would replace, when edits are all that holds it back.

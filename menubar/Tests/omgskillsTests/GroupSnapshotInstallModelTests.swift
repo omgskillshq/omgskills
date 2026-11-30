@@ -327,6 +327,19 @@ struct GroupSnapshotInstallModelTests {
         #expect(request.keepingEdits && !request.replacingEdits)
     }
 
+    @Test func anUpToDateSetIsNotSaidToKeepChanges() async throws {
+        let diff = GroupSubscriptionDiff(groupId: "10000000-0000-4000-8000-000000000001", installedRevision: 7,
+                                         currentRevision: 7, changes: [GroupSubscriptionChange(
+                                             id: "first", name: "first", kind: .unchanged, wasReordered: false,
+                                             isMetadataOnly: false, localState: .clean, packageAction: .none)])
+        let model = try makeModel(manifest: manifest(items: [installableItem(id: "first", position: 0, name: "first")]),
+                                  installer: RecordingGroupSnapshotInstaller(outcomes: [], detectedSubscription: diff))
+        model.selectTarget(.claude)
+        await model.refreshSubscription()
+        #expect(!model.onlyKeptChanges)
+        #expect(!model.canApplySubscriptionUpdate)
+    }
+
     @Test func locallyModifiedChangedSkillBlocksSubscriptionUpdate() async throws {
         let diff = GroupSubscriptionDiff(
             groupId: "10000000-0000-4000-8000-000000000001",

@@ -524,11 +524,10 @@ actor ManagedSkillInstaller {
         let baselineByID = Dictionary(uniqueKeysWithValues: baseline.items.map { ($0.id, $0) })
         // Keeping edits: a skill the person changed here stays as it is, and one they removed here stays removed; the
         // rest updates. Its record entry stays at the version this Mac has, so it's offered again, never forced.
+        // Only when it can: otherwise a conflict below stops the update, as without keeping.
         var kept: [GroupSubscriptionRecord.Item] = []
-        if request.keepingEdits {
-            kept = diff.changes
-                .filter { ($0.hasBlockingLocalConflict && $0.localState == .modified) || $0.restoresRemovedSkill }
-                .compactMap { baselineByID[$0.id] }
+        if request.keepingEdits, diff.canKeepEdits {
+            kept = diff.keptChanges.compactMap { baselineByID[$0.id] }
         }
         let keptIDs = Set(kept.map(\.id))
         // Edited copies may be replaced only when the person chose to, and only once each one is safe in the Trash.
@@ -701,7 +700,7 @@ actor ManagedSkillInstaller {
             let keptIDs = Set(kept.map(\.id))
             guard !latestDiff.changes.contains(where: {
                 $0.hasBlockingLocalConflict && !($0.isReplaceableEdit && chosen.contains($0.id))
-                    && !(keptIDs.contains($0.id) && $0.localState == .modified)
+                    && !(keptIDs.contains($0.id) && $0.isKeptByUpdate)
             }) else {
                 throw InstallError.subscriptionHasLocalConflicts
             }
