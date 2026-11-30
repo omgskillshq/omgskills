@@ -16,9 +16,12 @@ export function sharedSourceSql(source: string, item: string, group: string) {
   return `(${source}.owner_user_id = ${group}.owner_user_id OR ${source}.owner_user_id = ${item}.added_by_user_id)`;
 }
 
-/** SQL condition: `userId` may add skills to the Set now (on its invite list, allowed to add). */
+/**
+ * SQL condition: `userId` may add skills to the Set now: on its invite list, allowed to add, and the Set live and
+ * invite-only (as the "contribute" access check).
+ */
 export function activeContributorSql(group: string, userId: string) {
-  return `EXISTS (
+  return `${group}.visibility = 'restricted' AND ${group}.disabled_at IS NULL AND EXISTS (
     SELECT 1 FROM skill_group_allowed_emails contributor_email
     JOIN users contributor ON contributor.email = contributor_email.email
     WHERE contributor_email.group_id = ${group}.id AND contributor_email.can_contribute AND contributor.id = ${userId}
@@ -31,5 +34,5 @@ export function activeContributorSql(group: string, userId: string) {
  */
 export function takesSourceUpdatesSql(source: string, item: string, group: string) {
   return `(${source}.owner_user_id = ${group}.owner_user_id
-    OR (${source}.owner_user_id = ${item}.added_by_user_id AND ${activeContributorSql(group, `${item}.added_by_user_id`)}))`;
+    OR (${source}.owner_user_id = ${item}.added_by_user_id AND (${activeContributorSql(group, `${item}.added_by_user_id`)})))`;
 }

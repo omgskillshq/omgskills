@@ -497,8 +497,10 @@ function PopupSkill({ name, skill }: { name: string; skill?: SkillDisplay }) {
   </div>;
 }
 
-function ManagedSetHeader({ set, skills, choices, management, theme, headingActions, open }: {
+function ManagedSetHeader({ set, skills, choices, contributorChoices, management, theme, headingActions, open }: {
   set: PortalSet; skills: SkillDisplay[]; choices: SkillDisplay[]; management: UnifiedManagement; theme: string; headingActions: ReactNode;
+  /** What a contributor can add: library skills and skills saved to My skills (by their saved copy). */
+  contributorChoices: SkillDisplay[];
   /** Opens a skill's panel, where its scan result shows. */
   open: (skill: SkillDisplay) => void;
 }) {
@@ -569,7 +571,7 @@ function ManagedSetHeader({ set, skills, choices, management, theme, headingActi
     <div className="ua-set-actions">
       {(editable || contributes) && <>
         <button className="ua-pill ua-primary ua-set-add" type="button" disabled={disabled}
-          onClick={() => management.add([], set, editable ? choices : choices.filter(skill => skill.cloudKey || skill.catalogId || skill.installed))}>Add Skills</button>
+          onClick={() => management.add([], set, editable ? choices : contributorChoices)}>Add Skills</button>
       </>}
       {installLink && !disabled && <a className="ua-pill ua-set-action" href={installLink} title="Install this Set with the omgskills Mac app">
         <Download /><span>Install on Mac</span></a>}
@@ -833,6 +835,12 @@ export function UnifiedApp({
   const notInstalledAll = useMemo(() => [...notInstalled, ...added.filter(skill =>
     !notInstalled.some(other => other.catalogId === skill.catalogId))], [notInstalled, added]);
   const allMine = useMemo(() => [...mine, ...notInstalledAll], [mine, notInstalledAll]);
+  // A contributor adds library skills and saved skills (an installed one by the copy it's saved as); not Mac-only ones.
+  const contributorChoices = useMemo(() => allMine.flatMap(skill => {
+    if (skill.catalogId || skill.cloudKey) return [skill];
+    const key = savedSkillKeys(skill).find(key => cloudRows.get(key)?.savedAt);
+    return key ? [{ ...skill, cloudKey: key }] : [];
+  }), [allMine, cloudRows]);
   // Discover's quiet "In My skills" tag: library skills My skills has (on a Mac, saved or added).
   const mineCatalogIds = useMemo(() => new Set(allMine.flatMap(skill => skill.catalogId ?? [])), [allMine]);
   const inMine = (skill: SkillDisplay) => !!skill.installed || (!!skill.catalogId && mineCatalogIds.has(skill.catalogId));
@@ -2152,7 +2160,7 @@ export function UnifiedApp({
                   <CreatorProfileDetails handle={nav.id} />
                 </header>
               ) : management && nav.view === "set" && activeSet && management.detail.state === "ready" ?
-                <ManagedSetHeader set={activeSet} skills={setRows} choices={allMine} management={management} theme={theme} headingActions={headingActions}
+                <ManagedSetHeader set={activeSet} skills={setRows} choices={allMine} contributorChoices={contributorChoices} management={management} theme={theme} headingActions={headingActions}
                   open={skill => navigate(openSkillNavigation(nav, skill))} /> : dataPage ? null : <div className={`ua-page-heading${headingActions ? " ua-heading-filter" : ""}${showCollectionPager ? " ua-heading-collections" : ""}${trendingHeader ? " ua-heading-trending" : ""}${nav.query ? " ua-heading-search" : ""}`}>
                 <div>
                   <h1>{showCollectionPager ? "Today" : title}</h1>

@@ -1,6 +1,5 @@
 import type { PortalSet } from "../../app/model";
 import { membershipStatus } from "../../app/model";
-import { scanCopyKeys } from "../../cloud-save/cloud-save";
 import type { SkillDisplay } from "../../app/unified/model";
 
 /** Splits skills for one add: installed copies, saved library skills, and saved personal skills (by saved copy). */
@@ -38,7 +37,7 @@ export function contributorAddable(skills: SkillDisplay[]) {
   };
 }
 
-/** The key a skill is saved to My skills under: its saved copy's, or the one its installed copy saves under. */
-export function savedKey(skill: SkillDisplay): string | undefined {
-  return skill.cloudKey ?? (skill.installed ? scanCopyKeys(skill.installed.sourceSkills)[0] : undefined);
+/** The key a skill is saved to My skills under (the picker gives an installed one its saved copy's key). */
+function savedKey(skill: SkillDisplay): string | undefined {
+  return skill.cloudKey;
 }

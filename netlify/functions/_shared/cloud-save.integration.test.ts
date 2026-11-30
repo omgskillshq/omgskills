@@ -2182,8 +2182,13 @@ test("a contributor adds their saved skill: people in the Set get it, the owner 
     const second = await saveCloudVersion(pool, { ...ada, skillKey: "notes", files: manifest(v2) });
     assert.ok(second.status === "saved");
     assert.equal((await seen("owner", owner.userId)).updateAvailable, true);
+    // Only while the Set is invite-only: made Only me, the people invited (Ada too) are out, and so are her updates.
+    await pool.query("UPDATE skill_groups SET visibility = 'private' WHERE id = $1", [group]);
+    assert.equal((await seen("owner", owner.userId)).updateAvailable, undefined);
+    await pool.query("UPDATE skill_groups SET visibility = 'restricted' WHERE id = $1", [group]);
     const review = await readSetItemUpdate(pool, store, { groupId: group, itemId: added.itemId, ownerUserId: owner.userId });
     assert.equal(review?.newest.releaseId, second.skill.currentVersion.id);
+    assert.equal(review?.byContributor, true);
     assert.ok(review?.skillMd?.lines.some((line) => line.kind === "added"));
     const moved = await inTransaction((client) => updateCloudGroupItemWithClient(client, group, added.itemId,
       { reviewedReleaseId: second.skill.currentVersion.id, approvedBy: owner.userId }));

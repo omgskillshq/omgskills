@@ -25,9 +25,11 @@ export type SetItemUpdate = {
     releaseId: string; savedAt: string;
     /** Its background scan; null before the first one. */
     scan: CloudScanSummary | null;
-    /** False when the owner confirmed it holds a key or password, so it can't be shared. */
+    /** False when the skill's owner confirmed it holds a key or password, so it can't be shared. */
     shareable: boolean;
   };
+  /** A contributor's skill, not the Set owner's own. */
+  byContributor?: boolean;
   files: FileChange[];
   /**
    * SKILL.md line by line, when it changed. `tooLong`: too big to compare here; `unreadable`: it couldn't be read as
@@ -151,6 +153,8 @@ export async function readSetItemUpdate(
     files: changes,
     skillMd: changes.some(change => change.path === "SKILL.md")
       ? await skillMdDiff(store, row.ownerUserId, before, after) : null,
+    // A contributor's skill: the Set's owner didn't save (or confirm anything in) it.
+    ...(row.ownerUserId !== input.ownerUserId ? { byContributor: true } : {}),
   };
 }
 

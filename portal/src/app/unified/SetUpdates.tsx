@@ -17,6 +17,8 @@ export type SetItemUpdate = {
   newest: { releaseId: string; savedAt: string; scan: CloudScan | null; shareable: boolean };
   files: FileChange[];
   skillMd: { lines: DiffLine[]; tooLong: boolean; unreadable?: boolean } | null;
+  /** Someone else's skill (a contributor's), not the reader's own. */
+  byContributor?: boolean;
 };
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -50,6 +52,7 @@ export function parseSetItemUpdate(value: unknown, itemId: string): SetItemUpdat
     current: { releaseId: current.releaseId, savedAt: current.savedAt },
     newest: { releaseId: newest.releaseId, savedAt: newest.savedAt, scan, shareable: newest.shareable },
     files, skillMd,
+    ...((value as { byContributor?: unknown }).byContributor === true ? { byContributor: true } : {}),
   };
 }
 
@@ -127,7 +130,7 @@ function SkillUpdate({ name, load, apply, busy }: {
           setAttempt(n => n + 1);
         }).finally(() => setApplying(false));
       }}>{applying ? "Updating…" : "Update in Set"}</button>
-      : <p className="ua-muted">This version has a key or password you confirmed, so it can't be shared. The Set keeps the {day(update.current.savedAt)} version.</p>}
+      : <p className="ua-muted">This version has a key or password{update.byContributor ? "" : " you confirmed"}, so it can't be shared. The Set keeps the {day(update.current.savedAt)} version.</p>}
   </section>;
 }
 
