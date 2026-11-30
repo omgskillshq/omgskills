@@ -18,7 +18,7 @@ export const updatePolicyLabels: Record<UpdatePolicy, string> = {
   frozen: "Keep current versions",
 };
 export const updatePolicyDescriptions: Record<UpdatePolicy, string> = {
-  auto: "Recommended. New versions reach people on their own. We only ask you if the safety scan finds something.",
+  auto: "Recommended. New versions reach people on their own. We only ask you if the safety scan finds something or can't finish.",
   review: "You look at each new version before people get it.",
   frozen: "Skills stay at the versions they have now.",
 };

@@ -221,7 +221,7 @@ export const skillGroups = pgTable(
     revision: integer("revision").notNull().default(1),
     isFavorites: boolean("is_favorites").notNull().default(false),
     showOwnerName: boolean("show_owner_name").notNull().default(false),
-    updatePolicy: text("update_policy").notNull().default("auto"),
+    updatePolicy: text("update_policy").notNull().default("review"),
     disabledAt: timestamp("disabled_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()

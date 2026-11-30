@@ -120,6 +120,9 @@ test("existing synced Favorites and empty ordinary-set creation still work", asy
     assert.equal(f.resolutions(), 0);
     assert.equal(f.items.length, "isFavorites" in body ? 1 : 0);
     assert.equal(f.queries.at(-1)?.sql, "COMMIT");
+    // Sets update automatically; Favorites are reviewed (the column's default is "review", so it's always named).
+    const insert = f.queries.find(q => q.sql.includes("INSERT INTO skill_groups"))!;
+    assert.equal(insert.values?.at(-1), "isFavorites" in body ? "review" : "auto");
   }
   const f = creation({ foreignSkill: true });
   await assert.rejects(createGroup(request({ name: "Favorites", isFavorites: true, syncedSkillIds: ["foreign"] }), f.deps), status(400));

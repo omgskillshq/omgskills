@@ -57,8 +57,9 @@ export default async (req: Request, _context: Context) => {
     const slug = `${baseSlug}-${Date.now().toString(36)}`;
     const newGroup = await client.query<{ id: string }>(
       `
-        INSERT INTO skill_groups (owner_user_id, name, description, slug, visibility)
-        VALUES ($1, $2, $3, $4, 'private')
+        -- Sets update automatically (the column's default is Favorites' "review").
+        INSERT INTO skill_groups (owner_user_id, name, description, slug, visibility, update_policy)
+        VALUES ($1, $2, $3, $4, 'private', 'auto')
         RETURNING id
       `,
       [user.id, `${source.name} Copy`, source.description, slug]

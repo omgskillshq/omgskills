@@ -181,7 +181,8 @@ export async function createGroup(req: Request, dependencies = createDependencie
         VALUES ($1, $2, $3, $4, $5, $6, $7)
         RETURNING id
       `,
-      // Sets update automatically; Favorites don't take automatic updates, so the owner reviews them.
+      // Sets update automatically; Favorites don't take automatic updates, so the owner reviews them. (Named here: the
+      // column's default is "review".)
       [user.id, isFavorites ? "Favorite Skills" : name, description, slug, visibility, isFavorites, isFavorites ? "review" : "auto"]
     );
     const groupId = groupResult.rows[0].id;

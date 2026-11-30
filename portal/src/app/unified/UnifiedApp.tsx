@@ -590,8 +590,8 @@ function ManagedSetHeader({ set, skills, choices, contributorChoices, management
     {editable && management.reviewUpdates && updates > 0 && <div className="ua-set-update-note" role="status">
       <RefreshCw aria-hidden="true" />
       <span>{set.updatePolicy === "auto"
-        // Automatic Sets only show what the safety scan held back.
-        ? `The safety scan found something in a new version of ${updates === 1 ? "1 skill" : `${updates} skills`}. People in this Set get it only if you update.`
+        // Automatic Sets only show what the safety scan held back: it found something, or couldn't finish.
+        ? `A new version of ${updates === 1 ? "1 skill needs" : `${updates} skills need`} a look: the safety scan found something or couldn't finish. People in this Set get it only if you update.`
         : `${updates === 1 ? "1 skill has" : `${updates} skills have`} a newer version. People in this Set get it after you update.`}</span>
       <button type="button" className="ua-pill" disabled={disabled} onClick={() => management.reviewUpdates!(set)}>Review</button>
     </div>}

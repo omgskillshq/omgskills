@@ -226,18 +226,18 @@ test("Sets switch to updating automatically, with a history line; Favorites and 
     const frozen = await make("frozen", "frozen");
     const auto = await make("auto", "auto");
     const favorites = await make("favorites", null, true);
+    // An owner who chose "review" themselves keeps it.
+    const chosen = await make("chosen", null);
+    await client.query("INSERT INTO skill_group_history (group_id, event, update_policy, actor_user_id) VALUES ($1, 'policy_changed', 'review', $2)", [chosen, userId]);
 
     await applyMigrations(client, (name) => name === automatic);
     const policies = Object.fromEntries((await client.query<{ id: string; update_policy: string }>(
       "SELECT id, update_policy FROM skill_groups")).rows.map((row) => [row.id, row.update_policy]));
-    assert.deepEqual([policies[review], policies[frozen], policies[auto], policies[favorites]], ["auto", "frozen", "auto", "review"]);
+    assert.deepEqual([policies[review], policies[frozen], policies[auto], policies[favorites], policies[chosen]],
+      ["auto", "frozen", "auto", "review", "review"]);
     // Only the switched Set gets a line, with no person (omgskills did it).
-    const history = await client.query("SELECT group_id, event, update_policy, actor_user_id FROM skill_group_history");
+    const history = await client.query("SELECT group_id, event, update_policy, actor_user_id FROM skill_group_history WHERE actor_user_id IS NULL");
     assert.deepEqual(history.rows, [{ group_id: review, event: "policy_changed", update_policy: "auto", actor_user_id: null }]);
-    // New Sets start automatic.
-    const fresh = (await client.query<{ update_policy: string }>(
-      "INSERT INTO skill_groups (owner_user_id, name, slug) VALUES ($1, 'New', 'new') RETURNING update_policy", [userId])).rows[0];
-    assert.equal(fresh.update_policy, "auto");
   } finally {
     await client.query(`DROP SCHEMA "${schema}" CASCADE`);
     client.release();
