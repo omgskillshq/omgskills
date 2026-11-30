@@ -115,6 +115,17 @@ test("the account app may send the Set contributor change", async () => {
   await api("/api/portal/groups/a/allowed-emails", { method: "PATCH", body: JSON.stringify({ emailId: "e", canContribute: true }) });
   assert.deepEqual(sent, [{ path: "/api/portal/groups/a/allowed-emails", method: "PATCH" }]);
   await assert.rejects(api("/api/portal/groups/a/allowed-emails", { method: "PUT" }));
+  // The rest of what owners and contributors send for a Set.
+  sent.length = 0;
+  const calls: [string, string, unknown?][] = [
+    ["/api/portal/groups/a", "GET"],
+    ["/api/portal/groups/a/items", "POST", { kind: "catalog", catalogSkillId: "owner/repo:skill" }],
+    ["/api/portal/groups/a/items", "POST", { kind: "synced", syncedSkillId: "s" }],
+    ["/api/portal/groups/a/items", "DELETE", { itemId: "i" }],
+    ["/api/portal/groups/a/items", "PATCH", { itemIds: ["i"] }],
+  ];
+  for (const [path, method, body] of calls) await api(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
+  assert.deepEqual(sent, calls.map(([path, method]) => ({ path, method })));
 });
 
 test("integration requires development, loopback, a dedicated path, and explicit opt-in", () => {
