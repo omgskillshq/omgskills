@@ -260,7 +260,7 @@ private struct SetInstallContent: View {
                 Toggle("Keep updated", isOn: Binding(get: { model.installMode == .subscribed },
                                                      set: { model.installMode = $0 ? .subscribed : .snapshot }))
                     .font(.callout)
-                    .help("Keep updated installs the Set's new versions in the background. A skill you edit here waits for you to choose.")
+                    .help("Keep updated installs the Set's new versions in the background. A skill you edit here keeps your version.")
                 if model.metadataOnlyCount > 0 {
                     Text("\(model.metadataOnlyCount) view-only \(model.metadataOnlyCount == 1 ? "skill is" : "skills are") skipped.")
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -271,13 +271,23 @@ private struct SetInstallContent: View {
         case .checking:
             HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Checking...").font(.callout) }
         case .existing(let diff):
-            if diff.hasBlockingLocalConflicts, diff.hasUpstreamChanges, !model.editedNames.isEmpty {
+            if diff.hasUpstreamChanges, !model.editedNames.isEmpty, diff.canKeepEdits {
+                // Updating keeps their version; the Set's version is theirs to choose, not a question.
+                Text("You changed \(SetInstallList.text(model.editedNames)) here, so \(model.editedNames.count == 1 ? "it keeps" : "they keep") "
+                     + "your version. \u{201C}Use the Set's version\u{201D} replaces \(model.editedNames.count == 1 ? "it" : "them"); your edited "
+                     + "\(model.editedNames.count == 1 ? "copy goes" : "copies go") to the Trash.")
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            } else if diff.hasUpstreamChanges, !model.editedNames.isEmpty {
+                // This update can't keep them (the Set gives a kept skill's folder to another skill).
                 Text("You changed \(SetInstallList.text(model.editedNames)) here. The Set's version replaces "
                      + "\(model.editedNames.count == 1 ? "it" : "them"); your edited "
                      + "\(model.editedNames.count == 1 ? "copy goes" : "copies go") to the Trash.")
                     .font(.callout).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
-            } else if diff.hasBlockingLocalConflicts {
+            } else if diff.hasBlockingLocalConflicts, !model.canApplySubscriptionUpdate, !model.onlyKeptChanges {
                 Text("Local edits block this update.").font(.callout).foregroundStyle(.orange)
+            } else if model.onlyKeptChanges {
+                Label("Up to date (version \(diff.installedRevision)), keeping your changes.", systemImage: "checkmark")
+                    .font(.callout).foregroundStyle(.green)
             } else if diff.hasUpstreamChanges {
                 Text("Update available: \(Self.changeSummary(diff)).").font(.callout)
             } else {
@@ -287,9 +297,11 @@ private struct SetInstallContent: View {
         case .failure(let message):
             Text(message).font(.callout).foregroundStyle(.red)
         }
-        // Said before either button: applying puts back a skill the person removed here.
-        if case .existing(let diff) = model.subscriptionPhase, diff.hasUpstreamChanges, !model.restoredNames.isEmpty {
-            Text("This also puts back \(SetInstallList.text(model.restoredNames)), which you removed here.")
+        // Said before the buttons: updating leaves a skill the person removed here removed.
+        if case .existing(let diff) = model.subscriptionPhase, diff.hasUpstreamChanges, !model.restoredNames.isEmpty,
+           model.canReplaceEdits {
+            Text("You removed \(SetInstallList.text(model.restoredNames)) here, so \(model.restoredNames.count == 1 ? "it stays" : "they stay") removed. "
+                 + "\u{201C}Use the Set's version\u{201D} puts \(model.restoredNames.count == 1 ? "it" : "them") back.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -340,12 +352,14 @@ private struct SetInstallContent: View {
             switch model.phase {
             case .ready:
                 if let diff = model.existingSubscription {
-                    if diff.hasUpstreamChanges, model.canReplaceEdits {
-                        Button { controller.startUpdate(replacingEdits: true) } label: { Text("Use the Set's version").frame(maxWidth: .infinity) }
-                            .buttonStyle(.borderedProminent).disabled(controller.requestsBlocked)
-                    } else if diff.hasUpstreamChanges {
+                    // Updating keeps the person's changes; taking the Set's version instead is a choice, second.
+                    if diff.hasUpstreamChanges, !model.onlyKeptChanges {
                         Button { controller.startUpdate() } label: { Text("Apply update").frame(maxWidth: .infinity) }
                             .buttonStyle(.borderedProminent).disabled(!model.canApplySubscriptionUpdate || controller.requestsBlocked)
+                    }
+                    if diff.hasUpstreamChanges, model.canReplaceEdits {
+                        Button { controller.startUpdate(replacingEdits: true) } label: { Text("Use the Set's version").frame(maxWidth: .infinity) }
+                            .disabled(controller.requestsBlocked)
                     }
                 } else if model.installableCount > 0, model.selectedPlace == nil || !model.installTargets.isEmpty {
                     Button { controller.startInstall() } label: { Text("Install").frame(maxWidth: .infinity) }

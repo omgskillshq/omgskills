@@ -91,19 +91,24 @@ struct ManagedGroupSnapshotInstallRequest: Equatable, Sendable {
     let mode: ManagedSkillInstallMode
     /// A subscribed update may replace skills the person edited here: each edited copy goes to the Trash first.
     let replacingEdits: Bool
+    /// A subscribed update leaves skills the person edited (or removed) here as they are, and updates the rest. The
+    /// background updates do this, so nothing waits on a question.
+    let keepingEdits: Bool
 
     init(
         manifest: GroupManifest,
         route: DeviceGroupManifestRoute,
         destination: ManagedGroupSnapshotDestination,
         mode: ManagedSkillInstallMode = .snapshot,
-        replacingEdits: Bool = false
+        replacingEdits: Bool = false,
+        keepingEdits: Bool = false
     ) {
         self.manifest = manifest
         self.route = route
         self.destination = destination
         self.mode = mode
         self.replacingEdits = replacingEdits
+        self.keepingEdits = keepingEdits
     }
 }
 
@@ -516,13 +521,21 @@ actor ManagedSkillInstaller {
                 metadataOnlyItems: []
             )
         }
+        let baselineByID = Dictionary(uniqueKeysWithValues: baseline.items.map { ($0.id, $0) })
+        // Keeping edits: a skill the person changed here stays as it is, and one they removed here stays removed; the
+        // rest updates. Its record entry stays at the version this Mac has, so it's offered again, never forced.
+        // Only when it can: otherwise a conflict below stops the update, as without keeping.
+        var kept: [GroupSubscriptionRecord.Item] = []
+        if request.keepingEdits, diff.canKeepEdits {
+            kept = diff.keptChanges.compactMap { baselineByID[$0.id] }
+        }
+        let keptIDs = Set(kept.map(\.id))
         // Edited copies may be replaced only when the person chose to, and only once each one is safe in the Trash.
         // A skill this Set doesn't own here, or one that can't be read, always blocks.
-        let conflicts = diff.changes.filter(\.hasBlockingLocalConflict)
+        let conflicts = diff.changes.filter { $0.hasBlockingLocalConflict && !keptIDs.contains($0.id) }
         guard conflicts.isEmpty || (request.replacingEdits && conflicts.allSatisfy(\.isReplaceableEdit)) else {
             throw InstallError.subscriptionHasLocalConflicts
         }
-        let baselineByID = Dictionary(uniqueKeysWithValues: baseline.items.map { ($0.id, $0) })
         var editsToKeep: [KeptEdit] = []
         for change in conflicts {
             guard let previous = baselineByID[change.id],
@@ -535,12 +548,13 @@ actor ManagedSkillInstaller {
             editsToKeep.append(KeptEdit(id: change.id, name: previous.name, content: content))
         }
 
-        let packageItemIDs = Set(diff.changes.compactMap { change in
+        let packageItemIDs = Set(diff.changes.compactMap { change -> String? in
+            guard !keptIDs.contains(change.id) else { return nil }
             switch change.packageAction {
             case .install, .update, .rename:
-                change.id
+                return change.id
             case .remove, .none:
-                nil
+                return nil
             }
         })
         let baselineTargetKeys = Set<String>(baseline.items.compactMap { item in
@@ -563,7 +577,8 @@ actor ManagedSkillInstaller {
             return portableTargetKey(item.name)
         })
         var removals: [PlannedGroupRemoval] = []
-        for change in diff.changes where change.packageAction == .remove || change.packageAction == .rename {
+        for change in diff.changes where (change.packageAction == .remove || change.packageAction == .rename)
+            && !keptIDs.contains(change.id) {
             guard let previous = baselineByID[change.id],
                   !previous.isMetadataOnly,
                   !currentTargetKeys.contains(portableTargetKey(previous.name))
@@ -594,7 +609,8 @@ actor ManagedSkillInstaller {
             credential: credential,
             packageLoader: packageLoader,
             expectedInstalledRevision: diff.installedRevision,
-            editsToKeep: editsToKeep
+            editsToKeep: editsToKeep,
+            kept: kept
         )
     }
 
@@ -648,7 +664,8 @@ actor ManagedSkillInstaller {
         credential: StoredDeviceCredential,
         packageLoader: any GroupSkillPackageLoading,
         expectedInstalledRevision: Int? = nil,
-        editsToKeep: [KeptEdit] = []
+        editsToKeep: [KeptEdit] = [],
+        kept: [GroupSubscriptionRecord.Item] = []
     ) async throws -> ManagedGroupSnapshotInstallResult {
         var stored: [StoredGroupItem] = []
         stored.reserveCapacity(plan.installable.count)
@@ -677,10 +694,13 @@ actor ManagedSkillInstaller {
             ), latestDiff.installedRevision == expectedInstalledRevision else {
                 throw InstallError.subscriptionChanged
             }
-            // Only the edits the person chose to trade may be replaced; any other conflict since still blocks.
+            // Only the edits the person chose to trade may be replaced, and only the ones kept may stay; any other
+            // conflict since still blocks.
             let chosen = Set(editsToKeep.map(\.id))
+            let keptIDs = Set(kept.map(\.id))
             guard !latestDiff.changes.contains(where: {
                 $0.hasBlockingLocalConflict && !($0.isReplaceableEdit && chosen.contains($0.id))
+                    && !(keptIDs.contains($0.id) && $0.isKeptByUpdate)
             }) else {
                 throw InstallError.subscriptionHasLocalConflicts
             }
@@ -718,7 +738,7 @@ actor ManagedSkillInstaller {
             )
         }
 
-        let journal = try makeJournal(for: request, mutations: mutations, skipping: plan.alreadyPresentItemIDs)
+        let journal = try makeJournal(for: request, mutations: mutations, skipping: plan.alreadyPresentItemIDs, keeping: kept)
         try writeJournal(journal)
         do {
             for (index, mutation) in mutations.enumerated() {
@@ -1102,7 +1122,8 @@ actor ManagedSkillInstaller {
     private func makeJournal(
         for request: ManagedGroupSnapshotInstallRequest,
         mutations: [PreparedGroupMutation],
-        skipping itemIDs: Set<String>
+        skipping itemIDs: Set<String>,
+        keeping kept: [GroupSubscriptionRecord.Item] = []
     ) throws -> ManagedGroupTransactionJournal {
         guard let targetRootRelativePath = relativePath(
             of: request.destination.rootURL,
@@ -1144,7 +1165,7 @@ actor ManagedSkillInstaller {
                 )
             }
         }
-        let subscription = try makeSubscriptionMutation(for: request, skipping: itemIDs)
+        let subscription = try makeSubscriptionMutation(for: request, skipping: itemIDs, keeping: kept)
         return ManagedGroupTransactionJournal(
             version: ManagedGroupTransactionJournal.supportedVersion,
             transactionId: UUID().uuidString.lowercased(),
@@ -1162,7 +1183,8 @@ actor ManagedSkillInstaller {
 
     private func makeSubscriptionMutation(
         for request: ManagedGroupSnapshotInstallRequest,
-        skipping itemIDs: Set<String>
+        skipping itemIDs: Set<String>,
+        keeping kept: [GroupSubscriptionRecord.Item] = []
     ) throws -> ManagedGroupTransactionJournal.Subscription? {
         guard request.mode == .subscribed else { return nil }
         let previous = try GroupSubscriptionStore.read(
@@ -1172,7 +1194,8 @@ actor ManagedSkillInstaller {
             manifest: request.manifest,
             route: request.route,
             destination: request.destination,
-            skipping: skipped
+            skipping: skipped,
+            keeping: kept
         )
         let replacementData = try GroupSubscriptionStore.encode(record)
         let url = GroupSubscriptionStore.recordURL(

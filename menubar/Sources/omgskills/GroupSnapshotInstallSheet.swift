@@ -77,8 +77,8 @@ struct GroupSnapshotInstallSheet: View {
            model.subscriptionPhase == .none,
            model.phase == .ready {
             Picker("Install mode", selection: selection) {
-                Text("Install this version").tag(ManagedSkillInstallMode.snapshot)
                 Text("Keep updated").tag(ManagedSkillInstallMode.subscribed)
+                Text("Install this version").tag(ManagedSkillInstallMode.snapshot)
             }
             .pickerStyle(.segmented)
             .accessibilityHint("Choose a fixed version or save it for update checks")
@@ -207,7 +207,10 @@ struct GroupSnapshotInstallSheet: View {
 
     @ViewBuilder
     private func subscriptionStatus(_ diff: GroupSubscriptionDiff) -> some View {
-        if diff.hasBlockingLocalConflicts {
+        if model.onlyKeptChanges {
+            Label("Up to date, keeping your changes.", systemImage: "checkmark.circle")
+                .foregroundStyle(.secondary)
+        } else if diff.hasBlockingLocalConflicts, !model.canApplySubscriptionUpdate {
             Label(
                 "Local changes block this update. Restore or reinstall the affected skills first.",
                 systemImage: "exclamationmark.triangle.fill"
@@ -216,7 +219,7 @@ struct GroupSnapshotInstallSheet: View {
         } else if diff.hasUpstreamChanges {
             Label(
                 diff.hasLocalChanges
-                    ? "Changes are available. Unaffected local edits will be preserved."
+                    ? "Changes are available. Skills you changed or removed here stay as you have them."
                     : "Review the changes before applying this update.",
                 systemImage: "arrow.triangle.2.circlepath"
             )
@@ -264,7 +267,7 @@ struct GroupSnapshotInstallSheet: View {
         switch model.phase {
         case .ready:
             if let subscription = model.existingSubscription {
-                if subscription.hasUpstreamChanges {
+                if subscription.hasUpstreamChanges, !model.onlyKeptChanges {
                     Button("Apply update...") {
                         showsUpdateConfirmation = true
                     }
