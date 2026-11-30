@@ -8,6 +8,19 @@ export const visibilityLabels: Record<Visibility, string> = {
   restricted: "Invite only",
   private: "Only me",
 };
+/** How a Set takes its skills' newer versions. */
+export type UpdatePolicy = "review" | "auto" | "frozen";
+export const updatePolicies: readonly UpdatePolicy[] = ["review", "auto", "frozen"];
+export const updatePolicyLabels: Record<UpdatePolicy, string> = {
+  review: "Review updates",
+  auto: "Auto-update",
+  frozen: "Frozen",
+};
+export const updatePolicyDescriptions: Record<UpdatePolicy, string> = {
+  review: "You look at each new version before people get it.",
+  auto: "New versions go in on their own. Ones the scan flags wait for you.",
+  frozen: "Skills stay at the versions they have now.",
+};
 export type SetItem = {
   id: string;
   syncedSkillId: string | null;
@@ -54,8 +67,10 @@ export type PortalSet = {
   allowedEmails?: { id: string; email: string }[];
   items: SetItem[];
   itemCount?: number;
-  /** Owner only: how many of their own saved skills in the Set have a newer saved version. */
+  /** Owner only: how many skills in the Set have a newer version the owner is asked about. */
   updateCount?: number;
+  /** Owner only: how the Set takes newer versions. */
+  updatePolicy?: UpdatePolicy;
   membershipSkillIds?: string[];
 };
 export type PortalDevice = {

@@ -1389,3 +1389,104 @@ test("a library skill's current release shows as an update for the owner only, a
     assert.equal(revision.rows[0].revision, 2);
   });
 });
+
+test("a Set's updates setting: auto moves library skills and clean saved versions, flagged ones wait, frozen offers nothing", async () => {
+  const { readPortalGroupItems } = await import("./portal-group-item.js");
+  const { applyAutoUpdates, assertSetTakesUpdates } = await import("./set-update-policy.js");
+  const { portalGroups } = await import("../portal-groups.mjs");
+  await withMigratedSchema(async (pool) => {
+    const owner = await createUser(pool, "policy-owner");
+    const groupId = await createGroup(pool, owner);
+    const tree = (digit: string) => digit.repeat(40);
+    // A library skill, pinned to an older version than the library's.
+    const library = (await pool.query<{ id: string }>(
+      `INSERT INTO skill_sources (kind, normalized_root, catalog_skill_id) VALUES ('catalog', 'skills/notes', 'a/notes') RETURNING id`
+    )).rows[0].id;
+    const libraryRelease = (treeSha: string) => transaction(pool, (client) => appendSkillRelease(client, {
+      sourceId: library, commitSha: treeSha, treeSha, skillMdSha: sha.skill, createdBy: "catalog:a/notes",
+    }));
+    const libraryPinned = await libraryRelease(tree("4"));
+    const libraryNewer = await libraryRelease(tree("5"));
+    // The owner's saved skill, pinned to its first version; a second one is saved.
+    const saved = (await pool.query<{ id: string }>(
+      `INSERT INTO skill_sources (kind, normalized_root, owner_user_id) VALUES ('cloud', 'draft', $1) RETURNING id`, [owner]
+    )).rows[0].id;
+    const savedRelease = async (treeSha: string) => {
+      const id = await transaction(pool, (client) => appendSkillRelease(client, {
+        sourceId: saved, commitSha: treeSha, treeSha, skillMdSha: sha.skill, createdBy: owner,
+      }));
+      await pool.query("INSERT INTO cloud_releases (release_id, source_id, file_count, total_bytes) VALUES ($1, $2, 1, 10)", [id, saved]);
+      await pool.query(
+        `INSERT INTO cloud_saved_skills (source_id, user_id, skill_key, current_release_id) VALUES ($1, $2, 'draft', $3)
+         ON CONFLICT (source_id) DO UPDATE SET current_release_id = EXCLUDED.current_release_id`,
+        [saved, owner, id]
+      );
+      return id;
+    };
+    const savedPinned = await savedRelease(tree("6"));
+    await pool.query(
+      `INSERT INTO skill_group_items (group_id, kind, catalog_skill_id, name, source_id, release_id, position)
+       VALUES ($1, 'catalog', 'a/notes', 'notes', $2, $3, 0), ($1, 'synced', NULL, 'draft', $4, $5, 1)`,
+      [groupId, library, libraryPinned, saved, savedPinned]
+    );
+    const savedNewer = await savedRelease(tree("7"));
+    const scanned = (treeSha: string, severity: string | null) => pool.query(
+      `INSERT INTO skill_scans (tree_sha, scanner, scanner_version, status, findings, started_at) VALUES ($1, 'omg-rules', '1', 'complete', $2, now())`,
+      [treeSha, JSON.stringify(severity ? [{ rule: "r", label: "l", severity, path: "SKILL.md", line: 1 }] : [])]
+    );
+    const flags = async () =>
+      (await readPortalGroupItems(pool, groupId, "owner")).map((row) => (row as { updateAvailable?: boolean }).updateAvailable ?? false);
+    const count = async () => {
+      const response = await portalGroups(new Request("https://example.test/api/portal/groups"), {} as never, {
+        getPgPool: () => pool,
+        requirePortalUser: async () => ({ id: owner, email: "owner@example.com" }) as never,
+        findOwnedGroupIds: async () => [groupId],
+        requireGroupAccess: async () => ({}) as never,
+      } as never);
+      const body = (await response.json()) as { groups: { updateCount: number; updatePolicy: string }[] };
+      return [body.groups[0].updatePolicy, body.groups[0].updateCount];
+    };
+    const pinned = async () => (await pool.query<{ release_id: string }>(
+      "SELECT release_id FROM skill_group_items WHERE group_id = $1 ORDER BY position", [groupId]
+    )).rows.map((row) => row.release_id);
+    const setPolicy = (policy: string) => pool.query("UPDATE skill_groups SET update_policy = $2 WHERE id = $1", [groupId, policy]);
+
+    // Review (the default): both are offered; nothing moves on its own.
+    assert.deepEqual(await flags(), [true, true]);
+    assert.deepEqual(await count(), ["review", 2]);
+    assert.deepEqual(await applyAutoUpdates(pool), { found: 0, updated: 0, skipped: 0, failed: 0 });
+
+    // Frozen: nothing offered, and Update in Set is refused.
+    await setPolicy("frozen");
+    assert.deepEqual(await flags(), [false, false]);
+    assert.deepEqual(await count(), ["frozen", 0]);
+    await assert.rejects(assertSetTakesUpdates(pool, groupId), (error: Response) => error.status === 409);
+    assert.deepEqual((await applyAutoUpdates(pool)).found, 0);
+
+    // Auto: the library skill moves now; the saved version waits for its scan, hidden meanwhile.
+    await setPolicy("auto");
+    await assertSetTakesUpdates(pool, groupId);
+    assert.deepEqual(await flags(), [false, false]);
+    assert.deepEqual(await applyAutoUpdates(pool), { found: 1, updated: 1, skipped: 0, failed: 0 });
+    assert.deepEqual(await pinned(), [libraryNewer, savedPinned]);
+
+    // A flagged scan: the owner is asked, and it doesn't move.
+    await scanned(tree("7"), "high");
+    assert.deepEqual(await flags(), [false, true]);
+    assert.deepEqual(await count(), ["auto", 1]);
+    assert.equal((await applyAutoUpdates(pool)).found, 0);
+
+    // The next saved version scans clean: it goes in on its own.
+    const savedClean = await savedRelease(tree("8"));
+    await scanned(tree("8"), "low");
+    assert.deepEqual(await flags(), [false, false]);
+    assert.deepEqual(await applyAutoUpdates(pool), { found: 1, updated: 1, skipped: 0, failed: 0 });
+    assert.deepEqual(await pinned(), [libraryNewer, savedClean]);
+    const revision = await pool.query<{ revision: number }>("SELECT revision FROM skill_groups WHERE id = $1", [groupId]);
+    assert.equal(revision.rows[0].revision, 3);
+    assert.equal(savedNewer.length, 36);
+
+    // Only these three values are allowed.
+    await assert.rejects(setPolicy("sometimes"));
+  });
+});

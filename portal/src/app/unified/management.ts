@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { PortalSet, LoadState, Visibility } from "../model";
+import type { PortalSet, LoadState, UpdatePolicy, Visibility } from "../model";
 import type { SkillDisplay } from "./model";
 
 export type UnifiedManagement = {
@@ -15,6 +15,8 @@ export type UnifiedManagement = {
   rename: (set: PortalSet) => void;
   access: (set: PortalSet) => void;
   visibility: (set: PortalSet, visibility: Visibility) => void;
+  /** Sets how the Set takes its skills' newer versions. */
+  updatePolicy?: (set: PortalSet, policy: UpdatePolicy) => void;
   /** Asks, then takes one or more skills out of a Set (not off the Mac). */
   remove: (set: PortalSet, skills: SkillDisplay[]) => void;
   reorder: (set: PortalSet, itemId: string, offset: -1 | 1) => void;

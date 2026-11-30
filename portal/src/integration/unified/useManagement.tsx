@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Folder, Plus } from "lucide-react";
-import { visibilityLabels, type PortalData, type PortalSet, type MembershipResult, type Visibility } from "../../app/model";
+import { visibilityLabels, type PortalData, type PortalSet, type MembershipResult, type UpdatePolicy, type Visibility } from "../../app/model";
 import { addable, setStatus } from "./set-adds";
 import { isFavorite, type SkillDisplay } from "../../app/unified/model";
 import { Modal } from "../../app/unified/UnifiedApp";
@@ -87,6 +87,18 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
       if (generation.current === version) setNotice(saved.refreshed ? "Visibility updated." : "Saved. Refresh to confirm the latest access.");
     } catch (error) {
       if (generation.current === version) setNotice(error instanceof Error ? error.message : "Could not update visibility.");
+    } finally { pending.current = false; }
+  }
+  async function changeUpdatePolicy(set: PortalSet, updatePolicy: UpdatePolicy) {
+    if (disabled || pending.current || set.role !== "owner" || set.hidden || set.isFavorites || set.updatePolicy === updatePolicy) return;
+    pending.current = true;
+    const version = generation.current;
+    setNotice("");
+    try {
+      const saved = await saveSet({ kind: "update", id: set.id, changes: { updatePolicy } });
+      if (generation.current === version) setNotice(saved.refreshed ? "Updates setting saved." : "Saved. Refresh to see the latest updates.");
+    } catch (error) {
+      if (generation.current === version) setNotice(error instanceof Error ? error.message : "Could not change how this Set updates.");
     } finally { pending.current = false; }
   }
   async function submit(request: Request | null, immediate = false) {
@@ -223,6 +235,7 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
       if (visibility === "public") show({ kind: "publish", set });
       else void changeVisibility(set, visibility);
     },
+    updatePolicy: (set, policy) => { void changeUpdatePolicy(set, policy); },
     remove: (set, skills) => { if (skills.length) show({ kind: "remove", set, skills }); },
     moderate: set => { if (set.role === "owner" && !set.isFavorites) show({ kind: "moderate", set }); },
     reorder: (set, itemId, offset) => {

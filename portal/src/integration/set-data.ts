@@ -1,5 +1,5 @@
 import type { PortalApi } from "../portal-api";
-import type { Visibility } from "../app/model";
+import { updatePolicies, type UpdatePolicy, type Visibility } from "../app/model";
 import { createGroup, deleteGroup, updateGroup, updateGroupModeration, addGroupAllowedEmail, removeGroupAllowedEmail } from "../groups/api";
 import { loadSetData } from "./data";
 import { PortalApiError } from "../api-error";
@@ -10,7 +10,7 @@ export type EmailCommand =
 
 export type SetCommand =
   | { kind: "create"; name: string }
-  | { kind: "update"; id: string; changes: { name?: string; description?: string; visibility?: Visibility } }
+  | { kind: "update"; id: string; changes: { name?: string; description?: string; visibility?: Visibility; updatePolicy?: UpdatePolicy } }
   | { kind: "moderate"; id: string; hidden: boolean }
   | { kind: "delete"; id: string }
   | EmailCommand;
@@ -49,10 +49,12 @@ export async function saveSetData(api: PortalApi, command: SetCommand, signal: A
     || (command.kind === "delete" && result.deleted !== true)
     || (command.kind === "moderate" && result.disabled !== command.hidden)
     || (command.kind === "update" && (typeof result.name !== "string" || (result.description !== null && typeof result.description !== "string")
-      || !["private", "public", "restricted"].includes(String(result.visibility))))) {
+      || !["private", "public", "restricted"].includes(String(result.visibility))
+      || (command.changes.updatePolicy !== undefined && result.updatePolicy !== command.changes.updatePolicy)))) {
     throw new Error("Unexpected set response.");
   }
   return { groupId: result.groupId, fields: command.kind === "update" ? {
     name: result.name as string, description: (result.description ?? "") as string, visibility: result.visibility as Visibility,
+    ...(updatePolicies.includes(result.updatePolicy as UpdatePolicy) ? { updatePolicy: result.updatePolicy as UpdatePolicy } : {}),
   } : {} };
 }

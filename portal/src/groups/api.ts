@@ -64,7 +64,7 @@ export async function updateGroupVisibility(
 export async function updateGroup(
   api: PortalApi,
   groupId: string,
-  changes: { name?: string; description?: string; visibility?: GroupVisibility }
+  changes: { name?: string; description?: string; visibility?: GroupVisibility; updatePolicy?: "review" | "auto" | "frozen" }
 ) {
   return api(`/api/portal/groups/${groupId}`, {
     method: "PATCH",

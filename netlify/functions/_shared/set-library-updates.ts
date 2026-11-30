@@ -53,10 +53,11 @@ export async function checkLibraryVersions(pool: Pool, deps: LibraryCheckDeps): 
       LEFT JOIN library_current_releases library ON library.source_id = source.id
       LEFT JOIN skill_releases current_library ON current_library.id = library.release_id
       WHERE source.kind = 'catalog' AND source.tombstoned_at IS NULL
-        -- Only Sets an owner can review (Favorites aren't reviewed, so they aren't checked).
+        -- Only Sets that take updates (Favorites aren't reviewed and frozen Sets stay as they are, so they aren't checked).
         AND EXISTS (
           SELECT 1 FROM skill_group_items item JOIN skill_groups g ON g.id = item.group_id
           WHERE item.source_id = source.id AND item.release_id IS NOT NULL AND g.disabled_at IS NULL AND NOT g.is_favorites
+            AND g.update_policy <> 'frozen'
         )
         AND ($1::uuid IS NULL OR source.id > $1::uuid)
       ORDER BY source.id

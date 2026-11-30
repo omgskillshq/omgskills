@@ -7,16 +7,21 @@ import { readPortalGroupItems } from "./_shared/portal-group-item.js";
 import { requirePortalUser } from "./_shared/user.js";
 import { requireJsonObject } from "./_shared/validation.js";
 import { publicGroupAppDeepLink } from "./_shared/public-group-routes.js";
+import { applyAutoUpdates } from "./_shared/set-update-policy.js";
 
 function groupIdFromPath(req: Request): string | undefined {
   const parts = new URL(req.url).pathname.split("/").filter(Boolean);
   return parts[3];
 }
 
-const defaultDependencies = { getPgPool, requirePortalUser, requireGroupAccess };
+const defaultDependencies: {
+  getPgPool: typeof getPgPool; requirePortalUser: typeof requirePortalUser; requireGroupAccess: typeof requireGroupAccess;
+  applyAutoUpdates?: typeof applyAutoUpdates;
+} = { getPgPool, requirePortalUser, requireGroupAccess, applyAutoUpdates };
 
 export async function portalGroupDetail(req: Request, _context: Context, dependencies = defaultDependencies) {
   const { getPgPool, requirePortalUser, requireGroupAccess } = dependencies;
+  const applyAuto = dependencies.applyAutoUpdates ?? applyAutoUpdates;
   if (req.method === "OPTIONS") {
     return optionsResponse(req);
   }
@@ -44,6 +49,7 @@ export async function portalGroupDetail(req: Request, _context: Context, depende
             g.visibility,
             g.is_favorites AS "isFavorites",
             g.disabled_at AS "disabledAt",
+            g.update_policy AS "updatePolicy",
             owner.display_name AS "ownerDisplayName",
             owner.handle AS "ownerHandle",
             count(DISTINCT i.id)::int AS "itemCount",
@@ -95,6 +101,7 @@ export async function portalGroupDetail(req: Request, _context: Context, depende
       name: string;
       description: string | null;
       visibility: string;
+      updatePolicy: string;
     }>(
       `
         UPDATE skill_groups
@@ -102,9 +109,10 @@ export async function portalGroupDetail(req: Request, _context: Context, depende
           name = CASE WHEN $2 THEN $3 ELSE name END,
           description = CASE WHEN $4 THEN $5 ELSE description END,
           visibility = CASE WHEN $6 THEN $7 ELSE visibility END,
+          update_policy = CASE WHEN $8 THEN $9 ELSE update_policy END,
           updated_at = now()
         WHERE id = $1
-        RETURNING name, description, visibility
+        RETURNING name, description, visibility, update_policy AS "updatePolicy"
       `,
       [
         groupId,
@@ -114,8 +122,19 @@ export async function portalGroupDetail(req: Request, _context: Context, depende
         patch.description,
         patch.hasVisibility,
         patch.visibility,
+        patch.hasUpdatePolicy,
+        patch.updatePolicy,
       ]
     );
+    // Turned to auto: what's ready goes in now rather than at the next background pass. Only a head start: if it
+    // fails, that pass does it.
+    if (patch.updatePolicy === "auto") {
+      try {
+        await applyAuto(pool, { groupId });
+      } catch (error) {
+        console.error("Set auto update on turning it on failed", error instanceof Error ? error.message : error);
+      }
+    }
     return jsonResponse(req, {
       groupId: access.id,
       slug: access.slug,

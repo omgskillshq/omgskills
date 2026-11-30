@@ -221,6 +221,7 @@ export const skillGroups = pgTable(
     revision: integer("revision").notNull().default(1),
     isFavorites: boolean("is_favorites").notNull().default(false),
     showOwnerName: boolean("show_owner_name").notNull().default(false),
+    updatePolicy: text("update_policy").notNull().default("review"),
     disabledAt: timestamp("disabled_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow()
@@ -229,7 +230,9 @@ export const skillGroups = pgTable(
     uniqueIndex("skill_groups_owner_slug_unique").on(table.ownerUserId, table.slug),
     index("skill_groups_owner_idx").on(table.ownerUserId),
     index("skill_groups_visibility_idx").on(table.visibility),
-    check("skill_groups_revision_check", sql`${table.revision} > 0`)
+    index("skill_groups_auto_update_idx").on(table.id).where(sql`${table.updatePolicy} = 'auto'`),
+    check("skill_groups_revision_check", sql`${table.revision} > 0`),
+    check("skill_groups_update_policy_check", sql`${table.updatePolicy} IN ('review', 'auto', 'frozen')`)
   ]
 );
 

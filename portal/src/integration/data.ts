@@ -3,7 +3,7 @@ import { parseScan } from "../cloud-save/scan-findings";
 import { listOwnedGroups, listSharedGroups, loadGroupDetail } from "../groups/api";
 import type { SkillGroup } from "../groups/types";
 import type { SyncedSkill, ScanCoverage } from "../synced-skill-grouping";
-import { setItemViewOnlyKinds, type PortalData, type PortalSet, type SetItemViewOnly } from "../app/model";
+import { setItemViewOnlyKinds, updatePolicies, type PortalData, type PortalSet, type SetItemViewOnly, type UpdatePolicy } from "../app/model";
 import { isPortalRead } from "../portal-read-policy";
 
 export type AccountIdentity = { name: string; email: string };
@@ -81,6 +81,8 @@ export function setSummary(
     itemCount: group.itemCount,
     // Owner only: own saved skills with a newer saved version than the Set has.
     ...(owner && Number.isInteger(group.updateCount) && group.updateCount! > 0 ? { updateCount: group.updateCount } : {}),
+    // Owner only; an older response without it means the default.
+    ...(owner && !group.isFavorites ? { updatePolicy: updatePolicies.includes(group.updatePolicy as UpdatePolicy) ? group.updatePolicy as UpdatePolicy : "review" } : {}),
     membershipSkillIds: owner ? group.syncedSkillIds : undefined,
     items: [], // Summaries are not detail responses. Never invent item records.
   };
