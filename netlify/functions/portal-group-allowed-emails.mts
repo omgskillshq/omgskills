@@ -17,7 +17,7 @@ export async function portalGroupAllowedEmails(req: Request, _context: Context, 
   if (req.method === "OPTIONS") {
     return optionsResponse(req);
   }
-  if (!["POST", "DELETE"].includes(req.method)) {
+  if (!["POST", "PATCH", "DELETE"].includes(req.method)) {
     return errorResponse(req, 405, "Method not allowed");
   }
 
@@ -28,15 +28,31 @@ export async function portalGroupAllowedEmails(req: Request, _context: Context, 
       throw new Response("Missing group id", { status: 400 });
     }
     const pool = getPgPool();
-    await requireGroupAccess(user, groupId, "manage", pool);
+    const access = await requireGroupAccess(user, groupId, "manage", pool);
     const body = await requireJsonObject(req);
+
+    // Lets an invited person add skills (their own saved skills and library skills), or stops them.
+    if (req.method === "PATCH") {
+      const emailId = requireString(body?.emailId, "emailId", 100);
+      if (typeof body.canContribute !== "boolean") throw new Response("canContribute must be true or false", { status: 400 });
+      if (access.isFavorites) throw new Response("Favorites can't have contributors", { status: 409 });
+      const changed = await pool.query(
+        // With the Set locked, as its changes are: a version going in meanwhile sees the change, or comes first.
+        `WITH locked AS (SELECT id FROM skill_groups WHERE id = $2 FOR UPDATE)
+         UPDATE skill_group_allowed_emails SET can_contribute = $3 WHERE id = $1 AND group_id = (SELECT id FROM locked) RETURNING id`,
+        [emailId, groupId, body.canContribute]
+      );
+      if (!changed.rowCount) throw new Response("Email not found", { status: 404 });
+      return jsonResponse(req, { emailId, canContribute: body.canContribute });
+    }
 
     if (req.method === "DELETE") {
       const emailId = requireString(body?.emailId, "emailId", 100);
-      await pool.query("DELETE FROM skill_group_allowed_emails WHERE id = $1 AND group_id = $2", [
-        emailId,
-        groupId
-      ]);
+      await pool.query(
+        `WITH locked AS (SELECT id FROM skill_groups WHERE id = $2 FOR UPDATE)
+         DELETE FROM skill_group_allowed_emails WHERE id = $1 AND group_id = (SELECT id FROM locked)`,
+        [emailId, groupId]
+      );
       return jsonResponse(req, { emailId });
     }
 

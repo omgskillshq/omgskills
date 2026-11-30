@@ -1,4 +1,5 @@
 import type { Pool, PoolClient } from "pg";
+import { sharedSourceSql } from "./set-contributors.js";
 import { scanSummarySql, type CloudScanSummary } from "./cloud-save.js";
 import {
   requireGroupAccess,
@@ -255,7 +256,7 @@ export async function loadGroupManifestInput(
         synced.catalog_skill_id AS "syncedCatalogSkillId",
         synced.is_local_only AS "syncedIsLocalOnly",
         synced.is_current AS "syncedIsCurrent"${withScans ? `,
-        (source.owner_user_id = g.owner_user_id) AS "sharedByOwner",
+        ${sharedSourceSql("source", "i", "g")} AS "sharedByOwner",
         -- The background scan of the version people install, for private items only (public ones aren't scanned yet).
         CASE WHEN source.kind IN ('cloud', 'private_github') AND i.metadata_only_reason IS NULL
           THEN ${scanSummarySql("release.tree_sha")} END AS scan` : ""}

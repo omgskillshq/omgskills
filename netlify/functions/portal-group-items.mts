@@ -98,14 +98,20 @@ async function persistGroupItem(
   const client = await getPgPool().connect();
   try {
     await client.query("BEGIN");
-    await requireGroupAccess(user, groupId, "manage", client);
+    const access = await requireGroupAccess(user, groupId, "contribute", client);
+    // A contributor adds their own saved skills and library skills; anything else is the owner's.
+    if (access.accessRole !== "owner" && !(publication.kind === "cloud" || (item.kind === "catalog" && publication.kind === "release"))) {
+      throw new Response("Contributors can add their saved skills and library skills", { status: 409 });
+    }
     if (syncedSnapshot) {
       const current = await getSyncedSkill(client, user.id, syncedSnapshot.id, true);
       if (!current || !sameSyncedGroupPublicationIdentity(current, syncedSnapshot)) {
         throw new Response("Synced skill changed; try again", { status: 409 });
       }
     }
-    const result = await addGroupItemWithClient(client, groupId, item, publication);
+    const result = await addGroupItemWithClient(client, groupId, item, publication, { addedBy: user.id });
+    // Read again with the Set locked by the add: taken off the list, or the Set no longer invite-only, meanwhile.
+    if (access.accessRole !== "owner") await requireGroupAccess(user, groupId, "contribute", client);
     const { metadataOnlyReason } = (await client.query<{ metadataOnlyReason: string | null }>(
       `SELECT metadata_only_reason AS "metadataOnlyReason" FROM skill_group_items WHERE id = $1`, [result.itemId])).rows[0] ?? {};
     await client.query("COMMIT");
@@ -128,7 +134,7 @@ export async function listGroupItems(req: Request, groupId: string, dependencies
   const pool = getPgPool();
   const access = await requireGroupAccess(user, groupId, "read", pool);
 
-  const items = await readPortalGroupItems(pool, groupId, access.accessRole);
+  const items = await readPortalGroupItems(pool, groupId, access.accessRole, user?.id ?? null);
 
   return secretJsonResponse(req, { items });
 }
@@ -210,18 +216,21 @@ export default async (req: Request, _context: Context) => {
       const client = await pool.connect();
       try {
         await client.query("BEGIN");
-        await requireGroupAccess(user, groupId, "manage", client);
 
         if (req.method === "DELETE") {
+          // The owner takes out anything; anyone else only what they added (also once they're no longer a contributor).
+          const access = await requireGroupAccess(user, groupId, "read", client);
           const body = await requireJsonObject(req);
           const itemId = requireGroupItemId(body.itemId);
-          const deleted = await deleteGroupItemWithClient(client, groupId, itemId);
+          const deleted = await deleteGroupItemWithClient(client, groupId, itemId,
+            { removedBy: user.id, ...(access.accessRole === "owner" ? {} : { onlyAddedBy: user.id }) });
           if (!deleted) {
             throw new Response("Group item not found", { status: 404 });
           }
           await client.query("COMMIT");
           return jsonResponse(req, { itemId, deleted: true });
         }
+        await requireGroupAccess(user, groupId, "manage", client);
 
         const body = await requireJsonObject(req);
         if (body.updateItemId !== undefined) {
@@ -234,7 +243,7 @@ export default async (req: Request, _context: Context) => {
           const itemId = requireGroupItemId(body.updateItemId);
           const update = await isLibraryItem(client, groupId, itemId)
             ? await updateLibraryGroupItemWithClient(client, groupId, itemId, { reviewedReleaseId: reviewed, approvedBy: user.id })
-            : await updateCloudGroupItemWithClient(client, groupId, itemId, user.id, { reviewedReleaseId: reviewed, approvedBy: user.id });
+            : await updateCloudGroupItemWithClient(client, groupId, itemId, { reviewedReleaseId: reviewed, approvedBy: user.id });
           // Read with the Set locked by the move, so freezing it meanwhile is seen (and the move rolled back).
           await assertSetTakesUpdates(client, groupId);
           await client.query("COMMIT");
@@ -267,12 +276,17 @@ export default async (req: Request, _context: Context) => {
       }
     }
 
-    await requireGroupAccess(user, groupId, "manage");
+    const access = await requireGroupAccess(user, groupId, "contribute");
 
     const body = await requireJsonObject(req);
     const kind = body?.kind;
+    // Contributors add their saved skills (by saved copy) and library skills; the rest is the owner's.
+    const fromSavedCopy = kind === "synced" && body?.syncedSkillId === undefined && body?.cloudKey !== undefined;
+    if (access.accessRole !== "owner" && !fromSavedCopy && kind !== "catalog") {
+      throw new Response("Contributors can add their saved skills and library skills", { status: 409 });
+    }
     // A skill in My skills that no Mac has now: added by its saved copy (cloud save key).
-    if (kind === "synced" && body?.syncedSkillId === undefined && body?.cloudKey !== undefined) {
+    if (fromSavedCopy) {
       let skillKey: string;
       try {
         skillKey = normalizeSkillKey(requireString(body.cloudKey, "cloudKey", 200));

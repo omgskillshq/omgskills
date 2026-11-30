@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Folder, Plus } from "lucide-react";
 import { visibilityLabels, type PortalData, type PortalSet, type MembershipResult, type UpdatePolicy, type Visibility } from "../../app/model";
-import { addable, setStatus } from "./set-adds";
+import { addable, contributorAddable, setStatus } from "./set-adds";
 import { isFavorite, type SkillDisplay } from "../../app/unified/model";
 import { Modal } from "../../app/unified/UnifiedApp";
 import type { UnifiedManagement } from "../../app/unified/management";
@@ -149,8 +149,10 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
         toastText = request.skills.length === 1 ? `Removed ${request.skills[0].name} from ${request.set.name}`
           : `Removed ${request.skills.length} skills from ${request.set.name}`;
       } else {
-        if (!targetSets.length || targetSets.some(set => set.role !== "owner" || set.hidden || set.isFavorites) || !targetSkills.length) {
-          throw new Error("Choose a set you own and a skill.");
+        const contributing = (set: PortalSet) => set.role === "invited" && !!set.canContribute;
+        if (!targetSets.length || targetSets.some(set => (set.role !== "owner" && !contributing(set)) || set.hidden || set.isFavorites)
+          || !targetSkills.length) {
+          throw new Error("Choose a set you can add to and a skill.");
         }
         // One set at a time. A set that fails stays picked to try again; skills already in a set count as unchanged.
         const failed: string[] = [];
@@ -162,7 +164,8 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
           let why = "";
           let stop = false;
           try {
-            const next = targetSkills.every(skill => skill.installed)
+            const next = contributing(set) ? await saveMembership({ kind: "add-many", id: set.id, ...contributorAddable(targetSkills) })
+              : targetSkills.every(skill => skill.installed)
               ? await saveMembership({ kind: "change", id: set.id, skills: targetSkills.map(skill => skill.installed!), add: true })
               : await saveMembership({ kind: "add-many", id: set.id, ...addable(targetSkills) });
             if (next.failed.length || next.uncertain) {

@@ -52,9 +52,10 @@ test("the panel's MCP link opens the app's Developers page in place, keeping the
   assert.match(app, /event\.preventDefault\(\); go\("developers"\);\s*\}\}>Use with any agent \(MCP\)<\/a>/);
 });
 
-test("a Set you own shows a blue Add Skills button, labelled on phones too", () => {
+test("a Set you own (or add to as a contributor) shows a blue Add Skills button, labelled on phones too", () => {
   const app = readFileSync(new URL("../src/app/unified/UnifiedApp.tsx", import.meta.url), "utf8");
-  assert.match(app, /<button className="ua-pill ua-primary ua-set-add" type="button" disabled=\{disabled\} onClick=\{\(\) => management\.add\(\[\], set, choices\)\}>Add Skills<\/button>/);
+  assert.match(app, /\{\(editable \|\| contributes\) && <>\s*<button className="ua-pill ua-primary ua-set-add" type="button" disabled=\{disabled\}\s*onClick=\{\(\) => management\.add\(\[\], set, editable \? choices : contributorChoices\)\}>Add Skills<\/button>/);
+  assert.match(app, /const contributes = set\.role === "invited" && !!set\.canContribute && !set\.hidden;/);
 });
 
 test("the panel's Related skills: folded, other creators only, not repeated under More from", () => {

@@ -38,6 +38,15 @@ async function ownedSet(api: PortalApi, id: string, signal: AbortSignal) {
   return set;
 }
 
+/** A Set the reader may add to: their own, or one they contribute to (saved skills and library skills only). */
+async function addableSet(api: PortalApi, id: string, signal: AbortSignal) {
+  const set = await loadSetData(api, id);
+  checkSignal(signal);
+  // Not 403: that reads as signed out.
+  if (set.role !== "owner" && !set.canContribute) throw new PortalApiError("Only the owner and contributors can add to this set.", 409);
+  return set;
+}
+
 // Catalog additions use the existing release-resolving endpoint, never synthetic installs.
 export async function addCatalogMembership(api: PortalApi, sets: PortalSet[], command: Extract<MembershipCommand, { kind: "catalog" }>, signal: AbortSignal): Promise<MembershipResult> {
   if (!command.catalogId || command.catalogId.length > 500) throw new PortalApiError("Choose a catalog skill.", 400);
@@ -59,12 +68,13 @@ export async function addCatalogMembership(api: PortalApi, sets: PortalSet[], co
   }
   checkSignal(signal);
   if (!id) throw new PortalApiError("Choose a set you own.", 400);
-  let set = await ownedSet(api, id, signal);
+  let set = command.favorite ? await ownedSet(api, id, signal) : await addableSet(api, id, signal);
   if (set.hidden || (command.favorite ? !set.isFavorites : set.isFavorites)) throw new PortalApiError("This set is not available for this action.", 409);
   const result = { ...emptyMembershipResult(), groupId: id, completedIds: [command.catalogId] };
   if (set.items.some(item => item.catalogSkillId === command.catalogId)) return { ...result, unchanged: 1 };
-  // Older read responses omit catalog identity, so a repeated save cannot be verified.
-  if (set.items.some(item => item.kind === "catalog" && !item.catalogSkillId)) {
+  // Older read responses omit catalog identity, so a repeated save cannot be verified. Contributors aren't told the
+  // Set's library ids; the server turns away one already in the Set.
+  if (set.role === "owner" && set.items.some(item => item.kind === "catalog" && !item.catalogSkillId)) {
     throw new PortalApiError("This set contains catalog skills whose identity is unavailable. Adding is paused to avoid duplicates.", 409);
   }
   try {
@@ -80,7 +90,8 @@ export async function addCatalogMembership(api: PortalApi, sets: PortalSet[], co
   } catch (error) {
     checkSignal(signal);
     if (!(error instanceof PortalApiError) || error.status !== 409) throw error;
-    set = await ownedSet(api, id, signal);
+    if (error.message === alreadyInSet) return { ...result, unchanged: 1 };
+    set = command.favorite ? await ownedSet(api, id, signal) : await addableSet(api, id, signal);
     if (!set.items.some(item => item.catalogSkillId === command.catalogId)) throw error;
     return { ...result, unchanged: 1 };
   }
@@ -155,7 +166,8 @@ export async function removeMembershipItem(api: PortalApi, id: string, itemId: s
     if (value?.itemId !== itemId || value.deleted !== true) throw new Error("Unexpected removal response. Refresh before trying again.");
   } catch (error) {
     if (!(error instanceof PortalApiError) || error.status !== 404) throw error;
-    const set = await ownedSet(api, id, signal);
+    const set = await loadSetData(api, id);
+    checkSignal(signal);
     if (set.items.some((item) => item.id === itemId)) throw error;
   }
 }
@@ -201,7 +213,7 @@ export async function createSelectedSet(api: PortalApi, name: string, skills: Gr
 
 /** Adds saved skills no Mac has now, by their saved copy. Already in the Set counts as done. */
 export async function addSavedMembership(api: PortalApi, id: string, saved: { key: string; name: string }[], signal: AbortSignal): Promise<MembershipResult> {
-  let set = await ownedSet(api, id, signal);
+  let set = await addableSet(api, id, signal);
   if (set.hidden || set.isFavorites) throw new PortalApiError("This set is not available for this action.", 409);
   const result = { ...emptyMembershipResult(), groupId: id };
   for (const skill of saved) {
@@ -221,7 +233,7 @@ export async function addSavedMembership(api: PortalApi, id: string, saved: { ke
         } catch (error) {
           if (!(error instanceof PortalApiError) || error.status !== 409) throw error;
           if (error.message !== alreadyInSet) {
-            set = await ownedSet(api, id, signal);
+            set = await addableSet(api, id, signal);
             if (!set.items.some((item) => item.cloudKey === skill.key)) throw error;
           }
           result.unchanged++;
@@ -247,7 +259,7 @@ export async function addManyMembership(api: PortalApi, sets: PortalSet[], comma
     total = await createSelectedSet(api, command.name, skills, signal);
     id = total.groupId;
   } else {
-    if (!id) throw new PortalApiError("Choose a set you own.", 400);
+    if (!id) throw new PortalApiError("Choose a set you can add to.", 400);
     total = skills.length ? await changeMembership(api, id, skills, true, signal) : { ...emptyMembershipResult(), groupId: id };
   }
   const merge = (next: MembershipResult) => {

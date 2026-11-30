@@ -33,6 +33,18 @@ test("grants owners read and management access, including disabled groups", () =
   assert.equal(decideGroupAccess(group({ disabledAt: "2026-08-26" }), owner, "read"), "owner");
 });
 
+test("lets the owner and live, invite-only contributors add skills; nobody else", () => {
+  const team = { visibility: "restricted" as const, invited: true, contributor: true };
+  assert.equal(decideGroupAccess(group(team), owner, "contribute"), "owner");
+  assert.equal(decideGroupAccess(group(team), invited, "contribute"), "contributor");
+  assert.equal(decideGroupAccess(group({ ...team, contributor: false }), invited, "contribute"), null);
+  assert.equal(decideGroupAccess(group({ ...team, visibility: "public" }), invited, "contribute"), null);
+  assert.equal(decideGroupAccess(group({ ...team, disabledAt: "2026-12-01" }), invited, "contribute"), null);
+  assert.equal(decideGroupAccess(group(team), null, "contribute"), null);
+  // Adding skills never lets them manage the Set.
+  assert.equal(decideGroupAccess(group(team), invited, "manage"), null);
+});
+
 test("grants active restricted groups only to invited members", () => {
   assert.equal(
     decideGroupAccess(group({ visibility: "restricted", invited: true }), invited, "read"),

@@ -9,7 +9,8 @@ import {
   type PublicSkillSourceInput,
 } from "./group-storage.js";
 import type { SkillPackageCoordinates } from "./skill-package.js";
-import { recordSetUpdate, type SetUpdateApproval } from "./set-history.js";
+import { recordSetItemChange, recordSetUpdate, type SetUpdateApproval } from "./set-history.js";
+import { takesSourceUpdatesSql } from "./set-contributors.js";
 
 export type GroupItemInput = {
   kind: "synced" | "catalog" | "github";
@@ -65,7 +66,8 @@ export async function addGroupItemWithClient(
   groupId: string,
   item: GroupItemInput,
   publication?: GroupItemPublication,
-  options: { incrementRevision?: boolean } = {},
+  /** `addedBy`: who added it (the owner, or a contributor), kept with it and in the Set's history. */
+  options: { incrementRevision?: boolean; addedBy?: string } = {},
 ) {
   const cloud = publication?.kind === "cloud"
     ? await lockCurrentCloudVersion(client, publication)
@@ -148,9 +150,9 @@ export async function addGroupItemWithClient(
     `
       INSERT INTO skill_group_items (
         group_id, kind, synced_skill_id, catalog_skill_id, github_url, name,
-        description, note, position, source_id, release_id, metadata_only_reason
+        description, note, position, source_id, release_id, metadata_only_reason, added_by_user_id
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
       RETURNING id
     `,
     [
@@ -166,8 +168,12 @@ export async function addGroupItemWithClient(
       sourceId,
       releaseId,
       metadataOnlyReason,
+      options.addedBy ?? null,
     ]
   );
+  if (options.addedBy) {
+    await recordSetItemChange(client, { groupId, itemId: result.rows[0].id, event: "item_added", by: options.addedBy });
+  }
   if (options.incrementRevision !== false) {
     await incrementGroupRevision(client, groupId);
   }
@@ -194,19 +200,28 @@ export async function addGroupItem(
   }
 }
 
+/**
+ * Takes a skill out of the Set. `removedBy` goes in the Set's history; `onlyAddedBy` limits it to a skill that person
+ * added (a contributor takes out only their own).
+ */
 export async function deleteGroupItemWithClient(
   client: PoolClient,
   groupId: string,
-  itemId: string
+  itemId: string,
+  options: { removedBy?: string; onlyAddedBy?: string } = {}
 ) {
   await lockGroupForMutation(client, groupId);
-  const deleted = await client.query<{ id: string }>(
-    "DELETE FROM skill_group_items WHERE group_id = $1 AND id = $2 RETURNING id",
-    [groupId, itemId]
+  const found = await client.query(
+    "SELECT 1 FROM skill_group_items WHERE group_id = $1 AND id = $2 AND ($3::uuid IS NULL OR added_by_user_id = $3::uuid)",
+    [groupId, itemId, options.onlyAddedBy ?? null]
   );
-  if (!deleted.rowCount) {
+  if (!found.rowCount) {
     return false;
   }
+  if (options.removedBy) {
+    await recordSetItemChange(client, { groupId, itemId, event: "item_removed", by: options.removedBy });
+  }
+  await client.query("DELETE FROM skill_group_items WHERE group_id = $1 AND id = $2", [groupId, itemId]);
 
   await client.query(
     `
@@ -285,27 +300,30 @@ export async function recordAnalytics(eventName: string, fields: {
 
 export type CloudGroupItemUpdate = { itemId: string; releaseId: string; updated: boolean };
 
-/** Moves a Set's copy of the owner's saved skill to its newest saved version ("Update Set"). */
+/**
+ * Moves a Set's copy of a saved skill to its newest saved version ("Update Set"): the owner's own saved skill, or one
+ * a contributor added while they're still a contributor.
+ */
 export async function updateCloudGroupItemWithClient(
   client: PoolClient,
   groupId: string,
   itemId: string,
-  ownerUserId: string,
   /** Who approved it (null: auto-update), and the version they reviewed: refused when a newer one was saved since. */
   { reviewedReleaseId, approvedBy }: SetUpdateApproval
 ): Promise<CloudGroupItemUpdate> {
-  const item = await client.query<{ sourceId: string; releaseId: string }>(
+  const item = await client.query<{ sourceId: string; sourceOwnerId: string }>(
     `
-      SELECT item.source_id AS "sourceId", item.release_id AS "releaseId"
+      SELECT item.source_id AS "sourceId", source.owner_user_id AS "sourceOwnerId"
       FROM skill_group_items item
+      JOIN skill_groups g ON g.id = item.group_id
       JOIN skill_sources source ON source.id = item.source_id
-      WHERE item.id = $1 AND item.group_id = $2 AND source.kind = 'cloud' AND source.owner_user_id = $3
+      WHERE item.id = $1 AND item.group_id = $2 AND source.kind = 'cloud' AND ${takesSourceUpdatesSql("source", "item", "g")}
     `,
-    [itemId, groupId, ownerUserId]
+    [itemId, groupId]
   );
   const found = item.rows[0];
   if (!found) throw new Response("Saved skill not found in this Set", { status: 404 });
-  const current = await lockCurrentCloudVersion(client, { ownerUserId, sourceId: found.sourceId });
+  const current = await lockCurrentCloudVersion(client, { ownerUserId: found.sourceOwnerId, sourceId: found.sourceId });
   if (!current) throw new Response("Saved skill not found in this Set", { status: 404 });
   if (current.confirmedSecret) {
     throw new Response("The newest version has a key or password, so it can't be shared", { status: 409 });
@@ -318,8 +336,11 @@ export async function updateCloudGroupItemWithClient(
   const moved = await client.query<{ fromReleaseId: string }>(
     `
       UPDATE skill_group_items item SET release_id = $3
-      FROM (SELECT id, release_id FROM skill_group_items WHERE id = $1) prior
+      FROM (SELECT id, release_id FROM skill_group_items WHERE id = $1) prior, skill_groups g, skill_sources source
       WHERE item.id = prior.id AND item.group_id = $2 AND item.source_id = $4 AND item.release_id IS DISTINCT FROM $3
+        AND g.id = item.group_id AND source.id = item.source_id
+        -- Read again with the Set locked: a contributor taken off the list meanwhile no longer sends new versions.
+        AND ${takesSourceUpdatesSql("source", "item", "g")}
       RETURNING prior.release_id AS "fromReleaseId"
     `,
     [itemId, groupId, current.releaseId, found.sourceId]

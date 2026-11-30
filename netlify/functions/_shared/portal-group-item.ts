@@ -4,6 +4,7 @@ import type { GroupAccessRole } from "./group-access.js";
 import { itemsWithSyncedCopy, setItemViewOnly } from "./set-item-view-only.js";
 import { newerLibraryReleaseSql } from "./set-library-updates.js";
 import { scanStatusSql, shownUpdateSql } from "./set-update-policy.js";
+import { sharedSourceSql, takesSourceUpdatesSql } from "./set-contributors.js";
 
 /** The Set's updates setting, in readPortalGroupItems' query. */
 const SET_POLICY = "(SELECT update_policy FROM skill_groups WHERE id = $1)";
@@ -29,8 +30,14 @@ export type PortalGroupItemRow = {
   savedReleaseId?: string | null;
   /** Owner only: the cloud save key of the item's saved skill, so My skills can tell it's in the Set. */
   savedKey?: string | null;
-  /** The Set's owner owns the item's source (false in a duplicated Set). */
+  /** The item's source may be shared through the Set: the owner's, or a contributor's they added (not a copied Set's). */
   sharedByOwner?: boolean | null;
+  /** Who added it, when that's not the Set's owner: "you" for the person reading, else their name. */
+  addedBy?: string | null;
+  /** The person reading added it (a contributor can take out what they added). */
+  addedByViewer?: boolean | null;
+  /** The person reading owns the item's saved skill. */
+  viewerOwnsSource?: boolean | null;
   /** The background scan of the shared version; null before its first scan. Private items only. */
   scan?: CloudScanSummary | null;
   /** Owner only: a view-only item whose skill has since synced, so the owner can share that version. */
@@ -60,8 +67,13 @@ export function portalGroupItem(row: PortalGroupItemRow, role: GroupAccessRole) 
     position: row.position,
     // Shared from the owner's cloud save; the owner also learns when a newer version is saved.
     ...(row.sourceKind === "cloud" && role !== "public" ? { cloudShared: true } : {}),
-    // Only for the owner's own saved skill: a duplicated Set's item is someone else's.
-    ...(role === "owner" && row.sourceKind === "cloud" && row.savedKey && row.sharedByOwner === true ? { cloudKey: row.savedKey } : {}),
+    // Only for the reader's own saved skill (the owner's, or a contributor's): a duplicated Set's item is someone else's.
+    ...(role !== "public" && row.sourceKind === "cloud" && row.savedKey && row.sharedByOwner === true
+      && (role === "owner" ? row.viewerOwnsSource !== false : row.viewerOwnsSource === true) ? { cloudKey: row.savedKey } : {}),
+    // Who added it, when someone other than the owner did (a contributor).
+    ...(role !== "public" && row.addedBy ? { addedBy: row.addedBy } : {}),
+    // A contributor can take out what they added.
+    ...(role !== "public" && role !== "owner" && row.addedByViewer === true ? { removable: true } : {}),
     // Invitees and the owner can read a private item's instructions on the web (same check as the download).
     ...(shared ? { sharedReleaseId: row.releaseId } : {}),
     // What the background scan found in that version, so people see it before they install: file and line, never the text.
@@ -81,8 +93,8 @@ export function portalGroupItem(row: PortalGroupItemRow, role: GroupAccessRole) 
 
 type Queryable = Pick<Pool, "query">;
 
-/** A Set's items as the role reading them may see them, in order. */
-export async function readPortalGroupItems(db: Queryable, groupId: string, role: GroupAccessRole) {
+/** A Set's items as the role reading them may see them, in order. `viewerUserId`: the person reading, when signed in. */
+export async function readPortalGroupItems(db: Queryable, groupId: string, role: GroupAccessRole, viewerUserId: string | null = null) {
   const result = await db.query<PortalGroupItemRow>(
     `
       SELECT
@@ -102,17 +114,23 @@ export async function readPortalGroupItems(db: Queryable, groupId: string, role:
         src.kind AS "sourceKind",
         i.metadata_only_reason AS "metadataOnlyReason",
         i.release_id AS "releaseId",
-        -- A duplicated Set holds someone else's version, which only that person's Sets can share.
-        (src.owner_user_id = (SELECT owner_user_id FROM skill_groups WHERE id = $1)) AS "sharedByOwner",
+        -- A duplicated Set holds someone else's version, which only that person's Sets (or a Set they added it to as a
+        -- contributor) can share.
+        ${sharedSourceSql("src", "i", "g")} AS "sharedByOwner",
+        CASE WHEN i.added_by_user_id IS NOT NULL AND i.added_by_user_id <> g.owner_user_id
+          THEN CASE WHEN i.added_by_user_id = $3::uuid THEN 'you' ELSE COALESCE(adder.display_name, 'Someone') END
+        END AS "addedBy",
+        (i.added_by_user_id = $3::uuid) AS "addedByViewer",
+        CASE WHEN $3::uuid IS NULL THEN NULL ELSE src.owner_user_id = $3::uuid END AS "viewerOwnsSource",
         -- The owner's newer saved version, only for their own skill (not one copied from another person's Set) and
         -- only when it can be shared (a version with a key or password they confirmed never goes in a Set), and
         -- only when the Set's updates setting asks the owner about it.
-        CASE WHEN $2 = 'owner' AND src.owner_user_id = (SELECT owner_user_id FROM skill_groups WHERE id = $1)
+        CASE WHEN $2 = 'owner' AND ${takesSourceUpdatesSql("src", "i", "g")}
           AND NOT COALESCE('confirmed_secret' = ANY(newest_cloud.labels), false)
           AND saved.current_release_id IS DISTINCT FROM i.release_id
           AND ${shownUpdateSql(SET_POLICY, scanStatusSql("newest_saved.tree_sha"))}
           THEN saved.current_release_id ELSE NULL END AS "savedReleaseId",
-        CASE WHEN $2 = 'owner' THEN saved.skill_key ELSE NULL END AS "savedKey",
+        CASE WHEN $2 = 'owner' OR src.owner_user_id = $3::uuid THEN saved.skill_key ELSE NULL END AS "savedKey",
         CASE WHEN $2 = 'owner' THEN s.user_id = (SELECT owner_user_id FROM skill_groups WHERE id = $1) END AS "ownSyncedSkill",
         CASE WHEN $2 = 'owner' AND src.kind = 'catalog' AND i.release_id IS NOT NULL
           AND NOT (SELECT is_favorites FROM skill_groups WHERE id = $1) AND ${shownUpdateSql(SET_POLICY, null)}
@@ -121,6 +139,8 @@ export async function readPortalGroupItems(db: Queryable, groupId: string, role:
         CASE WHEN $2 <> 'public' AND src.kind IN ('cloud', 'private_github') AND i.metadata_only_reason IS NULL
           THEN ${scanSummarySql("release.tree_sha")} END AS scan
       FROM skill_group_items i
+      JOIN skill_groups g ON g.id = i.group_id
+      LEFT JOIN users adder ON adder.id = i.added_by_user_id
       LEFT JOIN synced_skills s ON s.id = i.synced_skill_id
       LEFT JOIN skill_sources src ON src.id = i.source_id
       LEFT JOIN cloud_saved_skills saved ON saved.source_id = i.source_id
@@ -130,7 +150,7 @@ export async function readPortalGroupItems(db: Queryable, groupId: string, role:
       WHERE i.group_id = $1
       ORDER BY i.position ASC
     `,
-    [groupId, role]
+    [groupId, role, viewerUserId]
   );
   // The owner's view-only skills from their own Macs that have synced since: the owner can share that version now.
   // Only a hint: if working it out fails, the Set still loads, just without the share button.

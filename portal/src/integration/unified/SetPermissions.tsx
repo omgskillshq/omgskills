@@ -56,6 +56,11 @@ export function SetPermissions({ detail, busy, blocked, theme, close, save, copy
             {set.allowedEmails.map(entry => <li key={entry.id}>
               <span className="ua-member-initial" aria-hidden="true">{entry.email.slice(0, 2).toUpperCase()}</span>
               <span className="ua-access-email">{entry.email}</span>
+              {set.visibility === "restricted" && <label className="ua-access-contribute" title="Lets them add their own saved skills and library skills">
+                <input type="checkbox" checked={!!entry.canContribute} disabled={disabled}
+                  onChange={event => void perform({ kind: "contributor", id: set.id, emailId: entry.id, canContribute: event.target.checked })} />
+                Can add skills
+              </label>}
               <button type="button" className="ua-icon" aria-label={`Remove access for ${entry.email}`} title={`Remove access for ${entry.email}`}
                 disabled={disabled} onClick={() => { setRemoving(entry); setError(""); }}><X /></button>
             </li>)}
@@ -74,7 +79,7 @@ export function SetPermissions({ detail, busy, blocked, theme, close, save, copy
             <label>Email address<input type="email" required maxLength={320} value={email} disabled={disabled}
               placeholder="name@example.com" onChange={event => setEmail(event.target.value)} /></label>
             <button type="submit" className="ua-pill ua-invite" disabled={disabled || !email.trim()}>{busy ? "Saving..." : "Add access"}</button>
-            <p className="ua-muted">Read-only access. No invitation email is sent. Copy the link and send it after granting access.</p>
+            <p className="ua-muted">People can view and install the set. Tick "Can add skills" to let someone add their own saved skills and library skills; you review their new versions like your own. No invitation email is sent. Copy the link and send it after granting access.</p>
           </form>}
         </>}
         <button type="button" className="ua-pill" onClick={copyLink}><Copy />Copy set link</button>

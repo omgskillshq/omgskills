@@ -45,6 +45,10 @@ export type SetItem = {
   syncedCopyReady?: boolean;
   /** Owner only: added from the owner's own Mac, so a synced version can be shared from the Set. */
   fixableHere?: boolean;
+  /** Who added it, when that's not the owner (a contributor): "you", or their name. */
+  addedBy?: string;
+  /** The reader added it as a contributor, so they can take it out. */
+  removable?: boolean;
 };
 /**
  * Why a Set's skill can't be installed: not synced from the owner's Mac yet, its synced version has a key
@@ -64,8 +68,10 @@ export type PortalSet = {
   role: "owner" | "invited" | "public";
   ownerName: string;
   emails: string[];
-  allowedEmails?: { id: string; email: string }[];
+  allowedEmails?: { id: string; email: string; canContribute?: boolean }[];
   items: SetItem[];
+  /** Invited, and the owner lets them add skills (their saved skills and library skills). */
+  canContribute?: boolean;
   itemCount?: number;
   /** Owner only: how many skills in the Set have a newer version the owner is asked about. */
   updateCount?: number;

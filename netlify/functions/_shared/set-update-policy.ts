@@ -2,6 +2,7 @@ import type { Pool, PoolClient } from "pg";
 import { scanSummarySql } from "./cloud-save.js";
 import { updateCloudGroupItemWithClient } from "./group-items.js";
 import { newerLibraryReleaseSql, updateLibraryGroupItemWithClient } from "./set-library-updates.js";
+import { takesSourceUpdatesSql } from "./set-contributors.js";
 
 /*
  * How a Set takes new versions of its skills (the owner's saved skills and library skills):
@@ -38,7 +39,7 @@ export async function assertSetTakesUpdates(client: Pick<PoolClient, "query">, g
   }
 }
 
-type AutoUpdate = { groupId: string; itemId: string; ownerUserId: string; kind: "cloud" | "catalog"; releaseId: string };
+type AutoUpdate = { groupId: string; itemId: string; kind: "cloud" | "catalog"; releaseId: string };
 
 export type AutoUpdateResult = { found: number; updated: number; skipped: number; failed: number };
 
@@ -54,12 +55,13 @@ export async function applyAutoUpdates(pool: Pool, options: { groupId?: string }
   const found = await pool.query<AutoUpdate>(
     `
       SELECT * FROM (
-        SELECT item.group_id AS "groupId", item.id AS "itemId", g.owner_user_id AS "ownerUserId", src.kind,
+        SELECT item.group_id AS "groupId", item.id AS "itemId", src.kind,
           CASE
             WHEN src.kind = 'catalog' AND item.release_id IS NOT NULL
               THEN ${newerLibraryReleaseSql("item.source_id", "item.release_id")}
-            -- The owner's own saved skill (not one copied from another person's Set), same rule as its update flag.
-            WHEN src.kind = 'cloud' AND src.owner_user_id = g.owner_user_id AND item.metadata_only_reason IS NULL
+            -- The owner's own saved skill, or one a contributor added while they still are (not one copied from another
+            -- person's Set), same rule as its update flag.
+            WHEN src.kind = 'cloud' AND ${takesSourceUpdatesSql("src", "item", "g")} AND item.metadata_only_reason IS NULL
               AND saved.current_release_id IS DISTINCT FROM item.release_id
               AND NOT COALESCE('confirmed_secret' = ANY(newest_cloud.labels), false)
               AND ${scanStatusSql("newest_saved.tree_sha")} = 'clean'
@@ -87,7 +89,7 @@ export async function applyAutoUpdates(pool: Pool, options: { groupId?: string }
       await client.query("BEGIN");
       const moved = due.kind === "catalog"
         ? await updateLibraryGroupItemWithClient(client, due.groupId, due.itemId, { reviewedReleaseId: due.releaseId, approvedBy: null })
-        : await updateCloudGroupItemWithClient(client, due.groupId, due.itemId, due.ownerUserId, { reviewedReleaseId: due.releaseId, approvedBy: null });
+        : await updateCloudGroupItemWithClient(client, due.groupId, due.itemId, { reviewedReleaseId: due.releaseId, approvedBy: null });
       // The owner may have changed the setting since this run looked. Read now, with the Set locked by the move, so a
       // change made meanwhile is seen (locking the Set first would reverse the owner's update order).
       const still = await client.query("SELECT 1 FROM skill_groups WHERE id = $1 AND update_policy = 'auto' AND disabled_at IS NULL", [due.groupId]);

@@ -13,6 +13,8 @@ test("a Set's history is read entry by entry and said in a sentence", () => {
     { id: "4", at, event: "update_approved", skill: "notes", policy: null, by: null },
     { id: "5", at, event: "policy_changed", skill: null, policy: "auto", by: "Ada" },
     { id: "6", at, event: "library_linked", skill: "a/notes", policy: null, by: null },
+    { id: "7", at, event: "item_added", skill: "draft", policy: null, by: "Ada" },
+    { id: "8", at, event: "item_removed", skill: "draft", policy: null, by: "you" },
   ] });
   assert.ok(entries);
   assert.deepEqual(entries.map(historyText), [
@@ -22,6 +24,8 @@ test("a Set's history is read entry by entry and said in a sentence", () => {
     "Someone updated notes",
     "Ada set updates to Auto-update",
     "a/notes switched to the library's version",
+    "Ada added draft",
+    "You took out draft",
   ]);
 });
 
@@ -37,7 +41,20 @@ test("a history that isn't one is refused whole", () => {
 
 test("the Set's options menu opens its history, for the owner only", () => {
   const app = readFileSync(new URL("../src/app/unified/UnifiedApp.tsx", import.meta.url), "utf8");
-  assert.match(app, /management\.history && <MenuItem icon=\{History\} onSelect=\{\(\) => management\.history!\(set\)\}>Update history<\/MenuItem>/);
+  assert.match(app, /management\.history && <MenuItem icon=\{History\} onSelect=\{\(\) => management\.history!\(set\)\}>Set history<\/MenuItem>/);
   const manage = readFileSync(new URL("../src/integration/unified/useManagement.tsx", import.meta.url), "utf8");
   assert.match(manage, /set\.role === "owner" && !set\.isFavorites\) show\(\{ kind: "history", set \}\)/);
+});
+
+test("a contributor's adds go in by saved copy or as library skills; anything else is refused before saving", async () => {
+  const { contributorAddable } = await import("../src/integration/unified/set-adds");
+  const skill = (fields: Record<string, unknown>) => ({ key: String(fields.name), name: String(fields.name), description: "", author: "", tags: [], ...fields }) as never;
+  assert.deepEqual(contributorAddable([
+    skill({ name: "notes", cloudKey: "notes", installed: { id: "x" } }),
+    skill({ name: "lib", catalogId: "a/b:lib", installed: { id: "y" } }),
+  ]), { skills: [], catalogIds: ["a/b:lib"], saved: [{ key: "notes", name: "notes" }] });
+  // An installed skill goes in by its saved copy (the picker gives it the key).
+  assert.deepEqual(contributorAddable([skill({ name: "mine", cloudKey: "mine", installed: { id: "w", sourceSkills: [] } })]).saved,
+    [{ key: "mine", name: "mine" }]);
+  assert.throws(() => contributorAddable([skill({ name: "local", installed: { id: "z", sourceSkills: [] } })]), /isn't saved to My skills/);
 });

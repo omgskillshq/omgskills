@@ -36,10 +36,28 @@ export async function recordSetUpdate(client: Queryable, entry: {
   );
 }
 
+/** Records a skill added to the Set or taken out, and by whom. Call it in the change's transaction, while the item exists. */
+export async function recordSetItemChange(client: Queryable, entry: {
+  groupId: string; itemId: string; event: "item_added" | "item_removed"; by: string;
+}) {
+  await client.query(
+    `
+      INSERT INTO skill_group_history (group_id, event, actor_user_id, item_id, skill_name, to_release_id)
+      SELECT item.group_id, $3, $4, CASE WHEN $3 = 'item_added' THEN item.id END,
+        COALESCE(NULLIF(synced.name, ''), NULLIF(item.name, ''), item.catalog_skill_id, item.github_url, 'Skill'),
+        CASE WHEN $3 = 'item_added' THEN item.release_id END
+      FROM skill_group_items item
+      LEFT JOIN synced_skills synced ON synced.id = item.synced_skill_id
+      WHERE item.id = $2 AND item.group_id = $1
+    `,
+    [entry.groupId, entry.itemId, entry.event, entry.by],
+  );
+}
+
 export type SetHistoryEntry = {
   id: string;
   at: string;
-  event: "update_approved" | "update_auto" | "library_linked" | "policy_changed";
+  event: "update_approved" | "update_auto" | "library_linked" | "item_added" | "item_removed" | "policy_changed";
   /** The skill, for updates. */
   skill: string | null;
   /** The new setting, for setting changes. */

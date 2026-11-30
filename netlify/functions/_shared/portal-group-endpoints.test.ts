@@ -33,7 +33,7 @@ function dependencies(role: GroupAccessRole, deny = false) {
         allowedEmails: [{ id: emailId, email: "member@example.test" }],
       }] };
       if (sql.includes("FROM skill_group_items i")) {
-        assert.deepEqual(values, [groupId, role]);
+        assert.deepEqual(values, [groupId, role, user.id]);
         assert.match(sql, /CASE WHEN \$2 = 'owner' THEN i\.synced_skill_id ELSE NULL END/);
         // Deliberately return private values even for non-owners to test response redaction too.
         return { rows: [row, { ...row, id: "orphan", syncedSkillId: null, skillName: null, skillDescription: null },
@@ -106,7 +106,8 @@ test("owner can remove allowed email by record ID without an email address", asy
   assert.equal(result.status, 200);
   assert.deepEqual(await result.json(), { emailId });
   assert.equal(deps.queries.length, 1);
-  assert.match(deps.queries[0].sql, /WHERE id = \$1 AND group_id = \$2/);
+  // Only that Set's record, with the Set locked (as its other changes are).
+  assert.match(deps.queries[0].sql, /SELECT id FROM skill_groups WHERE id = \$2 FOR UPDATE[\s\S]*WHERE id = \$1 AND group_id = \(SELECT id FROM locked\)/);
   assert.deepEqual(deps.queries[0].values, [emailId, groupId]);
 });
 
