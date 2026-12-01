@@ -5,8 +5,8 @@ import { readSkillContent } from "../../mcp/src/content.js";
 import { inspectSkillFiles } from "../../mcp/src/file-inspection.js";
 import type { SkillResult } from "../../mcp/src/library.js";
 import type { SyncedSkill } from "../../portal/src/synced-skill-grouping.js";
-import { readCloudSave } from "./_shared/cloud-save.js";
-import { createCloudObjectStore } from "./_shared/cloud-store.js";
+import { CloudSaveError, loadSharedCloudPackage, readCloudSave } from "./_shared/cloud-save.js";
+import { CloudStoreError, createCloudObjectStore } from "./_shared/cloud-store.js";
 import { createCompactMcpLibraryLoader } from "./_shared/compact-mcp-library.js";
 import { getPgPool } from "./_shared/db.js";
 import { getEnv } from "./_shared/env.js";
@@ -17,7 +17,6 @@ import { registeredAgentName, touchAgent } from "./_shared/library-agents.js";
 import { loadProductionMcpLibrary } from "./_shared/mcp-library.js";
 import { loadMySkills, type CatalogDetails } from "./_shared/my-skills-library.js";
 import { readSyncInventory } from "./_shared/sync-inventory-read.js";
-import { loadSharedCloudPackage } from "./_shared/cloud-save.js";
 import { isSkillGroupsFeatureEnabled } from "./_shared/feature-flags.js";
 import { GitHubBrokerClient } from "./_shared/github-broker.js";
 import { liveCatalogSkillIds, readDeviceGroupManifest } from "./_shared/group-manifest-adapters.js";
@@ -128,14 +127,21 @@ const sets: LibrarySetsDependencies = {
     const pool = getPgPool();
     const person = await setActor(userId);
     const actor = { userId, email: person.email, deviceId: null };
-    const grant = await requirePrivateReleaseAccess(pool, actor, releaseId);
-    const skillPackage = grant.sourceKind === "cloud"
-      ? await loadSharedCloudPackage(pool, createCloudObjectStore(), grant)
-      : await loadAuthorizedPrivateReleasePackage(new GitHubBrokerClient(), grant);
-    const final = await requirePrivateReleaseAccess(pool, actor, releaseId);
-    if (!samePrivateRelease(grant, final)) throw new PrivateReleaseAccessError();
-    await recordContentFetch(pool, final);
-    return skillPackage.entries.map(entry => ({ path: entry.path, data: entry.data }));
+    try {
+      const grant = await requirePrivateReleaseAccess(pool, actor, releaseId);
+      const skillPackage = grant.sourceKind === "cloud"
+        ? await loadSharedCloudPackage(pool, createCloudObjectStore(), grant)
+        : await loadAuthorizedPrivateReleasePackage(new GitHubBrokerClient(), grant);
+      const final = await requirePrivateReleaseAccess(pool, actor, releaseId);
+      if (!samePrivateRelease(grant, final)) return null;
+      await recordContentFetch(pool, final);
+      return skillPackage.entries.map(entry => ({ path: entry.path, data: entry.data }));
+    } catch (error) {
+      // Refused, or a shared cloud version that's gone: the same answer, as on the web. Outages stay errors.
+      if (error instanceof PrivateReleaseAccessError || error instanceof CloudSaveError
+        || (error instanceof CloudStoreError && error.code === "not_found")) return null;
+      throw error;
+    }
   },
   readPinnedSkillMd: (skill, maxChars) => readSkillContent(skill, maxChars, fetch, { pinnedOnly: true }),
   readPinnedFile: (skill, path) => inspectSkillFiles(skill, { max_files: 1, max_chars: 8000, paths: [path] }),

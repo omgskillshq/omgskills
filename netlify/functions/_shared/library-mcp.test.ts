@@ -294,3 +294,29 @@ test("a Set skill that can't be read says why; IDs must be real IDs", async () =
   const bad = await handleLibraryMcp(rpc("tools/call", { name: "read_set", arguments: { set_id: "../x" } }), d);
   assert.equal((await bad.json()).result.isError, true);
 });
+
+test("Set reads say plainly when access is gone or Sets are down; odd text comes back safely", async () => {
+  const s = setDeps();
+  const refused = deps({}, { sets: { ...s.sets, readPrivateFiles: async () => null } }).value;
+  assert.match((await call(refused, "read_set_skill", { set_id: SET, skill_id: PRIVATE })).text, /isn't shared with you, or not any more/);
+  const down = deps({}, { sets: { ...s.sets, readSet: async () => { throw new Error("db password=hunter2"); },
+    listSets: async () => { throw new Error("db"); } } }).value;
+  for (const [tool, args] of [["read_set", { set_id: SET }], ["read_set_skill", { set_id: SET, skill_id: PRIVATE }], ["list_my_sets", {}]] as const) {
+    const result = await call(down, tool, args);
+    assert.equal(result.isError, true);
+    assert.equal(result.text, "Sets couldn't be read right now; try again later.", "No internal error text reaches the agent");
+  }
+  const odd = deps({}, { sets: { ...s.sets, readPrivateFiles: async () => [
+    { path: "skill.md", data: new TextEncoder().encode("lowercase name") },
+    { path: "esc.txt", data: new TextEncoder().encode("hi\u001b[2Jthere") }] } }).value;
+  assert.match((await call(odd, "read_set_skill", { set_id: SET, skill_id: PRIVATE })).text, /lowercase name$/);
+  const escaped = (await call(odd, "read_set_skill", { set_id: SET, skill_id: PRIVATE, path: "esc.txt" })).text;
+  assert.match(escaped, /base64/);
+  assert.ok(!escaped.includes("\u001b"));
+  const many = deps({}, { sets: { ...s.sets, listSets: async () => Array.from({ length: 501 }, (_, i) => ({
+    id: `${i}`, name: `Set ${i}`, description: null, role: "owner" as const, visibility: "private" as const, isFavorites: false,
+    ownerHandle: null, skillCount: 0, updatedAt: "" })) } }).value;
+  const listed = JSON.parse((await call(many, "list_my_sets", {})).text);
+  assert.equal(listed.sets.length, 500);
+  assert.equal(listed.note, "Showing the first 500 Sets.");
+});
