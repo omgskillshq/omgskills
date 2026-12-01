@@ -4,6 +4,11 @@ All notable changes to omgskills are documented here.
 
 ## [Unreleased]
 
+## [0.0.54] - 2026-11-30
+
+### App
+- Sets keep updated by default. Skills you edit locally keep your version while the rest of the Set updates; choose "Use the Set's version" to replace your edits.
+
 ## [0.0.53] - 2026-11-29
 
 ### App
