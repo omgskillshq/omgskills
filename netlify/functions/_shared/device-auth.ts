@@ -63,11 +63,15 @@ export function appBuildFromRequest(req: Request): number | null {
   return value && /^[1-9][0-9]{0,8}$/.test(value) ? Number(value) : null;
 }
 
+/** Reporting installed skills is the Mac app's job: a terminal's credential (`npx omgskills`) is refused there. */
+export const MAC_APP_ONLY = { macAppOnly: true } as const;
+
 export async function requireDeviceToken(
   req: Request,
   client: PoolClient,
   allowedScope: DeviceScope,
-  now = new Date()
+  now = new Date(),
+  options: { macAppOnly?: boolean } = {}
 ) {
   if (!ALL_DEVICE_SCOPES.includes(allowedScope)) {
     throw new DeviceAuthError();
@@ -78,9 +82,10 @@ export async function requireDeviceToken(
     user_id: string;
     email: string;
     granted_scopes: DeviceScope[];
+    client: "terminal" | null;
   }>(
     `
-      SELECT device.id, device.user_id, users.email, device.granted_scopes
+      SELECT device.id, device.user_id, users.email, device.granted_scopes, device.client
       FROM device_tokens device
       JOIN users ON users.id = device.user_id
       WHERE device.token_hash = $1
@@ -88,14 +93,18 @@ export async function requireDeviceToken(
         AND device.expires_at > $2
         AND device.granted_scopes @> ARRAY[$3]::text[]
         AND COALESCE(device.last_used_at, device.created_at) > $2 - $4::interval
+        AND (NOT $5::boolean OR device.client IS NULL)
       FOR UPDATE
     `,
-    [hashToken(credential), now, allowedScope, DEVICE_INACTIVITY_INTERVAL]
+    [hashToken(credential), now, allowedScope, DEVICE_INACTIVITY_INTERVAL, options.macAppOnly === true]
   );
   const device = result.rows[0];
   if (!device) {
     throw new DeviceAuthError();
   }
+  // A terminal only reads, so its use counts here (at most once a day): it shows as active and its
+  // credential isn't dropped after six months of daily use.
+  if (device.client === "terminal") await touchDeviceAfterSuccessfulUse(client, device.id, now);
   const appBuild = appBuildFromRequest(req);
   if (appBuild !== null) {
     await client.query(
@@ -179,11 +188,14 @@ export async function listUserDevices(pool: Pool, userId: string, now = new Date
         expires_at AS "expiresAt",
         revoked_at AS "revokedAt",
         created_at AS "createdAt",
+        client,
+        platform,
         CASE
           WHEN revoked_at IS NOT NULL THEN 'revoked'
           WHEN expires_at <= $2 THEN 'expired'
           WHEN COALESCE(last_used_at, created_at) <= $2::timestamptz - $3::interval THEN 'inactive'
-          WHEN ${NEVER_REPORTED_SQL} THEN 'inactive'
+          -- A terminal never reports installed skills, so only the Mac app is judged on that.
+          WHEN client IS NULL AND ${NEVER_REPORTED_SQL} THEN 'inactive'
           ELSE 'active'
         END AS status
       FROM device_tokens

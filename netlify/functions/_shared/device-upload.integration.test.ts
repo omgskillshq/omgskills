@@ -262,7 +262,8 @@ test("device listing excludes token hashes and derives credential status", async
   const userId = await createUser("List Mac");
   try {
     const now = new Date("2026-07-13T12:00:00Z");
-    await createDevice(userId, { createdAt: new Date("2026-07-01T12:00:00Z") });
+    // Connected this week: a Mac that hasn't reported yet only counts as inactive after 7 days.
+    await createDevice(userId, { createdAt: new Date("2026-07-10T12:00:00Z") });
     await createDevice(userId, { createdAt: new Date("2025-12-01T12:00:00Z") });
     await createDevice(userId, {
       createdAt: new Date("2026-01-01T12:00:00Z"),
@@ -281,11 +282,13 @@ test("device listing excludes token hashes and derives credential status", async
       "revoked"
     ]));
     assert.deepEqual(Object.keys(devices[0]).sort(), [
+      "client",
       "createdAt",
       "deviceName",
       "expiresAt",
       "id",
       "lastUsedAt",
+      "platform",
       "revokedAt",
       "status"
     ]);

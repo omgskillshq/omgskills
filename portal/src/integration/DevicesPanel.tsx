@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Laptop, RefreshCw } from "lucide-react";
+import { ArrowUpRight, Laptop, RefreshCw, SquareTerminal } from "lucide-react";
 import type { PortalApi } from "../portal-api";
 import { Action, EmptyState, IconAction, Modal, StatusBadge } from "../app/ui";
-import { createDeviceSession, type Device, type DeviceSnapshot } from "./device-session";
+import { createDeviceSession, deviceKind, type Device, type DeviceSnapshot } from "./device-session";
 import { ConnectionDialog } from "./ConnectionDialog";
 import type { PortalDevice } from "../app/model";
 import { inventoryCoverageSummary } from "../app/unified/model";
@@ -47,17 +47,18 @@ export function DevicesPanel({ api, denied, local = true, readOnly = false, brow
     {state.loading && !state.devices && <p role="status">Loading devices...</p>}
     <div className="rd-list">
       {state.devices?.map((device) => <div className="rd-agent-row" key={device.id}>
-        <span className="rd-agent-tile rd-agent-large"><Laptop /></span>
+        <span className="rd-agent-tile rd-agent-large">{device.client === "terminal" ? <SquareTerminal /> : <Laptop />}</span>
         <div className="rd-grow"><div className="rd-row-title">{device.deviceName}</div>
-          <p>Last active {formatDate(device.lastUsedAt)}</p>
+          <p>{deviceKind(device)} · Last active {formatDate(device.lastUsedAt)}</p>
           <p>Connected {formatDate(device.createdAt)} · Expires {formatDate(device.expiresAt)}</p>
-          {inventoryDevices && <p>Last reported {formatInventoryDate(inventoryDevices.find(item => item.id === device.id)?.lastReportedAt ?? null)}
+          {/* A terminal doesn't report installed skills, so it has no inventory lines. */}
+          {inventoryDevices && device.client !== "terminal" && <p>Last reported {formatInventoryDate(inventoryDevices.find(item => item.id === device.id)?.lastReportedAt ?? null)}
             {device.status !== "active" && " - Last known inventory retained"}</p>}
-          {inventoryDevices?.find(item => item.id === device.id)?.lastCheckedAt !== undefined && <p>
+          {device.client !== "terminal" && inventoryDevices?.find(item => item.id === device.id)?.lastCheckedAt !== undefined && <p>
             Last checked {inventoryDevices.find(item => item.id === device.id)?.lastCheckedAt == null ? "Unknown"
               : formatInventoryDate(inventoryDevices.find(item => item.id === device.id)?.lastCheckedAt ?? null)}
           </p>}
-          {inventoryDevices?.find(item => item.id === device.id)?.scanCoverage !== undefined && <p>
+          {device.client !== "terminal" && inventoryDevices?.find(item => item.id === device.id)?.scanCoverage !== undefined && <p>
             {inventoryCoverageSummary(inventoryDevices.find(item => item.id === device.id)?.scanCoverage)}
           </p>}
         </div>

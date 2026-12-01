@@ -69,6 +69,18 @@
     Cache-Control = "private, no-store"
     Referrer-Policy = "no-referrer"
 
+[[headers]]
+  for = "/app/terminal"
+  [headers.values]
+    Cache-Control = "private, no-store"
+    Referrer-Policy = "no-referrer"
+
+[[headers]]
+  for = "/app/terminal/"
+  [headers.values]
+    Cache-Control = "private, no-store"
+    Referrer-Policy = "no-referrer"
+
 # The Mac app installer for "Set up with your agent": readable in a browser, always current.
 [[headers]]
   for = "/install.sh"

@@ -1,5 +1,5 @@
 import type { Pool, PoolClient } from "pg";
-import { requireDeviceToken, rollback, touchDeviceAfterSuccessfulUse } from "./device-auth.js";
+import { requireDeviceToken, rollback, touchDeviceAfterSuccessfulUse, MAC_APP_ONLY } from "./device-auth.js";
 import { requireProductionInventory } from "./production-inventory.js";
 
 export const inventorySources = ["claude", "codex", "agents"] as const;
@@ -98,7 +98,7 @@ export async function readInventoryRevision(pool: Pool, req: Request, now = new 
   try { client = await pool.connect(); } catch { throw new Response("Database is not available", { status: 503 }); }
   try {
     await client.query("BEGIN");
-    const device = await requireDeviceToken(req, client, "sync:write", now);
+    const device = await requireDeviceToken(req, client, "sync:write", now, MAC_APP_ONLY);
     const state = await inventoryRevisionState(client, device.userId, device.deviceId);
     await client.query("COMMIT");
     return { reportVersion: 3 as const, revision: state.revision };
@@ -112,7 +112,7 @@ export async function performInventoryCheck(pool: Pool, req: Request, body: Reco
   try { client = await pool.connect(); } catch { throw new Response("Database is not available", { status: 503 }); }
   try {
     await client.query("BEGIN");
-    const device = await requireDeviceToken(req, client, "sync:write", now);
+    const device = await requireDeviceToken(req, client, "sync:write", now, MAC_APP_ONLY);
     // The upload writer takes the same device lock before advancing its revision.
     const state = await inventoryRevisionState(client, device.userId, device.deviceId);
     const stale = () => new Response("A current complete report is required; take a fresh scan", { status: 409 });

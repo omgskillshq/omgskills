@@ -42,6 +42,9 @@ if (
   // Clerk requires strict-origin-when-cross-origin on this page; the meta wins over the header.
   document.querySelector('meta[name="referrer"]')?.setAttribute("content", "strict-origin-when-cross-origin");
   void import("./oauth-consent/main");
+} else if (/^\/app\/terminal\/?$/.test(location.pathname)) {
+  // `npx omgskills` sends people here to approve the code their terminal shows.
+  void import("./terminal-sign-in/main");
 } else if (isReviewRoute(location.pathname)) {
   void import("./review/main");
 } else if (import.meta.env.DEV && connectedInventoryTest && /^\/app\/?$/.test(location.pathname)) {

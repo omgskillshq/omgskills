@@ -5,7 +5,8 @@ import {
   deviceCredentialFromRequest,
   requireDeviceToken,
   rollback,
-  touchDeviceAfterSuccessfulUse
+  touchDeviceAfterSuccessfulUse,
+  MAC_APP_ONLY
 } from "./device-auth.js";
 import { writeSyncInventory } from "./sync-inventory.js";
 import type { SyncSkill } from "./sync-skill.js";
@@ -65,7 +66,7 @@ export async function performSyncUpload(
     let deviceRevisionsAvailable = false;
 
     if (authentication.kind === "device") {
-      const device = await requireDeviceToken(authentication.request, client, "sync:write", now);
+      const device = await requireDeviceToken(authentication.request, client, "sync:write", now, MAC_APP_ONLY);
       userId = device.userId;
       deviceId = device.deviceId;
       const schema = await client.query<{ available: boolean }>(

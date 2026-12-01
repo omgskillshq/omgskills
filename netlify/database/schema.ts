@@ -415,10 +415,16 @@ export const deviceTokens = pgTable(
     lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     revokedAt: timestamp("revoked_at", { withTimezone: true }),
-    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    // NULL is the Mac app; 'terminal' is `npx omgskills`, with the platform it reported.
+    client: text("client"),
+    platform: text("platform")
   },
   (table) => [
     uniqueIndex("device_tokens_token_hash_unique").on(table.tokenHash),
+    check("device_tokens_client_check", sql`${table.client} IS NULL OR ${table.client} = 'terminal'`),
+    check("device_tokens_platform_check",
+      sql`${table.platform} IS NULL OR ${table.platform} IN ('macos', 'windows', 'linux', 'other')`),
     check("device_tokens_inventory_protocol_check", sql`${table.inventoryProtocol} IN (1, 2, 3)`),
     index("device_tokens_user_idx").on(table.userId),
     index("device_tokens_user_active_idx")
@@ -437,6 +443,38 @@ export const deviceTokens = pgTable(
       sql`${table.grantedScopes} <@ ARRAY['sync:write', 'self:revoke', 'content:read', 'content:write']::text[]
         AND ${table.grantedScopes} @> ARRAY['sync:write', 'self:revoke']::text[]`
     )
+  ]
+);
+
+// Signing in from a terminal: the terminal polls with device_code, the person approves user_code on the web.
+export const deviceLoginRequests = pgTable(
+  "device_login_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    deviceCodeHash: text("device_code_hash").notNull(),
+    userCodeHash: text("user_code_hash").notNull(),
+    codeChallenge: text("code_challenge").notNull(),
+    deviceName: text("device_name").notNull(),
+    platform: text("platform").notNull(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+    decision: text("decision"),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+  },
+  (table) => [
+    uniqueIndex("device_login_requests_device_code_unique").on(table.deviceCodeHash),
+    uniqueIndex("device_login_requests_user_code_unique").on(table.userCodeHash),
+    index("device_login_requests_expires_idx").on(table.expiresAt),
+    check("device_login_requests_name_check",
+      sql`char_length(${table.deviceName}) BETWEEN 1 AND 100 AND ${table.deviceName} = btrim(${table.deviceName})`),
+    check("device_login_requests_platform_check", sql`${table.platform} IN ('macos', 'windows', 'linux', 'other')`),
+    check("device_login_requests_decision_check",
+      sql`(${table.decision} IS NULL AND ${table.userId} IS NULL AND ${table.decidedAt} IS NULL)
+        OR (${table.decision} IN ('approved', 'denied') AND ${table.userId} IS NOT NULL AND ${table.decidedAt} IS NOT NULL)`),
+    check("device_login_requests_claim_check", sql`${table.claimedAt} IS NULL OR ${table.decision} = 'approved'`),
+    check("device_login_requests_expiry_check", sql`${table.expiresAt} > ${table.createdAt}`)
   ]
 );
 
