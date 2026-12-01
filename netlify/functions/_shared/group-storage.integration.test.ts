@@ -14,6 +14,7 @@ import {
   reorderGroupItemsWithClient
 } from "./group-items.js";
 import {
+  readDeviceGroupManifest,
   readDeviceGroupManifestByRoute,
   readMemberGroupManifest,
   readPublicGroupManifestByRoute
@@ -25,6 +26,7 @@ import {
   selectGroupItemRelease,
   tombstoneSkillSource
 } from "./group-storage.js";
+import { listSetsFor } from "./library-mcp-sets.js";
 import {
   bindGithubBrokerInstallation,
   PrivateSourceError,
@@ -1571,5 +1573,47 @@ test("a Set's updates setting: auto moves library skills and clean saved version
       await assertSetTakesUpdates(client, groupId);
     }), (error: Response) => error.status === 409 && error instanceof Response);
     assert.equal((await history()).length, entries.length);
+  });
+});
+
+test("an agent lists the Sets its person owns or was invited to, and opens only those", async () => {
+  await withMigratedSchema(async (pool) => {
+    const ownerId = await createUser(pool, "mcp-owner");
+    const memberId = await createUser(pool, "mcp-member");
+    const outsiderId = await createUser(pool, "mcp-outsider");
+    const memberEmail = `${memberId}@example.com`;
+    await pool.query("UPDATE users SET handle = 'mcp-owner' WHERE id = $1", [ownerId]);
+    const set = async (owner: string, name: string, visibility: string, extra = "") => {
+      const id = await createGroup(pool, owner);
+      await pool.query(`UPDATE skill_groups SET name = $2, visibility = $3 ${extra} WHERE id = $1`, [id, name, visibility]);
+      return id;
+    };
+    const team = await set(ownerId, "Team", "restricted");
+    const builders = await set(ownerId, "Builders", "restricted");
+    const secret = await set(ownerId, "Secret", "private");
+    const taken = await set(ownerId, "Taken down", "restricted", ", disabled_at = now()");
+    const mine = await set(memberId, "Mine", "private");
+    for (const [group, contribute] of [[team, false], [builders, true], [secret, false], [taken, false]] as const) {
+      await pool.query("INSERT INTO skill_group_allowed_emails (group_id, email, can_contribute) VALUES ($1, $2, $3)",
+        [group, memberEmail, contribute]);
+    }
+
+    const listed = await listSetsFor(pool, memberId);
+    assert.deepEqual(listed.map(row => [row.name, row.role, row.ownerHandle]),
+      [["Mine", "owner", null], ["Builders", "contributor", "mcp-owner"], ["Team", "invited", "mcp-owner"]],
+      "Own Sets first; a private or taken-down Set isn't listed even with an invite");
+    assert.equal(listed[0].id, mine);
+    assert.deepEqual((await listSetsFor(pool, ownerId)).map(row => row.name).sort(),
+      ["Builders", "Secret", "Taken down", "Team"], "The owner sees all of theirs");
+    assert.deepEqual(await listSetsFor(pool, outsiderId), []);
+
+    const member = { id: memberId, email: memberEmail };
+    assert.equal((await readDeviceGroupManifest(pool, member, team)).manifest.group.name, "Team");
+    for (const hidden of [secret, taken]) {
+      await assert.rejects(readDeviceGroupManifest(pool, member, hidden),
+        (error: Response) => error instanceof Response && error.status === 404);
+    }
+    await assert.rejects(readDeviceGroupManifest(pool, { id: outsiderId, email: `${outsiderId}@example.com` }, team),
+      (error: Response) => error instanceof Response && error.status === 404);
   });
 });

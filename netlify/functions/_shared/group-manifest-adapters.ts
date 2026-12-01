@@ -442,7 +442,15 @@ export async function buildDeviceGroupManifestByRoute(
   if (!groupId) {
     throw groupNotFound();
   }
+  return buildDeviceGroupManifest(actor, groupId, client);
+}
 
+/** What a member's Mac (or their own agent) gets for a Set: the public view for anyone else, scans for members. */
+export async function buildDeviceGroupManifest(
+  actor: GroupAccessActor,
+  groupId: string,
+  client: GroupAccessClient
+): Promise<GroupManifestView> {
   const access = await requireGroupAccess(actor, groupId, "read", client);
   const publicView = access.accessRole === "public";
   // The owner and invitees see what the background scan found before they install; the public never does.
@@ -519,5 +527,17 @@ export async function readDeviceGroupManifestByRoute(
 ): Promise<GroupManifestView> {
   const view = await withGroupManifestSnapshot(pool, (client) =>
     buildDeviceGroupManifestByRoute(actor, handle, groupSlug, client));
+  return withCatalogInstallNames(view, options);
+}
+
+/** The same view by Set ID, for the signed-in person's own agents. */
+export async function readDeviceGroupManifest(
+  pool: GroupManifestPool,
+  actor: GroupAccessActor,
+  groupId: string,
+  options: ManifestNameOptions = {},
+): Promise<GroupManifestView> {
+  const view = await withGroupManifestSnapshot(pool, (client) =>
+    buildDeviceGroupManifest(actor, groupId, client));
   return withCatalogInstallNames(view, options);
 }

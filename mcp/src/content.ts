@@ -60,9 +60,22 @@ async function boundedBytes(response: Response, controller: AbortController) {
   }
 }
 
+/**
+ * A skill whose SKILL.md is at its repository's top level, pinned to a commit and hash. Install pins need a folder,
+ * so only readers that ask for it (allowRoot) use this.
+ */
+function rootPin(skill: SkillResult) {
+  const repo = githubRepo(skill.github_url);
+  const sha = /^[a-f0-9]{40}$/i;
+  if (!repo || skill.skill_md_path !== "SKILL.md" || !skill.repo_commit_sha || !skill.skill_md_sha
+    || !sha.test(skill.repo_commit_sha) || !sha.test(skill.skill_md_sha)) return undefined;
+  return { repo, path: "", commit_sha: skill.repo_commit_sha.toLowerCase(), skill_md_sha: skill.skill_md_sha.toLowerCase() };
+}
+
 /** Reads SKILL.md from GitHub at the pinned commit (or HEAD) and checks it against the catalog hash. */
-export async function readSkillContent(skill: SkillResult, maxChars: number, fetcher: typeof fetch = fetch, options: { pinnedOnly?: boolean } = {}): Promise<SkillContent> {
-  const pin = pinnedInstallFor(skill);
+export async function readSkillContent(skill: SkillResult, maxChars: number, fetcher: typeof fetch = fetch,
+  options: { pinnedOnly?: boolean; allowRoot?: boolean } = {}): Promise<SkillContent> {
+  const pin = pinnedInstallFor(skill) ?? (options.allowRoot ? rootPin(skill) : undefined);
   if (options.pinnedOnly && !pin) throw new SkillContentError("Pinned file inspection cannot read the default branch.");
   const repo = pin?.repo ?? githubRepo(skill.github_url);
   const parts = skillMdParts(skill.skill_md_path);

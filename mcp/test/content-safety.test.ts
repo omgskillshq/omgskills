@@ -89,3 +89,17 @@ test("pinned-only inspection rejects binary SKILL.md while legacy decoding stays
     assert.equal(legacy.content, new TextDecoder().decode(bytes));
   }
 });
+
+test("a top-level SKILL.md reads at its pinned commit only when the reader allows it", async () => {
+  const body = new TextEncoder().encode("Top-level skill.");
+  const root = { id: "owner/repo:repo", github_url: "https://github.com/owner/repo", skill_md_path: "SKILL.md",
+    repo_commit_sha: "c".repeat(40), skill_md_sha: gitBlobSha(body) } as SkillResult;
+  const urls: string[] = [];
+  const fetcher = (async (url: string) => { urls.push(url); return new Response(body); }) as typeof fetch;
+  await assert.rejects(readSkillContent(root, 500, fetcher, { pinnedOnly: true }), /Pinned file inspection cannot read the default branch/);
+  const content = await readSkillContent(root, 500, fetcher, { pinnedOnly: true, allowRoot: true });
+  assert.equal(content.content, "Top-level skill.");
+  assert.deepEqual(urls, [`https://raw.githubusercontent.com/owner/repo/${"c".repeat(40)}/SKILL.md`]);
+  const changed = (async () => new Response("Changed upstream.")) as typeof fetch;
+  await assert.rejects(readSkillContent(root, 500, changed, { pinnedOnly: true, allowRoot: true }), /does not match the pinned catalog hash/);
+});
