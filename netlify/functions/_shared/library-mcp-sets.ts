@@ -145,13 +145,14 @@ function pinnedSkill(item: GroupManifestItem, base: SkillResult | undefined): Sk
   const { source, release } = item.installability;
   if (source.kind === "private_github") return null;
   const githubUrl = source.kind === "public_github" ? `https://github.com/${source.repositorySlug}` : base?.github_url;
-  if (!githubUrl || source.normalizedRoot === ".") return null;
+  if (!githubUrl) return null;
   return {
     ...(base ?? {}),
     id: source.kind === "catalog" ? source.catalogSkillId : item.id,
     name: item.name,
     github_url: githubUrl,
-    skill_md_path: `${source.normalizedRoot}/SKILL.md`,
+    // "." is a skill at the repository's top level.
+    skill_md_path: source.normalizedRoot === "." ? "SKILL.md" : `${source.normalizedRoot}/SKILL.md`,
     repo_commit_sha: release.commitSha,
     skill_md_sha: release.skillMdSha,
     skill_tree_sha: release.treeSha,
@@ -264,11 +265,15 @@ export function registerSetTools(
     const skill = pinnedSkill(item, base);
     if (!skill) return text(`${item.name}'s text can't be read here; it installs from the Set on a Mac.`, true);
     try {
+      const topLevel = skill.skill_md_path === "SKILL.md";
       if (!path) {
         const content = await sets.readPinnedSkillMd(skill, SKILL_MD_CHARS);
         return text(`${header}Library skill, read at ${release.commitSha.slice(0, 12)} (the Set's version)`
-          + `${content.truncated ? ", cut at the size limit" : ""}. Other files: use read_set_skill with a path.\n\n${content.content}`);
+          + `${content.truncated ? ", cut at the size limit" : ""}. `
+          + `${topLevel ? "Its other files can't be read here." : "Other files: use read_set_skill with a path."}\n\n${content.content}`);
       }
+      // A skill at a repository's top level shares its folder with the whole repository, so only SKILL.md is read.
+      if (topLevel) return text(`${item.name} is at its repository's top level; only its SKILL.md can be read here.`, true);
       const inspection = await sets.readPinnedFile(skill, path);
       const file = inspection.files.find(entry => entry.path === path);
       if (!file || file.content === undefined) return text(file?.read_error ?? `${item.name} has no readable file ${path}.`, true);

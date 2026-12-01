@@ -143,7 +143,7 @@ const sets: LibrarySetsDependencies = {
       throw error;
     }
   },
-  readPinnedSkillMd: (skill, maxChars) => readSkillContent(skill, maxChars, fetch, { pinnedOnly: true }),
+  readPinnedSkillMd: (skill, maxChars) => readSkillContent(skill, maxChars, fetch, { pinnedOnly: true, allowRoot: true }),
   readPinnedFile: (skill, path) => inspectSkillFiles(skill, { max_files: 1, max_chars: 8000, paths: [path] }),
 };
 

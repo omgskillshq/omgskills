@@ -320,3 +320,19 @@ test("Set reads say plainly when access is gone or Sets are down; odd text comes
   assert.equal(listed.sets.length, 500);
   assert.equal(listed.note, "Showing the first 500 Sets.");
 });
+
+test("a Set's library skill at its repository's top level reads its SKILL.md at the Set's version", async () => {
+  const s = setDeps();
+  const manifest = await s.sets.readSet("user-a", SET);
+  const rooted: LibrarySetsDependencies = { ...s.sets, readSet: async () => ({ ...manifest!, items: manifest!.items.map(item =>
+    item.id === LIBRARY && item.installability.status === "installable" && item.installability.source.kind === "catalog"
+      ? { ...item, installability: { ...item.installability, source: { ...item.installability.source, normalizedRoot: "." } } } : item) }) };
+  const d = deps({}, { sets: rooted, publicSkill: async (id) => ({ id, name: "pdf", github_url: "https://github.com/o/r" } as never) }).value;
+  const read = await call(d, "read_set_skill", { set_id: SET, skill_id: LIBRARY });
+  assert.equal(read.isError, false);
+  assert.match(read.text, /Its other files can't be read here/);
+  assert.equal(s.pinned.at(-1)?.skill_md_path, "SKILL.md");
+  const file = await call(d, "read_set_skill", { set_id: SET, skill_id: LIBRARY, path: "ref.md" });
+  assert.equal(file.isError, true);
+  assert.match(file.text, /only its SKILL\.md can be read here/);
+});
