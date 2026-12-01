@@ -1,5 +1,5 @@
 import type { Pool } from "pg";
-import { requireDeviceToken, rollback, touchDeviceAfterSuccessfulUse } from "./device-auth.js";
+import { requireDeviceToken, rollback, touchDeviceAfterSuccessfulUse, MAC_APP_ONLY } from "./device-auth.js";
 
 /** A Mac app tells the server it received a website install request, so the pop-over can say "Approve it". */
 export type InstallAckTarget = { catalogId: string; agent: "claude" | "codex" | "both" };
@@ -52,7 +52,7 @@ export async function recordInstallAck(pool: Pool, req: Request, target: Install
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    const device = await requireDeviceToken(req, client, "sync:write", now);
+    const device = await requireDeviceToken(req, client, "sync:write", now, MAC_APP_ONLY);
     await client.query(
       `INSERT INTO install_acks (user_id, device_id, catalog_id, agent, received_at)
        SELECT $1, $2, $3, agent, $5 FROM unnest($4::text[]) AS agent`,

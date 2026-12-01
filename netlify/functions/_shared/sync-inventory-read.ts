@@ -146,7 +146,8 @@ export async function readSyncInventory(
     // A same-name copy (shown as one skill) asks which library skill it is: that's answered first.
     if (key && !offeredNames.has(key)) Object.assign(skill, { catalogOwnKey: key });
   }
-  const devices = await listUserDevices(pool, userId, now);
+  // Installed skills come from the Mac app; a terminal (`npx omgskills`) doesn't report them.
+  const devices = (await listUserDevices(pool, userId, now)).filter((device) => device.client !== "terminal");
   const reports = await pool.query<{ deviceId: string; lastReportedAt: Date | null; scanCoverage?: RootCoverage[] | null }>(
     version === 3
       ? `SELECT DISTINCT ON (device_id) device_id AS "deviceId", completed_at AS "lastReportedAt",

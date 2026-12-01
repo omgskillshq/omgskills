@@ -1,6 +1,6 @@
 import type { Pool, PoolClient } from "pg";
 import { hashToken } from "./crypto.js";
-import { requireDeviceToken, rollback } from "./device-auth.js";
+import { requireDeviceToken, rollback, MAC_APP_ONLY } from "./device-auth.js";
 
 export class DeviceReconnectError extends Error {
   constructor(readonly status: number, message: string) {
@@ -74,11 +74,11 @@ export async function bindDeviceReconnectKey(pool: Pool, req: Request, key: unkn
   try {
     // Discover the account without retaining row locks, then revalidate under
     // the same account lock used by pairing exchanges.
-    const actor = await requireDeviceToken(req, client, "sync:write", now);
+    const actor = await requireDeviceToken(req, client, "sync:write", now, MAC_APP_ONLY);
     await client.query("BEGIN");
     await lockDevicePairingAccount(client, actor.userId);
     await lockDeviceReconnectKey(client, keyHash);
-    const device = await requireDeviceToken(req, client, "sync:write", now);
+    const device = await requireDeviceToken(req, client, "sync:write", now, MAC_APP_ONLY);
     const current = await client.query<{ reconnect_key_hash: string | null }>(
       "SELECT reconnect_key_hash FROM device_tokens WHERE id = $1", [device.deviceId]
     );

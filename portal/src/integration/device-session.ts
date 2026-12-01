@@ -9,6 +9,9 @@ export type Device = {
   expiresAt: string;
   revokedAt: string | null;
   status: "active" | "revoked" | "expired" | "inactive";
+  /** "terminal" for `npx omgskills`; missing or null for the Mac app. */
+  client?: "terminal" | null;
+  platform?: "macos" | "windows" | "linux" | "other" | null;
 };
 export type DeviceSnapshot = {
   devices: Device[] | null;
@@ -26,9 +29,20 @@ export function parseDevices(value: unknown): Device[] {
     typeof d.deviceName !== "string" || !d.deviceName.trim() ||
     !["active", "revoked", "expired", "inactive"].includes(d.status) ||
     !date(d.createdAt) || !date(d.expiresAt) ||
-    !(d.lastUsedAt === null || date(d.lastUsedAt)) || !(d.revokedAt === null || date(d.revokedAt))) ||
+    !(d.lastUsedAt === null || date(d.lastUsedAt)) || !(d.revokedAt === null || date(d.revokedAt)) ||
+    ![undefined, null, "terminal"].includes(d.client) ||
+    ![undefined, null, "macos", "windows", "linux", "other"].includes(d.platform)) ||
     new Set(devices.map((d) => d.id)).size !== devices.length) throw new Error("Invalid device response.");
   return devices;
+}
+
+const PLATFORM_NAMES = { macos: "Mac", windows: "Windows", linux: "Linux", other: "" } as const;
+
+/** What kind of device it is, for the Devices list: "Terminal on Linux", or "Mac app". */
+export function deviceKind(device: Pick<Device, "client" | "platform">) {
+  if (device.client !== "terminal") return "Mac app";
+  const platform = device.platform ? PLATFORM_NAMES[device.platform] : "";
+  return platform ? `Terminal on ${platform}` : "Terminal";
 }
 
 // Memory-only and scoped to the mounted account/page; device failures do not block skills reads.

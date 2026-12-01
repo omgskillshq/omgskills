@@ -96,7 +96,7 @@ test("migration preserves old rows and enforces account-scoped hash uniqueness/f
   let before: Awaited<ReturnType<typeof rows>>;
   await withSchema(async pool => {
     const devices = await rows(pool, "device_tokens");
-    assert.deepEqual(devices.map(({ reconnect_key_hash, app_build, ...old }) => old), before);
+    assert.deepEqual(devices.map(({ reconnect_key_hash, app_build, client, platform, ...old }) => old), before);
     assert.ok(devices.every(device => device.reconnect_key_hash === null));
     const owner = devices[0].user_id;
     await pool.query("UPDATE device_tokens SET reconnect_key_hash=$2 WHERE id=$1", [devices[0].id, hashReconnectKey(key)]);
@@ -111,9 +111,12 @@ test("migration preserves old rows and enforces account-scoped hash uniqueness/f
     assert.notEqual(separate.deviceId, devices[0].id);
     assert.notEqual(owner, another);
   }, async pool => {
+    // Rows as an older app made them, written directly: today's pairing code reads columns added later.
     const owner = await user(pool);
-    await pair(pool, owner);
-    await pair(pool, owner);
+    for (const name of ["Synthetic Mac", "Synthetic Mac"]) {
+      await pool.query(`INSERT INTO device_tokens (user_id, token_hash, device_name, expires_at)
+        VALUES ($1, $2, $3, now() + interval '1 year')`, [owner, hashToken(createDeviceCredential()), name]);
+    }
     before = await rows(pool, "device_tokens");
   });
 });

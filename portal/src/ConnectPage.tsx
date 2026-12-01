@@ -68,7 +68,7 @@ export function ConnectPage({ policy = normalPairingConsent, adaptApi, pendingHa
     // One Approve at a time: a second click mustn't replace the snapshot taken before the first.
     if (starting.current) return;
     starting.current = true;
-    const marks = callbacks.current.api<{ devices: { id: string; expiresAt: string | null }[] }>("/api/portal/devices", { cache: "no-store" })
+    const marks = callbacks.current.api<{ devices: { id: string; expiresAt: string | null; client?: string | null }[] }>("/api/portal/devices", { cache: "no-store" })
       .then(result => Array.isArray(result?.devices) ? deviceMarks(result.devices) : null).catch(() => null);
     before.current = marks;
     void marks.then(() => session.current?.approve()).finally(() => { starting.current = false; });
@@ -83,7 +83,7 @@ export function ConnectPage({ policy = normalPairingConsent, adaptApi, pendingHa
       const marks = await before.current;
       if (stopped || !marks) return;
       try {
-        const result = await callbacks.current.api<{ devices: { id: string; expiresAt: string | null }[] }>("/api/portal/devices", { cache: "no-store" });
+        const result = await callbacks.current.api<{ devices: { id: string; expiresAt: string | null; client?: string | null }[] }>("/api/portal/devices", { cache: "no-store" });
         if (stopped) return;
         if (Array.isArray(result?.devices) && macTookApproval(marks, result.devices)) {
           if (callbacks.current.isCurrent?.() !== false) window.location.assign(MY_SKILLS_PATH);
