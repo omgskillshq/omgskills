@@ -3,6 +3,9 @@ import test from "node:test";
 import { clearVerifyCache, handleLibraryMcp, issuerFromPublishableKey, type LibraryMcpDependencies, type VerifiedToken } from "./library-mcp.js";
 import { buildMySkills } from "./my-skills-library.js";
 import type { SavedFile } from "./library-read.js";
+import type { LibrarySetsDependencies } from "./library-mcp-sets.js";
+import type { GroupManifest } from "./group-manifest.js";
+import type { SkillResult } from "../../../mcp/src/library.js";
 
 const origin = "https://omgskills.test";
 const resource = `${origin}/api/library/mcp`;
@@ -184,4 +187,110 @@ test("the short address /my/mcp works with its own tokens, and the first address
   assert.equal((await handleLibraryMcp(at(mine), deps({ aud: [resource] }).value)).status, 401, "Each address takes only its own tokens");
   assert.equal((await handleLibraryMcp(at(resource), deps({ aud: [mine] }).value)).status, 401);
   assert.equal((await handleLibraryMcp(new Request(`${origin}/.well-known/oauth-protected-resource/other`), deps().value)).status, 404);
+});
+
+const SET = "11111111-1111-4111-8111-111111111111";
+const PRIVATE = "22222222-2222-4222-8222-222222222222";
+const LIBRARY = "33333333-3333-4333-8333-333333333333";
+const LOCAL = "44444444-4444-4444-8444-444444444444";
+const release = (id: string) => ({ id, commitSha: "c".repeat(40), treeSha: "d".repeat(40), skillMdSha: "e".repeat(40) });
+
+function setDeps(): { sets: LibrarySetsDependencies; calls: string[]; pinned: SkillResult[] } {
+  const calls: string[] = [], pinned: SkillResult[] = [];
+  const manifest: GroupManifest = {
+    type: "omgskills.skill_group", version: 2,
+    group: { id: SET, name: "Team", description: "Our skills", slug: "team", revision: 4 },
+    items: [
+      { id: PRIVATE, kind: "synced", position: 0, name: "notes", description: "Take notes", note: null,
+        installability: { status: "installable", source: { id: "s1", kind: "private_github" }, release: release("r-private") },
+        scan: { status: "flagged", scannedAt: "2026-11-30T00:00:00Z", findingCount: 1,
+          findings: [{ rule: "r", label: "Sends data out", severity: "high", path: "run.sh", line: 3 }] } },
+      { id: LIBRARY, kind: "catalog", position: 1, name: "pdf", description: "PDFs", note: "Use for forms",
+        installability: { status: "installable",
+          source: { id: "s2", kind: "catalog", catalogSkillId: "o/r:pdf", normalizedRoot: "skills/pdf" }, release: release("r-lib") } },
+      { id: LOCAL, kind: "synced", position: 2, name: "mac-only", description: null, note: null,
+        installability: { status: "metadata_only", reason: "synced_local_only" } },
+    ],
+  };
+  return {
+    calls, pinned,
+    sets: {
+      listSets: async (userId) => { calls.push(`list:${userId}`); return [
+        { id: SET, name: "Team", description: "Our skills", role: "contributor", visibility: "restricted", isFavorites: false,
+          ownerHandle: "owner", skillCount: 3, updatedAt: "2026-11-30T00:00:00Z" }]; },
+      readSet: async (userId, setId) => { calls.push(`set:${userId}:${setId}`); return setId === SET ? manifest : null; },
+      readPrivateFiles: async (userId, releaseId) => { calls.push(`private:${userId}:${releaseId}`); return [
+        { path: "SKILL.md", data: new TextEncoder().encode("Private notes skill.") },
+        { path: "run.sh", data: new TextEncoder().encode("echo hi") }]; },
+      readPinnedSkillMd: async (skill) => { pinned.push(skill); return { id: skill.id, path: skill.skill_md_path!, ref: skill.repo_commit_sha!,
+        pinned: true, verified: true, truncated: false, content: "Pinned pdf skill." }; },
+      readPinnedFile: async (skill, path) => { pinned.push(skill); return { id: skill.id, ref: skill.repo_commit_sha!, path: "skills/pdf",
+        pinned: true, files: [{ path, content: "pinned file" }], listing_truncated: false, skipped_entries: 0 }; },
+    },
+  };
+}
+
+test("Set tools show only while Sets are on", async () => {
+  const names = async (d: LibraryMcpDependencies) => (await (await handleLibraryMcp(rpc("tools/list", {}), d)).json())
+    .result.tools.map((tool: { name: string }) => tool.name).sort();
+  assert.ok(!(await names(deps().value)).includes("list_my_sets"));
+  assert.deepEqual(await names(deps({}, { sets: setDeps().sets }).value),
+    ["list_my_sets", "read_my_skill", "read_set", "read_set_skill", "read_skill_file", "search_my_skills"]);
+});
+
+test("lists and opens the person's Sets: unreadable skills say why, private ones carry their scan", async () => {
+  const s = setDeps();
+  const d = deps({}, { sets: s.sets }).value;
+  const listed = JSON.parse((await call(d, "list_my_sets", {})).text);
+  assert.deepEqual(listed.sets[0], { id: SET, name: "Team", description: "Our skills", role: "invited, can add skills",
+    owner: "owner", visibility: "invite only", skills: 3, updated_at: "2026-11-30T00:00:00Z" });
+  const opened = JSON.parse((await call(d, "read_set", { set_id: SET })).text);
+  assert.deepEqual(opened.skills.map((skill: { name: string; kind?: string; readable: boolean }) => [skill.name, skill.kind, skill.readable]),
+    [["notes", "private", true], ["pdf", "library", true], ["mac-only", undefined, false]]);
+  assert.equal(opened.skills[0].scan.status, "flagged");
+  assert.match(opened.skills[2].reason, /owner's Mac/);
+  assert.equal(opened.skills[1].scan, undefined, "Library skills aren't scanned yet, so nothing is claimed");
+  const missing = await call(d, "read_set", { set_id: "99999999-9999-4999-8999-999999999999" });
+  assert.equal(missing.isError, true);
+  assert.deepEqual(s.calls, ["list:user-a", `set:user-a:${SET}`, "set:user-a:99999999-9999-4999-8999-999999999999"]);
+});
+
+test("reads a Set's private skill through the invite check, with the scan up front", async () => {
+  const s = setDeps();
+  const d = deps({}, { sets: s.sets }).value;
+  const read = await call(d, "read_set_skill", { set_id: SET, skill_id: PRIVATE });
+  assert.equal(read.isError, false);
+  assert.match(read.text, /Safety scan found 1 thing\(s\) worth a look: Sends data out in run\.sh/);
+  assert.match(read.text, /Other files: run\.sh \(7 bytes\)/);
+  assert.match(read.text, /Private notes skill\.$/);
+  assert.match((await call(d, "read_set_skill", { set_id: SET, skill_id: PRIVATE, path: "run.sh" })).text, /echo hi$/);
+  assert.equal((await call(d, "read_set_skill", { set_id: SET, skill_id: PRIVATE, path: "../secret" })).isError, true);
+  assert.ok(s.calls.includes("private:user-a:r-private"));
+});
+
+test("reads a Set's library skill at the Set's pinned version, not the library's latest", async () => {
+  const s = setDeps();
+  const d = deps({}, { sets: s.sets, publicSkill: async (id) => ({ id, name: "pdf", github_url: "https://github.com/o/r",
+    skill_md_path: "skills/pdf/SKILL.md", repo_commit_sha: "f".repeat(40), skill_md_sha: "a".repeat(40) } as never) }).value;
+  const read = await call(d, "read_set_skill", { set_id: SET, skill_id: LIBRARY });
+  assert.match(read.text, /read at cccccccccccc \(the Set's version\)/);
+  assert.match(read.text, /Pinned pdf skill\.$/);
+  assert.match((await call(d, "read_set_skill", { set_id: SET, skill_id: LIBRARY, path: "ref.md" })).text, /pinned file$/);
+  for (const skill of s.pinned) {
+    assert.equal(skill.repo_commit_sha, "c".repeat(40));
+    assert.equal(skill.skill_md_sha, "e".repeat(40));
+    assert.equal(skill.skill_md_path, "skills/pdf/SKILL.md");
+    assert.equal(skill.github_url, "https://github.com/o/r");
+  }
+});
+
+test("a Set skill that can't be read says why; IDs must be real IDs", async () => {
+  const d = deps({}, { sets: setDeps().sets }).value;
+  const local = await call(d, "read_set_skill", { set_id: SET, skill_id: LOCAL });
+  assert.equal(local.isError, true);
+  assert.match(local.text, /mac-only can't be read: Only on the owner's Mac/);
+  const other = await call(d, "read_set_skill", { set_id: SET, skill_id: "99999999-9999-4999-8999-999999999999" });
+  assert.match(other.text, /isn't in this Set/);
+  const bad = await handleLibraryMcp(rpc("tools/call", { name: "read_set", arguments: { set_id: "../x" } }), d);
+  assert.equal((await bad.json()).result.isError, true);
 });

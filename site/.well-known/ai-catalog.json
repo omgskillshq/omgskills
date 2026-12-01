@@ -96,7 +96,7 @@
       "type": "application/mcp-server-card+json",
       "data": {
         "name": "omgskills-my-skills",
-        "description": "Search and read the signed-in user's own skills in omgskills (My skills).",
+        "description": "Search and read the signed-in user's own skills in omgskills (My skills) and the Sets they own or were invited to.",
         "version": "0.1.0",
         "endpoint": "https://omgskills.com/my/mcp",
         "transport": "streamable-http",
@@ -114,6 +114,18 @@
           {
             "name": "read_skill_file",
             "description": "Read one other file of a skill in My skills, by skill ID and file path."
+          },
+          {
+            "name": "list_my_sets",
+            "description": "List the Sets the user owns or was invited to."
+          },
+          {
+            "name": "read_set",
+            "description": "Open one Set: its skills, which can be read, and for private skills what the safety scan found."
+          },
+          {
+            "name": "read_set_skill",
+            "description": "Read one skill of a Set at the Set's version: its SKILL.md or another file."
           }
         ]
       },
@@ -129,12 +141,16 @@
       "capabilities": [
         "search_my_skills",
         "read_my_skill",
-        "read_skill_file"
+        "read_skill_file",
+        "list_my_sets",
+        "read_set",
+        "read_set_skill"
       ],
       "representativeQueries": [
         "list my skills",
         "find my code review skill",
-        "read my release checklist skill"
+        "read my release checklist skill",
+        "what skills are in my team's Set"
       ],
       "version": "0.1.0",
       "metadata": {

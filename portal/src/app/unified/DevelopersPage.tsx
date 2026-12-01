@@ -256,7 +256,8 @@ export function DevelopersPage() {
         agent to run locally; the server itself does not write files.</p>
       <p><strong>Your library:</strong> connect the My skills MCP to any agent that supports MCP, such as Claude, ChatGPT, Cursor, Codex,
         Grok, or Muse, and sign in. The agent can then search and read the skills in your omgskills library, so the same skills work
-        in every agent without copying files. Both servers are read-only.</p>
+        in every agent without copying files. It can also read the Sets you own or were invited to, so teammates without a Mac
+        get the same skills. Both servers are read-only.</p>
     </section>
     <div className="ua-dv-grid">
       <Card tone="library" title="Library MCP" art={<LibraryArt />}
@@ -268,7 +269,7 @@ export function DevelopersPage() {
       <Card tone="mine" title="My skills MCP" art={<AgentsArt />}
         description="Add as a custom connector in any agent, then sign in. Local-only skills and anything with a key or password are never shared. See and disconnect agents in the app under MCP.">
         <CopyField value={MY_SKILLS_MCP_URL} />
-        <Tools names={["search_my_skills", "read_my_skill", "read_skill_file"]} />
+        <Tools names={["search_my_skills", "read_my_skill", "read_skill_file", "list_my_sets", "read_set", "read_set_skill"]} />
       </Card>
       <Card tone="npm" title="npm local MCP" art={<TerminalArt />}
         description="The same catalog over stdio, for agents that prefer a local server.">

@@ -1101,7 +1101,7 @@ function renderDevelopersPage() {
       <h2>Connect your own library</h2>
       <p>Your own skills for your agents, read only. Add this address as a custom connector or MCP server (Claude, ChatGPT, Cursor, Codex, Grok, Muse), then sign in to omgskills. Local-only skills, and skills that contain a key or password, are never shared.</p>
       <div class="install-box"><pre class="install"><code>${origin}/my/mcp</code></pre></div>
-      <p>Available tools: <code>search_my_skills</code>, <code>read_my_skill</code>, and <code>read_skill_file</code>. See and disconnect agents in the app under MCP.</p>
+      <p>Available tools: <code>search_my_skills</code>, <code>read_my_skill</code>, and <code>read_skill_file</code>; for Sets you own or were invited to, <code>list_my_sets</code>, <code>read_set</code>, and <code>read_set_skill</code>. See and disconnect agents in the app under MCP.</p>
     </div>
 
     <div class="section">
@@ -1379,9 +1379,9 @@ Available tools: \`search_skills\`, \`get_skill\`, \`get_skills\`, \`list_trendi
 
 - Server URL: ${origin}/my/mcp
 - Authentication: sign in to omgskills (OAuth)
-- Access: read-only, your own skills only
+- Access: read-only, your own skills and the Sets you own or were invited to
 
-Your own skills for your agents, read only. Add this address as a custom connector or MCP server (Claude, ChatGPT, Cursor, Codex, Grok, Muse), then sign in to omgskills. Available tools: \`search_my_skills\`, \`read_my_skill\`, and \`read_skill_file\`.
+Your own skills for your agents, read only. Add this address as a custom connector or MCP server (Claude, ChatGPT, Cursor, Codex, Grok, Muse), then sign in to omgskills. Available tools: \`search_my_skills\`, \`read_my_skill\`, and \`read_skill_file\`; for Sets you own or were invited to, \`list_my_sets\`, \`read_set\`, and \`read_set_skill\`.
 
 ## Local MCP
 

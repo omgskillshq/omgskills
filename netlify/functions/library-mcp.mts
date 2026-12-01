@@ -17,6 +17,15 @@ import { registeredAgentName, touchAgent } from "./_shared/library-agents.js";
 import { loadProductionMcpLibrary } from "./_shared/mcp-library.js";
 import { loadMySkills, type CatalogDetails } from "./_shared/my-skills-library.js";
 import { readSyncInventory } from "./_shared/sync-inventory-read.js";
+import { loadSharedCloudPackage } from "./_shared/cloud-save.js";
+import { isSkillGroupsFeatureEnabled } from "./_shared/feature-flags.js";
+import { GitHubBrokerClient } from "./_shared/github-broker.js";
+import { liveCatalogSkillIds, readDeviceGroupManifest } from "./_shared/group-manifest-adapters.js";
+import { listSetsFor, type LibrarySetsDependencies } from "./_shared/library-mcp-sets.js";
+import {
+  PrivateReleaseAccessError, recordContentFetch, requirePrivateReleaseAccess, samePrivateRelease,
+} from "./_shared/private-release-access.js";
+import { loadAuthorizedPrivateReleasePackage } from "./_shared/private-releases.js";
 
 const catalog = validateProductionFeatures(featureConfig).catalogSearchEnabled
   ? createCompactMcpLibraryLoader({ ranking: true }) : loadProductionMcpLibrary;
@@ -95,6 +104,43 @@ async function scanClerkApps(clientId: string): Promise<string | null> {
   throw new Error("Client not in the newest apps");
 }
 
+/** The person as Set access sees them: the email on their account, as their Mac's sign-in does. */
+async function setActor(userId: string) {
+  const result = await getPgPool().query<{ email: string }>("SELECT email FROM users WHERE id = $1", [userId]);
+  const email = result.rows[0]?.email;
+  if (!email) throw new PrivateReleaseAccessError();
+  return { id: userId, email };
+}
+
+const sets: LibrarySetsDependencies = {
+  listSets: (userId) => listSetsFor(getPgPool(), userId),
+  async readSet(userId, setId) {
+    try {
+      return (await readDeviceGroupManifest(getPgPool(), await setActor(userId), setId, { liveCatalogSkillIds })).manifest;
+    } catch (error) {
+      // No such Set, or not one this person may read: the same answer either way.
+      if (error instanceof Response && error.status === 404) return null;
+      throw error;
+    }
+  },
+  // The same checks as the web's shared SKILL.md: allowed before and after reading the same version, and logged.
+  async readPrivateFiles(userId, releaseId) {
+    const pool = getPgPool();
+    const person = await setActor(userId);
+    const actor = { userId, email: person.email, deviceId: null };
+    const grant = await requirePrivateReleaseAccess(pool, actor, releaseId);
+    const skillPackage = grant.sourceKind === "cloud"
+      ? await loadSharedCloudPackage(pool, createCloudObjectStore(), grant)
+      : await loadAuthorizedPrivateReleasePackage(new GitHubBrokerClient(), grant);
+    const final = await requirePrivateReleaseAccess(pool, actor, releaseId);
+    if (!samePrivateRelease(grant, final)) throw new PrivateReleaseAccessError();
+    await recordContentFetch(pool, final);
+    return skillPackage.entries.map(entry => ({ path: entry.path, data: entry.data }));
+  },
+  readPinnedSkillMd: (skill, maxChars) => readSkillContent(skill, maxChars, fetch, { pinnedOnly: true }),
+  readPinnedFile: (skill, path) => inspectSkillFiles(skill, { max_files: 1, max_chars: 8000, paths: [path] }),
+};
+
 const dependencies: LibraryMcpDependencies = {
   verifyToken,
   userIdFor: async (clerkUserId) => {
@@ -127,6 +173,7 @@ const dependencies: LibraryMcpDependencies = {
   readPublicFile: (skill, path) => inspectSkillFiles(skill, { max_files: 1, max_chars: 8000, paths: [path] }),
   issuer: () => getEnv("CLERK_OAUTH_ISSUER")
     ?? issuerFromPublishableKey(getEnv("CLERK_PUBLISHABLE_KEY") ?? getEnv("VITE_CLERK_PUBLISHABLE_KEY")),
+  sets: isSkillGroupsFeatureEnabled() ? sets : undefined,
 };
 
 export default async (req: Request, context?: Pick<Context, "waitUntil">): Promise<Response> => {
