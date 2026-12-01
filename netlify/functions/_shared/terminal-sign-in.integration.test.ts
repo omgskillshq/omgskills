@@ -89,6 +89,8 @@ test("a terminal signs in after the person approves its code, and is listed as a
     const actor = await requireDeviceActor(pool, new Request("https://example.test/", {
       headers: { Authorization: `Bearer ${exchanged.credential}` } }), "content:read");
     assert.equal(actor.userId, owner);
+    // Reading counts as use for a terminal (a Mac's use is counted when it reports).
+    assert.notEqual((await pool.query("SELECT last_used_at FROM device_tokens")).rows[0].last_used_at, null);
 
     // Seven-plus days without reporting skills: a Mac counts as inactive, a terminal doesn't.
     await pool.query("UPDATE device_tokens SET created_at = now() - interval '9 days', last_used_at = now() - interval '8 days'");

@@ -51,13 +51,14 @@ export function DevicesPanel({ api, denied, local = true, readOnly = false, brow
         <div className="rd-grow"><div className="rd-row-title">{device.deviceName}</div>
           <p>{deviceKind(device)} · Last active {formatDate(device.lastUsedAt)}</p>
           <p>Connected {formatDate(device.createdAt)} · Expires {formatDate(device.expiresAt)}</p>
-          {inventoryDevices && <p>Last reported {formatInventoryDate(inventoryDevices.find(item => item.id === device.id)?.lastReportedAt ?? null)}
+          {/* A terminal doesn't report installed skills, so it has no inventory lines. */}
+          {inventoryDevices && device.client !== "terminal" && <p>Last reported {formatInventoryDate(inventoryDevices.find(item => item.id === device.id)?.lastReportedAt ?? null)}
             {device.status !== "active" && " - Last known inventory retained"}</p>}
-          {inventoryDevices?.find(item => item.id === device.id)?.lastCheckedAt !== undefined && <p>
+          {device.client !== "terminal" && inventoryDevices?.find(item => item.id === device.id)?.lastCheckedAt !== undefined && <p>
             Last checked {inventoryDevices.find(item => item.id === device.id)?.lastCheckedAt == null ? "Unknown"
               : formatInventoryDate(inventoryDevices.find(item => item.id === device.id)?.lastCheckedAt ?? null)}
           </p>}
-          {inventoryDevices?.find(item => item.id === device.id)?.scanCoverage !== undefined && <p>
+          {device.client !== "terminal" && inventoryDevices?.find(item => item.id === device.id)?.scanCoverage !== undefined && <p>
             {inventoryCoverageSummary(inventoryDevices.find(item => item.id === device.id)?.scanCoverage)}
           </p>}
         </div>

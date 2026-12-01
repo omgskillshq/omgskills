@@ -82,9 +82,10 @@ export async function requireDeviceToken(
     user_id: string;
     email: string;
     granted_scopes: DeviceScope[];
+    client: "terminal" | null;
   }>(
     `
-      SELECT device.id, device.user_id, users.email, device.granted_scopes
+      SELECT device.id, device.user_id, users.email, device.granted_scopes, device.client
       FROM device_tokens device
       JOIN users ON users.id = device.user_id
       WHERE device.token_hash = $1
@@ -101,6 +102,9 @@ export async function requireDeviceToken(
   if (!device) {
     throw new DeviceAuthError();
   }
+  // A terminal only reads, so its use counts here (at most once a day): it shows as active and its
+  // credential isn't dropped after six months of daily use.
+  if (device.client === "terminal") await touchDeviceAfterSuccessfulUse(client, device.id, now);
   const appBuild = appBuildFromRequest(req);
   if (appBuild !== null) {
     await client.query(

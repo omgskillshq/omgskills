@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { useAuth, useClerk } from "@clerk/react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
+import { PortalApiError } from "../api-error";
 import { usePortalApi, type PortalApi } from "../portal-api";
 
 const LETTERS = "BCDFGHJKMNPQRSTVWXYZ";
@@ -110,13 +111,19 @@ export function useTerminalSignIn(api: PortalApi | null, initialCode: string | n
     looked.current = true;
     lookUp(initialCode);
   });
+  // One decision at a time: a second click before the page updates sends nothing.
+  const deciding = useRef(false);
   const decide = (approve: boolean) => {
-    if (view.state !== "ready" || view.busy || !api) return;
+    if (view.state !== "ready" || deciding.current || !api) return;
+    deciding.current = true;
     const ready = view;
     setView({ ...ready, busy: true, error: undefined });
     api(`/api/portal/terminal-sign-in`, { method: "POST", body: JSON.stringify({ code: ready.code, decision: approve ? "approve" : "deny" }) })
       .then(() => setView(approve ? { state: "approved", request: ready.request } : { state: "denied" }))
-      .catch(error => setView({ state: "invalid", message: message(error) }));
+      // The code is gone (expired or already decided): nothing to retry. Anything else: try again.
+      .catch(error => setView(error instanceof PortalApiError && error.status === 404
+        ? { state: "invalid", message: message(error) } : { ...ready, busy: false, error: message(error) }))
+      .finally(() => { deciding.current = false; });
   };
   return { view, submitCode: lookUp, decide };
 }
