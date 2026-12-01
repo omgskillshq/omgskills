@@ -311,3 +311,34 @@ test("private downloads wait when omgskills paces them, and a deleted project is
   assert.ok(out.lines.some((line) => /doesn't exist anymore/.test(line)), out.lines.join("\n"));
   assert.ok(!existsSync(path.join(home, ".claude", "skills", "notes")));
 });
+
+test("a stopped swap is repaired: the previous copy comes back instead of being deleted", async () => {
+  const { home } = await sandbox([".claude"]);
+  const { writeSkill } = await import("../dist/install.js");
+  const { mkdir } = await import("node:fs/promises");
+  const root = path.join(home, ".claude", "skills");
+  await mkdir(path.join(root, ".omgskills-cli-old-0123456789ab-alpha"), { recursive: true });
+  await writeFile(path.join(root, ".omgskills-cli-old-0123456789ab-alpha", "SKILL.md"), "previous");
+  await mkdir(path.join(root, ".omgskills-cli-abcdef012345"), { recursive: true });
+  const beta = makeSkill({ "SKILL.md": "---\nname: beta\n---\n" });
+  await writeSkill(root, "beta", { coordinates: beta.coordinates, entries: beta.entries });
+  assert.equal(await readFile(path.join(root, "alpha", "SKILL.md"), "utf8"), "previous");
+  assert.ok(!existsSync(path.join(root, ".omgskills-cli-abcdef012345")));
+});
+
+test("a Set whose only folder was deleted is no longer followed or listed", async () => {
+  const { base } = await sandbox([".claude"]);
+  const alpha = makeSkill({ "SKILL.md": "---\nname: alpha\n---\n" });
+  const network = fakeNetwork();
+  github(network.routes, "acme/skills", "alpha", alpha);
+  network.routes[`GET ${ORIGIN}/api/public/groups/jon/kit/manifest`] = () => json(setManifest([catalogItem("alpha", alpha, "acme/skills:alpha", "alpha")]));
+  const project = path.join(base, "project");
+  const { mkdir, rm } = await import("node:fs/promises");
+  await mkdir(project);
+  await add(ctx(memoryOutput(), { project }), `${ORIGIN}/u/jon/sets/kit`);
+  await rm(project, { recursive: true, force: true });
+  await update(ctx(memoryOutput()));
+  const { loadState } = await import("../dist/state.js");
+  assert.deepEqual(await loadState(), { version: 1, installs: [], sets: [] });
+  assert.ok(!existsSync(project));
+});

@@ -126,7 +126,12 @@ async function retrying<T>(run: () => Promise<T>): Promise<T> {
 const removeTree = (target: string) => fs.rm(target, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 const STAGING = ".omgskills-cli-";
 
-/** Leftovers from a run that was stopped part-way (only one run works at a time, so none are in use). */
+const RETIRED = `${STAGING}old-`;
+
+/**
+ * Leftovers from a run that was stopped part-way (only one run works at a time, so none are in use). A half-written
+ * new copy is thrown away. A retired copy is a skill's previous files: put back if its folder is empty-handed.
+ */
 async function clearLeftovers(root: string): Promise<void> {
   let names: string[];
   try {
@@ -135,7 +140,14 @@ async function clearLeftovers(root: string): Promise<void> {
     return;
   }
   for (const name of names) {
-    if (name.startsWith(STAGING)) await removeTree(path.join(root, name)).catch(() => {});
+    if (!name.startsWith(STAGING)) continue;
+    const leftover = path.join(root, name);
+    const folder = name.startsWith(RETIRED) ? name.slice(RETIRED.length).replace(/^[0-9a-f]{12}-/, "") : null;
+    if (folder && isSafeFolderName(folder) && !await exists(path.join(root, folder))) {
+      await retrying(() => fs.rename(leftover, path.join(root, folder))).catch(() => {});
+    } else {
+      await removeTree(leftover).catch(() => {});
+    }
   }
 }
 
@@ -160,7 +172,7 @@ export async function writeSkill(root: string, folder: string, skillPackage: Ski
       await fs.writeFile(target, entry.data, { mode: entry.mode === "100755" ? 0o755 : 0o644 });
     }
     if (await exists(destination)) {
-      retired = path.join(root, `${STAGING}old-${randomBytes(6).toString("hex")}`);
+      retired = path.join(root, `${RETIRED}${randomBytes(6).toString("hex")}-${folder}`);
       await retrying(() => fs.rename(destination, retired!));
     }
     try {

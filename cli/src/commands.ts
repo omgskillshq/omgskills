@@ -198,10 +198,25 @@ async function syncSet(ctx: Context, state: State, follow: FollowedSet, manifest
   const { out } = ctx;
   // A followed folder that's gone (a deleted project) stops being followed rather than coming back.
   const targets: Target[] = [];
+  const goneNotes: string[] = [];
   for (const root of [...follow.roots]) {
-    if (explicit || await exists(root.root)) targets.push(root);
-    else follow.roots.splice(follow.roots.indexOf(root), 1);
+    if (explicit || await exists(root.root)) {
+      targets.push(root);
+      continue;
+    }
+    follow.roots.splice(follow.roots.indexOf(root), 1);
+    state.installs = state.installs.filter((record) => !(record.origin.type === "set" && record.origin.handle === follow.handle
+      && record.origin.slug === follow.slug && samePath(record.root, root.root)));
+    goneNotes.push(`${displayPath(root.root)} doesn't exist anymore, so the Set is no longer installed there`);
   }
+  if (!follow.roots.length) {
+    state.sets.splice(state.sets.indexOf(follow), 1);
+    await saveState(state);
+    for (const note of goneNotes) out.line(`  ${note}`);
+    out.line("  No longer following it.");
+    return 0;
+  }
+  if (goneNotes.length) await saveState(state);
   const reports: Report[] = [];
   const notes: string[] = [];
   const signedIn = await isSignedIn();
@@ -239,7 +254,7 @@ async function syncSet(ctx: Context, state: State, follow: FollowedSet, manifest
     await saveState(state);
   }
   const problems = printReports(out, reports);
-  for (const note of notes) out.line(`  ${note}`);
+  for (const note of [...goneNotes, ...notes]) out.line(`  ${note}`);
   if (privateSkipped) {
     out.line(`  ${privateSkipped === 1 ? "1 skill isn't" : `${privateSkipped} skills aren't`} shared publicly. If this Set is shared with you, run ${out.bold("npx omgskills login")}, then ${out.bold("npx omgskills update")}.`);
   }
@@ -376,7 +391,7 @@ export async function update(ctx: Context): Promise<number> {
   }
   let problems = 0;
   try {
-    for (const follow of state.sets) {
+    for (const follow of [...state.sets]) {
       out.line(`Set ${out.bold(plain(follow.name, 80))}:`);
       let manifest: SetManifest | null;
       try {
