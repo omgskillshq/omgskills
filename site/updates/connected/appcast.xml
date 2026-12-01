@@ -4,6 +4,14 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
   <channel>
     <title>OMGSkills Connected Updates</title>
     <item>
+      <title>OMGSkills 0.0.54</title>
+      <sparkle:version>54</sparkle:version>
+      <sparkle:shortVersionString>0.0.54</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <enclosure url="https://omgskills.com/updates/connected/OMGSkills-Connected-0.0.54-54-arm64.zip" sparkle:installationType="application" sparkle:edSignature="SEmloLR88X4hK20PbPhH44tsrRr/ZyNfcFnlG8qi8Ek+PtmL9Fdpu1/PPWhYFlP/rJ8KxZ+7KAx5hnleCe4MBA==" length="6548871" type="application/octet-stream"></enclosure>
+    </item>
+    <item>
       <title>OMGSkills 0.0.53</title>
       <sparkle:version>53</sparkle:version>
       <sparkle:shortVersionString>0.0.53</sparkle:shortVersionString>
@@ -190,6 +198,6 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: k4k57VlPH9j9k33ZBqOmRBrAn82s/0nlvO7a+kqEfXo62mJCh4LoueJdIBaPp3P8i6f0IJA4QrmZ5RVtioB3Ag==
-length: 15063
+edSignature: UZLBZ2cnMIxE6ttkdg0EqbRgqOcKj+1VNctfIiRK7GOJh6swy9R54VFXT4p4U7K0RRvvAx4l/ZccDPao/KfzCg==
+length: 15698
 -->
