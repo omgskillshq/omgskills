@@ -1105,6 +1105,14 @@ function renderDevelopersPage() {
     </div>
 
     <div class="section">
+      <div class="eyebrow">Command line</div>
+      <h2>Install from a terminal</h2>
+      <p>Install a Set, a library skill, or one of your own skills into Claude Code, Codex and Cursor on Windows, Linux or Mac. Needs Node.js 20 or later.</p>
+      <div class="install-box"><pre class="install"><code>npx omgskills add ${origin}/u/&lt;handle&gt;/sets/&lt;set&gt;</code></pre></div>
+      <p>Also: <code>search</code>, <code>mine</code> (your own skills), <code>update</code>, <code>list</code>, <code>remove</code>, and <code>--project</code> to install into the current folder. Public Sets and library skills need no account; invite-only Sets and your own skills show a short code to approve on omgskills. Every file is checked against its pinned version, and skills you change are never overwritten.</p>
+    </div>
+
+    <div class="section">
       <div class="eyebrow">Local MCP</div>
       <h2>Run from npm</h2>
       <p>Use the published package with any client that can launch a local MCP process:</p>
@@ -1382,6 +1390,14 @@ Available tools: \`search_skills\`, \`get_skill\`, \`get_skills\`, \`list_trendi
 - Access: read-only, your own skills and the Sets you own or were invited to
 
 Your own skills for your agents, read only. Add this address as a custom connector or MCP server (Claude, ChatGPT, Cursor, Codex, Grok, Muse), then sign in to omgskills. Available tools: \`search_my_skills\`, \`read_my_skill\`, and \`read_skill_file\`; for Sets you own or were invited to, \`list_my_sets\`, \`read_set\`, and \`read_set_skill\`.
+
+## Command line
+
+Install a Set, a library skill, or one of your own skills into Claude Code, Codex and Cursor on Windows, Linux or Mac (Node.js 20 or later):
+
+${markdownCodeBlock(`npx omgskills add ${origin}/u/<handle>/sets/<set>\nnpx omgskills add anthropics/skills:pdf\nnpx omgskills search pdf`, "sh")}
+
+Also: \`mine\` (your own skills), \`update\`, \`list\`, \`remove\`, and \`--project\` to install into the current folder. Public Sets and library skills need no account; invite-only Sets and your own skills show a short code to approve on omgskills. Every file is checked against its pinned version, and skills you change are never overwritten.
 
 ## Local MCP
 

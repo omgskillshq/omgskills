@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { DropdownMenu } from "radix-ui";
-import { Copy, Download, EyeOff, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
-import { setInstallLink } from "../app/set-install";
+import { Copy, Download, EyeOff, MoreHorizontal, Pencil, Plus, SquareTerminal, Trash2 } from "lucide-react";
+import { setInstallLink, setTerminalCommand } from "../app/set-install";
 import { copySetLink, type SetLink } from "../app/set-link";
 import { Action, IconAction, Modal, TextInput } from "../app/ui";
 import { visibilityLabels, type PortalSet, type Visibility } from "../app/model";
@@ -55,6 +55,7 @@ export function SetControls({ page, set, blocked, saving, save, navigate, notify
   const owner = page === "detail" && set?.role === "owner";
   const disabled = blocked || saving || (page === "detail" && !owner);
   const installLink = page === "detail" ? setInstallLink(set?.appDeepLink, installEnabled, local) : null;
+  const command = page === "detail" ? setTerminalCommand(set?.appDeepLink, local) : null;
   return <>
     {installLink && !blocked && !saving && <Action asChild><a href={installLink}><Download data-icon="inline-start" />Install</a></Action>}
     {page === "detail" && set && link && <Action aria-label="Copy set link" title={link.description} disabled={blocked || saving || copying}
@@ -66,6 +67,14 @@ export function SetControls({ page, set, blocked, saving, save, navigate, notify
           .catch((error) => { if (active.current && location.pathname === origin) setError(error.message); })
           .finally(() => { if (active.current) setCopying(false); });
       }}><Copy data-icon="inline-start" /><span className="rd-desktop">Copy link</span></Action>}
+    {command && <Action aria-label="Copy install command" title={`Installs this set from a terminal on Windows, Linux or Mac: ${command}`}
+      disabled={blocked || saving} onClick={() => {
+        const origin = location.pathname;
+        setError("");
+        void navigator.clipboard.writeText(command)
+          .then(() => { if (active.current && location.pathname === origin) notify("Command copied. Run it in a terminal on Windows, Linux or Mac."); })
+          .catch(() => { if (active.current && location.pathname === origin) setError(`Copy didn't work. The command is: ${command}`); });
+      }}><SquareTerminal data-icon="inline-start" /><span className="rd-desktop">Copy command</span></Action>}
     {page === "sets" && <Action variant="default" disabled={disabled} onClick={() => open("create")}>
       <Plus data-icon="inline-start" />New set
     </Action>}

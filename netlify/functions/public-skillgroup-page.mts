@@ -18,6 +18,7 @@ import {
   parsePublicPageRoute,
   PUBLIC_SITE_ORIGIN,
   publicGroupAppDeepLink,
+  publicGroupUrl,
   publicProfilePath,
 } from "./_shared/public-group-routes.js";
 import { isSkillGroupsFeatureEnabled } from "./_shared/feature-flags.js";
@@ -51,7 +52,7 @@ function html(body: string, status = 200, options: HtmlOptions = {}): Response {
   const social = options.canonicalUrl
     ? `<meta property="og:type" content="website"><meta property="og:site_name" content="omgskills"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:url" content="${escapeHtml(options.canonicalUrl)}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${escapeHtml(title)}"><meta name="twitter:description" content="${escapeHtml(description)}">`
     : "";
-  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}">${robots}${canonical}${social}<style>body{font-family:ui-sans-serif,system-ui;margin:0;background:#fafafa;color:#171717}.wrap{max-width:760px;margin:0 auto;padding:48px 20px}.muted{color:#666}.item{border-top:1px solid #ddd;padding:18px 0}a{color:#075985;text-decoration:none}</style></head><body><main class="wrap">${body}</main></body></html>`, {
+  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}">${robots}${canonical}${social}<style>body{font-family:ui-sans-serif,system-ui;margin:0;background:#fafafa;color:#171717}.wrap{max-width:760px;margin:0 auto;padding:48px 20px}.muted{color:#666}.item{border-top:1px solid #ddd;padding:18px 0}a{color:#075985;text-decoration:none}.cmd{background:#f0f0f0;border:1px solid #ddd;border-radius:6px;padding:10px 12px;overflow-x:auto;user-select:all;font-size:13px}</style></head><body><main class="wrap">${body}</main></body></html>`, {
     status,
     headers: {
       "Content-Type": "text/html; charset=utf-8",
@@ -188,8 +189,11 @@ export async function publicSkillgroupPage(
     const installAction = dependencies.skillGroupsEnabled
       ? `<p><a href="${escapeHtml(publicGroupAppDeepLink(handle, groupSlug))}">Install in omgskills</a></p>`
       : "";
+    // Any computer with Node (Windows, Linux or Mac): one command installs the Set into the agents it finds.
+    const terminalCommand = `npx omgskills add ${publicGroupUrl(handle, groupSlug)}`;
+    const terminalAction = `<p class="muted">Or from a terminal (Windows, Linux or Mac):</p><pre class="cmd"><code>${escapeHtml(terminalCommand)}</code></pre>`;
     return html(
-      `<a href="${escapeHtml(publicProfilePath(user.handle))}">Back to profile</a><h1>${escapeHtml(manifest.group.name)}</h1><p class="muted">${escapeHtml(manifest.group.description || "")}</p>${installAction}${skills || "<p>No public skills yet.</p>"}`,
+      `<a href="${escapeHtml(publicProfilePath(user.handle))}">Back to profile</a><h1>${escapeHtml(manifest.group.name)}</h1><p class="muted">${escapeHtml(manifest.group.description || "")}</p>${installAction}${terminalAction}${skills || "<p>No public skills yet.</p>"}`,
       200,
       {
         title: `${manifest.group.name} by ${ownerName} | omgskills`,

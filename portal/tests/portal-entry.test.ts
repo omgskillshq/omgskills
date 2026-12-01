@@ -7,7 +7,7 @@ import { normalPortalBase, parseRoute } from "../src/app/routes";
 import { portalSurface } from "../src/feature-flags";
 import { accountCacheKey, createAccountSession } from "../src/integration/account-session";
 import { loadSetData, emptyAccount } from "../src/integration/data";
-import { setInstallLink } from "../src/app/set-install";
+import { setInstallLink, setTerminalCommand } from "../src/app/set-install";
 import { SetControls } from "../src/integration/SetControls";
 import { PrivateSourcesPanel } from "../src/integration/PrivateSourcesPanel";
 import type { PortalApi } from "../src/portal-api";
@@ -64,6 +64,21 @@ test("install actions require the Mac gate, a valid link and a nonlocal authoriz
     assert.equal(setInstallLink(value, true, false), null);
   }
   assert.equal(setInstallLink(deepLink, true, false), deepLink);
+});
+
+test("set pages offer the terminal command for any computer, from the server's own link only", () => {
+  assert.equal(setTerminalCommand(deepLink, false), "npx omgskills add https://omgskills.com/u/test-owner/sets/my-set");
+  assert.equal(setTerminalCommand(deepLink, true), null);
+  for (const value of [undefined, "javascript:alert(1)", deepLink + "&url=x",
+    `omgskills://group?url=${encodeURIComponent("https://omgskills.com/u/x/sets/y;reboot")}`,
+    `omgskills://group?url=${encodeURIComponent("https://evil.example/u/test-owner/sets/my-set")}`]) {
+    assert.equal(setTerminalCommand(value, false), null);
+  }
+  for (const installEnabled of [true, false]) {
+    const html = renderToStaticMarkup(createElement(SetControls, { page: "detail", set: { ...makeFixtures().sets[1], role: "invited", appDeepLink: deepLink },
+      local: false, installEnabled, blocked: false, saving: false, save: async () => { throw new Error("No writes expected"); }, navigate: noOp, notify: noOp }));
+    assert.ok(html.includes("Copy install command"));
+  }
 });
 
 test("the real private-source panel does not claim its backend is simulated", () => {
