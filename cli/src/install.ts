@@ -190,5 +190,16 @@ export async function writeSkill(root: string, folder: string, skillPackage: Ski
 
 export async function deleteSkill(root: string, folder: string): Promise<void> {
   if (!isSafeFolderName(folder)) throw new Error(`Unsafe folder name: ${folder}`);
+  // Any previous copy left by a stopped update goes too, so a later run can't put the skill back.
+  let names: string[] = [];
+  try {
+    names = await fs.readdir(root);
+  } catch {
+    // No folder, nothing left over.
+  }
+  const retired = new RegExp(`^${RETIRED.replace(/[.-]/g, "\\$&")}[0-9a-f]{12}-`);
+  for (const name of names) {
+    if (retired.test(name) && name.replace(retired, "") === folder) await removeTree(path.join(root, name));
+  }
   await removeTree(path.join(root, folder));
 }

@@ -342,3 +342,17 @@ test("a Set whose only folder was deleted is no longer followed or listed", asyn
   assert.deepEqual(await loadState(), { version: 1, installs: [], sets: [] });
   assert.ok(!existsSync(project));
 });
+
+test("removing a skill also removes a previous copy a stopped update left behind", async () => {
+  const { home } = await sandbox([".claude"]);
+  const { deleteSkill, writeSkill } = await import("../dist/install.js");
+  const { mkdir } = await import("node:fs/promises");
+  const root = path.join(home, ".claude", "skills");
+  await mkdir(path.join(root, ".omgskills-cli-old-0123456789ab-alpha"), { recursive: true });
+  await mkdir(path.join(root, ".omgskills-cli-old-0123456789ab-alpha2"), { recursive: true });
+  await deleteSkill(root, "alpha");
+  const beta = makeSkill({ "SKILL.md": "---\nname: beta\n---\n" });
+  await writeSkill(root, "beta", { coordinates: beta.coordinates, entries: beta.entries });
+  assert.ok(!existsSync(path.join(root, "alpha")), "a removed skill doesn't come back");
+  assert.ok(existsSync(path.join(root, "alpha2")), "another skill's copy is still put back");
+});
