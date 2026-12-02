@@ -301,6 +301,7 @@ export function DevelopersPage() {
       <Card tone="safety" title="Links & safety" art={<ShieldArt />}
         description="The Library MCP reads only public catalog data. The My skills MCP reads only your own skills, after you sign in. Neither installs skills, writes files, or runs shell commands.">
         <Links rows={[
+          { title: "Command line", href: "https://www.npmjs.com/package/omgskills", children: "Install Sets and skills from any terminal: npx omgskills add <Set link>." },
           { title: "npm package", href: "https://www.npmjs.com/package/omgskills-mcp", children: "Install the local MCP server." },
           { title: "Source", href: "https://github.com/omgskillshq/omgskills", children: "Repository, documentation, and issue tracking." },
         ]} />

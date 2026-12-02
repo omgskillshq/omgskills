@@ -67,6 +67,7 @@ import {
   Cloud,
   Shapes,
   Share,
+  SquareTerminal,
   ShieldAlert,
   ShieldCheck,
   ShieldUser,
@@ -519,6 +520,7 @@ function ManagedSetHeader({ set, skills, choices, contributorChoices, management
   const VisibilityIcon = set.visibility === "public" ? Globe : set.visibility === "restricted" ? Lock : User;
   const count = set.itemCount ?? set.items.length;
   const installLink = set.isFavorites ? null : management.installLink?.(set) ?? null;
+  const terminalCommand = set.isFavorites ? null : management.terminalCommand?.(set) ?? null;
   const descriptions = {
     public: "Anyone with the link can view this set.",
     restricted: "You and people granted email access.",
@@ -564,6 +566,9 @@ function ManagedSetHeader({ set, skills, choices, contributorChoices, management
       </>}
       {installLink && !disabled && <a className="ua-pill ua-set-action" href={installLink} title="Install this Set with the omgskills Mac app">
         <Download /><span>Install on Mac</span></a>}
+      {terminalCommand && management.copyCommand && <button type="button" className="ua-pill ua-set-action" aria-label="Copy install command"
+        title={`Installs this Set from a terminal on Windows, Linux or Mac: ${terminalCommand}`} onClick={() => management.copyCommand?.(set)}>
+        <SquareTerminal /><span>Copy command</span></button>}
       <IconButton label="Copy link" onClick={() => management.copyLink(set)}><Copy /></IconButton>
       {set.hidden && <span className="ua-muted">Hidden from other people</span>}
       {set.role === "owner" && !set.isFavorites && <Menu theme={theme} label="Set options" trigger={<IconButton label="Set options" disabled={disabled}><MoreHorizontal /></IconButton>}>
