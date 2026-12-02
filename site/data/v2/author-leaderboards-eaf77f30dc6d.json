@@ -3237,16 +3237,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 19131,
-      "avgStars": 19131,
+      "totalStars": 19162,
+      "avgStars": 19162,
       "bestSkill": {
         "id": "a2ui-project/a2ui:a2ui",
         "name": "a2ui",
-        "stars": 19131
+        "stars": 19162
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 19131,
-      "bestRepoStars": 19131,
+      "medianRepoStars": 19162,
+      "bestRepoStars": 19162,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -4708,16 +4708,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 4,
-      "totalStars": 192806,
-      "avgStars": 48202,
+      "totalStars": 192811,
+      "avgStars": 48203,
       "bestSkill": {
         "id": "abhigyanpatwari/gitnexus:gitnexus-impact-analysis",
         "name": "gitnexus-impact-analysis",
-        "stars": 49013
+        "stars": 49018
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 49013,
-      "bestRepoStars": 49013,
+      "medianRepoStars": 49018,
+      "bestRepoStars": 49018,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -6381,38 +6381,28 @@
     "authorHandle": "addyosmani",
     "isVendor": false,
     "leaderboardCategories": {
-      "most-used": {
-        "rank": 16,
-        "value": "1.1M installs",
-        "detail": "36 skills · 13 with installs"
-      },
       "consistent": {
         "rank": 12,
-        "value": "82.3k avg ⭐",
+        "value": "82.4k avg ⭐",
         "detail": "36 skills · 3.0M total ⭐"
-      },
-      "efficient": {
-        "rank": 15,
-        "value": "31.6k installs/skill",
-        "detail": "13 skills with installs"
       }
     },
-    "isGoat": true,
+    "isGoat": false,
     "stats": {
       "skillCount": 36,
-      "totalStars": 2964491,
-      "avgStars": 82347,
+      "totalStars": 2964672,
+      "avgStars": 82352,
       "bestSkill": {
         "id": "addyosmani/agent-skills:accessibility-engineering",
         "name": "accessibility-engineering",
-        "stars": 121700
+        "stars": 121881
       },
       "distinctRepoCount": 3,
       "medianRepoStars": 3004,
-      "bestRepoStars": 121700,
-      "totalInstalls": 1139352,
-      "skillsWithInstalls": 13,
-      "avgInstallsPerSkill": 31649,
+      "bestRepoStars": 121881,
+      "totalInstalls": 196609,
+      "skillsWithInstalls": 2,
+      "avgInstallsPerSkill": 5461,
       "goldBasketCount": 1,
       "editorialScore": 188,
       "editorialScoreReasons": [
@@ -8010,7 +8000,7 @@
       },
       "peak": {
         "rank": 3,
-        "value": "313.9k ⭐",
+        "value": "314.6k ⭐",
         "detail": "\"security-review\""
       },
       "consistent": {
@@ -8027,16 +8017,16 @@
     "isGoat": true,
     "stats": {
       "skillCount": 298,
-      "totalStars": 84353427,
-      "avgStars": 283065,
+      "totalStars": 84354110,
+      "avgStars": 283067,
       "bestSkill": {
         "id": "affaan-m/ecc:security-review",
         "name": "security-review",
-        "stars": 313930
+        "stars": 314613
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 303493,
-      "bestRepoStars": 313930,
+      "medianRepoStars": 303834,
+      "bestRepoStars": 314613,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -9611,16 +9601,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 3,
-      "totalStars": 126225,
-      "avgStars": 42075,
+      "totalStars": 126231,
+      "avgStars": 42077,
       "bestSkill": {
         "id": "agno-agi/agno:git-workflow",
         "name": "git-workflow",
-        "stars": 43350
+        "stars": 43356
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 43350,
-      "bestRepoStars": 43350,
+      "medianRepoStars": 43356,
+      "bestRepoStars": 43356,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -9718,23 +9708,23 @@
     "leaderboardCategories": {
       "influential": {
         "rank": 18,
-        "value": "896.2k ⭐",
+        "value": "896.5k ⭐",
         "detail": "80 skills · avg 11.2k ⭐"
       }
     },
     "isGoat": false,
     "stats": {
       "skillCount": 80,
-      "totalStars": 896218,
-      "avgStars": 11203,
+      "totalStars": 896480,
+      "avgStars": 11206,
       "bestSkill": {
         "id": "agricidaniel/claude-seo:seo",
         "name": "seo",
-        "stars": 33732
+        "stars": 33994
       },
       "distinctRepoCount": 5,
       "medianRepoStars": 2417,
-      "bestRepoStars": 33732,
+      "bestRepoStars": 33994,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -13061,16 +13051,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 2,
-      "totalStars": 30902,
-      "avgStars": 15451,
+      "totalStars": 30943,
+      "avgStars": 15472,
       "bestSkill": {
         "id": "akitaonrails/ai-memory:ai-memory-routing-install",
         "name": "ai-memory-routing-install",
-        "stars": 16647
+        "stars": 16688
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 16647,
-      "bestRepoStars": 16647,
+      "medianRepoStars": 16688,
+      "bestRepoStars": 16688,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -15304,16 +15294,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 3,
-      "totalStars": 59055,
-      "avgStars": 19685,
+      "totalStars": 59191,
+      "avgStars": 19730,
       "bestSkill": {
         "id": "alibaba/open-code-review:open-code-review-delegate",
         "name": "open-code-review-delegate",
-        "stars": 57584
+        "stars": 57720
       },
       "distinctRepoCount": 3,
       "medianRepoStars": 1386,
-      "bestRepoStars": 57584,
+      "bestRepoStars": 57720,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -15520,16 +15510,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 135,
-      "totalStars": 2920245,
-      "avgStars": 21631,
+      "totalStars": 2920288,
+      "avgStars": 21632,
       "bestSkill": {
         "id": "alirezarezvani/claude-skills:quality-documentation-manager",
         "name": "quality-documentation-manager",
-        "stars": 30732
+        "stars": 30775
       },
       "distinctRepoCount": 4,
       "medianRepoStars": 800,
-      "bestRepoStars": 30732,
+      "bestRepoStars": 30775,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -19817,16 +19807,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 7,
-      "totalStars": 507191,
-      "avgStars": 72456,
+      "totalStars": 507214,
+      "avgStars": 72459,
       "bestSkill": {
         "id": "angular/angular:adev-writing-guide",
         "name": "adev-writing-guide",
-        "stars": 101642
+        "stars": 101665
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 51166,
-      "bestRepoStars": 101642,
+      "medianRepoStars": 51177,
+      "bestRepoStars": 101665,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -20274,16 +20264,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 13967,
-      "avgStars": 13967,
+      "totalStars": 13977,
+      "avgStars": 13977,
       "bestSkill": {
         "id": "anomalyco/opentui:opentui",
         "name": "opentui",
-        "stars": 13967
+        "stars": 13977
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 13967,
-      "bestRepoStars": 13967,
+      "medianRepoStars": 13977,
+      "bestRepoStars": 13977,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -20507,16 +20497,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 71647,
-      "avgStars": 71647,
+      "totalStars": 71683,
+      "avgStars": 71683,
       "bestSkill": {
         "id": "ansible/ansible:review",
         "name": "review",
-        "stars": 71647
+        "stars": 71683
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 71647,
-      "bestRepoStars": 71647,
+      "medianRepoStars": 71683,
+      "bestRepoStars": 71683,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -20799,7 +20789,7 @@
       },
       "peak": {
         "rank": 7,
-        "value": "203.0k ⭐",
+        "value": "203.3k ⭐",
         "detail": "\"pptx\""
       },
       "prolific": {
@@ -20811,19 +20801,19 @@
     "isGoat": true,
     "stats": {
       "skillCount": 364,
-      "totalStars": 13666350,
-      "avgStars": 37545,
+      "totalStars": 13666908,
+      "avgStars": 37546,
       "bestSkill": {
         "id": "anthropics/skills:pptx",
         "name": "pptx",
-        "stars": 202955
+        "stars": 203286
       },
       "distinctRepoCount": 21,
       "medianRepoStars": 19127,
-      "bestRepoStars": 202955,
-      "totalInstalls": 1311811,
+      "bestRepoStars": 203286,
+      "totalInstalls": 1317807,
       "skillsWithInstalls": 6,
-      "avgInstallsPerSkill": 3604,
+      "avgInstallsPerSkill": 3620,
       "goldBasketCount": 46,
       "editorialScore": 734,
       "editorialScoreReasons": [
@@ -20864,9 +20854,14 @@
     "authorHandle": "antibrow",
     "isVendor": false,
     "leaderboardCategories": {
+      "most-used": {
+        "rank": 20,
+        "value": "481.9k installs",
+        "detail": "3 skills · 3 with installs"
+      },
       "efficient": {
         "rank": 6,
-        "value": "159.3k installs/skill",
+        "value": "160.6k installs/skill",
         "detail": "3 skills with installs"
       }
     },
@@ -20883,9 +20878,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 513,
       "bestRepoStars": 513,
-      "totalInstalls": 477828,
+      "totalInstalls": 481851,
       "skillsWithInstalls": 3,
-      "avgInstallsPerSkill": 159276,
+      "avgInstallsPerSkill": 160617,
       "goldBasketCount": 0,
       "editorialScore": 63,
       "editorialScoreReasons": [
@@ -22161,16 +22156,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 20,
-      "totalStars": 43432,
-      "avgStars": 2172,
+      "totalStars": 43598,
+      "avgStars": 2180,
       "bestSkill": {
         "id": "apify/apify-mcp-server:bug-triage",
         "name": "bug-triage",
-        "stars": 18671
+        "stars": 18837
       },
       "distinctRepoCount": 5,
       "medianRepoStars": 1049,
-      "bestRepoStars": 18671,
+      "bestRepoStars": 18837,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -23551,16 +23546,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 29133,
-      "avgStars": 29133,
+      "totalStars": 29138,
+      "avgStars": 29138,
       "bestSkill": {
         "id": "archivebox/archivebox:archivebox",
         "name": "archivebox",
-        "stars": 29133
+        "stars": 29138
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 29133,
-      "bestRepoStars": 29133,
+      "medianRepoStars": 29138,
+      "bestRepoStars": 29138,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -28203,13 +28198,13 @@
     "isVendor": false,
     "leaderboardCategories": {
       "most-used": {
-        "rank": 17,
-        "value": "873.9k installs",
+        "rank": 16,
+        "value": "882.0k installs",
         "detail": "6 skills · 6 with installs"
       },
       "efficient": {
         "rank": 7,
-        "value": "145.6k installs/skill",
+        "value": "147.0k installs/skill",
         "detail": "6 skills with installs"
       }
     },
@@ -28226,9 +28221,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 190,
       "bestRepoStars": 190,
-      "totalInstalls": 873888,
+      "totalInstalls": 881952,
       "skillsWithInstalls": 6,
-      "avgInstallsPerSkill": 145648,
+      "avgInstallsPerSkill": 146992,
       "goldBasketCount": 0,
       "editorialScore": 55,
       "editorialScoreReasons": [
@@ -29623,16 +29618,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 63206,
-      "avgStars": 63206,
+      "totalStars": 63366,
+      "avgStars": 63366,
       "bestSkill": {
         "id": "ayghri/i-have-adhd:i-have-adhd",
         "name": "i-have-adhd",
-        "stars": 63206
+        "stars": 63366
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 63206,
-      "bestRepoStars": 63206,
+      "medianRepoStars": 63366,
+      "bestRepoStars": 63366,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -30535,16 +30530,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 54,
-      "totalStars": 149388,
-      "avgStars": 2766,
+      "totalStars": 149507,
+      "avgStars": 2769,
       "bestSkill": {
         "id": "backnotprop/plannotator:plannotator-visual-explainer",
         "name": "plannotator-visual-explainer",
-        "stars": 15953
+        "stars": 16072
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 10696,
-      "bestRepoStars": 15953,
+      "medianRepoStars": 10755,
+      "bestRepoStars": 16072,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -35979,16 +35974,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 53,
-      "totalStars": 171395,
+      "totalStars": 171394,
       "avgStars": 3234,
       "bestSkill": {
         "id": "bitwarden/clients:angular-modernization",
         "name": "angular-modernization",
-        "stars": 14359
+        "stars": 14358
       },
       "distinctRepoCount": 3,
       "medianRepoStars": 9710,
-      "bestRepoStars": 14359,
+      "bestRepoStars": 14358,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -37512,32 +37507,32 @@
     "isVendor": false,
     "leaderboardCategories": {
       "most-used": {
-        "rank": 19,
-        "value": "507.8k installs",
+        "rank": 18,
+        "value": "533.3k installs",
         "detail": "34 skills · 25 with installs"
       },
       "efficient": {
         "rank": 20,
-        "value": "14.9k installs/skill",
+        "value": "15.7k installs/skill",
         "detail": "25 skills with installs"
       }
     },
     "isGoat": false,
     "stats": {
       "skillCount": 34,
-      "totalStars": 1852138,
-      "avgStars": 54475,
+      "totalStars": 1852181,
+      "avgStars": 54476,
       "bestSkill": {
         "id": "bmad-code-org/BMAD-METHOD:bmad-facilitate",
         "name": "bmad-facilitate",
-        "stars": 55981
+        "stars": 56024
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 55981,
-      "bestRepoStars": 55981,
-      "totalInstalls": 507756,
+      "medianRepoStars": 56024,
+      "bestRepoStars": 56024,
+      "totalInstalls": 533270,
       "skillsWithInstalls": 25,
-      "avgInstallsPerSkill": 14934,
+      "avgInstallsPerSkill": 15684,
       "goldBasketCount": 0,
       "editorialScore": 90,
       "editorialScoreReasons": [
@@ -40520,16 +40515,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 14,
-      "totalStars": 896394,
-      "avgStars": 64028,
+      "totalStars": 896476,
+      "avgStars": 64034,
       "bestSkill": {
         "id": "browser-use/browser-use:browser-use",
         "name": "browser-use",
-        "stars": 122455
+        "stars": 122514
       },
       "distinctRepoCount": 6,
-      "medianRepoStars": 10047,
-      "bestRepoStars": 122455,
+      "medianRepoStars": 10059,
+      "bestRepoStars": 122514,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -40577,16 +40572,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 14548,
-      "avgStars": 14548,
+      "totalStars": 14553,
+      "avgStars": 14553,
       "bestSkill": {
         "id": "browseros-ai/browseros:browseros-neo",
         "name": "browseros-neo",
-        "stars": 14548
+        "stars": 14553
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 14548,
-      "bestRepoStars": 14548,
+      "medianRepoStars": 14553,
+      "bestRepoStars": 14553,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -42360,16 +42355,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 23,
-      "totalStars": 1855305,
-      "avgStars": 80665,
+      "totalStars": 1855320,
+      "avgStars": 80666,
       "bestSkill": {
         "id": "bytedance/deer-flow:ppt-generation",
         "name": "ppt-generation",
-        "stars": 86026
+        "stars": 86041
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 43252,
-      "bestRepoStars": 86026,
+      "medianRepoStars": 43259,
+      "bestRepoStars": 86041,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -43175,16 +43170,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 80909,
-      "avgStars": 80909,
+      "totalStars": 84924,
+      "avgStars": 84924,
       "bestSkill": {
         "id": "calesthio/openmontage:avatar-video",
         "name": "avatar-video",
-        "stars": 80909
+        "stars": 84924
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 80909,
-      "bestRepoStars": 80909,
+      "medianRepoStars": 84924,
+      "bestRepoStars": 84924,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -43621,16 +43616,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 5,
-      "totalStars": 56342,
-      "avgStars": 11268,
+      "totalStars": 56409,
+      "avgStars": 11282,
       "bestSkill": {
         "id": "can1357/oh-my-pi:packages/coding-agent/test/fixtures/skills-collision/first/calendar",
         "name": "calendar",
-        "stars": 40254
+        "stars": 40321
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 40254,
-      "bestRepoStars": 40254,
+      "medianRepoStars": 40321,
+      "bestRepoStars": 40321,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -43724,16 +43719,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 18443,
-      "avgStars": 18443,
+      "totalStars": 18448,
+      "avgStars": 18448,
       "bestSkill": {
         "id": "canner/wrenai:wren",
         "name": "wren",
-        "stars": 18443
+        "stars": 18448
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 18443,
-      "bestRepoStars": 18443,
+      "medianRepoStars": 18448,
+      "bestRepoStars": 18448,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -44029,16 +44024,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 25838,
-      "avgStars": 25838,
+      "totalStars": 25853,
+      "avgStars": 25853,
       "bestSkill": {
         "id": "CapSoftware/Cap:cap-demo",
         "name": "cap-demo",
-        "stars": 25838
+        "stars": 25853
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 25838,
-      "bestRepoStars": 25838,
+      "medianRepoStars": 25853,
+      "bestRepoStars": 25853,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -45626,19 +45621,19 @@
     "isGoat": false,
     "stats": {
       "skillCount": 3,
-      "totalStars": 76651,
-      "avgStars": 25550,
+      "totalStars": 77291,
+      "avgStars": 25764,
       "bestSkill": {
         "id": "cathrynlavery/diagram-design:diagram-design",
         "name": "diagram-design",
-        "stars": 76564
+        "stars": 77204
       },
       "distinctRepoCount": 3,
       "medianRepoStars": 59,
-      "bestRepoStars": 76564,
-      "totalInstalls": 36623,
+      "bestRepoStars": 77204,
+      "totalInstalls": 37504,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 12208,
+      "avgInstallsPerSkill": 12501,
       "goldBasketCount": 0,
       "editorialScore": 61,
       "editorialScoreReasons": [
@@ -47447,16 +47442,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 3,
-      "totalStars": 122132,
-      "avgStars": 40711,
+      "totalStars": 122135,
+      "avgStars": 40712,
       "bestSkill": {
         "id": "chakra-ui/chakra-ui:chakra-ui-builder",
         "name": "chakra-ui-builder",
-        "stars": 40760
+        "stars": 40763
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 40760,
-      "bestRepoStars": 40760,
+      "medianRepoStars": 40763,
+      "bestRepoStars": 40763,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -49355,16 +49350,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 54026,
-      "avgStars": 54026,
+      "totalStars": 54040,
+      "avgStars": 54040,
       "bestSkill": {
         "id": "CherryHQ/cherry-studio:skills-manager",
         "name": "skills-manager",
-        "stars": 54026
+        "stars": 54040
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 54026,
-      "bestRepoStars": 54026,
+      "medianRepoStars": 54040,
+      "bestRepoStars": 54040,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -50724,16 +50719,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 7,
-      "totalStars": 333468,
-      "avgStars": 47638,
+      "totalStars": 333534,
+      "avgStars": 47648,
       "bestSkill": {
         "id": "chromedevtools/chrome-devtools-mcp:chrome-devtools",
         "name": "chrome-devtools",
-        "stars": 60034
+        "stars": 60100
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 32031,
-      "bestRepoStars": 60034,
+      "medianRepoStars": 32064,
+      "bestRepoStars": 60100,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -50752,16 +50747,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 25480,
-      "avgStars": 25480,
+      "totalStars": 25489,
+      "avgStars": 25489,
       "bestSkill": {
         "id": "chromium/chromium:latency-instrumentation",
         "name": "latency-instrumentation",
-        "stars": 25480
+        "stars": 25489
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 25480,
-      "bestRepoStars": 25480,
+      "medianRepoStars": 25489,
+      "bestRepoStars": 25489,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -51444,16 +51439,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 25410,
-      "avgStars": 25410,
+      "totalStars": 25661,
+      "avgStars": 25661,
       "bestSkill": {
         "id": "citrolabs/ego-lite:ego-browser",
         "name": "ego-browser",
-        "stars": 25410
+        "stars": 25661
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 25410,
-      "bestRepoStars": 25410,
+      "medianRepoStars": 25661,
+      "bestRepoStars": 25661,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -52443,16 +52438,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 47356,
-      "avgStars": 47356,
+      "totalStars": 47399,
+      "avgStars": 47399,
       "bestSkill": {
         "id": "cli/cli:gh",
         "name": "gh",
-        "stars": 47356
+        "stars": 47399
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 47356,
-      "bestRepoStars": 47356,
+      "medianRepoStars": 47399,
+      "bestRepoStars": 47399,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -52522,16 +52517,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 34,
-      "totalStars": 664948,
-      "avgStars": 19557,
+      "totalStars": 664968,
+      "avgStars": 19558,
       "bestSkill": {
         "id": "clickhouse/clickhouse:clickhouse-pr-description",
         "name": "clickhouse-pr-description",
-        "stars": 51267
+        "stars": 51287
       },
       "distinctRepoCount": 6,
       "medianRepoStars": 227,
-      "bestRepoStars": 51267,
+      "bestRepoStars": 51287,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -52678,16 +52673,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 72022,
-      "avgStars": 72022,
+      "totalStars": 72031,
+      "avgStars": 72031,
       "bestSkill": {
         "id": "cline/cline:create-pull-request",
         "name": "create-pull-request",
-        "stars": 72022
+        "stars": 72031
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 72022,
-      "bestRepoStars": 72022,
+      "medianRepoStars": 72031,
+      "bestRepoStars": 72031,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -52830,7 +52825,13 @@
   {
     "authorHandle": "cloudai-x",
     "isVendor": false,
-    "leaderboardCategories": {},
+    "leaderboardCategories": {
+      "efficient": {
+        "rank": 15,
+        "value": "27.4k installs/skill",
+        "detail": "10 skills with installs"
+      }
+    },
     "isGoat": false,
     "stats": {
       "skillCount": 10,
@@ -52844,12 +52845,13 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 3807,
       "bestRepoStars": 3807,
-      "totalInstalls": 0,
-      "skillsWithInstalls": 0,
-      "avgInstallsPerSkill": 0,
+      "totalInstalls": 274360,
+      "skillsWithInstalls": 10,
+      "avgInstallsPerSkill": 27436,
       "goldBasketCount": 0,
-      "editorialScore": 35,
+      "editorialScore": 80,
       "editorialScoreReasons": [
+        "100k+ installs",
         "1k+ best repo stars",
         "1k+ median repo stars"
       ]
@@ -52944,7 +52946,7 @@
       },
       "efficient": {
         "rank": 14,
-        "value": "34.6k installs/skill",
+        "value": "35.0k installs/skill",
         "detail": "24 skills with installs"
       }
     },
@@ -52961,9 +52963,9 @@
       "distinctRepoCount": 11,
       "medianRepoStars": 6185,
       "bestRepoStars": 26775,
-      "totalInstalls": 2078727,
+      "totalInstalls": 2102287,
       "skillsWithInstalls": 24,
-      "avgInstallsPerSkill": 34645,
+      "avgInstallsPerSkill": 35038,
       "goldBasketCount": 0,
       "editorialScore": 102,
       "editorialScoreReasons": [
@@ -55195,16 +55197,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 3,
-      "totalStars": 155080,
-      "avgStars": 51693,
+      "totalStars": 155141,
+      "avgStars": 51714,
       "bestSkill": {
         "id": "colbymchenry/codegraph:agent-eval",
         "name": "agent-eval",
-        "stars": 79305
+        "stars": 79366
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 39664,
-      "bestRepoStars": 79305,
+      "medianRepoStars": 39695,
+      "bestRepoStars": 79366,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -55251,16 +55253,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 4,
-      "totalStars": 35625,
-      "avgStars": 8906,
+      "totalStars": 35629,
+      "avgStars": 8907,
       "bestSkill": {
         "id": "coleam00/archon:archon-cli",
         "name": "archon-cli",
-        "stars": 24036
+        "stars": 24040
       },
       "distinctRepoCount": 4,
       "medianRepoStars": 5438,
-      "bestRepoStars": 24036,
+      "bestRepoStars": 24040,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -55666,16 +55668,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 2,
-      "totalStars": 31388,
-      "avgStars": 15694,
+      "totalStars": 31393,
+      "avgStars": 15697,
       "bestSkill": {
         "id": "composiohq/composio:composio",
         "name": "composio",
-        "stars": 31388
+        "stars": 31393
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 15694,
-      "bestRepoStars": 31388,
+      "medianRepoStars": 15697,
+      "bestRepoStars": 31393,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -55877,16 +55879,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 19785,
-      "avgStars": 19785,
+      "totalStars": 19822,
+      "avgStars": 19822,
       "bestSkill": {
         "id": "confident-ai/deepeval:deepeval",
         "name": "deepeval",
-        "stars": 19785
+        "stars": 19822
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 19785,
-      "bestRepoStars": 19785,
+      "medianRepoStars": 19822,
+      "bestRepoStars": 19822,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -56703,26 +56705,26 @@
       },
       "efficient": {
         "rank": 19,
-        "value": "15.9k installs/skill",
+        "value": "16.0k installs/skill",
         "detail": "12 skills with installs"
       }
     },
     "isGoat": false,
     "stats": {
       "skillCount": 74,
-      "totalStars": 3021914,
-      "avgStars": 40837,
+      "totalStars": 3022882,
+      "avgStars": 40850,
       "bestSkill": {
         "id": "coreyhaines31/marketingskills:link-building",
         "name": "link-building",
-        "stars": 62861
+        "stars": 63829
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 31868,
-      "bestRepoStars": 62861,
-      "totalInstalls": 1173457,
+      "medianRepoStars": 32352,
+      "bestRepoStars": 63829,
+      "totalInstalls": 1182488,
       "skillsWithInstalls": 12,
-      "avgInstallsPerSkill": 15858,
+      "avgInstallsPerSkill": 15980,
       "goldBasketCount": 0,
       "editorialScore": 90,
       "editorialScoreReasons": [
@@ -59233,16 +59235,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 83,
-      "totalStars": 933755,
-      "avgStars": 11250,
+      "totalStars": 933918,
+      "avgStars": 11252,
       "bestSkill": {
         "id": "cursor/plugins:architect",
         "name": "architect",
-        "stars": 20705
+        "stars": 20868
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 12353,
-      "bestRepoStars": 20705,
+      "medianRepoStars": 12435,
+      "bestRepoStars": 20868,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -60690,16 +60692,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 107255,
-      "avgStars": 107255,
+      "totalStars": 107493,
+      "avgStars": 107493,
       "bestSkill": {
         "id": "d4vinci/scrapling:scrapling-official",
         "name": "scrapling-official",
-        "stars": 107255
+        "stars": 107493
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 107255,
-      "bestRepoStars": 107255,
+      "medianRepoStars": 107493,
+      "bestRepoStars": 107493,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -65733,16 +65735,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 289463,
-      "avgStars": 289463,
+      "totalStars": 289767,
+      "avgStars": 289767,
       "bestSkill": {
         "id": "deepseek-ai/deepseek-harness:dsh-prose-standard",
         "name": "dsh-prose-standard",
-        "stars": 289463
+        "stars": 289767
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 289463,
-      "bestRepoStars": 289463,
+      "medianRepoStars": 289767,
+      "bestRepoStars": 289767,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -68579,8 +68581,8 @@
     "isVendor": false,
     "leaderboardCategories": {
       "most-used": {
-        "rank": 20,
-        "value": "499.0k installs",
+        "rank": 19,
+        "value": "505.1k installs",
         "detail": "6 skills · 6 with installs"
       },
       "peak": {
@@ -68595,7 +68597,7 @@
       },
       "efficient": {
         "rank": 12,
-        "value": "83.2k installs/skill",
+        "value": "84.2k installs/skill",
         "detail": "6 skills with installs"
       }
     },
@@ -68612,9 +68614,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 196682,
       "bestRepoStars": 196682,
-      "totalInstalls": 498972,
+      "totalInstalls": 505144,
       "skillsWithInstalls": 6,
-      "avgInstallsPerSkill": 83162,
+      "avgInstallsPerSkill": 84191,
       "goldBasketCount": 1,
       "editorialScore": 182,
       "editorialScoreReasons": [
@@ -69426,16 +69428,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 48143,
-      "avgStars": 48143,
+      "totalStars": 48147,
+      "avgStars": 48147,
       "bestSkill": {
         "id": "discourse/discourse:discourse-upcoming-changes",
         "name": "discourse-upcoming-changes",
-        "stars": 48143
+        "stars": 48147
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 48143,
-      "bestRepoStars": 48143,
+      "medianRepoStars": 48147,
+      "bestRepoStars": 48147,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -71357,16 +71359,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 12,
-      "totalStars": 354625,
-      "avgStars": 29552,
+      "totalStars": 354695,
+      "avgStars": 29558,
       "bestSkill": {
         "id": "Donchitos/Claude-Code-Game-Studios:.claude/skills/architecture-decision",
         "name": "architecture-decision",
-        "stars": 41631
+        "stars": 41701
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 41631,
-      "bestRepoStars": 41631,
+      "medianRepoStars": 41701,
+      "bestRepoStars": 41701,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -76919,16 +76921,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 124226,
-      "avgStars": 124226,
+      "totalStars": 124243,
+      "avgStars": 124243,
       "bestSkill": {
         "id": "electron/electron:.claude/skills/electron-chromium-upgrade",
         "name": "electron-chromium-upgrade",
-        "stars": 124226
+        "stars": 124243
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 124226,
-      "bestRepoStars": 124226,
+      "medianRepoStars": 124243,
+      "bestRepoStars": 124243,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -76947,16 +76949,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 3,
-      "totalStars": 38328,
-      "avgStars": 12776,
+      "totalStars": 39494,
+      "avgStars": 13165,
       "bestSkill": {
         "id": "elementalsouls/Claude-BugHunter:bb-local-toolkit",
         "name": "bb-local-toolkit",
-        "stars": 30685
+        "stars": 31851
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 30685,
-      "bestRepoStars": 30685,
+      "medianRepoStars": 31851,
+      "bestRepoStars": 31851,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -77761,16 +77763,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 14671,
-      "avgStars": 14671,
+      "totalStars": 14677,
+      "avgStars": 14677,
       "bestSkill": {
         "id": "emdash-cms/emdash:creating-plugins",
         "name": "creating-plugins",
-        "stars": 14671
+        "stars": 14677
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 14671,
-      "bestRepoStars": 14671,
+      "medianRepoStars": 14677,
+      "bestRepoStars": 14677,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -77843,26 +77845,26 @@
       },
       "efficient": {
         "rank": 3,
-        "value": "213.1k installs/skill",
+        "value": "215.8k installs/skill",
         "detail": "20 skills with installs"
       }
     },
     "isGoat": false,
     "stats": {
       "skillCount": 20,
-      "totalStars": 950076,
-      "avgStars": 47504,
+      "totalStars": 950322,
+      "avgStars": 47516,
       "bestSkill": {
         "id": "emilkowalski/skills:ask-emil",
         "name": "ask-emil",
-        "stars": 61669
+        "stars": 61915
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 61669,
-      "bestRepoStars": 61669,
-      "totalInstalls": 4262632,
+      "medianRepoStars": 61915,
+      "bestRepoStars": 61915,
+      "totalInstalls": 4315258,
       "skillsWithInstalls": 20,
-      "avgInstallsPerSkill": 213132,
+      "avgInstallsPerSkill": 215763,
       "goldBasketCount": 1,
       "editorialScore": 182,
       "editorialScoreReasons": [
@@ -81276,16 +81278,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 15,
-      "totalStars": 359688,
-      "avgStars": 23979,
+      "totalStars": 359744,
+      "avgStars": 23983,
       "bestSkill": {
         "id": "every-app/open-seo:keyword-research",
         "name": "keyword-research",
-        "stars": 29375
+        "stars": 29431
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 29375,
-      "bestRepoStars": 29375,
+      "medianRepoStars": 29431,
+      "bestRepoStars": 29431,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -81304,16 +81306,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 23,
-      "totalStars": 590047,
-      "avgStars": 25654,
+      "totalStars": 590057,
+      "avgStars": 25655,
       "bestSkill": {
         "id": "everyinc/compound-engineering-plugin:ce-brainstorm",
         "name": "ce-brainstorm",
-        "stars": 26285
+        "stars": 26295
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 26285,
-      "bestRepoStars": 26285,
+      "medianRepoStars": 26295,
+      "bestRepoStars": 26295,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -81949,16 +81951,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 30,
-      "totalStars": 297381,
-      "avgStars": 9913,
+      "totalStars": 297408,
+      "avgStars": 9914,
       "bestSkill": {
         "id": "expo/expo:.claude/skills/expo-review",
         "name": "expo-review",
-        "stars": 53894
+        "stars": 53921
       },
       "distinctRepoCount": 3,
       "medianRepoStars": 3539,
-      "bestRepoStars": 53894,
+      "bestRepoStars": 53921,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -82216,16 +82218,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 3,
-      "totalStars": 526130,
-      "avgStars": 175377,
+      "totalStars": 526219,
+      "avgStars": 175406,
       "bestSkill": {
         "id": "f/prompts.chat:prompt-lookup",
         "name": "prompt-lookup",
-        "stars": 178957
+        "stars": 179046
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 178957,
-      "bestRepoStars": 178957,
+      "medianRepoStars": 179046,
+      "bestRepoStars": 179046,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -82505,16 +82507,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 12,
-      "totalStars": 276625,
-      "avgStars": 23052,
+      "totalStars": 276651,
+      "avgStars": 23054,
       "bestSkill": {
         "id": "facebook/react:fix",
         "name": "fix",
-        "stars": 252998
+        "stars": 253024
       },
       "distinctRepoCount": 4,
       "medianRepoStars": 11733,
-      "bestRepoStars": 252998,
+      "bestRepoStars": 253024,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -83290,16 +83292,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 105138,
-      "avgStars": 105138,
+      "totalStars": 105165,
+      "avgStars": 105165,
       "bestSkill": {
         "id": "fastapi/fastapi:fastapi",
         "name": "fastapi",
-        "stars": 105138
+        "stars": 105165
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 105138,
-      "bestRepoStars": 105138,
+      "medianRepoStars": 105165,
+      "bestRepoStars": 105165,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -85460,16 +85462,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 16,
-      "totalStars": 1162458,
-      "avgStars": 72654,
+      "totalStars": 1162539,
+      "avgStars": 72659,
       "bestSkill": {
         "id": "fission-ai/openspec:draft-openspec-docs",
         "name": "draft-openspec-docs",
-        "stars": 76127
+        "stars": 76208
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 76127,
-      "bestRepoStars": 76127,
+      "medianRepoStars": 76208,
+      "bestRepoStars": 76208,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -86237,9 +86239,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 35,
       "bestRepoStars": 35,
-      "totalInstalls": 294115,
+      "totalInstalls": 310274,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 147058,
+      "avgInstallsPerSkill": 155137,
       "goldBasketCount": 0,
       "editorialScore": 45,
       "editorialScoreReasons": [
@@ -86310,16 +86312,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 57,
-      "totalStars": 2287867,
+      "totalStars": 2287883,
       "avgStars": 40138,
       "bestSkill": {
         "id": "flutter/flutter:dart-log-failure-parser",
         "name": "dart-log-failure-parser",
-        "stars": 181512
+        "stars": 181528
       },
       "distinctRepoCount": 5,
       "medianRepoStars": 3120,
-      "bestRepoStars": 181512,
+      "bestRepoStars": 181528,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -91259,7 +91261,7 @@
       },
       "peak": {
         "rank": 17,
-        "value": "143.1k ⭐",
+        "value": "143.2k ⭐",
         "detail": "\"gstack\""
       },
       "consistent": {
@@ -91271,16 +91273,16 @@
     "isGoat": true,
     "stats": {
       "skillCount": 57,
-      "totalStars": 7870978,
-      "avgStars": 138087,
+      "totalStars": 7871035,
+      "avgStars": 138088,
       "bestSkill": {
         "id": "garrytan/gstack",
         "name": "gstack",
-        "stars": 143140
+        "stars": 143197
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 143140,
-      "bestRepoStars": 143140,
+      "medianRepoStars": 143197,
+      "bestRepoStars": 143197,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -91378,16 +91380,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 15,
-      "totalStars": 30458,
-      "avgStars": 2031,
+      "totalStars": 30484,
+      "avgStars": 2032,
       "bestSkill": {
         "id": "gastownhall/beads:beads",
         "name": "beads",
-        "stars": 29270
+        "stars": 29296
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 14684,
-      "bestRepoStars": 29270,
+      "medianRepoStars": 14697,
+      "bestRepoStars": 29296,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -91608,16 +91610,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 4,
-      "totalStars": 123474,
-      "avgStars": 30869,
+      "totalStars": 123478,
+      "avgStars": 30870,
       "bestSkill": {
         "id": "gavrielc/nanoclaw:.claude/skills/add-telegram",
         "name": "add-telegram",
-        "stars": 31195
+        "stars": 31199
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 31195,
-      "bestRepoStars": 31195,
+      "medianRepoStars": 31199,
+      "bestRepoStars": 31199,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -93245,16 +93247,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 6,
-      "totalStars": 127625,
-      "avgStars": 21271,
+      "totalStars": 127712,
+      "avgStars": 21285,
       "bestSkill": {
         "id": "getpaseo/paseo:paseo",
         "name": "paseo",
-        "stars": 26515
+        "stars": 26602
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 26515,
-      "bestRepoStars": 26515,
+      "medianRepoStars": 26602,
+      "bestRepoStars": 26602,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -93279,16 +93281,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 179,
-      "totalStars": 1427095,
+      "totalStars": 1427096,
       "avgStars": 7973,
       "bestSkill": {
         "id": "getsentry/sentry:design-system",
         "name": "design-system",
-        "stars": 45909
+        "stars": 45910
       },
       "distinctRepoCount": 21,
       "medianRepoStars": 358,
-      "bestRepoStars": 45909,
+      "bestRepoStars": 45910,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -94067,16 +94069,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 22057,
-      "avgStars": 22057,
+      "totalStars": 22060,
+      "avgStars": 22060,
       "bestSkill": {
         "id": "gitbutlerapp/gitbutler:but",
         "name": "but",
-        "stars": 22057
+        "stars": 22060
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 22057,
-      "bestRepoStars": 22057,
+      "medianRepoStars": 22060,
+      "bestRepoStars": 22060,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -94152,7 +94154,7 @@
       },
       "peak": {
         "rank": 15,
-        "value": "153.2k ⭐",
+        "value": "153.3k ⭐",
         "detail": "\"add-community-extension\""
       },
       "prolific": {
@@ -94164,16 +94166,16 @@
     "isGoat": true,
     "stats": {
       "skillCount": 465,
-      "totalStars": 12484457,
-      "avgStars": 26848,
+      "totalStars": 12484620,
+      "avgStars": 26849,
       "bestSkill": {
         "id": "github/spec-kit:add-community-extension",
         "name": "add-community-extension",
-        "stars": 153215
+        "stars": 153349
       },
       "distinctRepoCount": 8,
       "medianRepoStars": 2292,
-      "bestRepoStars": 153215,
+      "bestRepoStars": 153349,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -95659,7 +95661,7 @@
       },
       "most-used": {
         "rank": 9,
-        "value": "4.2M installs",
+        "value": "4.3M installs",
         "detail": "170 skills · 7 with installs"
       },
       "prolific": {
@@ -95669,26 +95671,26 @@
       },
       "efficient": {
         "rank": 18,
-        "value": "24.9k installs/skill",
+        "value": "25.0k installs/skill",
         "detail": "7 skills with installs"
       }
     },
     "isGoat": true,
     "stats": {
       "skillCount": 170,
-      "totalStars": 3056807,
-      "avgStars": 17981,
+      "totalStars": 3056857,
+      "avgStars": 17982,
       "bestSkill": {
         "id": "google/skills:google-cloud-solution-agentic-ai-bidirectional-streaming",
         "name": "google-cloud-solution-agentic-ai-bidirectional-streaming",
-        "stars": 25357
+        "stars": 25407
       },
       "distinctRepoCount": 8,
       "medianRepoStars": 2065,
-      "bestRepoStars": 25357,
-      "totalInstalls": 4237261,
+      "bestRepoStars": 25407,
+      "totalInstalls": 4255436,
       "skillsWithInstalls": 7,
-      "avgInstallsPerSkill": 24925,
+      "avgInstallsPerSkill": 25032,
       "goldBasketCount": 9,
       "editorialScore": 284,
       "editorialScoreReasons": [
@@ -95733,7 +95735,7 @@
     "isVendor": true,
     "leaderboardCategories": {
       "influential": {
-        "rank": 16,
+        "rank": 17,
         "value": "2.3M ⭐",
         "detail": "47 skills · avg 48.3k ⭐"
       }
@@ -95741,24 +95743,23 @@
     "isGoat": false,
     "stats": {
       "skillCount": 47,
-      "totalStars": 2271559,
-      "avgStars": 48331,
+      "totalStars": 2271591,
+      "avgStars": 48332,
       "bestSkill": {
         "id": "google-gemini/gemini-cli:docs-writer",
         "name": "docs-writer",
-        "stars": 109468
+        "stars": 109500
       },
       "distinctRepoCount": 5,
       "medianRepoStars": 4260,
-      "bestRepoStars": 109468,
-      "totalInstalls": 2132,
-      "skillsWithInstalls": 2,
-      "avgInstallsPerSkill": 45,
+      "bestRepoStars": 109500,
+      "totalInstalls": 0,
+      "skillsWithInstalls": 0,
+      "avgInstallsPerSkill": 0,
       "goldBasketCount": 8,
-      "editorialScore": 242,
+      "editorialScore": 227,
       "editorialScoreReasons": [
         "8 gold-basket skills",
-        "1k+ installs",
         "10k+ best repo stars",
         "1k+ median repo stars",
         "3+ distinct repos"
@@ -95772,15 +95773,15 @@
     "isGoat": false,
     "stats": {
       "skillCount": 27,
-      "totalStars": 237483,
-      "avgStars": 8796,
+      "totalStars": 237776,
+      "avgStars": 8807,
       "bestSkill": {
         "id": "google-labs-code/design.md:agent-dx-cli-scale",
         "name": "agent-dx-cli-scale",
         "stars": 28941
       },
       "distinctRepoCount": 4,
-      "medianRepoStars": 8421,
+      "medianRepoStars": 8567,
       "bestRepoStars": 28941,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
@@ -95836,13 +95837,13 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 28013,
       "bestRepoStars": 28013,
-      "totalInstalls": 98274,
+      "totalInstalls": 100382,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 49137,
+      "avgInstallsPerSkill": 50191,
       "goldBasketCount": 0,
-      "editorialScore": 75,
+      "editorialScore": 90,
       "editorialScoreReasons": [
-        "10k+ installs",
+        "100k+ installs",
         "10k+ best repo stars",
         "1k+ median repo stars"
       ]
@@ -96900,7 +96901,7 @@
     "leaderboardCategories": {},
     "isGoat": false,
     "stats": {
-      "skillCount": 2,
+      "skillCount": 1,
       "totalStars": 1,
       "avgStars": 1,
       "bestSkill": {
@@ -96908,7 +96909,7 @@
         "name": "password-standard",
         "stars": 1
       },
-      "distinctRepoCount": 2,
+      "distinctRepoCount": 1,
       "medianRepoStars": 1,
       "bestRepoStars": 1,
       "totalInstalls": 0,
@@ -97003,16 +97004,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 8,
-      "totalStars": 131830,
-      "avgStars": 16479,
+      "totalStars": 131871,
+      "avgStars": 16484,
       "bestSkill": {
         "id": "greensock/gsap-skills:skills/gsap-core",
         "name": "gsap-core",
-        "stars": 19354
+        "stars": 19395
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 19354,
-      "bestRepoStars": 19354,
+      "medianRepoStars": 19395,
+      "bestRepoStars": 19395,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -100056,16 +100057,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 13982,
-      "avgStars": 13982,
+      "totalStars": 13996,
+      "avgStars": 13996,
       "bestSkill": {
         "id": "handsomestwei/patent-disclosure-skill",
         "name": "patent-disclosure-skill",
-        "stars": 13982
+        "stars": 13996
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 13982,
-      "bestRepoStars": 13982,
+      "medianRepoStars": 13996,
+      "bestRepoStars": 13996,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -100136,16 +100137,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 3,
-      "totalStars": 22099,
-      "avgStars": 7366,
+      "totalStars": 22100,
+      "avgStars": 7367,
       "bestSkill": {
         "id": "handsontable/handsontable:handsontable-editor-dev",
         "name": "handsontable-editor-dev",
-        "stars": 22081
+        "stars": 22082
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 11045,
-      "bestRepoStars": 22081,
+      "medianRepoStars": 11046,
+      "bestRepoStars": 22082,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -102565,16 +102566,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 51897,
-      "avgStars": 51897,
+      "totalStars": 53838,
+      "avgStars": 53838,
       "bestSkill": {
         "id": "herdrdev/herdr:herdr",
         "name": "herdr",
-        "stars": 51897
+        "stars": 53838
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 51897,
-      "bestRepoStars": 51897,
+      "medianRepoStars": 53838,
+      "bestRepoStars": 53838,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -103023,7 +103024,7 @@
       "influential": {
         "rank": 14,
         "value": "1.9M ⭐",
-        "detail": "40 skills · avg 48.4k ⭐"
+        "detail": "40 skills · avg 48.5k ⭐"
       },
       "most-used": {
         "rank": 4,
@@ -103032,26 +103033,26 @@
       },
       "efficient": {
         "rank": 5,
-        "value": "169.0k installs/skill",
+        "value": "171.1k installs/skill",
         "detail": "7 skills with installs"
       }
     },
     "isGoat": true,
     "stats": {
       "skillCount": 40,
-      "totalStars": 1937875,
-      "avgStars": 48447,
+      "totalStars": 1938421,
+      "avgStars": 48461,
       "bestSkill": {
         "id": "heygen-com/hyperframes:reverse-any-video",
         "name": "reverse-any-video",
-        "stars": 93627
+        "stars": 94173
       },
       "distinctRepoCount": 6,
       "medianRepoStars": 310,
-      "bestRepoStars": 93627,
-      "totalInstalls": 6759903,
+      "bestRepoStars": 94173,
+      "totalInstalls": 6843538,
       "skillsWithInstalls": 7,
-      "avgInstallsPerSkill": 168998,
+      "avgInstallsPerSkill": 171088,
       "goldBasketCount": 7,
       "editorialScore": 250,
       "editorialScoreReasons": [
@@ -103705,7 +103706,7 @@
       },
       "efficient": {
         "rank": 4,
-        "value": "197.1k installs/skill",
+        "value": "199.0k installs/skill",
         "detail": "9 skills with installs"
       }
     },
@@ -103722,9 +103723,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 1954,
       "bestRepoStars": 1954,
-      "totalInstalls": 1774030,
+      "totalInstalls": 1791232,
       "skillsWithInstalls": 9,
-      "avgInstallsPerSkill": 197114,
+      "avgInstallsPerSkill": 199026,
       "goldBasketCount": 0,
       "editorialScore": 80,
       "editorialScoreReasons": [
@@ -106908,16 +106909,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 66,
-      "totalStars": 551423,
-      "avgStars": 8355,
+      "totalStars": 551472,
+      "avgStars": 8356,
       "bestSkill": {
         "id": "huggingface/transformers:add-or-fix-type-checking",
         "name": "add-or-fix-type-checking",
-        "stars": 169454
+        "stars": 169491
       },
       "distinctRepoCount": 14,
       "medianRepoStars": 1797,
-      "bestRepoStars": 169454,
+      "bestRepoStars": 169491,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -107094,16 +107095,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 81573,
-      "avgStars": 81573,
+      "totalStars": 81756,
+      "avgStars": 81756,
       "bestSkill": {
         "id": "hugohe3/ppt-master:ppt-master",
         "name": "ppt-master",
-        "stars": 81573
+        "stars": 81756
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 81573,
-      "bestRepoStars": 81573,
+      "medianRepoStars": 81756,
+      "bestRepoStars": 81756,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -108487,16 +108488,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 31986,
-      "avgStars": 31986,
+      "totalStars": 32041,
+      "avgStars": 32041,
       "bestSkill": {
         "id": "hypit-ai/hypit:hypit",
         "name": "hypit",
-        "stars": 31986
+        "stars": 32041
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 31986,
-      "bestRepoStars": 31986,
+      "medianRepoStars": 32041,
+      "bestRepoStars": 32041,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -109183,9 +109184,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 601,
       "bestRepoStars": 601,
-      "totalInstalls": 48278,
+      "totalInstalls": 49714,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 48278,
+      "avgInstallsPerSkill": 49714,
       "goldBasketCount": 0,
       "editorialScore": 48,
       "editorialScoreReasons": [
@@ -110527,16 +110528,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 7,
-      "totalStars": 132113,
+      "totalStars": 132114,
       "avgStars": 18873,
       "bestSkill": {
         "id": "iii-hq/iii:iii-core-primitives",
         "name": "iii-core-primitives",
-        "stars": 18978
+        "stars": 18979
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 18978,
-      "bestRepoStars": 18978,
+      "medianRepoStars": 18979,
+      "bestRepoStars": 18979,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -111265,16 +111266,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 5,
-      "totalStars": 235626,
-      "avgStars": 47125,
+      "totalStars": 235725,
+      "avgStars": 47145,
       "bestSkill": {
         "id": "imbad0202/academic-research-skills:academic-paper",
         "name": "academic-paper",
-        "stars": 59196
+        "stars": 59295
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 37162,
-      "bestRepoStars": 59196,
+      "medianRepoStars": 37212,
+      "bestRepoStars": 59295,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -111371,16 +111372,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 22205,
-      "avgStars": 22205,
+      "totalStars": 22294,
+      "avgStars": 22294,
       "bestSkill": {
         "id": "img2threejs/img2threejs",
         "name": "img2threejs",
-        "stars": 22205
+        "stars": 22294
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 22205,
-      "bestRepoStars": 22205,
+      "medianRepoStars": 22294,
+      "bestRepoStars": 22294,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -118829,16 +118830,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 40175,
-      "avgStars": 40175,
+      "totalStars": 40201,
+      "avgStars": 40201,
       "bestSkill": {
         "id": "jcodesmore/ai-website-cloner-template:clone-website",
         "name": "clone-website",
-        "stars": 40175
+        "stars": 40201
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 40175,
-      "bestRepoStars": 40175,
+      "medianRepoStars": 40201,
+      "bestRepoStars": 40201,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -121575,16 +121576,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 24,
-      "totalStars": 600320,
-      "avgStars": 25013,
+      "totalStars": 600348,
+      "avgStars": 25015,
       "bestSkill": {
         "id": "jimliu/baoyu-skills:baoyu-post-to-wechat",
         "name": "baoyu-post-to-wechat",
-        "stars": 28103
+        "stars": 28131
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 17167,
-      "bestRepoStars": 28103,
+      "medianRepoStars": 17181,
+      "bestRepoStars": 28131,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -122695,16 +122696,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 28824,
-      "avgStars": 28824,
+      "totalStars": 28842,
+      "avgStars": 28842,
       "bestSkill": {
         "id": "jlowin/fastmcp:skills/fastmcp-client-cli",
         "name": "fastmcp-client-cli",
-        "stars": 28824
+        "stars": 28842
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 28824,
-      "bestRepoStars": 28824,
+      "medianRepoStars": 28842,
+      "bestRepoStars": 28842,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -127157,7 +127158,7 @@
       },
       "most-used": {
         "rank": 7,
-        "value": "4.7M installs",
+        "value": "4.8M installs",
         "detail": "33 skills · 21 with installs"
       },
       "consistent": {
@@ -127167,26 +127168,26 @@
       },
       "efficient": {
         "rank": 8,
-        "value": "143.9k installs/skill",
+        "value": "144.7k installs/skill",
         "detail": "21 skills with installs"
       }
     },
     "isGoat": true,
     "stats": {
       "skillCount": 33,
-      "totalStars": 2520975,
-      "avgStars": 76393,
+      "totalStars": 2521290,
+      "avgStars": 76403,
       "bestSkill": {
         "id": "juliusbrussee/caveman:cavecrew",
         "name": "cavecrew",
-        "stars": 123928
+        "stars": 124243
       },
       "distinctRepoCount": 3,
       "medianRepoStars": 1156,
-      "bestRepoStars": 123928,
-      "totalInstalls": 4748449,
+      "bestRepoStars": 124243,
+      "totalInstalls": 4774906,
       "skillsWithInstalls": 21,
-      "avgInstallsPerSkill": 143892,
+      "avgInstallsPerSkill": 144694,
       "goldBasketCount": 12,
       "editorialScore": 320,
       "editorialScoreReasons": [
@@ -128186,16 +128187,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 133,
-      "totalStars": 6994098,
-      "avgStars": 52587,
+      "totalStars": 6994177,
+      "avgStars": 52588,
       "bestSkill": {
         "id": "k-dense-ai/scientific-agent-skills:scientific-writing",
         "name": "scientific-writing",
-        "stars": 59125
+        "stars": 59204
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 59125,
-      "bestRepoStars": 59125,
+      "medianRepoStars": 59204,
+      "bestRepoStars": 59204,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -128837,16 +128838,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 13167,
-      "avgStars": 13167,
+      "totalStars": 13409,
+      "avgStars": 13409,
       "bestSkill": {
         "id": "kajisho5/ffmpeg-skill",
         "name": "ffmpeg-skill",
-        "stars": 13167
+        "stars": 13409
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 13167,
-      "bestRepoStars": 13167,
+      "medianRepoStars": 13409,
+      "bestRepoStars": 13409,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -131732,16 +131733,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 6,
-      "totalStars": 316135,
-      "avgStars": 52689,
+      "totalStars": 316326,
+      "avgStars": 52721,
       "bestSkill": {
         "id": "kepano/obsidian-skills:defuddle",
         "name": "defuddle",
-        "stars": 55447
+        "stars": 55638
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 55447,
-      "bestRepoStars": 55447,
+      "medianRepoStars": 55638,
+      "bestRepoStars": 55638,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -134452,16 +134453,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 5,
-      "totalStars": 108673,
-      "avgStars": 21735,
+      "totalStars": 108686,
+      "avgStars": 21737,
       "bestSkill": {
         "id": "kkkkhazix/khazix-skills:neat-freak",
         "name": "neat-freak",
-        "stars": 22729
+        "stars": 22742
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 22729,
-      "bestRepoStars": 22729,
+      "medianRepoStars": 22742,
+      "bestRepoStars": 22742,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -135653,16 +135654,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 20836,
-      "avgStars": 20836,
+      "totalStars": 20844,
+      "avgStars": 20844,
       "bestSkill": {
         "id": "kortix-ai/suna:xlsx",
         "name": "xlsx",
-        "stars": 20836
+        "stars": 20844
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 20836,
-      "bestRepoStars": 20836,
+      "medianRepoStars": 20844,
+      "bestRepoStars": 20844,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -138699,16 +138700,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 73,
-      "totalStars": 648803,
+      "totalStars": 648819,
       "avgStars": 8888,
       "bestSkill": {
         "id": "langchain-ai/deepagents:code-review",
         "name": "code-review",
-        "stars": 31714
+        "stars": 31730
       },
       "distinctRepoCount": 6,
       "medianRepoStars": 740,
-      "bestRepoStars": 31714,
+      "bestRepoStars": 31730,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -138753,16 +138754,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 17,
-      "totalStars": 542851,
-      "avgStars": 31932,
+      "totalStars": 542897,
+      "avgStars": 31935,
       "bestSkill": {
         "id": "langfuse/langfuse:backend-dev-guidelines",
         "name": "backend-dev-guidelines",
-        "stars": 38038
+        "stars": 38084
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 19174,
-      "bestRepoStars": 38038,
+      "medianRepoStars": 19197,
+      "bestRepoStars": 38084,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -138780,23 +138781,23 @@
     "leaderboardCategories": {
       "peak": {
         "rank": 13,
-        "value": "162.2k ⭐",
+        "value": "162.3k ⭐",
         "detail": "\"backend-code-review\""
       }
     },
     "isGoat": false,
     "stats": {
       "skillCount": 4,
-      "totalStars": 479897,
-      "avgStars": 119974,
+      "totalStars": 479943,
+      "avgStars": 119986,
       "bestSkill": {
         "id": "langgenius/dify:frontend-code-review",
         "name": "backend-code-review",
-        "stars": 162205
+        "stars": 162251
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 81193,
-      "bestRepoStars": 162205,
+      "medianRepoStars": 81216,
+      "bestRepoStars": 162251,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -139024,7 +139025,7 @@
     "isVendor": true,
     "leaderboardCategories": {
       "influential": {
-        "rank": 17,
+        "rank": 16,
         "value": "478.8k ⭐",
         "detail": "32 skills · avg 15.0k ⭐"
       },
@@ -139035,7 +139036,7 @@
       },
       "efficient": {
         "rank": 1,
-        "value": "356.1k installs/skill",
+        "value": "357.0k installs/skill",
         "detail": "25 skills with installs"
       }
     },
@@ -139052,9 +139053,9 @@
       "distinctRepoCount": 4,
       "medianRepoStars": 1400,
       "bestRepoStars": 18213,
-      "totalInstalls": 11396213,
+      "totalInstalls": 11424356,
       "skillsWithInstalls": 25,
-      "avgInstallsPerSkill": 356132,
+      "avgInstallsPerSkill": 357011,
       "goldBasketCount": 5,
       "editorialScore": 236,
       "editorialScoreReasons": [
@@ -141395,22 +141396,22 @@
       "consistent": {
         "rank": 9,
         "value": "95.4k avg ⭐",
-        "detail": "5 skills · 476.9k total ⭐"
+        "detail": "5 skills · 477.2k total ⭐"
       }
     },
     "isGoat": false,
     "stats": {
       "skillCount": 5,
-      "totalStars": 476850,
-      "avgStars": 95370,
+      "totalStars": 477225,
+      "avgStars": 95445,
       "bestSkill": {
         "id": "leonxlnx/taste-skill:imagegen-frontend-mobile",
         "name": "design-taste-frontend",
-        "stars": 123814
+        "stars": 124189
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 123814,
-      "bestRepoStars": 123814,
+      "medianRepoStars": 124189,
+      "bestRepoStars": 124189,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -142586,13 +142587,13 @@
     "isVendor": false,
     "leaderboardCategories": {
       "most-used": {
-        "rank": 18,
-        "value": "573.1k installs",
+        "rank": 17,
+        "value": "578.0k installs",
         "detail": "4 skills · 4 with installs"
       },
       "efficient": {
         "rank": 9,
-        "value": "143.3k installs/skill",
+        "value": "144.5k installs/skill",
         "detail": "4 skills with installs"
       }
     },
@@ -142609,9 +142610,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 5,
       "bestRepoStars": 5,
-      "totalInstalls": 573104,
+      "totalInstalls": 578046,
       "skillsWithInstalls": 4,
-      "avgInstallsPerSkill": 143276,
+      "avgInstallsPerSkill": 144512,
       "goldBasketCount": 0,
       "editorialScore": 45,
       "editorialScoreReasons": [
@@ -145743,16 +145744,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 49,
-      "totalStars": 3925763,
+      "totalStars": 3925789,
       "avgStars": 80118,
       "bestSkill": {
         "id": "lobehub/lobehub:.agents/skills/add-model-provider",
         "name": "add-model-provider",
-        "stars": 86314
+        "stars": 86340
       },
       "distinctRepoCount": 3,
       "medianRepoStars": 218,
-      "bestRepoStars": 86314,
+      "bestRepoStars": 86340,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -148809,16 +148810,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 9,
-      "totalStars": 141500,
-      "avgStars": 15722,
+      "totalStars": 141516,
+      "avgStars": 15724,
       "bestSkill": {
         "id": "luongnv89/claude-howto:03-skills/brand-voice",
         "name": "brand-voice",
-        "stars": 47758
+        "stars": 47774
       },
       "distinctRepoCount": 3,
       "medianRepoStars": 960,
-      "bestRepoStars": 47758,
+      "bestRepoStars": 47774,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -152048,16 +152049,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 21,
-      "totalStars": 594391,
-      "avgStars": 28304,
+      "totalStars": 594409,
+      "avgStars": 28305,
       "bestSkill": {
         "id": "manaflow-ai/cmux:cmux",
         "name": "cmux",
-        "stars": 29036
+        "stars": 29054
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 29036,
-      "bestRepoStars": 29036,
+      "medianRepoStars": 29054,
+      "bestRepoStars": 29054,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -153693,16 +153694,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 12,
-      "totalStars": 26244,
-      "avgStars": 2187,
+      "totalStars": 26257,
+      "avgStars": 2188,
       "bestSkill": {
         "id": "marimo-team/marimo:marimo-pair",
         "name": "marimo-pair",
-        "stars": 23822
+        "stars": 23835
       },
       "distinctRepoCount": 3,
       "medianRepoStars": 432,
-      "bestRepoStars": 23822,
+      "bestRepoStars": 23835,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -154233,16 +154234,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 27011,
-      "avgStars": 27011,
+      "totalStars": 27010,
+      "avgStars": 27010,
       "bestSkill": {
         "id": "marmelab/react-admin:i18n",
         "name": "react-admin-i18n",
-        "stars": 27011
+        "stars": 27010
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 27011,
-      "bestRepoStars": 27011,
+      "medianRepoStars": 27010,
+      "bestRepoStars": 27010,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -155044,19 +155045,19 @@
     "isGoat": false,
     "stats": {
       "skillCount": 14,
-      "totalStars": 319077,
-      "avgStars": 22791,
+      "totalStars": 319095,
+      "avgStars": 22793,
       "bestSkill": {
         "id": "mastra-ai/mastra:builder-smoke-test",
         "name": "builder-smoke-test",
-        "stars": 29930
+        "stars": 29948
       },
       "distinctRepoCount": 3,
       "medianRepoStars": 99,
-      "bestRepoStars": 29930,
-      "totalInstalls": 116502,
+      "bestRepoStars": 29948,
+      "totalInstalls": 117697,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 8322,
+      "avgInstallsPerSkill": 8407,
       "goldBasketCount": 0,
       "editorialScore": 76,
       "editorialScoreReasons": [
@@ -156093,7 +156094,7 @@
       },
       "peak": {
         "rank": 1,
-        "value": "336.6k ⭐",
+        "value": "337.2k ⭐",
         "detail": "\"perfect-docs\""
       },
       "consistent": {
@@ -156103,26 +156104,26 @@
       },
       "efficient": {
         "rank": 2,
-        "value": "215.7k installs/skill",
+        "value": "216.8k installs/skill",
         "detail": "20 skills with installs"
       }
     },
     "isGoat": true,
     "stats": {
       "skillCount": 62,
-      "totalStars": 13139045,
-      "avgStars": 211920,
+      "totalStars": 13139624,
+      "avgStars": 211929,
       "bestSkill": {
         "id": "mattpocock/skills:perfect-docs",
         "name": "perfect-docs",
-        "stars": 336642
+        "stars": 337221
       },
       "distinctRepoCount": 7,
       "medianRepoStars": 856,
-      "bestRepoStars": 336642,
-      "totalInstalls": 13374045,
+      "bestRepoStars": 337221,
+      "totalInstalls": 13444361,
       "skillsWithInstalls": 20,
-      "avgInstallsPerSkill": 215710,
+      "avgInstallsPerSkill": 216845,
       "goldBasketCount": 44,
       "editorialScore": 694,
       "editorialScoreReasons": [
@@ -157923,16 +157924,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 22618,
-      "avgStars": 22618,
+      "totalStars": 22628,
+      "avgStars": 22628,
       "bestSkill": {
         "id": "mediar-ai/screenpipe:.claude/skills/release",
         "name": "release",
-        "stars": 22618
+        "stars": 22628
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 22618,
-      "bestRepoStars": 22618,
+      "medianRepoStars": 22628,
+      "bestRepoStars": 22628,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -159251,16 +159252,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 10,
-      "totalStars": 498991,
-      "avgStars": 49899,
+      "totalStars": 499027,
+      "avgStars": 49903,
       "bestSkill": {
         "id": "metabase/metabase:typescript-review",
         "name": "typescript-review",
-        "stars": 50718
+        "stars": 50754
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 50718,
-      "bestRepoStars": 50718,
+      "medianRepoStars": 50754,
+      "bestRepoStars": 50754,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -160813,12 +160814,12 @@
       },
       "most-used": {
         "rank": 1,
-        "value": "17.6M installs",
+        "value": "17.8M installs",
         "detail": "681 skills · 25 with installs"
       },
       "peak": {
         "rank": 9,
-        "value": "195.9k ⭐",
+        "value": "196.0k ⭐",
         "detail": "\"customizations-in-the-agent-host\""
       },
       "prolific": {
@@ -160828,26 +160829,26 @@
       },
       "efficient": {
         "rank": 16,
-        "value": "25.8k installs/skill",
+        "value": "26.2k installs/skill",
         "detail": "25 skills with installs"
       }
     },
     "isGoat": true,
     "stats": {
       "skillCount": 681,
-      "totalStars": 13220983,
+      "totalStars": 13221178,
       "avgStars": 19414,
       "bestSkill": {
         "id": "microsoft/vscode:.github/skills/customizations-in-the-agent-host",
         "name": "customizations-in-the-agent-host",
-        "stars": 195931
+        "stars": 195978
       },
       "distinctRepoCount": 53,
       "medianRepoStars": 1644,
-      "bestRepoStars": 195931,
-      "totalInstalls": 17585390,
+      "bestRepoStars": 195978,
+      "totalInstalls": 17816805,
       "skillsWithInstalls": 25,
-      "avgInstallsPerSkill": 25823,
+      "avgInstallsPerSkill": 26163,
       "goldBasketCount": 57,
       "editorialScore": 866,
       "editorialScoreReasons": [
@@ -161834,16 +161835,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 3,
-      "totalStars": 33766,
-      "avgStars": 11255,
+      "totalStars": 33794,
+      "avgStars": 11265,
       "bestSkill": {
         "id": "millionco/react-doctor:improve-react",
         "name": "improve-react",
-        "stars": 15199
+        "stars": 15227
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 9380,
-      "bestRepoStars": 15199,
+      "medianRepoStars": 9394,
+      "bestRepoStars": 15227,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -167253,16 +167254,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 13459,
-      "avgStars": 13459,
+      "totalStars": 13661,
+      "avgStars": 13661,
       "bestSkill": {
         "id": "mrexodia/ida-pro-mcp:skills/idapython",
         "name": "idapython",
-        "stars": 13459
+        "stars": 13661
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 13459,
-      "bestRepoStars": 13459,
+      "medianRepoStars": 13661,
+      "bestRepoStars": 13661,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -168245,16 +168246,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 99432,
-      "avgStars": 99432,
+      "totalStars": 99437,
+      "avgStars": 99437,
       "bestSkill": {
         "id": "mui/material-ui:material-ui-nextjs",
         "name": "material-ui-nextjs",
-        "stars": 99432
+        "stars": 99437
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 99432,
-      "bestRepoStars": 99432,
+      "medianRepoStars": 99437,
+      "bestRepoStars": 99437,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -168298,16 +168299,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 8,
-      "totalStars": 202192,
-      "avgStars": 25274,
+      "totalStars": 202216,
+      "avgStars": 25277,
       "bestSkill": {
         "id": "mukul975/Anthropic-Cybersecurity-Skills:performing-wireless-network-penetration-test",
         "name": "performing-wireless-network-penetration-test",
-        "stars": 36995
+        "stars": 37019
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 18655,
-      "bestRepoStars": 36995,
+      "medianRepoStars": 18667,
+      "bestRepoStars": 37019,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -168326,16 +168327,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 237634,
-      "avgStars": 237634,
+      "totalStars": 237850,
+      "avgStars": 237850,
       "bestSkill": {
         "id": "multica-ai/andrej-karpathy-skills:karpathy-guidelines",
         "name": "karpathy-guidelines",
-        "stars": 237634
+        "stars": 237850
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 237634,
-      "bestRepoStars": 237634,
+      "medianRepoStars": 237850,
+      "bestRepoStars": 237850,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -168813,16 +168814,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 20,
-      "totalStars": 141022,
-      "avgStars": 7051,
+      "totalStars": 141519,
+      "avgStars": 7076,
       "bestSkill": {
         "id": "mvanhorn/last30days-skill:last30days-skill",
         "name": "last30days",
-        "stars": 78487
+        "stars": 78984
       },
       "distinctRepoCount": 4,
       "medianRepoStars": 3577,
-      "bestRepoStars": 78487,
+      "bestRepoStars": 78984,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -169740,7 +169741,7 @@
       },
       "peak": {
         "rank": 6,
-        "value": "212.7k ⭐",
+        "value": "212.8k ⭐",
         "detail": "\"n8n:create-pr\""
       },
       "consistent": {
@@ -169752,16 +169753,16 @@
     "isGoat": true,
     "stats": {
       "skillCount": 43,
-      "totalStars": 6027245,
-      "avgStars": 140168,
+      "totalStars": 6027347,
+      "avgStars": 140171,
       "bestSkill": {
         "id": "n8n-io/n8n:create-pr",
         "name": "n8n:create-pr",
-        "stars": 212685
+        "stars": 212787
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 106613,
-      "bestRepoStars": 212685,
+      "medianRepoStars": 106664,
+      "bestRepoStars": 212787,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -172167,9 +172168,9 @@
       "distinctRepoCount": 7,
       "medianRepoStars": 52,
       "bestRepoStars": 654,
-      "totalInstalls": 324541,
+      "totalInstalls": 325571,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 14110,
+      "avgInstallsPerSkill": 14155,
       "goldBasketCount": 0,
       "editorialScore": 59,
       "editorialScoreReasons": [
@@ -173176,36 +173177,36 @@
     "leaderboardCategories": {
       "peak": {
         "rank": 14,
-        "value": "156.6k ⭐",
+        "value": "157.0k ⭐",
         "detail": "\"ui-ux-pro-max\""
       },
       "consistent": {
         "rank": 7,
-        "value": "136.5k avg ⭐",
-        "detail": "7 skills · 955.5k total ⭐"
+        "value": "136.6k avg ⭐",
+        "detail": "7 skills · 955.9k total ⭐"
       },
       "efficient": {
         "rank": 17,
-        "value": "25.4k installs/skill",
+        "value": "25.7k installs/skill",
         "detail": "3 skills with installs"
       }
     },
     "isGoat": true,
     "stats": {
       "skillCount": 7,
-      "totalStars": 955484,
-      "avgStars": 136498,
+      "totalStars": 955897,
+      "avgStars": 136557,
       "bestSkill": {
         "id": "nextlevelbuilder/ui-ux-pro-max-skill:ui-ux-pro-max-skill",
         "name": "ui-ux-pro-max",
-        "stars": 156592
+        "stars": 157005
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 156592,
-      "bestRepoStars": 156592,
-      "totalInstalls": 177866,
+      "medianRepoStars": 157005,
+      "bestRepoStars": 157005,
+      "totalInstalls": 180093,
       "skillsWithInstalls": 3,
-      "avgInstallsPerSkill": 25409,
+      "avgInstallsPerSkill": 25728,
       "goldBasketCount": 1,
       "editorialScore": 182,
       "editorialScoreReasons": [
@@ -173298,16 +173299,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 6,
-      "totalStars": 326267,
-      "avgStars": 54378,
+      "totalStars": 326605,
+      "avgStars": 54434,
       "bestSkill": {
         "id": "nexu-io/open-design:ui-ux-pro-max",
         "name": "ui-ux-pro-max",
-        "stars": 110477
+        "stars": 110612
       },
       "distinctRepoCount": 4,
-      "medianRepoStars": 9215,
-      "bestRepoStars": 110477,
+      "medianRepoStars": 9317,
+      "bestRepoStars": 110612,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -177019,16 +177020,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 267382,
-      "avgStars": 267382,
+      "totalStars": 267542,
+      "avgStars": 267542,
       "bestSkill": {
         "id": "nousresearch/hermes-agent:dogfood",
         "name": "dogfood",
-        "stars": 267382
+        "stars": 267542
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 267382,
-      "bestRepoStars": 267382,
+      "medianRepoStars": 267542,
+      "bestRepoStars": 267542,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -177306,19 +177307,19 @@
     "isGoat": false,
     "stats": {
       "skillCount": 3,
-      "totalStars": 29746,
-      "avgStars": 9915,
+      "totalStars": 29750,
+      "avgStars": 9917,
       "bestSkill": {
         "id": "nrwl/nx:.claude/skills/run-nx-generator",
         "name": "run-nx-generator",
-        "stars": 29498
+        "stars": 29502
       },
       "distinctRepoCount": 3,
       "medianRepoStars": 218,
-      "bestRepoStars": 29498,
-      "totalInstalls": 107248,
+      "bestRepoStars": 29502,
+      "totalInstalls": 108379,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 35749,
+      "avgInstallsPerSkill": 36126,
       "goldBasketCount": 0,
       "editorialScore": 86,
       "editorialScoreReasons": [
@@ -177728,9 +177729,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 53110,
       "bestRepoStars": 53110,
-      "totalInstalls": 131966,
+      "totalInstalls": 134353,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 131966,
+      "avgInstallsPerSkill": 134353,
       "goldBasketCount": 0,
       "editorialScore": 90,
       "editorialScoreReasons": [
@@ -177912,16 +177913,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 878,
-      "totalStars": 3675020,
+      "totalStars": 3675400,
       "avgStars": 4186,
       "bestSkill": {
         "id": "nvidia/skillspector:skill-inspector",
         "name": "skill-inspector",
-        "stars": 28154
+        "stars": 28470
       },
       "distinctRepoCount": 43,
       "medianRepoStars": 472,
-      "bestRepoStars": 28154,
+      "bestRepoStars": 28470,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -178650,7 +178651,7 @@
       },
       "peak": {
         "rank": 2,
-        "value": "331.1k ⭐",
+        "value": "330.6k ⭐",
         "detail": "\"systematic-debugging\""
       },
       "consistent": {
@@ -178660,26 +178661,26 @@
       },
       "efficient": {
         "rank": 13,
-        "value": "70.9k installs/skill",
+        "value": "71.2k installs/skill",
         "detail": "15 skills with installs"
       }
     },
     "isGoat": true,
     "stats": {
       "skillCount": 59,
-      "totalStars": 4573338,
-      "avgStars": 77514,
+      "totalStars": 4572851,
+      "avgStars": 77506,
       "bestSkill": {
         "id": "obra/superpowers:systematic-debugging",
         "name": "systematic-debugging",
-        "stars": 331130
+        "stars": 330643
       },
       "distinctRepoCount": 6,
       "medianRepoStars": 452,
-      "bestRepoStars": 331130,
-      "totalInstalls": 4184134,
+      "bestRepoStars": 330643,
+      "totalInstalls": 4202005,
       "skillsWithInstalls": 15,
-      "avgInstallsPerSkill": 70918,
+      "avgInstallsPerSkill": 71220,
       "goldBasketCount": 15,
       "editorialScore": 346,
       "editorialScoreReasons": [
@@ -181556,16 +181557,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 414,
-      "totalStars": 4817880,
-      "avgStars": 11637,
+      "totalStars": 4817986,
+      "avgStars": 11638,
       "bestSkill": {
         "id": "openai/codex:skill-creator",
         "name": "skill-creator",
-        "stars": 136953
+        "stars": 137013
       },
       "distinctRepoCount": 8,
-      "medianRepoStars": 30107,
-      "bestRepoStars": 136953,
+      "medianRepoStars": 30121,
+      "bestRepoStars": 137013,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -182924,16 +182925,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 10,
-      "totalStars": 26061,
+      "totalStars": 26063,
       "avgStars": 2606,
       "bestSkill": {
         "id": "oracle/graal:build-native-image-gradle",
         "name": "build-native-image-gradle",
-        "stars": 21769
+        "stars": 21771
       },
       "distinctRepoCount": 3,
       "medianRepoStars": 893,
-      "bestRepoStars": 21769,
+      "bestRepoStars": 21771,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -184005,16 +184006,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 97116,
-      "avgStars": 97116,
+      "totalStars": 97147,
+      "avgStars": 97147,
       "bestSkill": {
         "id": "oven-sh/bun:.claude/skills/implementing-jsc-classes-cpp",
         "name": "implementing-jsc-classes-cpp",
-        "stars": 97116
+        "stars": 97147
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 97116,
-      "bestRepoStars": 97116,
+      "medianRepoStars": 97147,
+      "bestRepoStars": 97147,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -184215,16 +184216,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 2,
-      "totalStars": 46786,
-      "avgStars": 23393,
+      "totalStars": 46807,
+      "avgStars": 23404,
       "bestSkill": {
         "id": "oxc-project/oxc:migrate-oxlint",
         "name": "migrate-oxlint",
-        "stars": 23688
+        "stars": 23709
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 23688,
-      "bestRepoStars": 23688,
+      "medianRepoStars": 23709,
+      "bestRepoStars": 23709,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -185097,22 +185098,22 @@
       "consistent": {
         "rank": 20,
         "value": "72.3k avg ⭐",
-        "detail": "10 skills · 723.3k total ⭐"
+        "detail": "10 skills · 723.5k total ⭐"
       }
     },
     "isGoat": false,
     "stats": {
       "skillCount": 10,
-      "totalStars": 723294,
-      "avgStars": 72329,
+      "totalStars": 723474,
+      "avgStars": 72347,
       "bestSkill": {
         "id": "paperclipai/paperclip:paperclip",
         "name": "paperclip",
-        "stars": 118551
+        "stars": 118731
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 59764,
-      "bestRepoStars": 118551,
+      "medianRepoStars": 59854,
+      "bestRepoStars": 118731,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -186295,16 +186296,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 4,
-      "totalStars": 91362,
-      "avgStars": 22841,
+      "totalStars": 91376,
+      "avgStars": 22844,
       "bestSkill": {
         "id": "payloadcms/payload:payload",
         "name": "payload",
-        "stars": 46074
+        "stars": 46088
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 23120,
-      "bestRepoStars": 46074,
+      "medianRepoStars": 23127,
+      "bestRepoStars": 46088,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -186348,19 +186349,19 @@
     "isGoat": false,
     "stats": {
       "skillCount": 7,
-      "totalStars": 192187,
-      "avgStars": 27455,
+      "totalStars": 192704,
+      "avgStars": 27529,
       "bestSkill": {
         "id": "pbakaus/impeccable:audit",
         "name": "audit",
-        "stars": 119844
+        "stars": 120361
       },
       "distinctRepoCount": 4,
       "medianRepoStars": 175,
-      "bestRepoStars": 119844,
-      "totalInstalls": 449016,
+      "bestRepoStars": 120361,
+      "totalInstalls": 452463,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 64145,
+      "avgInstallsPerSkill": 64638,
       "goldBasketCount": 1,
       "editorialScore": 178,
       "editorialScoreReasons": [
@@ -188418,16 +188419,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 68,
-      "totalStars": 1072042,
-      "avgStars": 15765,
+      "totalStars": 1072054,
+      "avgStars": 15766,
       "bestSkill": {
         "id": "phuryn/pm-skills:pm-ai-shipping/skills/intended-vs-implemented",
         "name": "intended-vs-implemented",
-        "stars": 28430
+        "stars": 28442
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 28430,
-      "bestRepoStars": 28430,
+      "medianRepoStars": 28442,
+      "bestRepoStars": 28442,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -191115,16 +191116,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 198,
-      "totalStars": 2591970,
+      "totalStars": 2591997,
       "avgStars": 13091,
       "bestSkill": {
         "id": "posthog/posthog:react-doctor",
         "name": "react-doctor",
-        "stars": 41264
+        "stars": 41291
       },
       "distinctRepoCount": 7,
       "medianRepoStars": 95,
-      "bestRepoStars": 41264,
+      "bestRepoStars": 41291,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -192116,7 +192117,7 @@
       },
       "efficient": {
         "rank": 11,
-        "value": "113.4k installs/skill",
+        "value": "114.1k installs/skill",
         "detail": "11 skills with installs"
       }
     },
@@ -192133,9 +192134,9 @@
       "distinctRepoCount": 2,
       "medianRepoStars": 247,
       "bestRepoStars": 414,
-      "totalInstalls": 4196069,
+      "totalInstalls": 4220737,
       "skillsWithInstalls": 11,
-      "avgInstallsPerSkill": 113407,
+      "avgInstallsPerSkill": 114074,
       "goldBasketCount": 0,
       "editorialScore": 55,
       "editorialScoreReasons": [
@@ -192844,16 +192845,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 5,
-      "totalStars": 74460,
-      "avgStars": 14892,
+      "totalStars": 74467,
+      "avgStars": 14893,
       "bestSkill": {
         "id": "prowler-cloud/prowler:zod-4",
         "name": "zod-4",
-        "stars": 15357
+        "stars": 15364
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 15357,
-      "bestRepoStars": 15357,
+      "medianRepoStars": 15364,
+      "bestRepoStars": 15364,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -193508,16 +193509,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 16,
-      "totalStars": 32520,
+      "totalStars": 32530,
       "avgStars": 2033,
       "bestSkill": {
         "id": "pydantic/pydantic-ai:building-pydantic-ai-agents",
         "name": "building-pydantic-ai-agents",
-        "stars": 21479
+        "stars": 21489
       },
       "distinctRepoCount": 3,
       "medianRepoStars": 9023,
-      "bestRepoStars": 21479,
+      "bestRepoStars": 21489,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -193745,16 +193746,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 37,
-      "totalStars": 2054404,
-      "avgStars": 55524,
+      "totalStars": 2054448,
+      "avgStars": 55526,
       "bestSkill": {
         "id": "pytorch/pytorch:pr-review",
         "name": "pr-review",
-        "stars": 105824
+        "stars": 105868
       },
       "distinctRepoCount": 4,
       "medianRepoStars": 5604,
-      "bestRepoStars": 105824,
+      "bestRepoStars": 105868,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -194800,16 +194801,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 3,
-      "totalStars": 40087,
-      "avgStars": 13362,
+      "totalStars": 40093,
+      "avgStars": 13364,
       "bestSkill": {
         "id": "quickwit-oss/tantivy:simple-pr",
         "name": "simple-pr",
-        "stars": 16510
+        "stars": 16516
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 14171,
-      "bestRepoStars": 16510,
+      "medianRepoStars": 14174,
+      "bestRepoStars": 16516,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -198749,31 +198750,31 @@
       },
       "most-used": {
         "rank": 6,
-        "value": "5.8M installs",
+        "value": "5.9M installs",
         "detail": "44 skills · 13 with installs"
       },
       "efficient": {
         "rank": 10,
-        "value": "131.7k installs/skill",
+        "value": "134.8k installs/skill",
         "detail": "13 skills with installs"
       }
     },
     "isGoat": true,
     "stats": {
       "skillCount": 44,
-      "totalStars": 1154459,
-      "avgStars": 26238,
+      "totalStars": 1154616,
+      "avgStars": 26241,
       "bestSkill": {
         "id": "remotion-dev/remotion:.claude/skills/pr",
         "name": "pr",
-        "stars": 76924
+        "stars": 77081
       },
       "distinctRepoCount": 5,
       "medianRepoStars": 197,
-      "bestRepoStars": 76924,
-      "totalInstalls": 5793277,
+      "bestRepoStars": 77081,
+      "totalInstalls": 5931473,
       "skillsWithInstalls": 13,
-      "avgInstallsPerSkill": 131665,
+      "avgInstallsPerSkill": 134806,
       "goldBasketCount": 13,
       "editorialScore": 322,
       "editorialScoreReasons": [
@@ -199127,16 +199128,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 8,
-      "totalStars": 21583,
+      "totalStars": 21587,
       "avgStars": 2698,
       "bestSkill": {
         "id": "resend/react-email:react-email",
         "name": "react-email",
-        "stars": 20021
+        "stars": 20025
       },
       "distinctRepoCount": 3,
       "medianRepoStars": 406,
-      "bestRepoStars": 20021,
+      "bestRepoStars": 20025,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -202260,16 +202261,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 2,
-      "totalStars": 18422,
-      "avgStars": 9211,
+      "totalStars": 18430,
+      "avgStars": 9215,
       "bestSkill": {
         "id": "rolldown/rolldown:rolldown-repl",
         "name": "rolldown-repl",
-        "stars": 14111
+        "stars": 14119
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 9211,
-      "bestRepoStars": 14111,
+      "medianRepoStars": 9215,
+      "bestRepoStars": 14119,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -204209,16 +204210,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 182,
-      "totalStars": 12607884,
+      "totalStars": 12607916,
       "avgStars": 69274,
       "bestSkill": {
         "id": "ruvnet/ruflo:plugins/ruflo-ai-team/skills/coordinate-team-work",
         "name": "coordinate-team-work",
-        "stars": 82722
+        "stars": 82754
       },
       "distinctRepoCount": 4,
       "medianRepoStars": 22675,
-      "bestRepoStars": 82722,
+      "bestRepoStars": 82754,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -211713,26 +211714,26 @@
     "leaderboardCategories": {
       "peak": {
         "rank": 20,
-        "value": "129.5k ⭐",
+        "value": "129.7k ⭐",
         "detail": "\"migrate-radix-to-base\""
       }
     },
     "isGoat": false,
     "stats": {
       "skillCount": 2,
-      "totalStars": 255372,
-      "avgStars": 127686,
+      "totalStars": 255531,
+      "avgStars": 127766,
       "bestSkill": {
         "id": "shadcn-ui/ui:migrate-radix-to-base",
         "name": "migrate-radix-to-base",
-        "stars": 129530
+        "stars": 129689
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 129530,
-      "bestRepoStars": 129530,
-      "totalInstalls": 166384,
+      "medianRepoStars": 129689,
+      "bestRepoStars": 129689,
+      "totalInstalls": 167882,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 83192,
+      "avgInstallsPerSkill": 83941,
       "goldBasketCount": 0,
       "editorialScore": 90,
       "editorialScoreReasons": [
@@ -212588,16 +212589,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 3,
-      "totalStars": 198113,
-      "avgStars": 66038,
+      "totalStars": 198139,
+      "avgStars": 66046,
       "bestSkill": {
         "id": "shareAI-lab/learn-claude-code:skills/agent-builder",
         "name": "agent-builder",
-        "stars": 81169
+        "stars": 81195
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 81169,
-      "bestRepoStars": 81169,
+      "medianRepoStars": 81195,
+      "bestRepoStars": 81195,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -216157,16 +216158,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 30249,
-      "avgStars": 30249,
+      "totalStars": 30248,
+      "avgStars": 30248,
       "bestSkill": {
         "id": "simstudioai/sim:add-integration",
         "name": "add-integration",
-        "stars": 30249
+        "stars": 30248
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 30249,
-      "bestRepoStars": 30249,
+      "medianRepoStars": 30248,
+      "bestRepoStars": 30248,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -219075,12 +219076,13 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 581,
       "bestRepoStars": 581,
-      "totalInstalls": 0,
-      "skillsWithInstalls": 0,
-      "avgInstallsPerSkill": 0,
+      "totalInstalls": 120773,
+      "skillsWithInstalls": 1,
+      "avgInstallsPerSkill": 120773,
       "goldBasketCount": 0,
-      "editorialScore": 18,
+      "editorialScore": 63,
       "editorialScoreReasons": [
+        "100k+ installs",
         "500+ best repo stars",
         "100+ median repo stars"
       ]
@@ -220664,9 +220666,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 177,
       "bestRepoStars": 177,
-      "totalInstalls": 112748,
+      "totalInstalls": 113916,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 112748,
+      "avgInstallsPerSkill": 113916,
       "goldBasketCount": 0,
       "editorialScore": 55,
       "editorialScoreReasons": [
@@ -221051,13 +221053,12 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 110,
       "bestRepoStars": 110,
-      "totalInstalls": 78954,
-      "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 6073,
+      "totalInstalls": 0,
+      "skillsWithInstalls": 0,
+      "avgInstallsPerSkill": 0,
       "goldBasketCount": 0,
-      "editorialScore": 40,
+      "editorialScore": 10,
       "editorialScoreReasons": [
-        "10k+ installs",
         "100+ median repo stars"
       ]
     }
@@ -221853,28 +221854,28 @@
     "leaderboardCategories": {
       "peak": {
         "rank": 16,
-        "value": "148.2k ⭐",
+        "value": "149.6k ⭐",
         "detail": "\"orca-cli\""
       },
       "consistent": {
         "rank": 10,
-        "value": "92.6k avg ⭐",
-        "detail": "9 skills · 833.0k total ⭐"
+        "value": "92.7k avg ⭐",
+        "detail": "9 skills · 834.4k total ⭐"
       }
     },
     "isGoat": false,
     "stats": {
       "skillCount": 9,
-      "totalStars": 832967,
-      "avgStars": 92552,
+      "totalStars": 834401,
+      "avgStars": 92711,
       "bestSkill": {
         "id": "stablyai/orca:orca-cli",
         "name": "orca-cli",
-        "stars": 148181
+        "stars": 149615
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 74370,
-      "bestRepoStars": 148181,
+      "medianRepoStars": 75087,
+      "bestRepoStars": 149615,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -225293,19 +225294,19 @@
     "isGoat": false,
     "stats": {
       "skillCount": 22,
-      "totalStars": 2154785,
-      "avgStars": 97945,
+      "totalStars": 2154833,
+      "avgStars": 97947,
       "bestSkill": {
         "id": "supabase/supabase:.claude/skills/react-hook-form",
         "name": "react-hook-form",
-        "stars": 115693
+        "stars": 115741
       },
       "distinctRepoCount": 3,
       "medianRepoStars": 2944,
-      "bestRepoStars": 115693,
-      "totalInstalls": 379766,
+      "bestRepoStars": 115741,
+      "totalInstalls": 380623,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 17262,
+      "avgInstallsPerSkill": 17301,
       "goldBasketCount": 6,
       "editorialScore": 248,
       "editorialScoreReasons": [
@@ -225384,14 +225385,12 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 79,
       "bestRepoStars": 79,
-      "totalInstalls": 25642,
-      "skillsWithInstalls": 2,
-      "avgInstallsPerSkill": 8547,
+      "totalInstalls": 0,
+      "skillsWithInstalls": 0,
+      "avgInstallsPerSkill": 0,
       "goldBasketCount": 0,
-      "editorialScore": 30,
-      "editorialScoreReasons": [
-        "10k+ installs"
-      ]
+      "editorialScore": 0,
+      "editorialScoreReasons": []
     }
   },
   {
@@ -225510,16 +225509,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 4,
-      "totalStars": 32255,
-      "avgStars": 8064,
+      "totalStars": 32262,
+      "avgStars": 8066,
       "bestSkill": {
         "id": "supermemoryai/supermemory:supermemory",
         "name": "supermemory",
-        "stars": 31917
+        "stars": 31924
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 16015,
-      "bestRepoStars": 31917,
+      "medianRepoStars": 16019,
+      "bestRepoStars": 31924,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -225968,16 +225967,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 3,
-      "totalStars": 90723,
-      "avgStars": 30241,
+      "totalStars": 90775,
+      "avgStars": 30258,
       "bestSkill": {
         "id": "sveltejs/svelte:performance-investigation",
         "name": "performance-investigation",
-        "stars": 90055
+        "stars": 90107
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 45195,
-      "bestRepoStars": 90055,
+      "medianRepoStars": 45221,
+      "bestRepoStars": 90107,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -232984,16 +232983,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 25,
-      "totalStars": 1858069,
-      "avgStars": 74323,
+      "totalStars": 1858271,
+      "avgStars": 74331,
       "bestSkill": {
         "id": "thedotmack/claude-mem:plugin/skills/do",
         "name": "do",
-        "stars": 121004
+        "stars": 121206
       },
       "distinctRepoCount": 4,
       "medianRepoStars": 12,
-      "bestRepoStars": 121004,
+      "bestRepoStars": 121206,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -236111,16 +236110,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 19,
-      "totalStars": 970373,
-      "avgStars": 51072,
+      "totalStars": 970395,
+      "avgStars": 51073,
       "bestSkill": {
         "id": "tldraw/tldraw:clean-copy",
         "name": "clean-copy",
-        "stars": 51676
+        "stars": 51698
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 51676,
-      "bestRepoStars": 51676,
+      "medianRepoStars": 51698,
+      "bestRepoStars": 51698,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -239067,16 +239066,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 6,
-      "totalStars": 33590,
-      "avgStars": 5598,
+      "totalStars": 33596,
+      "avgStars": 5599,
       "bestSkill": {
         "id": "triggerdotdev/trigger.dev:span-timeline-events",
         "name": "span-timeline-events",
-        "stars": 16853
+        "stars": 16859
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 8444,
-      "bestRepoStars": 16853,
+      "medianRepoStars": 8447,
+      "bestRepoStars": 16859,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -239809,16 +239808,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 2,
-      "totalStars": 102459,
-      "avgStars": 51230,
+      "totalStars": 102679,
+      "avgStars": 51340,
       "bestSkill": {
         "id": "tt-a1i/archify:archify",
         "name": "archify",
-        "stars": 101952
+        "stars": 102172
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 51230,
-      "bestRepoStars": 101952,
+      "medianRepoStars": 51340,
+      "bestRepoStars": 102172,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -240290,16 +240289,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 9,
-      "totalStars": 71613,
-      "avgStars": 7957,
+      "totalStars": 71653,
+      "avgStars": 7961,
       "bestSkill": {
         "id": "tw93/kami:kami",
         "name": "kami",
-        "stars": 12644
+        "stars": 12684
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 10136,
-      "bestRepoStars": 12644,
+      "medianRepoStars": 10156,
+      "bestRepoStars": 12684,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -241119,12 +241118,13 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 252,
       "bestRepoStars": 252,
-      "totalInstalls": 0,
-      "skillsWithInstalls": 0,
-      "avgInstallsPerSkill": 0,
+      "totalInstalls": 11090,
+      "skillsWithInstalls": 1,
+      "avgInstallsPerSkill": 11090,
       "goldBasketCount": 0,
-      "editorialScore": 10,
+      "editorialScore": 40,
       "editorialScoreReasons": [
+        "10k+ installs",
         "100+ median repo stars"
       ]
     }
@@ -241245,16 +241245,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 39179,
-      "avgStars": 39179,
+      "totalStars": 39184,
+      "avgStars": 39184,
       "bestSkill": {
         "id": "ueberdosis/tiptap:tiptap",
         "name": "tiptap",
-        "stars": 39179
+        "stars": 39184
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 39179,
-      "bestRepoStars": 39179,
+      "medianRepoStars": 39184,
+      "bestRepoStars": 39184,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -242702,16 +242702,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 19,
-      "totalStars": 196571,
-      "avgStars": 10346,
+      "totalStars": 196609,
+      "avgStars": 10348,
       "bestSkill": {
         "id": "upstash/context7-mcp:context7-mcp",
         "name": "context7-mcp",
-        "stars": 65719
+        "stars": 65757
       },
       "distinctRepoCount": 8,
       "medianRepoStars": 214,
-      "bestRepoStars": 65719,
+      "bestRepoStars": 65757,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -243133,16 +243133,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 9,
-      "totalStars": 637146,
-      "avgStars": 70794,
+      "totalStars": 637270,
+      "avgStars": 70808,
       "bestSkill": {
         "id": "usestrix/strix:api-security-testing",
         "name": "api-security-testing",
-        "stars": 78494
+        "stars": 78618
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 78494,
-      "bestRepoStars": 78494,
+      "medianRepoStars": 78618,
+      "bestRepoStars": 78618,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -243506,9 +243506,9 @@
       "distinctRepoCount": 2,
       "medianRepoStars": 157,
       "bestRepoStars": 195,
-      "totalInstalls": 173385,
+      "totalInstalls": 219387,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 86693,
+      "avgInstallsPerSkill": 109694,
       "goldBasketCount": 1,
       "editorialScore": 147,
       "editorialScoreReasons": [
@@ -244759,16 +244759,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 2,
-      "totalStars": 64361,
-      "avgStars": 32181,
+      "totalStars": 64486,
+      "avgStars": 32243,
       "bestSkill": {
         "id": "vectorize-io/hindsight:hindsight-docs",
         "name": "hindsight-docs",
-        "stars": 64358
+        "stars": 64483
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 32181,
-      "bestRepoStars": 64358,
+      "medianRepoStars": 32243,
+      "bestRepoStars": 64483,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -245148,7 +245148,7 @@
     "isGoat": false,
     "stats": {
       "skillCount": 87,
-      "totalStars": 3321293,
+      "totalStars": 3321306,
       "avgStars": 38176,
       "bestSkill": {
         "id": "vercel/next.js:.agents/skills/authoring-skills",
@@ -245177,7 +245177,7 @@
     "leaderboardCategories": {
       "most-used": {
         "rank": 5,
-        "value": "6.4M installs",
+        "value": "6.5M installs",
         "detail": "130 skills · 2 with installs"
       },
       "prolific": {
@@ -245189,19 +245189,19 @@
     "isGoat": false,
     "stats": {
       "skillCount": 130,
-      "totalStars": 1542509,
-      "avgStars": 11865,
+      "totalStars": 1542949,
+      "avgStars": 11869,
       "bestSkill": {
         "id": "vercel-labs/agent-browser:agent-browser",
         "name": "agent-browser",
-        "stars": 54873
+        "stars": 54992
       },
       "distinctRepoCount": 38,
       "medianRepoStars": 888,
-      "bestRepoStars": 54873,
-      "totalInstalls": 6411824,
+      "bestRepoStars": 54992,
+      "totalInstalls": 6451778,
       "skillsWithInstalls": 2,
-      "avgInstallsPerSkill": 49322,
+      "avgInstallsPerSkill": 49629,
       "goldBasketCount": 2,
       "editorialScore": 196,
       "editorialScoreReasons": [
@@ -247003,16 +247003,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 1,
-      "totalStars": 39300,
-      "avgStars": 39300,
+      "totalStars": 39473,
+      "avgStars": 39473,
       "bestSkill": {
         "id": "virgiliojr94/book-to-skill",
         "name": "book-to-skill",
-        "stars": 39300
+        "stars": 39473
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 39300,
-      "bestRepoStars": 39300,
+      "medianRepoStars": 39473,
+      "bestRepoStars": 39473,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -248078,16 +248078,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 7,
-      "totalStars": 82801,
-      "avgStars": 11829,
+      "totalStars": 82822,
+      "avgStars": 11832,
       "bestSkill": {
         "id": "volcengine/OpenViking:openviking-skills",
         "name": "openviking-skills",
-        "stars": 43085
+        "stars": 43106
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 21649,
-      "bestRepoStars": 43085,
+      "medianRepoStars": 21659,
+      "bestRepoStars": 43106,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -249908,16 +249908,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 66,
-      "totalStars": 1186194,
+      "totalStars": 1186232,
       "avgStars": 17973,
       "bestSkill": {
         "id": "wanshuiyin/Auto-claude-code-research-in-sleep:openalex",
         "name": "openalex",
-        "stars": 20231
+        "stars": 20269
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 20231,
-      "bestRepoStars": 20231,
+      "medianRepoStars": 20269,
+      "bestRepoStars": 20269,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -250011,16 +250011,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 96,
-      "totalStars": 2299793,
+      "totalStars": 2299798,
       "avgStars": 23956,
       "bestSkill": {
         "id": "warpdotdev/warp:.agents/skills/add-feature-flag",
         "name": "add-feature-flag",
-        "stars": 66191
+        "stars": 66196
       },
       "distinctRepoCount": 4,
       "medianRepoStars": 717,
-      "bestRepoStars": 66191,
+      "bestRepoStars": 66196,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -253161,9 +253161,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 138,
       "bestRepoStars": 138,
-      "totalInstalls": 268749,
+      "totalInstalls": 270363,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 89583,
+      "avgInstallsPerSkill": 90121,
       "goldBasketCount": 1,
       "editorialScore": 147,
       "editorialScoreReasons": [
@@ -259079,16 +259079,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 3,
-      "totalStars": 29536,
-      "avgStars": 9845,
+      "totalStars": 29569,
+      "avgStars": 9856,
       "bestSkill": {
         "id": "yamadashy/repomix:repomix-explorer",
         "name": "repomix-explorer",
-        "stars": 29532
+        "stars": 29565
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 14767,
-      "bestRepoStars": 29532,
+      "medianRepoStars": 14784,
+      "bestRepoStars": 29565,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -259865,16 +259865,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 13,
-      "totalStars": 517111,
-      "avgStars": 39778,
+      "totalStars": 517133,
+      "avgStars": 39779,
       "bestSkill": {
         "id": "yeachan-heo/oh-my-claudecode:ai-slop-cleaner",
         "name": "ai-slop-cleaner",
-        "stars": 41131
+        "stars": 41153
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 41131,
-      "bestRepoStars": 41131,
+      "medianRepoStars": 41153,
+      "bestRepoStars": 41153,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -259893,7 +259893,7 @@
     "isGoat": false,
     "stats": {
       "skillCount": 45,
-      "totalStars": 1610393,
+      "totalStars": 1610395,
       "avgStars": 35787,
       "bestSkill": {
         "id": "Yeachan-Heo/oh-my-claudecode:skills/ai-slop-cleaner",
@@ -259901,7 +259901,7 @@
         "stars": 40482
       },
       "distinctRepoCount": 2,
-      "medianRepoStars": 37182,
+      "medianRepoStars": 37183,
       "bestRepoStars": 40482,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
@@ -262509,16 +262509,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 19,
-      "totalStars": 939979,
-      "avgStars": 49473,
+      "totalStars": 940061,
+      "avgStars": 49477,
       "bestSkill": {
         "id": "yuan1z0825/nature-skills:nature-figure",
         "name": "nature-figure",
-        "stars": 55692
+        "stars": 55774
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 55692,
-      "bestRepoStars": 55692,
+      "medianRepoStars": 55774,
+      "bestRepoStars": 55774,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -265241,16 +265241,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 2,
-      "totalStars": 184529,
-      "avgStars": 92265,
+      "totalStars": 184597,
+      "avgStars": 92299,
       "bestSkill": {
         "id": "zed-industries/zed:humanizer",
         "name": "humanizer",
-        "stars": 96094
+        "stars": 96162
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 96094,
-      "bestRepoStars": 96094,
+      "medianRepoStars": 96162,
+      "bestRepoStars": 96162,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,
@@ -266221,16 +266221,16 @@
     "isGoat": false,
     "stats": {
       "skillCount": 3,
-      "totalStars": 123593,
-      "avgStars": 41198,
+      "totalStars": 123629,
+      "avgStars": 41210,
       "bestSkill": {
         "id": "zhaoxuya520/reverse-skill:reverse-engineering",
         "name": "reverse-engineering",
-        "stars": 45530
+        "stars": 45566
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 45530,
-      "bestRepoStars": 45530,
+      "medianRepoStars": 45566,
+      "bestRepoStars": 45566,
       "totalInstalls": 0,
       "skillsWithInstalls": 0,
       "avgInstallsPerSkill": 0,

@@ -58,7 +58,7 @@
     },
     {
       "sourceId": "bankai-skills/superpowers:ai-image-generation",
-      "checkedAt": "2026-11-24T22:21:49.950Z",
+      "checkedAt": "2026-12-02T10:46:41.039Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
     },
@@ -442,7 +442,7 @@
     },
     {
       "sourceId": "mattpocock/skills:ask-matt",
-      "checkedAt": "2026-11-24T22:21:49.950Z",
+      "checkedAt": "2026-12-02T10:46:41.039Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -460,7 +460,7 @@
     },
     {
       "sourceId": "mattpocock/skills:diagnosing-bugs",
-      "checkedAt": "2026-11-24T22:21:49.950Z",
+      "checkedAt": "2026-12-02T10:46:41.039Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -484,19 +484,19 @@
     },
     {
       "sourceId": "mattpocock/skills:handoff",
-      "checkedAt": "2026-11-24T22:21:49.950Z",
+      "checkedAt": "2026-12-02T10:46:41.039Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
     {
       "sourceId": "mattpocock/skills:implement",
-      "checkedAt": "2026-11-24T22:21:49.950Z",
+      "checkedAt": "2026-12-02T10:46:41.039Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
     {
       "sourceId": "mattpocock/skills:loop-me",
-      "checkedAt": "2026-11-24T22:21:49.950Z",
+      "checkedAt": "2026-12-02T10:46:41.039Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -508,19 +508,19 @@
     },
     {
       "sourceId": "mattpocock/skills:research",
-      "checkedAt": "2026-11-24T22:21:49.950Z",
+      "checkedAt": "2026-12-02T10:46:41.039Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
     {
       "sourceId": "mattpocock/skills:teach",
-      "checkedAt": "2026-11-24T22:21:49.950Z",
+      "checkedAt": "2026-12-02T10:46:41.039Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
     {
       "sourceId": "mattpocock/skills:to-questionnaire",
-      "checkedAt": "2026-11-24T22:21:49.950Z",
+      "checkedAt": "2026-12-02T10:46:41.039Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -538,49 +538,49 @@
     },
     {
       "sourceId": "mattpocock/skills:wayfinder",
-      "checkedAt": "2026-11-24T22:21:49.950Z",
+      "checkedAt": "2026-12-02T10:46:41.039Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
     {
       "sourceId": "mattpocock/skills:wizard",
-      "checkedAt": "2026-11-24T22:21:49.950Z",
+      "checkedAt": "2026-12-02T10:46:41.039Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
     {
       "sourceId": "mattpocock/skills:writing-beats",
-      "checkedAt": "2026-11-24T22:21:49.950Z",
+      "checkedAt": "2026-12-02T10:46:41.039Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
     {
       "sourceId": "mattpocock/skills:writing-fragments",
-      "checkedAt": "2026-11-24T22:21:49.950Z",
+      "checkedAt": "2026-12-02T10:46:41.039Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
     {
       "sourceId": "mattpocock/skills:writing-shape",
-      "checkedAt": "2026-11-24T22:21:49.950Z",
+      "checkedAt": "2026-12-02T10:46:41.039Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
     {
       "sourceId": "mcollina/skills:fastify-best-practices",
-      "checkedAt": "2026-11-27T21:09:02.583Z",
+      "checkedAt": "2026-12-02T10:46:41.039Z",
       "outcome": "unresolved",
       "reason": "path-unresolved"
     },
     {
       "sourceId": "microsoft/azure-skills:azure-app-onboard",
-      "checkedAt": "2026-11-23T23:49:20.889Z",
+      "checkedAt": "2026-12-02T10:46:41.039Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
     {
       "sourceId": "microsoft/azure-skills:azure-app-onboard-prereq",
-      "checkedAt": "2026-11-23T23:49:20.889Z",
+      "checkedAt": "2026-12-02T10:46:41.039Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -592,7 +592,7 @@
     },
     {
       "sourceId": "microsoft/azure-skills:python-appservice-deploy",
-      "checkedAt": "2026-11-23T23:49:20.889Z",
+      "checkedAt": "2026-12-02T10:46:41.039Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -826,7 +826,7 @@
     },
     {
       "sourceId": "vercel-labs/agent-skills:vercel-react-best-practices",
-      "checkedAt": "2026-11-24T22:21:49.950Z",
+      "checkedAt": "2026-12-02T10:46:41.039Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -844,7 +844,7 @@
     },
     {
       "sourceId": "vercel-labs/agent-skills:web-design-guidelines",
-      "checkedAt": "2026-11-24T22:21:49.950Z",
+      "checkedAt": "2026-12-02T10:46:41.039Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
