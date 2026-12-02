@@ -12,7 +12,7 @@ import { SetAddSheet } from "./SetAddSheet";
 import { SetUpdates, type SetItemUpdate } from "../../app/unified/SetUpdates";
 import { SetHistory, type SetHistoryEntry } from "../../app/unified/SetHistory";
 import { copySetLink, setLink } from "../../app/set-link";
-import { setInstallLink } from "../../app/set-install";
+import { setInstallLink, setTerminalCommand } from "../../app/set-install";
 import { navigationSearch, initialNavigation } from "../../app/unified/model";
 
 type Request =
@@ -227,6 +227,14 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
       if (generation.current === version) setNotice(`${message} ${link.description}`);
     }, error => { if (generation.current === version) setNotice(error.message); });
   }
+  function copyCommand(set: PortalSet) {
+    const command = setTerminalCommand(set.appDeepLink, local);
+    if (!command) return;
+    const version = generation.current;
+    void navigator.clipboard.writeText(command).then(
+      () => { if (generation.current === version) setNotice("Command copied. Run it in a terminal on Windows, Linux or Mac."); },
+      () => { if (generation.current === version) setNotice(`Copy didn't work. The command is: ${command}`); });
+  }
   return {
     busy, blocked, notice, toast, detail,
     create: (skills = []) => show({ kind: "create", skills }),
@@ -286,6 +294,8 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
     } : undefined,
     copyLink,
     installLink: set => setInstallLink(set.appDeepLink, installEnabled, local),
+    terminalCommand: set => setTerminalCommand(set.appDeepLink, local),
+    copyCommand,
     dialog: theme => request?.kind === "add" && request.set && !request.skills.length ? <SetAddSheet key={request.set.id} set={detail.set?.id === request.set.id ? detail.set : request.set}
       choices={choices} picked={skillKeys} busy={busy} disabled={disabled} error={error} theme={theme} close={close}
       toggle={(key, on) => setSkillKeys(keys => on ? [...keys, key] : keys.filter(other => other !== key))}

@@ -299,6 +299,11 @@ test("rendered My skills and Set rows retain missing history separately from lat
       /<a class="ua-pill ua-set-action" href="omgskills:\/\/group\?url=https%3A%2F%2Fomgskills\.com%2Fu%2Fowner%2Fsets%2Fsaved-set"[^>]*>.*?Install on Mac/);
     assert.doesNotMatch(render(setNav, { ...management, blocked: false, installLink: () => null }), /Install on Mac/);
     assert.doesNotMatch(render(setNav, { ...management, installLink: () => appLink }), /Install on Mac/);
+    // Any computer can install the Set from a terminal; the button copies `npx omgskills add <Set page>`.
+    const command = "npx omgskills add https://omgskills.com/u/owner/sets/saved-set";
+    assert.match(render(setNav, { ...management, terminalCommand: () => command, copyCommand: noOp }),
+      /aria-label="Copy install command" title="Installs this Set from a terminal on Windows, Linux or Mac: npx omgskills add https:\/\/omgskills\.com\/u\/owner\/sets\/saved-set">.*?Copy command/);
+    assert.doesNotMatch(render(setNav, { ...management, terminalCommand: () => null, copyCommand: noOp }), /Copy command/);
     const selected = render({ ...initialNavigation, selected: "synced:missing-id" });
     assert.match(selected, /aria-label="Open Removal fixture" aria-expanded="true"/);
     const existingLink = render({ ...initialNavigation, selected: "synced:other-mac" });

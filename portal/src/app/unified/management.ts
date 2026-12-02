@@ -30,6 +30,9 @@ export type UnifiedManagement = {
   history?: (set: PortalSet) => void;
   moderate: (set: PortalSet) => void;
   copyLink: (set: PortalSet) => void;
+  /** `npx omgskills add <Set page>` for any terminal (Windows, Linux or Mac), or null when the Set has no page to install from. */
+  terminalCommand?: (set: PortalSet) => string | null;
+  copyCommand?: (set: PortalSet) => void;
   /** The companion's Set install link, or null while Mac Set installs are off. */
   installLink?: (set: PortalSet) => string | null;
   dialog: (theme: string) => ReactNode;
