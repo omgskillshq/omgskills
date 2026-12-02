@@ -110,6 +110,7 @@ test("renders the canonical app install link only when Skill Groups are enabled"
     /href="omgskills:\/\/group\?url=https%3A%2F%2Fomgskills\.com%2Fu%2Fjon%2Fsets%2Fdesign-tools"/
   );
   assert.match(body, />Install in omgskills<\/a>/);
+  assert.match(body, /<code>npx omgskills add https:\/\/omgskills\.com\/u\/jon\/sets\/design-tools<\/code>/);
 });
 
 test("redirects compatibility and trailing-slash routes to the canonical group URL", async () => {

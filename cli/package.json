@@ -1,0 +1,43 @@
+{
+  "name": "omgskills",
+  "version": "0.1.0",
+  "description": "Install agent skills, Sets and your own saved skills into Claude Code, Codex and Cursor on Windows, Linux or Mac.",
+  "homepage": "https://omgskills.com/developers/",
+  "bugs": "https://github.com/omgskillshq/omgskills/issues",
+  "keywords": [
+    "agent-skills",
+    "claude",
+    "claude-code",
+    "codex",
+    "cursor",
+    "omgskills",
+    "skills"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/omgskillshq/omgskills.git",
+    "directory": "cli"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "bin": {
+    "omgskills": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test",
+    "prepublishOnly": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.18",
+    "typescript": "5.9.3"
+  }
+}
