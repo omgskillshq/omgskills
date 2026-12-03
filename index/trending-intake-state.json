@@ -39,6 +39,24 @@
       "reason": "verified-trending"
     },
     {
+      "sourceId": "amplitude/mcp-marketplace:add-analytics-instrumentation",
+      "checkedAt": "2026-12-03T15:01:06.250Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "amplitude/mcp-marketplace:diff-intake",
+      "checkedAt": "2026-12-03T15:01:06.250Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "amplitude/mcp-marketplace:discover-analytics-patterns",
+      "checkedAt": "2026-12-03T15:01:06.250Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
       "sourceId": "anthropics/skills:frontend-design",
       "checkedAt": "2026-12-01T01:52:36.616Z",
       "outcome": "existing",
@@ -52,7 +70,7 @@
     },
     {
       "sourceId": "bankai-skills/superpowers:ai-avatar-video",
-      "checkedAt": "2026-11-25T21:38:14.722Z",
+      "checkedAt": "2026-12-03T15:01:06.250Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
     },
@@ -64,13 +82,13 @@
     },
     {
       "sourceId": "bankai-skills/superpowers:ai-video-generation",
-      "checkedAt": "2026-11-25T21:38:14.722Z",
+      "checkedAt": "2026-12-03T15:01:06.250Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
     },
     {
       "sourceId": "bankai-skills/superpowers:twitter-automation",
-      "checkedAt": "2026-11-25T21:38:14.722Z",
+      "checkedAt": "2026-12-03T15:01:06.250Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
     },
@@ -214,7 +232,7 @@
     },
     {
       "sourceId": "cloudflare/security-audit-skill:security-audit",
-      "checkedAt": "2026-11-25T21:38:14.722Z",
+      "checkedAt": "2026-12-03T15:01:06.250Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -277,6 +295,12 @@
       "checkedAt": "2026-11-29T20:26:45.057Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
+    },
+    {
+      "sourceId": "emilkowalski/skills:fix-layout-shift",
+      "checkedAt": "2026-12-03T15:01:06.250Z",
+      "outcome": "added",
+      "reason": "verified-trending"
     },
     {
       "sourceId": "flowkit-labs/skills:reddit-automation",
@@ -382,25 +406,25 @@
     },
     {
       "sourceId": "its-a-skill-issue/superpowers:ai-avatar-video",
-      "checkedAt": "2026-11-25T21:38:14.722Z",
+      "checkedAt": "2026-12-03T15:01:06.250Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
     {
       "sourceId": "its-a-skill-issue/superpowers:ai-image-generation",
-      "checkedAt": "2026-11-25T21:38:14.722Z",
+      "checkedAt": "2026-12-03T15:01:06.250Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
     {
       "sourceId": "its-a-skill-issue/superpowers:ai-video-generation",
-      "checkedAt": "2026-11-25T21:38:14.722Z",
+      "checkedAt": "2026-12-03T15:01:06.250Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
     {
       "sourceId": "its-a-skill-issue/superpowers:twitter-automation",
-      "checkedAt": "2026-11-25T21:38:14.722Z",
+      "checkedAt": "2026-12-03T15:01:06.250Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -568,7 +592,7 @@
     },
     {
       "sourceId": "mcollina/skills:fastify-best-practices",
-      "checkedAt": "2026-12-02T10:46:41.039Z",
+      "checkedAt": "2026-12-03T15:01:06.250Z",
       "outcome": "unresolved",
       "reason": "path-unresolved"
     },
@@ -604,7 +628,7 @@
     },
     {
       "sourceId": "nextlevelbuilder/ui-ux-pro-max-skill:ui-ux-pro-max",
-      "checkedAt": "2026-11-25T21:38:14.722Z",
+      "checkedAt": "2026-12-03T15:01:06.250Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -688,31 +712,31 @@
     },
     {
       "sourceId": "sentry/dev:sentry-cli",
-      "checkedAt": "2026-11-26T21:26:51.128Z",
+      "checkedAt": "2026-12-03T15:01:06.250Z",
       "outcome": "unresolved",
       "reason": "source-not-found"
     },
     {
       "sourceId": "skills-shell/superpowers:ai-avatar-video",
-      "checkedAt": "2026-11-25T21:38:14.722Z",
+      "checkedAt": "2026-12-03T15:01:06.250Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
     },
     {
       "sourceId": "skills-shell/superpowers:ai-image-generation",
-      "checkedAt": "2026-11-25T21:38:14.722Z",
+      "checkedAt": "2026-12-03T15:01:06.250Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
     },
     {
       "sourceId": "skills-shell/superpowers:ai-video-generation",
-      "checkedAt": "2026-11-25T21:38:14.722Z",
+      "checkedAt": "2026-12-03T15:01:06.250Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
     },
     {
       "sourceId": "skills-shell/superpowers:twitter-automation",
-      "checkedAt": "2026-11-25T21:38:14.722Z",
+      "checkedAt": "2026-12-03T15:01:06.250Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
     },
@@ -814,7 +838,7 @@
     },
     {
       "sourceId": "vercel-labs/agent-skills:vercel-composition-patterns",
-      "checkedAt": "2026-11-25T21:38:14.722Z",
+      "checkedAt": "2026-12-03T15:01:06.250Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
