@@ -551,7 +551,7 @@ struct CloudSaveSyncTests {
             try markInstalled(folder)
             installs.append(folder)
         }
-        let back = try makeSkill(root, "zz-back")
+        let back = try makeSkill(root, "zz-back", files: ["notes.md": "only in this skill"])
         try markInstalled(back)
         let all = (installs + [back]).map { installation($0) }
         func saved(_ api: FakeCloudSave) async -> Bool { await api.calls.contains("version:zz-back") }
@@ -580,6 +580,26 @@ struct CloudSaveSyncTests {
         let gone = try await sync(FakeCloudSave()).run(installations: installs.map { installation($0) }, localFolderKeys: [],
             lastExcluded: [], lastPutBack: ["zz-back"], deviceID: "device-1", credential: credential())
         #expect(gone.putBackPending.isEmpty)
+
+        // Held for review (a lasting reason, like too large or using links): it waits for the person, not first in line.
+        let held = FakeCloudSave()
+        for entry in try CloudSaveFolder.read(directory: back).entries where entry.path == "notes.md" {
+            await held.hold(entry.blobSha)
+        }
+        let review = try await sync(held).run(installations: all, localFolderKeys: [], lastExcluded: ["zz-back"],
+            deviceID: "device-1", credential: credential())
+        #expect(review.needsReview == ["zz-back"])
+        #expect(review.putBackPending.isEmpty)
+
+        // Uses links outside its folder: it can't be read for saving, so it doesn't wait either.
+        let linked = try makeSkill(root, "zz-linked")
+        try markInstalled(linked)
+        try FileManager.default.createSymbolicLink(at: linked.appendingPathComponent("hosts"),
+                                                   withDestinationURL: URL(fileURLWithPath: "/etc/hosts"))
+        let links = try await sync(FakeCloudSave()).run(installations: all + [installation(linked)], localFolderKeys: [],
+            lastExcluded: ["zz-linked"], deviceID: "device-1", credential: credential())
+        #expect(links.skipped["zz-linked"] == .links)
+        #expect(links.putBackPending.isEmpty)
     }
 
     @Test func theLeftOutKeysAreRememberedNextToTheKeys() throws {

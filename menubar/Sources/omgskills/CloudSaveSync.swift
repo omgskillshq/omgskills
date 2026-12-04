@@ -124,7 +124,8 @@ struct CloudSaveSync: Sendable {
         // by the per-pass limit on unchanged installs, so turning it on shows up on the next pass. One an earlier pass
         // couldn't save keeps that place until it is saved.
         let reincluded = (lastExcluded ?? []).union(lastPutBack).subtracting(excluded)
-        /// Skills this pass settled: saved, already the same in the cloud, or older here than the cloud's copy.
+        /// Skills this pass settled: saved, already the same in the cloud, older here than the cloud's copy, or kept
+        /// from saving for a lasting reason (too large, held for review, refused).
         var settled = Set<String>()
         let folders = candidates(installations, keys: keys, summary: &summary)
         // What is here: every skill by its key, and folders that aren't readable skills by their name. A folder
@@ -182,9 +183,10 @@ struct CloudSaveSync: Sendable {
             } catch let error as CloudSaveAPIError {
                 if let stop = Self.stopStatus(error) { summary.status = stop; return summary }
                 switch error {
-                case .needsReview: summary.needsReview.append(folder.key)
-                case .tooLarge: summary.skipped[folder.key] = .tooLarge
-                case .excluded: break
+                case .needsReview: summary.needsReview.append(folder.key); settled.insert(folder.key)
+                case .tooLarge: summary.skipped[folder.key] = .tooLarge; settled.insert(folder.key)
+                case .excluded: settled.insert(folder.key)
+                case .rejected: summary.skipped[folder.key] = .failed; settled.insert(folder.key)
                 case .nameTaken:
                     // Another Mac just saved a different skill under this key; the next pass picks another.
                     summary.keys = summary.keys.filter { $0.value != folder.key }
@@ -192,7 +194,9 @@ struct CloudSaveSync: Sendable {
                 }
             }
         }
-        // Only skills still here and not saved yet stay waiting, so this never outgrows the skills on this Mac.
+        // Only skills still here whose save failed for a passing reason stay waiting (a skill too large, held for
+        // review or refused waits for the person, not for another try first), so this never outgrows the skills on
+        // this Mac. Skills that can't be read at all (links, size) never reach a save and drop out here too.
         summary.putBackPending = reincluded.intersection(folders.map(\.key)).subtracting(settled)
 
         // A skill this Mac saved and no longer has stays in the cloud, marked deleted on this Mac.
