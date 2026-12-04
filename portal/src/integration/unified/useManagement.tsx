@@ -135,8 +135,9 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
             : await saveMembership({ kind: "add-many", name: name.trim(), ...addable(request.skills) });
         } else {
           const saved = await saveSet({ kind: "create", name: name.trim() });
-          created = saved.groupId;
-          if (!saved.refreshed) message = "Set created. Refresh to see the latest data.";
+          // Not refreshed: the note asks for a refresh, so it stays here instead of opening a Set the list doesn't have yet.
+          if (saved.refreshed) created = saved.groupId;
+          else message = "Set created. Refresh to see the latest data.";
         }
         created ||= result?.groupId ?? "";
         if (message === "Saved.") message = `Set created.${cannotInstall(result?.viewOnly)}`;

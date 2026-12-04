@@ -2710,8 +2710,9 @@
 }
 /* Add to set: the sets are listed right away; pick one, then Add. */
 .ua-set-picker { display: flex; flex-direction: column; gap: 2px; max-height: min(50vh, 360px); overflow-y: auto; margin: 0 -8px 12px; padding: 2px; }
-/* Only the list scrolls, so Add (and any error) stays on screen in a short window. */
-.ua-modal.ua-set-add-modal { overflow: hidden; }
+/* The list shrinks first, so Add (and any error) stays on screen in a short window; the dialog still scrolls if even that
+   isn't enough. Rows keep their height. */
+.ua-set-add-modal .ua-set-pick { flex-shrink: 0; }
 .ua-set-add-modal > form { flex: 1 1 auto; min-height: 0; }
 .ua-set-add-modal .ua-set-picker { flex: 1 1 auto; min-height: 88px; max-height: 360px; }
 .ua-modal form label.ua-set-pick { position: relative; flex-direction: row; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 10px; border-radius: 10px; cursor: pointer; }

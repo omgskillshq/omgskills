@@ -76,13 +76,13 @@ test("Edit uses a bar along the bottom: count, Select all, Add to set, Remove, D
 test("Add to set keeps Add on screen: only the list scrolls", () => {
   const css = readFileSync(new URL("../src/app/unified/unified.css", import.meta.url), "utf8");
   assert.match(source, /className=\{request\.kind === "add" && !request\.set \? "ua-set-add-modal" : ""\}/);
-  assert.match(css, /\.ua-modal\.ua-set-add-modal \{ overflow: hidden; \}/);
+  assert.match(css, /\.ua-set-add-modal \.ua-set-pick \{ flex-shrink: 0; \}/);
   assert.match(css, /\.ua-set-add-modal > form \{ flex: 1 1 auto; min-height: 0; \}/);
 });
 
 test("a new Set opens once it's made", () => {
   const session = readFileSync(new URL("../src/integration/unified/Session.tsx", import.meta.url), "utf8");
-  assert.match(source, /created = saved\.groupId/);
+  assert.match(source, /if \(saved\.refreshed\) created = saved\.groupId;/);
   assert.match(source, /created \|\|= result\?\.groupId \?\? ""/);
   assert.match(source, /if \(created && openSet\) \{ setNotice\(""\); setToast\(\{ text: `Created \$\{name\.trim\(\)\}`, id: Date\.now\(\) \}\); openSet\(created\); \}/);
   assert.match(session, /openSet: id => navigate\(\{ \.\.\.initialNavigation, view: "set", id \}\)/);
