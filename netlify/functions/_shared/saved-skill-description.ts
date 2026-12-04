@@ -67,8 +67,10 @@ export async function backfillSavedSkillDescriptions(db: Db, store: Store, optio
     [options.batch ?? BACKFILL_BATCH])).rows;
   let filled = 0;
   for (const row of rows) {
-    if (Date.now() >= options.deadline) break;
-    await fill(db, store, row);
+    const left = options.deadline - Date.now();
+    if (left <= 0) break;
+    // A slow read stops the run at the deadline too, so the storage sweep after it gets its time.
+    await withTimeout(fill(db, store, row), left);
     filled++;
   }
   return { checked: rows.length, filled };

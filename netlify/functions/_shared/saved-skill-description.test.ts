@@ -55,3 +55,11 @@ test("a slow store never holds up the save's answer", async () => {
   assert.ok(Date.now() - started < 1_000);
   assert.deepEqual(db.updates, []);
 });
+
+test("hourly: a slow read stops the run at its deadline", async () => {
+  const db = fakeDb([row("s1"), row("s2")]);
+  const started = Date.now();
+  await assert.rejects(backfillSavedSkillDescriptions(db as never, { get: () => new Promise<Buffer>(() => {}) }, { deadline: Date.now() + 50 }), /timed out/);
+  assert.ok(Date.now() - started < 1_000);
+  assert.deepEqual(db.updates, []);
+});
