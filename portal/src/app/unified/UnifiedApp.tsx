@@ -2844,7 +2844,7 @@ export function UnifiedApp({
                 <SkillReadme skill={detail} />
                 {detail.setItemReleaseId && sharedSkillMd
                   ? <SharedSkillReadme releaseId={detail.setItemReleaseId} load={sharedSkillMd} />
-                  : savedSkillMd && <SavedSkillReadme skill={detail} load={savedSkillMd} />}
+                  : savedSkillMd && <SavedSkillReadme skill={detail} load={savedSkillMd} syncStatus={cloudRow(detail)?.status} />}
                 {detail.publicUrl && (
                   <a className="ua-link" href={detail.publicUrl} target="_blank" rel="noreferrer">
                     View public skill page <ArrowUpRight />

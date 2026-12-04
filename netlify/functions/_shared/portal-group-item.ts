@@ -56,6 +56,7 @@ export function portalGroupItem(row: PortalGroupItemRow, role: GroupAccessRole) 
   const publicCloudItem = role === "public" && (row.sourceKind === "cloud"
     || row.metadataOnlyReason === "cloud_deleted"
     || row.metadataOnlyReason === "cloud_confirmed_secret"
+    || row.metadataOnlyReason === "cloud_too_large"
     || row.metadataOnlyReason === "synced_local_only");
   return {
     id: row.id,

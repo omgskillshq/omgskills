@@ -2,6 +2,8 @@ import { getStore } from "@netlify/blobs";
 import { ensureContentIndex, readBlobContentIndex } from "./_shared/catalog-content-index.js";
 import { getPgPool } from "./_shared/db.js";
 import { linkSetItemsToLibrary } from "./_shared/set-library-links.js";
+import { linkSyncedSetItemsToPublic } from "./_shared/set-public-links.js";
+import { resolveSyncedPublicRelease } from "./_shared/synced-group-publication.js";
 import { checkLibraryVersions } from "./_shared/set-library-updates.js";
 import { computeContentMatches } from "./_shared/content-match.js";
 import { createCloudObjectStore } from "./_shared/cloud-store.js";
@@ -87,6 +89,20 @@ export default async (request: Request) => {
     if (linked.linked || linked.skipped) console.info("set items linked to the library", { ...linked, cursor: undefined });
   } catch (error) {
     console.error("set items not linked", { error: error instanceof Error ? error.message : String(error) });
+  }
+  try {
+    // Set items added from a Mac that people couldn't install get the skill's public version (library or GitHub).
+    const blobs = getStore("catalog-index");
+    const saved = await blobs.get("set-public-link-cursor.json", { type: "json" }) as { cursor?: unknown } | null;
+    // Per-item failures are counted, not thrown, so the cursor is always saved and the job moves on.
+    const linked = await linkSyncedSetItemsToPublic(getPgPool(), {
+      resolveRelease: (skill) => resolveSyncedPublicRelease(skill),
+      cursor: typeof saved?.cursor === "string" ? saved.cursor : null,
+    });
+    await blobs.setJSON("set-public-link-cursor.json", { cursor: linked.cursor });
+    if (linked.linked || linked.skipped) console.info("set items given their public version", { ...linked, cursor: undefined });
+  } catch (error) {
+    console.error("set items not given their public version", { error: error instanceof Error ? error.message : String(error) });
   }
   try {
     // Library skills in Sets: notice newer library versions, for their Sets' owners to review.

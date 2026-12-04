@@ -25,7 +25,7 @@ test("a skill shared from cloud save says so, and only its owner hears about a n
 
 test("public Set viewers see only the name of a cloud skill, including after deletion", () => {
   for (const fields of [{ sourceKind: "cloud" }, { metadataOnlyReason: "cloud_deleted" },
-    { metadataOnlyReason: "cloud_confirmed_secret" }, { metadataOnlyReason: "synced_local_only" }]) {
+    { metadataOnlyReason: "cloud_confirmed_secret" }, { metadataOnlyReason: "cloud_too_large" }, { metadataOnlyReason: "synced_local_only" }]) {
     const item = row({ ...fields, skillDescription: "private description", note: "private note",
       githubUrl: "https://github.com/example/private", source: "codex" });
     const publicItem = portalGroupItem(item, "public");

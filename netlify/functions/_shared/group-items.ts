@@ -9,6 +9,7 @@ import {
   type PublicSkillSourceInput,
 } from "./group-storage.js";
 import type { SkillPackageCoordinates } from "./skill-package.js";
+import type { PreparedPublicRelease } from "./public-releases.js";
 import { recordSetItemChange, recordSetUpdate, type SetUpdateApproval } from "./set-history.js";
 import { takesSourceUpdatesSql } from "./set-contributors.js";
 
@@ -31,10 +32,18 @@ export type GroupItemPublication =
     }
   | { kind: "metadata_only"; reason: string }
   /**
-   * The owner's own skill: its saved cloud version when there is one, otherwise `fallback`.
+   * The owner's own skill: its saved cloud version when there is one, otherwise its public version
+   * (`publicFallback`, when it has one), otherwise view-only for `fallback`.
    * `required`: a skill added from My skills by its saved copy alone; without one it isn't added.
    */
-  | { kind: "cloud"; ownerUserId: string; skillKey: string; fallback: string; required?: boolean };
+  | {
+      kind: "cloud";
+      ownerUserId: string;
+      skillKey: string;
+      fallback: string;
+      required?: boolean;
+      publicFallback?: PreparedPublicRelease;
+    };
 
 type CloudVersion = { sourceId: string; releaseId: string; confirmedSecret: boolean };
 
@@ -128,12 +137,15 @@ export async function addGroupItemWithClient(
   let sourceId: string | null = null;
   let releaseId: string | null = null;
   let metadataOnlyReason: string | null = null;
-  if (publication?.kind === "release") {
-    sourceId = await upsertPublicSkillSource(client, publication.source);
+  // The public release it's pinned to: one known up front, or the public version of an owner's skill with no saved copy.
+  const release = publication?.kind === "release" ? publication
+    : publication?.kind === "cloud" && !cloud ? publication.publicFallback ?? null : null;
+  if (release) {
+    sourceId = await upsertPublicSkillSource(client, release.source);
     releaseId = await appendSkillRelease(client, {
       sourceId,
-      ...publication.coordinates,
-      createdBy: publication.createdBy,
+      ...release.coordinates,
+      createdBy: release.createdBy,
     });
   } else if (publication?.kind === "metadata_only") {
     metadataOnlyReason = publication.reason.trim();
@@ -146,6 +158,9 @@ export async function addGroupItemWithClient(
       metadataOnlyReason = cloud ? "cloud_confirmed_secret" : publication.fallback;
     }
   }
+  // A skill from a Mac pinned to a library release names that library skill, as the Set's manifest checks it by.
+  const catalogSkillId = item.catalogSkillId
+    ?? (item.kind === "synced" && release?.source.kind === "catalog" ? release.source.catalogSkillId : null);
   const result = await client.query<{ id: string }>(
     `
       INSERT INTO skill_group_items (
@@ -159,7 +174,7 @@ export async function addGroupItemWithClient(
       groupId,
       item.kind,
       item.syncedSkillId ?? null,
-      item.catalogSkillId ?? null,
+      catalogSkillId,
       item.githubUrl ?? null,
       snapshotName,
       snapshotDescription,

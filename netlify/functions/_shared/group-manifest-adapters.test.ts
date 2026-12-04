@@ -373,7 +373,7 @@ test("owner and invited Macs see each private item's scan before installing; the
 });
 
 test("a deleted or withheld cloud skill remains name-only in a public Set", async () => {
-  for (const reason of ["cloud_deleted", "cloud_confirmed_secret", "synced_local_only"]) {
+  for (const reason of ["cloud_deleted", "cloud_confirmed_secret", "cloud_too_large", "synced_local_only"]) {
     const cloudRow = manifestRow({ itemKind: "synced", sourceId: null, sourceKind: null,
       releaseId: null, metadataOnlyReason: reason, itemNote: "private note" });
     const publicView = await buildPublicGroupManifestByRoute(

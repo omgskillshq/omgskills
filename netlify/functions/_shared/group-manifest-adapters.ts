@@ -337,6 +337,7 @@ function isCloudItem(item: GroupManifestInput["items"][number]): boolean {
   return item.source?.kind === "cloud"
     || item.metadataOnlyReason === "cloud_deleted"
     || item.metadataOnlyReason === "cloud_confirmed_secret"
+    || item.metadataOnlyReason === "cloud_too_large"
     || item.metadataOnlyReason === "synced_local_only";
 }
 
