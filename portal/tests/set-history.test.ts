@@ -16,6 +16,7 @@ test("a Set's history is read entry by entry and said in a sentence", () => {
     { id: "7", at, event: "item_added", skill: "draft", policy: null, by: "Ada" },
     { id: "8", at, event: "item_removed", skill: "draft", policy: null, by: "you" },
     { id: "9", at, event: "policy_changed", skill: null, policy: "auto", by: null },
+    { id: "10", at, event: "public_linked", skill: "last30days", policy: null, by: null },
   ] });
   assert.ok(entries);
   assert.deepEqual(entries.map(historyText), [
@@ -29,6 +30,8 @@ test("a Set's history is read entry by entry and said in a sentence", () => {
     "You took out draft",
     // omgskills switched the Set to Automatic (no person).
     "Updates set to Automatic",
+    // A skill from the owner's Mac that couldn't sync, now installing from GitHub.
+    "last30days now installs from its public GitHub source",
   ]);
 });
 

@@ -7,14 +7,14 @@ import { updatePolicies, updatePolicyLabels, type UpdatePolicy } from "../model"
 export type SetHistoryEntry = {
   id: string;
   at: string;
-  event: "update_approved" | "update_auto" | "library_linked" | "item_added" | "item_removed" | "policy_changed";
+  event: "update_approved" | "update_auto" | "library_linked" | "public_linked" | "item_added" | "item_removed" | "policy_changed";
   skill: string | null;
   policy: UpdatePolicy | null;
   /** "you", the person's name, or null: auto-update, or a person whose account is gone. */
   by: string | null;
 };
 
-const events = ["update_approved", "update_auto", "library_linked", "item_added", "item_removed", "policy_changed"] as const;
+const events = ["update_approved", "update_auto", "library_linked", "public_linked", "item_added", "item_removed", "policy_changed"] as const;
 const isText = (value: unknown): value is string => typeof value === "string";
 
 /** The server's history, checked entry by entry; null when it isn't one. */
@@ -42,6 +42,7 @@ export function historyText(entry: SetHistoryEntry) {
   const who = entry.by === "you" ? "You" : entry.by ?? "Someone";
   if (entry.event === "update_auto") return `${entry.skill} updated automatically`;
   if (entry.event === "library_linked") return `${entry.skill} switched to the library's version`;
+  if (entry.event === "public_linked") return `${entry.skill} now installs from its public GitHub source`;
   if (entry.event === "update_approved") return `${who} updated ${entry.skill}`;
   if (entry.event === "item_added") return `${who} added ${entry.skill}`;
   if (entry.event === "item_removed") return `${who} took out ${entry.skill}`;

@@ -17,11 +17,14 @@ export type SetUpdateApproval = {
 
 /**
  * Records a skill moved to a newer version: approved by a person, put in by auto-update (approvedBy null), or a shared
- * copy turned into the library skill it matched (`linked`). Call it after the move, in its transaction.
+ * copy turned into the library skill it matched (`linked`), or a skill from the owner's Mac that couldn't sync now
+ * installing from its public GitHub folder (`linked: "public"`). Call it after the move, in its transaction.
  */
 export async function recordSetUpdate(client: Queryable, entry: {
-  groupId: string; itemId: string; fromReleaseId: string | null; toReleaseId: string; approvedBy: string | null; linked?: boolean;
+  groupId: string; itemId: string; fromReleaseId: string | null; toReleaseId: string; approvedBy: string | null; linked?: boolean | "public";
 }) {
+  const event = entry.linked === "public" ? "public_linked" : entry.linked ? "library_linked"
+    : entry.approvedBy ? "update_approved" : "update_auto";
   await client.query(
     `
       INSERT INTO skill_group_history (group_id, event, actor_user_id, item_id, skill_name, from_release_id, to_release_id)
@@ -32,7 +35,7 @@ export async function recordSetUpdate(client: Queryable, entry: {
       LEFT JOIN synced_skills synced ON synced.id = item.synced_skill_id
       WHERE item.id = $2 AND item.group_id = $1
     `,
-    [entry.groupId, entry.itemId, entry.linked ? "library_linked" : entry.approvedBy ? "update_approved" : "update_auto", entry.approvedBy, entry.fromReleaseId, entry.toReleaseId],
+    [entry.groupId, entry.itemId, event, entry.approvedBy, entry.fromReleaseId, entry.toReleaseId],
   );
 }
 
@@ -57,7 +60,7 @@ export async function recordSetItemChange(client: Queryable, entry: {
 export type SetHistoryEntry = {
   id: string;
   at: string;
-  event: "update_approved" | "update_auto" | "library_linked" | "item_added" | "item_removed" | "policy_changed";
+  event: "update_approved" | "update_auto" | "library_linked" | "public_linked" | "item_added" | "item_removed" | "policy_changed";
   /** The skill, for updates. */
   skill: string | null;
   /** The new setting, for setting changes. */

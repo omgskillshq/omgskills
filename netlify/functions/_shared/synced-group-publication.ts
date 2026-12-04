@@ -50,15 +50,24 @@ export function sameSyncedGroupPublicationIdentity(
     && first.skillMdSha === second.skillMdSha;
 }
 
-/** Where a synced skill's public version may be: its Mac's git remote and the skill's folder in that repository. */
-export type SyncedPublicSource = { githubUrl?: string | null; gitRelativePath?: string | null };
+/**
+ * Where a synced skill's public version may be: its Mac's git remote and the skill's folder in that repository, with
+ * what the public SKILL.md must match to be the same skill (its name, or the exact SKILL.md).
+ */
+export type SyncedPublicSource = {
+  githubUrl?: string | null;
+  gitRelativePath?: string | null;
+  name?: string | null;
+  skillMdSha?: string | null;
+};
 
 /**
  * The public GitHub SKILL.md of a synced skill, at the repository's default branch, or null when its Mac reported
- * no usable GitHub repository. Older rows may hold any URL, so only a credential-free github.com repository counts.
+ * no usable GitHub repository or didn't say which folder in it the skill is (null; "" is the repository's root).
+ * Older rows may hold any URL, so only a credential-free github.com repository counts.
  */
 export function syncedSkillGithubUrl(skill: SyncedPublicSource): string | null {
-  if (!skill.githubUrl) return null;
+  if (!skill.githubUrl || typeof skill.gitRelativePath !== "string") return null;
   let url: URL;
   try {
     url = new URL(skill.githubUrl);
@@ -70,7 +79,7 @@ export function syncedSkillGithubUrl(skill: SyncedPublicSource): string | null {
     || !match || [".", ".."].includes(match[2])) {
     return null;
   }
-  const relative = (skill.gitRelativePath ?? "").replace(/^\/+|\/+$/g, "");
+  const relative = skill.gitRelativePath.replace(/^\/+|\/+$/g, "");
   const folders = relative && relative !== "." ? relative.split("/") : [];
   if (folders.some((part) => !part || part === "." || part === ".." || /[\\\u0000-\u001f\u007f]/.test(part))) {
     return null;
@@ -88,10 +97,19 @@ export type SyncedPublicReleaseDeps = {
   timeoutMs?: number;
 };
 
+const nameKey = (name: string | null | undefined) => (name ?? "").normalize("NFC").trim().toLowerCase();
+
+/** Whether the public SKILL.md is the synced skill's: the same name, or the very same SKILL.md. */
+export function sameSkill(skill: SyncedPublicSource, found: Pick<ValidatedGithubSkill, "name" | "skillMdSha">): boolean {
+  if (skill.skillMdSha && skill.skillMdSha.trim().toLowerCase() === found.skillMdSha.toLowerCase()) return true;
+  return nameKey(skill.name) !== "" && nameKey(skill.name) === nameKey(found.name);
+}
+
 /**
  * The public version of a synced skill, pinned as adding its GitHub link would: the library skill when its SKILL.md
- * is one the library lists, else its GitHub folder. Null when it has no public source or it can't be read now
- * (GitHub down or rate limited, too slow, the folder gone): never an error, since it's only a fallback.
+ * is one the library lists, else its GitHub folder. Null when it has no public source, the SKILL.md there is another
+ * skill, or it can't be read now (GitHub down or rate limited, too slow, the folder gone): never an error, since
+ * it's only a fallback.
  */
 export async function resolveSyncedPublicRelease(
   skill: SyncedPublicSource,
@@ -105,6 +123,7 @@ export async function resolveSyncedPublicRelease(
   const resolveGithub = deps.resolveGithub ?? ((validated: ValidatedGithubSkill) => resolveGithubPublicRelease(validated));
   const lookup = async () => {
     const validated = await validate(url);
+    if (!sameSkill(skill, validated)) return null;
     // As adding a GitHub link: the library skill comes first; a catalog that can't be read leaves the GitHub version.
     const identity = await withTimeout(loadIdentity(), 5_000).catch(() => null);
     const item = groupItemForValidatedGithubSkill(validated, identity);
@@ -149,6 +168,14 @@ export async function cloudSkipReasonOf(client: QueryClient, userId: string, ski
 /** The view-only reason for a skill too large to sync that has no public version to share instead. */
 export const CLOUD_TOO_LARGE = "cloud_too_large";
 
+/**
+ * The skip reasons that last until the skill's files change (too large, uses files outside its folder, unreadable),
+ * as cloud save treats them. Only these mean the owner's copy won't sync by itself, so only then does a Set fall back
+ * to the public version; a skill just waiting to sync keeps waiting for the owner's copy.
+ */
+export const LASTING_SKIP_REASONS: readonly string[] = ["too_large", "links", "unreadable"];
+export const isLastingSkip = (reason: string | null | undefined) => !!reason && LASTING_SKIP_REASONS.includes(reason);
+
 export type SyncedPublicationInput = {
   /** What prepareSyncedGroupPublication decided from its identity alone. */
   prepared: GroupItemPublication;
@@ -162,19 +189,20 @@ export type SyncedPublicationInput = {
 
 /**
  * How a skill added to a Set from one of the owner's Macs is shared. A library skill it's known to be: that
- * release. Otherwise the owner's synced copy, when there is one. Without one, its public version (the library's,
- * or its GitHub folder's) so people can still install it; the owner's copy still wins if it syncs before the item
- * is written. With neither, it's view-only and says why: too large to sync, when its Mac said so.
+ * release. Otherwise the owner's synced copy, when there is one (or, while it waits to sync, view-only until the
+ * owner shares it). Only when its Mac said it can't sync for a lasting reason: its public version (the library's, or
+ * its GitHub folder's) so people can still install it. The owner's copy still wins if one is saved before the item is
+ * written. Without a public version (or with the Set already holding it) it's view-only and says why: too large to
+ * sync, when its Mac said so.
  */
 export async function publicationForSyncedSkill(input: SyncedPublicationInput): Promise<GroupItemPublication> {
   const { prepared, ownerUserId, cloudKey } = input;
-  if (prepared.kind !== "metadata_only") return prepared;
-  if (cloudKey && await input.hasSavedCopy(cloudKey)) {
-    return { kind: "cloud", ownerUserId, skillKey: cloudKey, fallback: prepared.reason };
-  }
+  if (prepared.kind !== "metadata_only" || !cloudKey) return prepared;
+  const shared = { kind: "cloud" as const, ownerUserId, skillKey: cloudKey };
+  if (await input.hasSavedCopy(cloudKey)) return { ...shared, fallback: prepared.reason };
+  const skip = await input.skipReason(cloudKey).catch(() => null);
+  if (!isLastingSkip(skip)) return { ...shared, fallback: prepared.reason };
+  const fallback = skip === "too_large" ? CLOUD_TOO_LARGE : prepared.reason;
   const release = await input.publicRelease();
-  if (!cloudKey) return release ? { kind: "release", ...release } : prepared;
-  if (release) return { kind: "cloud", ownerUserId, skillKey: cloudKey, fallback: prepared.reason, publicFallback: release };
-  const tooLarge = await input.skipReason(cloudKey).catch(() => null) === "too_large";
-  return { kind: "cloud", ownerUserId, skillKey: cloudKey, fallback: tooLarge ? CLOUD_TOO_LARGE : prepared.reason };
+  return release ? { ...shared, fallback, publicFallback: release } : { ...shared, fallback };
 }

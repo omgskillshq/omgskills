@@ -93,14 +93,18 @@ export default async (request: Request) => {
   try {
     // Set items added from a Mac that people couldn't install get the skill's public version (library or GitHub).
     const blobs = getStore("catalog-index");
-    const saved = await blobs.get("set-public-link-cursor.json", { type: "json" }) as { cursor?: unknown } | null;
+    const saved = await blobs.get("set-public-link-cursor.json", { type: "json" }) as { cursor?: unknown; later?: unknown } | null;
+    const later = saved?.later && typeof saved.later === "object" && !Array.isArray(saved.later)
+      ? Object.fromEntries(Object.entries(saved.later).filter((entry): entry is [string, string] => typeof entry[1] === "string"))
+      : {};
     // Per-item failures are counted, not thrown, so the cursor is always saved and the job moves on.
     const linked = await linkSyncedSetItemsToPublic(getPgPool(), {
       resolveRelease: (skill) => resolveSyncedPublicRelease(skill),
       cursor: typeof saved?.cursor === "string" ? saved.cursor : null,
+      later,
     });
-    await blobs.setJSON("set-public-link-cursor.json", { cursor: linked.cursor });
-    if (linked.linked || linked.skipped) console.info("set items given their public version", { ...linked, cursor: undefined });
+    await blobs.setJSON("set-public-link-cursor.json", { cursor: linked.cursor, later: linked.later });
+    if (linked.linked || linked.skipped) console.info("set items given their public version", { ...linked, cursor: undefined, later: undefined });
   } catch (error) {
     console.error("set items not given their public version", { error: error instanceof Error ? error.message : String(error) });
   }

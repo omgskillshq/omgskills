@@ -28,11 +28,12 @@ const githubRelease: PreparedPublicRelease = {
 type Query = { sql: string; values: unknown[] };
 
 /** A transaction client that answers the queries adding an item makes; `saved`: the owner's saved copy, if any. */
-function addClient(saved: { sourceId: string; releaseId: string; confirmedSecret: boolean } | null) {
+function addClient(saved: { sourceId: string; releaseId: string; confirmedSecret: boolean } | null, holds = false) {
   const queries: Query[] = [];
   const client = {
     async query(sql: string, values: unknown[] = []) {
       queries.push({ sql, values });
+      if (sql.includes("LEFT JOIN skill_sources source ON source.id = item.source_id")) return { rows: holds ? [{}] : [], rowCount: holds ? 1 : 0 };
       if (sql.includes("FROM cloud_saved_skills saved")) return { rows: saved ? [saved] : [], rowCount: saved ? 1 : 0 };
       if (sql.includes("FROM skill_groups WHERE id = $1 FOR UPDATE")) return { rows: [{ revision: 1 }], rowCount: 1 };
       if (sql.includes("SELECT name, description FROM synced_skills")) return { rows: [{ name: "last30days", description: "Research" }], rowCount: 1 };
@@ -84,6 +85,24 @@ test("the owner's saved copy beats the public version, and a confirmed key keeps
   assert.deepEqual(none.inserted().slice(9, 12), [null, null, "cloud_too_large"]);
 });
 
+test("a Set that already holds that public skill keeps the new item view-only, with its truthful reason", async () => {
+  const add = addClient(null, true);
+  await addGroupItemWithClient(add.client, "group", fromMac, { ...cloud(libraryRelease), fallback: "cloud_too_large" });
+  assert.deepEqual(add.inserted().slice(9, 12), [null, null, "cloud_too_large"]);
+  assert.equal(add.inserted()[3], null, "no library skill named");
+  assert.ok(!add.queries.some(query => query.sql.includes("INSERT INTO skill_sources")));
+  // Asked with the Set locked, by library skill or by GitHub folder.
+  const lock = add.queries.findIndex(query => query.sql.includes("FOR UPDATE"));
+  const check = add.queries.findIndex(query => query.sql.includes("LEFT JOIN skill_sources source ON source.id = item.source_id"));
+  assert.ok(lock >= 0 && check > lock);
+  assert.deepEqual(add.queries[check].values, ["group", "mvanhorn/last30days:last30days", null, null, "skills/last30days"]);
+  const github = addClient(null, true);
+  await addGroupItemWithClient(github.client, "group", fromMac, cloud(githubRelease));
+  assert.deepEqual(github.queries.find(query => query.sql.includes("LEFT JOIN skill_sources source"))!.values,
+    ["group", null, "9", null, "skills/last30days"]);
+  assert.deepEqual(github.inserted().slice(9, 12), [null, null, "synced_ambiguous"]);
+});
+
 test("too large to sync is its own reason on the web, and the public only learns it can't be installed", () => {
   assert.equal(setItemViewOnly("cloud_too_large"), "too_large");
   assert.equal(setItemViewOnly("synced_ambiguous"), "unavailable");
@@ -130,22 +149,36 @@ test("older Macs never see the new reason: it reads as one they know", () => {
     && (groupManifestMetadataOnlyReasons as readonly string[]).includes(installability.reason));
 });
 
-/** A pool for the hourly job: candidate items, the owners' saved copies, and one transaction per switch. */
+/** A pool for the hourly job: candidate items, the owner's saved copy and skip reason, and one transaction per switch. */
 function jobPool(options: {
-  candidates: Record<string, unknown>[]; savedKeys?: string[]; frozen?: boolean; duplicate?: boolean; changed?: boolean;
+  candidates: Record<string, unknown>[];
+  /** The owner's saved copy, before the switch and (`savedMeanwhile`) once the Set is locked. */
+  saved?: boolean; savedMeanwhile?: boolean;
+  skip?: string | null; policy?: string; duplicate?: boolean; changed?: boolean;
 }) {
   const queries: Query[] = [];
+  let locked = false;
   const answer = async (sql: string, values: unknown[] = []) => {
     queries.push({ sql, values });
+    if (sql === "BEGIN") locked = false;
     if (sql.includes("FROM skill_group_items item") && sql.includes("JOIN synced_skills")) return { rows: options.candidates, rowCount: options.candidates.length };
-    if (sql.includes("FROM cloud_saved_skills WHERE user_id = $1 AND skill_key = ANY")) {
-      const rows = (options.savedKeys ?? []).map(key => ({ key }));
-      return { rows, rowCount: rows.length };
+    if (sql.includes("FROM cloud_saved_skills")) {
+      const saved = locked ? options.saved || options.savedMeanwhile : options.saved;
+      return { rows: saved ? [{}] : [], rowCount: saved ? 1 : 0 };
     }
-    if (sql.includes("FOR UPDATE")) return { rows: [{ revision: 1 }], rowCount: 1 };
-    if (sql.includes("update_policy = 'frozen'")) return { rows: [], rowCount: options.frozen ? 1 : 0 };
+    if (sql.includes("FROM cloud_skip_reports")) {
+      const skip = options.skip === undefined ? "too_large" : options.skip;
+      return { rows: skip ? [{ reason: skip }] : [], rowCount: skip ? 1 : 0 };
+    }
+    if (sql.includes("FOR UPDATE")) { locked = true; return { rows: [{ revision: 1 }], rowCount: 1 }; }
+    if (sql.includes("update_policy = 'auto'")) {
+      const auto = (options.policy ?? "auto") === "auto";
+      return { rows: auto ? [{}] : [], rowCount: auto ? 1 : 0 };
+    }
+    if (sql.includes("LEFT JOIN skill_sources source ON source.id = item.source_id")) {
+      return { rows: options.duplicate ? [{}] : [], rowCount: options.duplicate ? 1 : 0 };
+    }
     if (sql.includes("INSERT INTO skill_sources")) return { rows: [{ id: "public-source", normalized_root: "skills/last30days", tombstoned_at: null }], rowCount: 1 };
-    if (sql.includes("AND (source_id = $3")) return { rows: [], rowCount: options.duplicate ? 1 : 0 };
     if (sql.includes("SELECT id, kind FROM skill_sources")) return { rows: [{ id: "public-source", kind: "catalog" }], rowCount: 1 };
     if (sql.includes("INSERT INTO skill_releases")) return { rows: [{ id: "public-release" }], rowCount: 1 };
     if (sql.includes("UPDATE skill_group_items")) return { rows: [], rowCount: options.changed ? 0 : 1 };
@@ -158,60 +191,104 @@ function jobPool(options: {
 
 const candidate = (overrides: Record<string, unknown> = {}) => ({
   itemId: "item-1", groupId: "group-1", syncedSkillId: "synced-1", syncedOwnerId: "owner", reason: "synced_ambiguous",
-  githubUrl: "https://github.com/mvanhorn/last30days", gitRelativePath: "skills/last30days", ...overrides,
+  githubUrl: "https://github.com/mvanhorn/last30days", gitRelativePath: "skills/last30days", name: "last30days", skillMdSha: sha("3"),
+  ...overrides,
 });
+const keyOf = async () => new Map([["synced-1", "last30days"], ["synced-2", "two"], ["synced-3", "three"]]);
+const NOW = Date.parse("2026-12-04T12:00:00Z");
 
 test("hourly: an item added before gets its public version, recorded in the Set's history", async () => {
   const job = jobPool({ candidates: [candidate()] });
   const looked: unknown[] = [];
   const result = await linkSyncedSetItemsToPublic(job.pool, {
-    resolveRelease: async (skill) => { looked.push(skill.gitRelativePath); return libraryRelease; },
-    savedKeys: async () => new Map([["synced-1", "last30days"]]),
-    cursor: null,
+    resolveRelease: async (skill) => { looked.push([skill.gitRelativePath, skill.name, skill.skillMdSha]); return libraryRelease; },
+    savedKeys: keyOf, cursor: null, now: () => NOW,
   });
-  assert.deepEqual(result, { checked: 1, linked: 1, skipped: 0, cursor: null });
-  assert.deepEqual(looked, ["skills/last30days"]);
+  assert.deepEqual(result, { checked: 1, linked: 1, skipped: 0, cursor: null, later: {} });
+  // The skill's name and SKILL.md go along, so the public SKILL.md is checked to be the same skill.
+  assert.deepEqual(looked, [["skills/last30days", "last30days", sha("3")]]);
   const candidates = job.queries[0];
-  // Only items that couldn't be installed for want of a source, outside frozen Sets, with a GitHub source.
+  // Only items that couldn't be installed for want of a source, from a current Mac copy with a GitHub folder, in
+  // Sets that update automatically.
   assert.match(candidates.sql, /item\.source_id IS NULL/);
-  assert.match(candidates.sql, /update_policy <> 'frozen'/);
-  assert.deepEqual(candidates.values[2], ["synced_ambiguous", "synced_unresolved", "cloud_too_large"]);
+  assert.match(candidates.sql, /synced\.is_current = true/);
+  assert.match(candidates.sql, /synced\.git_relative_path IS NOT NULL/);
+  assert.match(candidates.sql, /g\.update_policy = 'auto'/);
+  assert.deepEqual(candidates.values[2], ["synced_ambiguous", "synced_unresolved", "synced_local_only", "cloud_too_large"]);
   const update = job.queries.find(query => query.sql.includes("UPDATE skill_group_items"))!;
   assert.deepEqual(update.values, ["item-1", "group-1", "public-source", "public-release", "mvanhorn/last30days:last30days", "synced_ambiguous"]);
   assert.match(update.sql, /kind = 'synced' AND source_id IS NULL AND metadata_only_reason = \$6/);
+  // Its note and description were written while the public couldn't see them.
+  assert.match(update.sql, /description = NULL, note = NULL/);
   const history = job.queries.find(query => query.sql.includes("INSERT INTO skill_group_history"))!;
   assert.deepEqual(history.values.slice(0, 6), ["group-1", "item-1", "library_linked", null, null, "public-release"]);
   assert.equal(job.queries.at(-1)?.sql, "COMMIT");
+  // A GitHub folder reads as now installing from its public GitHub source.
+  const github = jobPool({ candidates: [candidate()] });
+  await linkSyncedSetItemsToPublic(github.pool, { resolveRelease: async () => githubRelease, savedKeys: keyOf, cursor: null });
+  assert.equal(github.queries.find(query => query.sql.includes("INSERT INTO skill_group_history"))!.values[2], "public_linked");
+  assert.equal(github.queries.find(query => query.sql.includes("UPDATE skill_group_items"))!.values[4], null);
 });
 
-test("hourly: the owner's synced copy, a frozen Set, a Set that has the skill, or no public version leave the item", async () => {
-  const resolve = async () => githubRelease;
-  // The owner has a saved copy now: theirs to share, so nothing is looked up.
+test("hourly: only while the owner's copy can't sync for a lasting reason, checked again with the Set locked", async () => {
   let looked = 0;
-  const synced = jobPool({ candidates: [candidate()], savedKeys: ["last30days"] });
-  assert.equal((await linkSyncedSetItemsToPublic(synced.pool, { resolveRelease: async () => { looked++; return githubRelease; },
-    savedKeys: async () => new Map([["synced-1", "last30days"]]), cursor: null })).linked, 0);
-  assert.equal(looked, 0);
-  for (const options of [{ frozen: true }, { duplicate: true }, { changed: true }]) {
+  const resolveRelease = async () => { looked++; return githubRelease; };
+  // A saved copy, or one just waiting to sync: the owner's to share; nothing is looked up.
+  for (const options of [{ saved: true }, { skip: null }, { skip: "failed" }]) {
     const job = jobPool({ candidates: [candidate()], ...options });
-    const result = await linkSyncedSetItemsToPublic(job.pool, { resolveRelease: resolve, savedKeys: async () => new Map(), cursor: null });
-    assert.deepEqual(result, { checked: 1, linked: 0, skipped: 1, cursor: null }, JSON.stringify(options));
+    assert.deepEqual(await linkSyncedSetItemsToPublic(job.pool, { resolveRelease, savedKeys: keyOf, cursor: null }),
+      { checked: 1, linked: 0, skipped: 0, cursor: null, later: {} }, JSON.stringify(options));
+  }
+  assert.equal(looked, 0);
+  // No key for it (its Mac's copies can't be worked out): it waits.
+  const keyless = jobPool({ candidates: [candidate()] });
+  assert.equal((await linkSyncedSetItemsToPublic(keyless.pool, { resolveRelease, savedKeys: async () => { throw new Error("db"); }, cursor: null })).linked, 0);
+  assert.equal(looked, 0);
+  // Saved while GitHub was being asked: the owner's copy wins.
+  const raced = jobPool({ candidates: [candidate()], savedMeanwhile: true });
+  assert.deepEqual(await linkSyncedSetItemsToPublic(raced.pool, { resolveRelease, savedKeys: keyOf, cursor: null }),
+    { checked: 1, linked: 0, skipped: 1, cursor: null, later: {} });
+  assert.equal(raced.queries.at(-1)?.sql, "ROLLBACK");
+  for (const skip of ["links", "unreadable"]) {
+    const job = jobPool({ candidates: [candidate()], skip });
+    assert.equal((await linkSyncedSetItemsToPublic(job.pool, { resolveRelease, savedKeys: keyOf, cursor: null })).linked, 1, skip);
+  }
+});
+
+test("hourly: a Set no longer automatic, or an item that changed, is left as it is", async () => {
+  for (const options of [{ policy: "review" }, { policy: "frozen" }, { changed: true }]) {
+    const job = jobPool({ candidates: [candidate()], ...options });
+    const result = await linkSyncedSetItemsToPublic(job.pool, { resolveRelease: async () => githubRelease, savedKeys: keyOf, cursor: null });
+    assert.deepEqual(result, { checked: 1, linked: 0, skipped: 1, cursor: null, later: {} }, JSON.stringify(options));
     assert.equal(job.queries.at(-1)?.sql, "ROLLBACK");
     assert.ok(!job.queries.some(query => query.sql.includes("skill_group_history")));
   }
+});
+
+test("hourly: a Set that already holds the skill, or no public version, isn't looked up again every hour", async () => {
+  const dup = jobPool({ candidates: [candidate()], duplicate: true });
+  let looked = 0;
+  const resolveRelease = async () => { looked++; return githubRelease; };
+  const first = await linkSyncedSetItemsToPublic(dup.pool, { resolveRelease, savedKeys: keyOf, cursor: null, now: () => NOW });
+  assert.deepEqual(first, { checked: 1, linked: 0, skipped: 1, cursor: null, later: { "item-1": "2027-01-03T12:00:00.000Z" } });
+  assert.ok(!dup.queries.some(query => query.sql.includes("INSERT INTO skill_sources")));
+  // Remembered: the next runs skip it without asking GitHub, until the wait is over.
+  await linkSyncedSetItemsToPublic(dup.pool, { resolveRelease, savedKeys: keyOf, cursor: null, now: () => NOW + 3_600_000, later: first.later });
+  assert.equal(looked, 1);
+  const due = await linkSyncedSetItemsToPublic(dup.pool,
+    { resolveRelease, savedKeys: keyOf, cursor: null, now: () => Date.parse("2027-01-04T00:00:00Z"), later: first.later });
+  assert.equal(looked, 2);
+  assert.equal(due.later["item-1"], "2027-02-03T00:00:00.000Z");
+  // No public version (none, another skill there, GitHub unavailable): asked again the next day.
   const none = jobPool({ candidates: [candidate()] });
-  assert.deepEqual(await linkSyncedSetItemsToPublic(none.pool, { resolveRelease: async () => null, savedKeys: async () => new Map(), cursor: null }),
-    { checked: 1, linked: 0, skipped: 1, cursor: null });
-  // A GitHub version is put in as an automatic update (not "the library's version").
-  const github = jobPool({ candidates: [candidate()] });
-  await linkSyncedSetItemsToPublic(github.pool, { resolveRelease: resolve, savedKeys: async () => new Map(), cursor: null });
-  assert.equal(github.queries.find(query => query.sql.includes("INSERT INTO skill_group_history"))!.values[2], "update_auto");
-  assert.equal(github.queries.find(query => query.sql.includes("UPDATE skill_group_items"))!.values[4], null);
+  assert.deepEqual(await linkSyncedSetItemsToPublic(none.pool, { resolveRelease: async () => null, savedKeys: keyOf, cursor: null, now: () => NOW }),
+    { checked: 1, linked: 0, skipped: 1, cursor: null, later: { "item-1": "2026-12-05T12:00:00.000Z" } });
 });
 
 test("hourly: an unusable remote isn't looked up, and a failing item never stops the rest", async () => {
   const job = jobPool({ candidates: [candidate({ itemId: "a", githubUrl: "https://gitlab.com/o/r" }),
-    candidate({ itemId: "b", syncedSkillId: "synced-2" }), candidate({ itemId: "c", syncedSkillId: "synced-3" })] });
+    candidate({ itemId: "b", gitRelativePath: null }),
+    candidate({ itemId: "c", syncedSkillId: "synced-2" }), candidate({ itemId: "d", syncedSkillId: "synced-3" })] });
   const seen: string[] = [];
   const result = await linkSyncedSetItemsToPublic(job.pool, {
     resolveRelease: async (skill) => {
@@ -219,23 +296,10 @@ test("hourly: an unusable remote isn't looked up, and a failing item never stops
       if (seen.length === 1) throw new Error("GitHub down");
       return githubRelease;
     },
-    savedKeys: async () => { throw new Error("keys unavailable"); },
+    savedKeys: keyOf,
     cursor: null,
   });
-  // The owner's keys couldn't be read: their items wait rather than risk passing over a synced copy.
-  assert.deepEqual(result, { checked: 3, linked: 0, skipped: 0, cursor: null });
-  assert.equal(seen.length, 0);
-  const ok = jobPool({ candidates: [candidate({ itemId: "a", githubUrl: "https://gitlab.com/o/r" }),
-    candidate({ itemId: "b", syncedSkillId: "synced-2" }), candidate({ itemId: "c", syncedSkillId: "synced-3" })] });
-  const later = await linkSyncedSetItemsToPublic(ok.pool, {
-    resolveRelease: async (skill) => {
-      seen.push(String(skill.githubUrl));
-      if (seen.length === 1) throw new Error("GitHub down");
-      return githubRelease;
-    },
-    savedKeys: async () => new Map(),
-    cursor: null,
-  });
-  assert.deepEqual(later, { checked: 3, linked: 1, skipped: 1, cursor: null });
+  // A thrown failure isn't remembered: it's tried again next time round.
+  assert.deepEqual(result, { checked: 4, linked: 1, skipped: 1, cursor: null, later: {} });
   assert.equal(seen.length, 2);
 });

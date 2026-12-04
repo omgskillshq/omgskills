@@ -9,6 +9,7 @@ import {
   prepareSyncedGroupPublication,
   publicationForSyncedSkill,
   resolveSyncedPublicRelease,
+  sameSkill,
   sameSyncedGroupPublicationIdentity,
   syncedSkillGithubUrl,
 } from "./synced-group-publication.js";
@@ -103,16 +104,32 @@ test("a synced skill's public SKILL.md comes from its git remote and folder, at 
   assert.equal(syncedSkillGithubUrl({ githubUrl: "https://github.com/o/r/", gitRelativePath: "." }), "https://github.com/o/r/blob/HEAD/SKILL.md");
   assert.equal(syncedSkillGithubUrl({ githubUrl: "https://github.com/o/r", gitRelativePath: "my skills/a b" }),
     "https://github.com/o/r/blob/HEAD/my%20skills/a%20b/SKILL.md");
-  // Nothing usable: no remote, another host, credentials, a path out of the repository.
-  for (const skill of [{}, { githubUrl: null }, { githubUrl: "https://gitlab.com/o/r" }, { githubUrl: "https://me:token@github.com/o/r" },
-    { githubUrl: "http://github.com/o/r" }, { githubUrl: "https://github.com/o/r/tree/main" }, { githubUrl: "not a url" },
-    { githubUrl: "https://github.com/o/r", gitRelativePath: "../x" }, { githubUrl: "https://github.com/o/r", gitRelativePath: "a//b" }]) {
+  // Nothing usable: no remote, another host, credentials, a path out of the repository, or no folder reported
+  // (unknown, not the repository's root).
+  for (const skill of [{}, { githubUrl: null, gitRelativePath: "" }, { githubUrl: "https://gitlab.com/o/r", gitRelativePath: "" },
+    { githubUrl: "https://me:token@github.com/o/r", gitRelativePath: "" }, { githubUrl: "http://github.com/o/r", gitRelativePath: "" },
+    { githubUrl: "https://github.com/o/r/tree/main", gitRelativePath: "" }, { githubUrl: "not a url", gitRelativePath: "" },
+    { githubUrl: "https://github.com/o/r", gitRelativePath: "../x" }, { githubUrl: "https://github.com/o/r", gitRelativePath: "a//b" },
+    { githubUrl: "https://github.com/o/r", gitRelativePath: null }, { githubUrl: "https://github.com/o/r" }]) {
     assert.equal(syncedSkillGithubUrl(skill), null, JSON.stringify(skill));
   }
 });
 
+test("the public SKILL.md must be the same skill: same name (any case), or the very same SKILL.md", async () => {
+  const found = { name: "Last30Days", skillMdSha: "3".repeat(40) };
+  assert.equal(sameSkill({ name: "last30days" }, found), true);
+  assert.equal(sameSkill({ name: "éclair" }, { ...found, name: "éclair" }), true, "NFC");
+  assert.equal(sameSkill({ name: "renamed", skillMdSha: "3".repeat(40) }, found), true);
+  assert.equal(sameSkill({ name: "other-skill", skillMdSha: "4".repeat(40) }, found), false);
+  assert.equal(sameSkill({ name: "", skillMdSha: null }, { ...found, name: "" }), false);
+  // Another skill in that folder: no public version, whatever the library has.
+  const other = await resolveSyncedPublicRelease({ githubUrl: "https://github.com/o/r", gitRelativePath: "x", name: "mine", skillMdSha: "4".repeat(40) },
+    { validate: async (url) => validated(url), loadIdentity: async () => null, resolveGithub: async () => githubRelease });
+  assert.equal(other, null);
+});
+
 test("a synced skill's public version is the library skill when the library lists its SKILL.md, else its GitHub folder", async () => {
-  const source = { githubUrl: "https://github.com/mvanhorn/last30days", gitRelativePath: "skills/last30days" };
+  const source = { githubUrl: "https://github.com/mvanhorn/last30days", gitRelativePath: "skills/last30days", name: "last30days" };
   const seen: string[] = [];
   const deps = {
     validate: async (url: string) => { seen.push(url); return validated(url); },
@@ -131,7 +148,7 @@ test("a synced skill's public version is the library skill when the library list
 });
 
 test("a synced skill with no public version, or one that can't be read now, has none (never an error)", async () => {
-  const source = { githubUrl: "https://github.com/o/r", gitRelativePath: "x" };
+  const source = { githubUrl: "https://github.com/o/r", gitRelativePath: "x", name: "last30days" };
   let called = false;
   assert.equal(await resolveSyncedPublicRelease({ githubUrl: null },
     { validate: async (url) => { called = true; return validated(url); } }), null);
@@ -143,34 +160,40 @@ test("a synced skill with no public version, or one that can't be read now, has 
   assert.equal(await resolveSyncedPublicRelease(source, { timeoutMs: 20, validate: () => new Promise(() => {}) }), null);
 });
 
-test("adding a synced skill: library release, else the owner's saved copy, else its public version, else a truthful reason", async () => {
+test("adding a synced skill: library release, else the owner's copy, else (only when it can't sync) its public version", async () => {
   const unresolved = { kind: "metadata_only" as const, reason: "synced_ambiguous" };
-  const calls: string[] = [];
+  let lookups = 0;
   const input = (over: Partial<Parameters<typeof publicationForSyncedSkill>[0]> = {}) => ({
     prepared: unresolved, ownerUserId: "owner", cloudKey: "last30days" as string | null,
-    hasSavedCopy: async (key: string) => { calls.push(`saved:${key}`); return false; },
-    skipReason: async (key: string): Promise<string | null> => { calls.push(`skip:${key}`); return null; },
-    publicRelease: async (): Promise<PreparedPublicRelease | null> => { calls.push("public"); return githubRelease; },
+    hasSavedCopy: async () => false,
+    skipReason: async (): Promise<string | null> => "too_large",
+    publicRelease: async (): Promise<PreparedPublicRelease | null> => { lookups++; return githubRelease; },
     ...over,
   });
+  const shared = { kind: "cloud", ownerUserId: "owner", skillKey: "last30days" };
   const resolved = { kind: "release" as const, ...libraryRelease };
   assert.deepEqual(await publicationForSyncedSkill(input({ prepared: resolved })), resolved);
-  assert.equal(calls.length, 0);
-  // The owner's synced copy comes first; no public lookup.
-  assert.deepEqual(await publicationForSyncedSkill(input({ hasSavedCopy: async () => true })),
-    { kind: "cloud", ownerUserId: "owner", skillKey: "last30days", fallback: "synced_ambiguous" });
-  assert.ok(!calls.includes("public"));
-  assert.deepEqual(await publicationForSyncedSkill(input()),
-    { kind: "cloud", ownerUserId: "owner", skillKey: "last30days", fallback: "synced_ambiguous", publicFallback: githubRelease });
-  assert.deepEqual(await publicationForSyncedSkill(input({ cloudKey: null })), { kind: "release", ...githubRelease });
-  assert.deepEqual(await publicationForSyncedSkill(input({ cloudKey: null, publicRelease: async () => null })), unresolved);
-  // No public version: too large to sync when its Mac said so, else the reason it had.
-  assert.deepEqual(await publicationForSyncedSkill(input({ publicRelease: async () => null, skipReason: async () => "too_large" })),
-    { kind: "cloud", ownerUserId: "owner", skillKey: "last30days", fallback: "cloud_too_large" });
+  // The owner's synced copy comes first.
+  assert.deepEqual(await publicationForSyncedSkill(input({ hasSavedCopy: async () => true })), { ...shared, fallback: "synced_ambiguous" });
+  // Just waiting to sync (no lasting reason it can't): as before, view-only until the owner shares their copy.
+  for (const skip of [null, "failed", "library", async () => { throw new Error("db"); }] as const) {
+    const skipReason = typeof skip === "function" ? skip : async () => skip;
+    assert.deepEqual(await publicationForSyncedSkill(input({ skipReason })), { ...shared, fallback: "synced_ambiguous" }, String(skip));
+  }
+  // No cloud key: nothing says it can't sync, so as before.
+  assert.deepEqual(await publicationForSyncedSkill(input({ cloudKey: null })), unresolved);
+  assert.equal(lookups, 0);
+  // Can't sync for a lasting reason: its public version, with the truthful reason should it stay view-only.
+  assert.deepEqual(await publicationForSyncedSkill(input()), { ...shared, fallback: "cloud_too_large", publicFallback: githubRelease });
+  assert.deepEqual(await publicationForSyncedSkill(input({ skipReason: async () => "links" })),
+    { ...shared, fallback: "synced_ambiguous", publicFallback: githubRelease });
+  assert.deepEqual(await publicationForSyncedSkill(input({ skipReason: async () => "unreadable" })),
+    { ...shared, fallback: "synced_ambiguous", publicFallback: githubRelease });
+  assert.equal(lookups, 3);
+  // No public version: too large to sync says so.
+  assert.deepEqual(await publicationForSyncedSkill(input({ publicRelease: async () => null })), { ...shared, fallback: "cloud_too_large" });
   assert.deepEqual(await publicationForSyncedSkill(input({ publicRelease: async () => null, skipReason: async () => "links" })),
-    { kind: "cloud", ownerUserId: "owner", skillKey: "last30days", fallback: "synced_ambiguous" });
-  assert.deepEqual(await publicationForSyncedSkill(input({ publicRelease: async () => null, skipReason: async () => { throw new Error("db"); } })),
-    { kind: "cloud", ownerUserId: "owner", skillKey: "last30days", fallback: "synced_ambiguous" });
+    { ...shared, fallback: "synced_ambiguous" });
 });
 
 test("the saved-copy and skip-reason reads ask about one key of one account", async () => {

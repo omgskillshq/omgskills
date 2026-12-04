@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { Pool, PoolClient } from "pg";
-import { createGroup } from "../portal-groups.mjs";
+import { createGroup, runLimited } from "../portal-groups.mjs";
 import { addGroupItemWithClient } from "./group-items.js";
 import { PublicReleaseResolutionError, type PreparedPublicRelease } from "./public-releases.js";
 
@@ -146,29 +146,53 @@ test("a new Set with a skill only on the owner's Mac shares its synced copy, as 
     { kind: "metadata_only", reason: "local" }]);
 });
 
-test("a new Set with a skill not synced yet takes its public version, else says it's too large to sync", async () => {
+test("a new Set with a skill that can't sync takes its public version, else says why", async () => {
   const release: PreparedPublicRelease = {
     source: { kind: "public_github", normalizedRoot: "skills/notes", repositoryId: "1", repositorySlug: "owner/repo" },
     coordinates: { commitSha: "a".repeat(40), treeSha: "b".repeat(40), skillMdSha: "c".repeat(40) },
     createdBy: "github:owner/repo",
   };
   const body = { name: "Team", syncedSkillIds: [skill.id] };
-  // A cloud key but no saved copy: its public version, which the owner's copy still beats if it syncs meanwhile.
-  const keyed = creation({ syncedKey: "notes", publicRelease: release });
+  // Its Mac said it's too large to sync and none is saved: its public version (the owner's copy still wins if one is
+  // saved meanwhile; the truthful reason if it stays view-only).
+  const keyed = creation({ syncedKey: "notes", publicRelease: release, tooLarge: true });
   assert.equal((await createGroup(request(body), keyed.deps)).status, 201);
-  assert.deepEqual(keyed.publications, [{ kind: "cloud", ownerUserId: user.id, skillKey: "notes", fallback: "local", publicFallback: release }]);
-  // No cloud key: the public release itself.
-  const plain = creation({ publicRelease: release });
+  assert.deepEqual(keyed.publications, [{ kind: "cloud", ownerUserId: user.id, skillKey: "notes", fallback: "cloud_too_large", publicFallback: release }]);
+  // Just waiting to sync, or no cloud key: as before, no public version.
+  const waiting = creation({ syncedKey: "notes", publicRelease: release });
+  assert.equal((await createGroup(request(body), waiting.deps)).status, 201);
+  assert.deepEqual(waiting.publications, [{ kind: "cloud", ownerUserId: user.id, skillKey: "notes", fallback: "local" }]);
+  const plain = creation({ publicRelease: release, tooLarge: true });
   assert.equal((await createGroup(request(body), plain.deps)).status, 201);
-  assert.deepEqual(plain.publications, [{ kind: "release", ...release }]);
+  assert.deepEqual(plain.publications, [{ kind: "metadata_only", reason: "local" }]);
   // A saved copy: the owner's version, as before.
-  const saved = creation({ syncedKey: "notes", publicRelease: release, savedCopy: true });
+  const saved = creation({ syncedKey: "notes", publicRelease: release, savedCopy: true, tooLarge: true });
   assert.equal((await createGroup(request(body), saved.deps)).status, 201);
   assert.deepEqual(saved.publications, [{ kind: "cloud", ownerUserId: user.id, skillKey: "notes", fallback: "local" }]);
   // No public version, and its Mac said it's too large to sync: the truthful reason.
   const large = creation({ syncedKey: "notes", tooLarge: true });
   assert.equal((await createGroup(request(body), large.deps)).status, 201);
   assert.deepEqual(large.publications, [{ kind: "cloud", ownerUserId: user.id, skillKey: "notes", fallback: "cloud_too_large" }]);
+});
+
+test("a new Set's public lookups run a few at a time, and a failure is reported once all started ones settle", async () => {
+  let running = 0, most = 0, done = 0;
+  const task = (fail = false) => async () => {
+    running++; most = Math.max(most, running);
+    await new Promise(resolve => setTimeout(resolve, 2));
+    running--; done++;
+    if (fail) throw new Error("lookup failed");
+  };
+  await runLimited(Array.from({ length: 10 }, () => task()), 4);
+  assert.equal(most, 4);
+  assert.equal(done, 10);
+  running = 0; done = 0;
+  const tasks = [task(), task(true), task(), task(), task(), task(), task()];
+  await assert.rejects(runLimited(tasks, 2), /lookup failed/);
+  // Nothing still running when it rejects (so nothing rejects unhandled later), and nothing new started after.
+  assert.equal(running, 0);
+  assert.ok(done < tasks.length);
+  await runLimited([], 4);
 });
 
 // Simulate row-lock serialization, not a live database or a disposable server.

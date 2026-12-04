@@ -70,6 +70,34 @@ async function lockCurrentCloudVersion(
   return result.rows[0] ?? null;
 }
 
+/**
+ * Whether the Set already holds this public skill: the library skill (as a library item, or pinned to its release),
+ * or the same public GitHub folder. Read with the Set locked. `exceptItemId`: the item being changed.
+ */
+export async function setHoldsPublicSource(
+  client: Pick<PoolClient, "query">,
+  groupId: string,
+  source: PreparedPublicRelease["source"],
+  exceptItemId: string | null = null,
+): Promise<boolean> {
+  const catalogSkillId = source.kind === "catalog" ? source.catalogSkillId : null;
+  const repositoryId = source.kind === "public_github" ? source.repositoryId : null;
+  const found = await client.query(
+    `
+      SELECT 1 FROM skill_group_items item
+      LEFT JOIN skill_sources source ON source.id = item.source_id
+      WHERE item.group_id = $1 AND ($4::uuid IS NULL OR item.id <> $4::uuid)
+        AND (
+          ($2::text IS NOT NULL AND (item.catalog_skill_id = $2 OR (source.kind = 'catalog' AND source.catalog_skill_id = $2)))
+          OR ($3::text IS NOT NULL AND source.kind = 'public_github' AND source.repository_id = $3 AND source.normalized_root = $5)
+        )
+      LIMIT 1
+    `,
+    [groupId, catalogSkillId, repositoryId, exceptItemId, source.normalizedRoot],
+  );
+  return found.rows.length > 0;
+}
+
 export async function addGroupItemWithClient(
   client: PoolClient,
   groupId: string,
@@ -137,9 +165,12 @@ export async function addGroupItemWithClient(
   let sourceId: string | null = null;
   let releaseId: string | null = null;
   let metadataOnlyReason: string | null = null;
-  // The public release it's pinned to: one known up front, or the public version of an owner's skill with no saved copy.
-  const release = publication?.kind === "release" ? publication
-    : publication?.kind === "cloud" && !cloud ? publication.publicFallback ?? null : null;
+  // The public release it's pinned to: one known up front, or the public version of an owner's skill with no saved
+  // copy, unless the Set already holds that public skill (it stays view-only rather than appear twice).
+  const publicFallback = publication?.kind === "cloud" && !cloud && publication.publicFallback
+    && !await setHoldsPublicSource(client, groupId, publication.publicFallback.source)
+    ? publication.publicFallback : null;
+  const release = publication?.kind === "release" ? publication : publicFallback;
   if (release) {
     sourceId = await upsertPublicSkillSource(client, release.source);
     releaseId = await appendSkillRelease(client, {
