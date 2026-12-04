@@ -5755,10 +5755,9 @@
   },
   {
     "id": "addyosmani/agent-skills:code-review-and-quality",
-    "isTrending": true,
+    "isTrending": false,
     "isOfficial": false,
-    "hasXSignal": false,
-    "trendingRank": 62
+    "hasXSignal": false
   },
   {
     "id": "addyosmani/agent-skills:code-simplification",
@@ -28580,7 +28579,7 @@
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 272
+    "trendingRank": 274
   },
   {
     "id": "anthropics/skills:claude-api",
@@ -28605,7 +28604,7 @@
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 275
+    "trendingRank": 273
   },
   {
     "id": "anthropics/skills:internal-comms",
@@ -28624,14 +28623,14 @@
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 251
+    "trendingRank": 271
   },
   {
     "id": "anthropics/skills:pptx",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 51
+    "trendingRank": 50
   },
   {
     "id": "anthropics/skills:skills/frontend-design",
@@ -28683,7 +28682,7 @@
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 279
+    "trendingRank": 278
   },
   {
     "id": "antialias/abaci-one:.claude/skills/add-tts",
@@ -28696,21 +28695,21 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 32
+    "trendingRank": 30
   },
   {
     "id": "antibrow/anti-detect-browser-skills:browser-mcp-agent",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 161
+    "trendingRank": 160
   },
   {
     "id": "antibrow/anti-detect-browser-skills:multi-account-isolation",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 31
+    "trendingRank": 29
   },
   {
     "id": "anticipate218/math-modeling-skill",
@@ -36838,35 +36837,35 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 30
+    "trendingRank": 31
   },
   {
     "id": "autonnel/autonnel-skills:post-purchase-upsell-flow",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 165
+    "trendingRank": 164
   },
   {
     "id": "autonnel/autonnel-skills:sales-funnel-blueprint",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 163
+    "trendingRank": 32
   },
   {
     "id": "autonnel/autonnel-skills:self-hosted-funnel-launch",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 164
+    "trendingRank": 163
   },
   {
     "id": "autonnel/autonnel-skills:server-side-conversion-tracking",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 33
+    "trendingRank": 161
   },
   {
     "id": "autonomous-ai/autonomous-intern:org-planning",
@@ -48291,7 +48290,7 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 48
+    "trendingRank": 46
   },
   {
     "id": "bmad-code-org/bmad-method:bmad-advanced-elicitation",
@@ -48305,28 +48304,28 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 234
+    "trendingRank": 231
   },
   {
     "id": "bmad-code-org/bmad-method:bmad-agent-architect",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 235
+    "trendingRank": 232
   },
   {
     "id": "bmad-code-org/bmad-method:bmad-agent-dev",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 240
+    "trendingRank": 238
   },
   {
     "id": "bmad-code-org/bmad-method:bmad-agent-pm",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 231
+    "trendingRank": 226
   },
   {
     "id": "bmad-code-org/bmad-method:bmad-agent-ux-designer",
@@ -48346,42 +48345,42 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 223
+    "trendingRank": 220
   },
   {
     "id": "bmad-code-org/bmad-method:bmad-build",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 236
+    "trendingRank": 230
   },
   {
     "id": "bmad-code-org/bmad-method:bmad-build-auto",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 238
+    "trendingRank": 239
   },
   {
     "id": "bmad-code-org/bmad-method:bmad-code-review",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 242
+    "trendingRank": 237
   },
   {
     "id": "bmad-code-org/bmad-method:bmad-customize",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 229
+    "trendingRank": 224
   },
   {
     "id": "bmad-code-org/bmad-method:bmad-deep-recon",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 230
+    "trendingRank": 225
   },
   {
     "id": "bmad-code-org/bmad-method:bmad-eval",
@@ -48400,7 +48399,7 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 226
+    "trendingRank": 222
   },
   {
     "id": "bmad-code-org/BMAD-METHOD:bmad-ingest",
@@ -48438,28 +48437,28 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 237
+    "trendingRank": 236
   },
   {
     "id": "bmad-code-org/bmad-method:bmad-qa-generate-e2e-tests",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 243
+    "trendingRank": 240
   },
   {
     "id": "bmad-code-org/bmad-method:bmad-retrospective",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 239
+    "trendingRank": 235
   },
   {
     "id": "bmad-code-org/bmad-method:bmad-review",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 224
+    "trendingRank": 221
   },
   {
     "id": "bmad-code-org/BMAD-METHOD:bmad-shard-pro",
@@ -48490,21 +48489,21 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 241
+    "trendingRank": 234
   },
   {
     "id": "bmad-code-org/bmad-method:bmod-core-tools",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 49
+    "trendingRank": 47
   },
   {
     "id": "bmad-code-org/bmad-method:bmod-method",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 225
+    "trendingRank": 223
   },
   {
     "id": "bmad-code-org/bmad-method:bmod-toolsmith",
@@ -56191,7 +56190,7 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 63
+    "trendingRank": 60
   },
   {
     "id": "cathrynlavery/spend-optimizer",
@@ -62954,49 +62953,49 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 47
+    "trendingRank": 45
   },
   {
     "id": "cloudai-x/threejs-skills:threejs-fundamentals",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 50
+    "trendingRank": 49
   },
   {
     "id": "cloudai-x/threejs-skills:threejs-geometry",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 245
+    "trendingRank": 243
   },
   {
     "id": "cloudai-x/threejs-skills:threejs-interaction",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 246
+    "trendingRank": 253
   },
   {
     "id": "cloudai-x/threejs-skills:threejs-lighting",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 222
+    "trendingRank": 241
   },
   {
     "id": "cloudai-x/threejs-skills:threejs-loaders",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 248
+    "trendingRank": 272
   },
   {
     "id": "cloudai-x/threejs-skills:threejs-materials",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 232
+    "trendingRank": 242
   },
   {
     "id": "cloudai-x/threejs-skills:threejs-postprocessing",
@@ -63010,14 +63009,14 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 221
+    "trendingRank": 229
   },
   {
     "id": "cloudai-x/threejs-skills:threejs-textures",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 247
+    "trendingRank": 270
   },
   {
     "id": "Clouder0/dotagent:.claude/skills/ask-user",
@@ -63126,77 +63125,77 @@
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 201
+    "trendingRank": 200
   },
   {
     "id": "cloudflare/skills:artifacts",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 219
+    "trendingRank": 218
   },
   {
     "id": "cloudflare/skills:basin",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 216
+    "trendingRank": 215
   },
   {
     "id": "cloudflare/skills:cf-cli",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 211
+    "trendingRank": 210
   },
   {
     "id": "cloudflare/skills:cloudflare",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 41
+    "trendingRank": 40
   },
   {
     "id": "cloudflare/skills:cloudflare-app-bootstrap",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 217
+    "trendingRank": 216
   },
   {
     "id": "cloudflare/skills:cloudflare-email-service",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 204
+    "trendingRank": 201
   },
   {
     "id": "cloudflare/skills:cloudflare-one",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 203
+    "trendingRank": 202
   },
   {
     "id": "cloudflare/skills:cloudflare-one-migrations",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 207
+    "trendingRank": 209
   },
   {
     "id": "cloudflare/skills:durable-objects",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 200
+    "trendingRank": 199
   },
   {
     "id": "cloudflare/skills:flagship",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 220
+    "trendingRank": 219
   },
   {
     "id": "cloudflare/skills:frameworks-on-cloudflare",
@@ -63210,35 +63209,35 @@
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 218
+    "trendingRank": 217
   },
   {
     "id": "cloudflare/skills:k2",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 215
+    "trendingRank": 214
   },
   {
     "id": "cloudflare/skills:nextjs-on-cloudflare",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 202
+    "trendingRank": 203
   },
   {
     "id": "cloudflare/skills:sandbox-migrate-to-next",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 209
+    "trendingRank": 206
   },
   {
     "id": "cloudflare/skills:sandbox-next",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 210
+    "trendingRank": 207
   },
   {
     "id": "cloudflare/skills:sandbox-stable",
@@ -63252,42 +63251,42 @@
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 206
+    "trendingRank": 205
   },
   {
     "id": "cloudflare/skills:web-perf",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 199
+    "trendingRank": 198
   },
   {
     "id": "cloudflare/skills:workers-best-practices",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 194
+    "trendingRank": 41
   },
   {
     "id": "cloudflare/skills:workers-development",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 212
+    "trendingRank": 211
   },
   {
     "id": "cloudflare/skills:workers-profiling",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 214
+    "trendingRank": 212
   },
   {
     "id": "cloudflare/skills:wrangler",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 42
+    "trendingRank": 191
   },
   {
     "id": "cloudflare/vibesdk:worker/agents/think/skills/app-file-structure",
@@ -68310,35 +68309,35 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 290
+    "trendingRank": 289
   },
   {
     "id": "coreyhaines31/marketingskills:cold-email",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 280
+    "trendingRank": 56
   },
   {
     "id": "coreyhaines31/marketingskills:community-marketing",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 286
+    "trendingRank": 285
   },
   {
     "id": "coreyhaines31/marketingskills:competitor-profiling",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 58
+    "trendingRank": 279
   },
   {
     "id": "coreyhaines31/marketingskills:conversion-tracking",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 283
+    "trendingRank": 281
   },
   {
     "id": "coreyhaines31/marketingskills:customer-research",
@@ -68352,28 +68351,28 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 287
+    "trendingRank": 286
   },
   {
     "id": "coreyhaines31/marketingskills:image",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 284
+    "trendingRank": 283
   },
   {
     "id": "coreyhaines31/marketingskills:lead-magnets",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 285
+    "trendingRank": 282
   },
   {
     "id": "coreyhaines31/marketingskills:link-building",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 289
+    "trendingRank": 287
   },
   {
     "id": "coreyhaines31/marketingskills:reverse-engineer-marketing",
@@ -68633,7 +68632,7 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 281
+    "trendingRank": 280
   },
   {
     "id": "coreyja/dotfiles:.claude/skills/bake-site-compare",
@@ -71970,7 +71969,7 @@
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 56
+    "trendingRank": 57
   },
   {
     "id": "cursor/plugins:verify-this",
@@ -83333,14 +83332,14 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 25
+    "trendingRank": 23
   },
   {
     "id": "dietrichgebert/ponytail:ponytail-audit",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 274
+    "trendingRank": 268
   },
   {
     "id": "dietrichgebert/ponytail:ponytail-debt",
@@ -83354,21 +83353,21 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 278
+    "trendingRank": 277
   },
   {
     "id": "dietrichgebert/ponytail:ponytail-help",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 277
+    "trendingRank": 275
   },
   {
     "id": "dietrichgebert/ponytail:ponytail-review",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 38
+    "trendingRank": 37
   },
   {
     "id": "diffbot/diffbot-skills:skills/diffbot-crawl",
@@ -94503,77 +94502,77 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 112
+    "trendingRank": 111
   },
   {
     "id": "emilkowalski/skills:animate-expo",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 132
+    "trendingRank": 140
   },
   {
     "id": "emilkowalski/skills:animation-performance",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 117
+    "trendingRank": 116
   },
   {
     "id": "emilkowalski/skills:animation-vocabulary",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 118
+    "trendingRank": 119
   },
   {
     "id": "emilkowalski/skills:apple-design",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 13
+    "trendingRank": 15
   },
   {
     "id": "emilkowalski/skills:ask-emil",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 128
+    "trendingRank": 138
   },
   {
     "id": "emilkowalski/skills:ask-sonner",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 130
+    "trendingRank": 141
   },
   {
     "id": "emilkowalski/skills:break-ui",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 115
+    "trendingRank": 114
   },
   {
     "id": "emilkowalski/skills:choreograph",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 120
+    "trendingRank": 127
   },
   {
     "id": "emilkowalski/skills:emil-design-eng",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 12
+    "trendingRank": 13
   },
   {
     "id": "emilkowalski/skills:find-animation-opportunities",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 119
+    "trendingRank": 125
   },
   {
     "id": "emilkowalski/skills:fix-layout-shift",
@@ -94587,63 +94586,63 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 122
+    "trendingRank": 131
   },
   {
     "id": "emilkowalski/skills:improve-animations",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 114
+    "trendingRank": 112
   },
   {
     "id": "emilkowalski/skills:learn-taste",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 123
+    "trendingRank": 133
   },
   {
     "id": "emilkowalski/skills:mobile-native",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 116
+    "trendingRank": 115
   },
   {
     "id": "emilkowalski/skills:pick-ui-library",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 121
+    "trendingRank": 134
   },
   {
     "id": "emilkowalski/skills:prototype",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 124
+    "trendingRank": 135
   },
   {
     "id": "emilkowalski/skills:remove-animations",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 125
+    "trendingRank": 136
   },
   {
     "id": "emilkowalski/skills:review-animations",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 111
+    "trendingRank": 110
   },
   {
     "id": "emilkowalski/skills:write-swift",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 141
+    "trendingRank": 142
   },
   {
     "id": "EmilLindfors/claude-marketplace:plugins/rust-lambda/skills/async-sync-advisor",
@@ -120650,42 +120649,42 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 17
+    "trendingRank": 117
   },
   {
     "id": "google/agents-cli:google-agents-cli-eval",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 138
+    "trendingRank": 123
   },
   {
     "id": "google/agents-cli:google-agents-cli-observability",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 136
+    "trendingRank": 122
   },
   {
     "id": "google/agents-cli:google-agents-cli-publish",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 129
+    "trendingRank": 17
   },
   {
     "id": "google/agents-cli:google-agents-cli-scaffold",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 137
+    "trendingRank": 124
   },
   {
     "id": "google/agents-cli:google-agents-cli-workflow",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 135
+    "trendingRank": 120
   },
   {
     "id": "google/android-cuttlefish:podcvd",
@@ -121658,7 +121657,7 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 29
+    "trendingRank": 33
   },
   {
     "id": "googlecloudplatform/data-agent-kit-plugin:skills/accidental-data-loss-prevention",
@@ -129396,7 +129395,7 @@
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 64
+    "trendingRank": 63
   },
   {
     "id": "heygen-com/hyperframes:motion-doctrine",
@@ -129427,7 +129426,7 @@
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 65
+    "trendingRank": 64
   },
   {
     "id": "heygen-com/hyperframes:seam-craft",
@@ -129446,14 +129445,14 @@
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 100
+    "trendingRank": 77
   },
   {
     "id": "heygen-com/hyperframes:style-sampling",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 66
+    "trendingRank": 65
   },
   {
     "id": "heygen-com/hyperframes:website-to-hyperframes",
@@ -129941,21 +129940,21 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 155
+    "trendingRank": 152
   },
   {
     "id": "higgsfield-ai/skills:higgsfield-generate",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 23
+    "trendingRank": 24
   },
   {
     "id": "higgsfield-ai/skills:higgsfield-marketplace-cards",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 159
+    "trendingRank": 156
   },
   {
     "id": "higgsfield-ai/skills:higgsfield-product-photoshoot",
@@ -129976,7 +129975,7 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 156
+    "trendingRank": 155
   },
   {
     "id": "higgsfield-ai/skills:higgsfield-websites",
@@ -129990,7 +129989,7 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 24
+    "trendingRank": 26
   },
   {
     "id": "highcharts/highcharts:tooling",
@@ -134773,7 +134772,7 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 28
+    "trendingRank": 27
   },
   {
     "id": "ianphil/prism:.claude/skills/autopilot",
@@ -137654,7 +137653,7 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 57
+    "trendingRank": 62
   },
   {
     "id": "intellectronica/agent-skills:plugins/monologue-notes-api/skills",
@@ -149367,28 +149366,28 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 179
+    "trendingRank": 183
   },
   {
     "id": "juliusbrussee/caveman:caveman",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 20
+    "trendingRank": 19
   },
   {
     "id": "juliusbrussee/caveman:caveman-commit",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 37
+    "trendingRank": 38
   },
   {
     "id": "juliusbrussee/caveman:caveman-discover",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 192
+    "trendingRank": 190
   },
   {
     "id": "juliusbrussee/caveman:caveman-evidence-review",
@@ -149409,49 +149408,49 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 173
+    "trendingRank": 172
   },
   {
     "id": "juliusbrussee/caveman:caveman-learn",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 187
+    "trendingRank": 185
   },
   {
     "id": "juliusbrussee/caveman:caveman-manage",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 190
+    "trendingRank": 189
   },
   {
     "id": "juliusbrussee/caveman:caveman-optimize",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 186
+    "trendingRank": 187
   },
   {
     "id": "juliusbrussee/caveman:caveman-review",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 171
+    "trendingRank": 170
   },
   {
     "id": "juliusbrussee/caveman:caveman-setup",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 193
+    "trendingRank": 192
   },
   {
     "id": "juliusbrussee/caveman:caveman-stats",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 181
+    "trendingRank": 178
   },
   {
     "id": "juliusbrussee/caveman:compress",
@@ -149464,28 +149463,28 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 177
+    "trendingRank": 174
   },
   {
     "id": "juliusbrussee/caveman:lean-build",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 185
+    "trendingRank": 182
   },
   {
     "id": "juliusbrussee/caveman:megacave",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 178
+    "trendingRank": 177
   },
   {
     "id": "juliusbrussee/caveman:migration",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 189
+    "trendingRank": 186
   },
   {
     "id": "JuliusBrussee/caveman:plugins/caveman/skills/cavecrew",
@@ -149510,7 +149509,7 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 182
+    "trendingRank": 181
   },
   {
     "id": "juliusbrussee/caveman:surgical-patch",
@@ -149524,7 +149523,7 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 172
+    "trendingRank": 171
   },
   {
     "id": "juliusbrussee/caveman:verify-and-stop",
@@ -159738,56 +159737,56 @@
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 273
+    "trendingRank": 267
   },
   {
     "id": "larksuite/cli:lark-apps",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 255
+    "trendingRank": 250
   },
   {
     "id": "larksuite/cli:lark-attendance",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 270
+    "trendingRank": 266
   },
   {
     "id": "larksuite/cli:lark-base",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 253
+    "trendingRank": 249
   },
   {
     "id": "larksuite/cli:lark-calendar",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 257
+    "trendingRank": 254
   },
   {
     "id": "larksuite/cli:lark-contact",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 258
+    "trendingRank": 255
   },
   {
     "id": "larksuite/cli:lark-doc",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 53
+    "trendingRank": 52
   },
   {
     "id": "larksuite/cli:lark-drive",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 249
+    "trendingRank": 245
   },
   {
     "id": "larksuite/cli:lark-event",
@@ -159801,28 +159800,28 @@
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 252
+    "trendingRank": 247
   },
   {
     "id": "larksuite/cli:lark-mail",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 263
+    "trendingRank": 261
   },
   {
     "id": "larksuite/cli:lark-markdown",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 261
+    "trendingRank": 258
   },
   {
     "id": "larksuite/cli:lark-meeting",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 262
+    "trendingRank": 257
   },
   {
     "id": "larksuite/cli:lark-minutes",
@@ -159835,56 +159834,56 @@
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 268
+    "trendingRank": 265
   },
   {
     "id": "larksuite/cli:lark-okr",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 266
+    "trendingRank": 259
   },
   {
     "id": "larksuite/cli:lark-openapi-explorer",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 267
+    "trendingRank": 263
   },
   {
     "id": "larksuite/cli:lark-shared",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 52
+    "trendingRank": 53
   },
   {
     "id": "larksuite/cli:lark-sheets",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 254
+    "trendingRank": 248
   },
   {
     "id": "larksuite/cli:lark-skill-maker",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 271
+    "trendingRank": 269
   },
   {
     "id": "larksuite/cli:lark-slides",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 265
+    "trendingRank": 262
   },
   {
     "id": "larksuite/cli:lark-task",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 259
+    "trendingRank": 252
   },
   {
     "id": "larksuite/cli:lark-vc",
@@ -159903,28 +159902,28 @@
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 256
+    "trendingRank": 251
   },
   {
     "id": "larksuite/cli:lark-wiki",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 250
+    "trendingRank": 246
   },
   {
     "id": "larksuite/cli:lark-workflow-meeting-summary",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 264
+    "trendingRank": 256
   },
   {
     "id": "larksuite/cli:lark-workflow-standup-report",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 269
+    "trendingRank": 264
   },
   {
     "id": "larksuite/meegle-cli:meegle",
@@ -162505,28 +162504,28 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 168
+    "trendingRank": 166
   },
   {
     "id": "liarjsdev/liarjs-skills:fingerprint-ci-gate",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 169
+    "trendingRank": 167
   },
   {
     "id": "liarjsdev/liarjs-skills:fingerprint-failure-triage",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 35
+    "trendingRank": 36
   },
   {
     "id": "liarjsdev/liarjs-skills:playwright-stealth-verify",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 36
+    "trendingRank": 35
   },
   {
     "id": "liatrio-labs/otel-instrumentation-skill",
@@ -172493,7 +172492,7 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 40
+    "trendingRank": 44
   },
   {
     "id": "mastra-ai/skills:mastra-factory",
@@ -173436,14 +173435,14 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 140
+    "trendingRank": 132
   },
   {
     "id": "mattpocock/skills:claude-handoff",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 133
+    "trendingRank": 128
   },
   {
     "id": "mattpocock/skills:design-an-interface",
@@ -173456,56 +173455,56 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 127
+    "trendingRank": 121
   },
   {
     "id": "mattpocock/skills:grill-with-docs",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 10
+    "trendingRank": 9
   },
   {
     "id": "mattpocock/skills:implement-spec",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 109
+    "trendingRank": 108
   },
   {
     "id": "mattpocock/skills:improve-codebase-architecture",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 103
+    "trendingRank": 102
   },
   {
     "id": "mattpocock/skills:migrate-to-shoehorn",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 134
+    "trendingRank": 129
   },
   {
     "id": "mattpocock/skills:perfect-docs",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 143
+    "trendingRank": 139
   },
   {
     "id": "mattpocock/skills:pr",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 108
+    "trendingRank": 107
   },
   {
     "id": "mattpocock/skills:prototype",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 102
+    "trendingRank": 78
   },
   {
     "id": "mattpocock/skills:retro",
@@ -173525,28 +173524,28 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 131
+    "trendingRank": 126
   },
   {
     "id": "mattpocock/skills:setup-matt-pocock-skills",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 105
+    "trendingRank": 104
   },
   {
     "id": "mattpocock/skills:setup-pre-commit",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 126
+    "trendingRank": 118
   },
   {
     "id": "mattpocock/skills:setup-ts-deep-modules",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 139
+    "trendingRank": 130
   },
   {
     "id": "mattpocock/skills:skills",
@@ -173685,35 +173684,35 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 142
+    "trendingRank": 137
   },
   {
     "id": "mattpocock/skills:tdd",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 11
+    "trendingRank": 10
   },
   {
     "id": "mattpocock/skills:triage",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 107
+    "trendingRank": 105
   },
   {
     "id": "mattpocock/skills:wait-what",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 110
+    "trendingRank": 109
   },
   {
     "id": "mattpocock/skills:writing-for-agents",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 104
+    "trendingRank": 103
   },
   {
     "id": "mattpocock/ts-reset:.claude/skills/research-ts-decisions",
@@ -179676,49 +179675,49 @@
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 95
+    "trendingRank": 100
   },
   {
     "id": "microsoft/azure-skills:appinsights-instrumentation",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 85
+    "trendingRank": 83
   },
   {
     "id": "microsoft/azure-skills:azure-ai",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 9
+    "trendingRank": 12
   },
   {
     "id": "microsoft/azure-skills:azure-aigateway",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 94
+    "trendingRank": 93
   },
   {
     "id": "microsoft/azure-skills:azure-cloud-migrate",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 92
+    "trendingRank": 98
   },
   {
     "id": "microsoft/azure-skills:azure-compliance",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 86
+    "trendingRank": 81
   },
   {
     "id": "microsoft/azure-skills:azure-compute",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 93
+    "trendingRank": 89
   },
   {
     "id": "microsoft/azure-skills:azure-cost",
@@ -179731,63 +179730,63 @@
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 87
+    "trendingRank": 90
   },
   {
     "id": "microsoft/azure-skills:azure-diagnostics",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 78
+    "trendingRank": 79
   },
   {
     "id": "microsoft/azure-skills:azure-enterprise-infra-planner",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 89
+    "trendingRank": 99
   },
   {
     "id": "microsoft/azure-skills:azure-kubernetes",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 82
+    "trendingRank": 87
   },
   {
     "id": "microsoft/azure-skills:azure-kusto",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 99
+    "trendingRank": 97
   },
   {
     "id": "microsoft/azure-skills:azure-messaging",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 96
+    "trendingRank": 92
   },
   {
     "id": "microsoft/azure-skills:azure-prepare",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 79
+    "trendingRank": 82
   },
   {
     "id": "microsoft/azure-skills:azure-quotas",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 98
+    "trendingRank": 95
   },
   {
     "id": "microsoft/azure-skills:azure-resource-lookup",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 90
+    "trendingRank": 86
   },
   {
     "id": "microsoft/azure-skills:azure-resource-visualizer",
@@ -179808,7 +179807,7 @@
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 88
+    "trendingRank": 94
   },
   {
     "id": "microsoft/azure-skills:azure-validate",
@@ -179822,28 +179821,28 @@
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 97
+    "trendingRank": 96
   },
   {
     "id": "microsoft/azure-skills:entra-agent-id",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 81
+    "trendingRank": 88
   },
   {
     "id": "microsoft/azure-skills:entra-app-registration",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 83
+    "trendingRank": 85
   },
   {
     "id": "microsoft/azure-skills:microsoft-foundry",
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 8
+    "trendingRank": 11
   },
   {
     "id": "microsoft/azure-skills:skills/azure-app-onboard",
@@ -180636,7 +180635,7 @@
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 45
+    "trendingRank": 43
   },
   {
     "id": "microsoft/playwright-python:playwright-roll",
@@ -194121,7 +194120,7 @@
     "isTrending": true,
     "isOfficial": true,
     "hasXSignal": false,
-    "trendingRank": 46
+    "trendingRank": 42
   },
   {
     "id": "neondatabase/agent-skills:neon-postgres-egress-optimizer",
@@ -195664,7 +195663,7 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 282
+    "trendingRank": 284
   },
   {
     "id": "nextlevelbuilder/ui-ux-pro-max-skill:ckm:banner-design",
@@ -195689,7 +195688,7 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 60
+    "trendingRank": 58
   },
   {
     "id": "nextlevelbuilder/ui-ux-pro-max-skill:slides",
@@ -200669,7 +200668,7 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 44
+    "trendingRank": 51
   },
   {
     "id": "nrwl/nx:.claude/skills/run-nx-generator",
@@ -200784,7 +200783,7 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 15
+    "trendingRank": 18
   },
   {
     "id": "nutstrut/settlement-witness-skill",
@@ -207055,14 +207054,14 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 160
+    "trendingRank": 159
   },
   {
     "id": "obra/superpowers:diagnosing-superpowers",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 205
+    "trendingRank": 204
   },
   {
     "id": "obra/superpowers:dispatching-parallel-agents",
@@ -207076,7 +207075,7 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 174
+    "trendingRank": 173
   },
   {
     "id": "obra/superpowers:finishing-a-development-branch",
@@ -207090,42 +207089,42 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 183
+    "trendingRank": 179
   },
   {
     "id": "obra/superpowers:requesting-code-review",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 170
+    "trendingRank": 169
   },
   {
     "id": "obra/superpowers:subagent-driven-development",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 191
+    "trendingRank": 193
   },
   {
     "id": "obra/superpowers:systematic-debugging",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 26
+    "trendingRank": 25
   },
   {
     "id": "obra/superpowers:test-driven-development",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 167
+    "trendingRank": 168
   },
   {
     "id": "obra/superpowers:using-git-worktrees",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 196
+    "trendingRank": 194
   },
   {
     "id": "obra/superpowers:using-superpowers",
@@ -207139,21 +207138,21 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 27
+    "trendingRank": 28
   },
   {
     "id": "obra/superpowers:writing-plans",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 166
+    "trendingRank": 165
   },
   {
     "id": "obra/superpowers:writing-skills",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 198
+    "trendingRank": 196
   },
   {
     "id": "obra/the-elements-of-style:writing-clearly-and-concisely",
@@ -228915,42 +228914,42 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 151
+    "trendingRank": 150
   },
   {
     "id": "prisma/skills:prisma-database-setup",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 144
+    "trendingRank": 143
   },
   {
     "id": "prisma/skills:prisma-driver-adapter-implementation",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 147
+    "trendingRank": 146
   },
   {
     "id": "prisma/skills:prisma-mongodb-upgrade",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 152
+    "trendingRank": 151
   },
   {
     "id": "prisma/skills:prisma-orm-setup",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 145
+    "trendingRank": 144
   },
   {
     "id": "prisma/skills:prisma-postgres",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 146
+    "trendingRank": 145
   },
   {
     "id": "prisma/skills:prisma-postgres-setup",
@@ -228964,14 +228963,14 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 150
+    "trendingRank": 148
   },
   {
     "id": "prisma/skills:prisma-upgrade-v7",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 148
+    "trendingRank": 147
   },
   {
     "id": "pritesh-crypto/content-researcher-skill",
@@ -235747,28 +235746,28 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 67
+    "trendingRank": 66
   },
   {
     "id": "remotion-dev/skills:remotion-create",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 68
+    "trendingRank": 67
   },
   {
     "id": "remotion-dev/skills:remotion-elements",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 72
+    "trendingRank": 71
   },
   {
     "id": "remotion-dev/skills:remotion-interactivity",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 73
+    "trendingRank": 72
   },
   {
     "id": "remotion-dev/skills:remotion-license",
@@ -235782,7 +235781,7 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 75
+    "trendingRank": 73
   },
   {
     "id": "remotion-dev/skills:remotion-markup",
@@ -235796,7 +235795,7 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 71
+    "trendingRank": 70
   },
   {
     "id": "remotion-dev/skills:remotion-render",
@@ -235810,21 +235809,21 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 77
+    "trendingRank": 76
   },
   {
     "id": "remotion-dev/skills:remotion-studio",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 70
+    "trendingRank": 68
   },
   {
     "id": "remotion-dev/skills:remotion-upgrade",
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 76
+    "trendingRank": 75
   },
   {
     "id": "remotion-dev/skills:skills/remotion",
@@ -249763,7 +249762,7 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 19
+    "trendingRank": 20
   },
   {
     "id": "shadcn/improve:improve",
@@ -256130,7 +256129,7 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 43
+    "trendingRank": 48
   },
   {
     "id": "SpillwaveSolutions/document-specialist-skill",
@@ -277576,7 +277575,7 @@
     "isTrending": true,
     "isOfficial": false,
     "hasXSignal": false,
-    "trendingRank": 18
+    "trendingRank": 8
   },
   {
     "id": "uxpilot-ai/user-interview-skill:user-interview-guide",
@@ -299879,6 +299878,12 @@
   },
   {
     "id": "zzxtbeta/design-handbook:setup-deploy",
+    "isTrending": false,
+    "isOfficial": false,
+    "hasXSignal": false
+  },
+  {
+    "id": "bmad-code-org/BMAD-METHOD:bmad-agent-po",
     "isTrending": false,
     "isOfficial": false,
     "hasXSignal": false

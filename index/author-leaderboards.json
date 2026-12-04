@@ -6400,14 +6400,14 @@
       "distinctRepoCount": 3,
       "medianRepoStars": 3004,
       "bestRepoStars": 122582,
-      "totalInstalls": 199462,
-      "skillsWithInstalls": 2,
-      "avgInstallsPerSkill": 5541,
+      "totalInstalls": 98516,
+      "skillsWithInstalls": 1,
+      "avgInstallsPerSkill": 2737,
       "goldBasketCount": 1,
-      "editorialScore": 188,
+      "editorialScore": 173,
       "editorialScoreReasons": [
         "1 gold-basket skill",
-        "100k+ installs",
+        "10k+ installs",
         "10k+ best repo stars",
         "1k+ median repo stars",
         "3+ distinct repos"
@@ -20839,9 +20839,9 @@
       "distinctRepoCount": 21,
       "medianRepoStars": 19127,
       "bestRepoStars": 204286,
-      "totalInstalls": 1328694,
+      "totalInstalls": 1329911,
       "skillsWithInstalls": 6,
-      "avgInstallsPerSkill": 3650,
+      "avgInstallsPerSkill": 3654,
       "goldBasketCount": 46,
       "editorialScore": 734,
       "editorialScoreReasons": [
@@ -20884,12 +20884,12 @@
     "leaderboardCategories": {
       "most-used": {
         "rank": 20,
-        "value": "490.0k installs",
+        "value": "490.9k installs",
         "detail": "3 skills · 3 with installs"
       },
       "efficient": {
         "rank": 6,
-        "value": "163.3k installs/skill",
+        "value": "163.6k installs/skill",
         "detail": "3 skills with installs"
       }
     },
@@ -20906,9 +20906,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 513,
       "bestRepoStars": 513,
-      "totalInstalls": 489967,
+      "totalInstalls": 490893,
       "skillsWithInstalls": 3,
-      "avgInstallsPerSkill": 163322,
+      "avgInstallsPerSkill": 163631,
       "goldBasketCount": 0,
       "editorialScore": 63,
       "editorialScoreReasons": [
@@ -28227,12 +28227,12 @@
     "leaderboardCategories": {
       "most-used": {
         "rank": 16,
-        "value": "898.1k installs",
+        "value": "900.0k installs",
         "detail": "6 skills · 6 with installs"
       },
       "efficient": {
         "rank": 7,
-        "value": "149.7k installs/skill",
+        "value": "150.0k installs/skill",
         "detail": "6 skills with installs"
       }
     },
@@ -28249,9 +28249,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 190,
       "bestRepoStars": 190,
-      "totalInstalls": 898141,
+      "totalInstalls": 899997,
       "skillsWithInstalls": 6,
-      "avgInstallsPerSkill": 149690,
+      "avgInstallsPerSkill": 150000,
       "goldBasketCount": 0,
       "editorialScore": 55,
       "editorialScoreReasons": [
@@ -37536,31 +37536,31 @@
     "leaderboardCategories": {
       "most-used": {
         "rank": 18,
-        "value": "541.0k installs",
-        "detail": "34 skills · 22 with installs"
+        "value": "546.6k installs",
+        "detail": "35 skills · 22 with installs"
       },
       "efficient": {
         "rank": 20,
-        "value": "15.9k installs/skill",
+        "value": "15.6k installs/skill",
         "detail": "22 skills with installs"
       }
     },
     "isGoat": false,
     "stats": {
-      "skillCount": 34,
-      "totalStars": 1852333,
-      "avgStars": 54480,
+      "skillCount": 35,
+      "totalStars": 1908527,
+      "avgStars": 54529,
       "bestSkill": {
-        "id": "bmad-code-org/BMAD-METHOD:bmad-facilitate",
-        "name": "bmad-facilitate",
-        "stars": 56176
+        "id": "bmad-code-org/BMAD-METHOD:bmad-agent-po",
+        "name": "bmad-agent-po",
+        "stars": 56194
       },
       "distinctRepoCount": 1,
-      "medianRepoStars": 56176,
-      "bestRepoStars": 56176,
-      "totalInstalls": 541011,
+      "medianRepoStars": 56194,
+      "bestRepoStars": 56194,
+      "totalInstalls": 546635,
       "skillsWithInstalls": 22,
-      "avgInstallsPerSkill": 15912,
+      "avgInstallsPerSkill": 15618,
       "goldBasketCount": 0,
       "editorialScore": 90,
       "editorialScoreReasons": [
@@ -45659,9 +45659,9 @@
       "distinctRepoCount": 3,
       "medianRepoStars": 59,
       "bestRepoStars": 77204,
-      "totalInstalls": 38945,
+      "totalInstalls": 39104,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 12982,
+      "avgInstallsPerSkill": 13035,
       "goldBasketCount": 0,
       "editorialScore": 61,
       "editorialScoreReasons": [
@@ -52856,7 +52856,7 @@
     "leaderboardCategories": {
       "efficient": {
         "rank": 15,
-        "value": "29.5k installs/skill",
+        "value": "29.7k installs/skill",
         "detail": "10 skills with installs"
       }
     },
@@ -52873,9 +52873,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 3807,
       "bestRepoStars": 3807,
-      "totalInstalls": 294508,
+      "totalInstalls": 296923,
       "skillsWithInstalls": 10,
-      "avgInstallsPerSkill": 29451,
+      "avgInstallsPerSkill": 29692,
       "goldBasketCount": 0,
       "editorialScore": 80,
       "editorialScoreReasons": [
@@ -52969,12 +52969,12 @@
     "leaderboardCategories": {
       "most-used": {
         "rank": 12,
-        "value": "2.1M installs",
+        "value": "2.2M installs",
         "detail": "60 skills · 24 with installs"
       },
       "efficient": {
         "rank": 14,
-        "value": "35.8k installs/skill",
+        "value": "35.9k installs/skill",
         "detail": "24 skills with installs"
       }
     },
@@ -52991,9 +52991,9 @@
       "distinctRepoCount": 11,
       "medianRepoStars": 6185,
       "bestRepoStars": 26775,
-      "totalInstalls": 2147909,
+      "totalInstalls": 2153515,
       "skillsWithInstalls": 24,
-      "avgInstallsPerSkill": 35798,
+      "avgInstallsPerSkill": 35892,
       "goldBasketCount": 0,
       "editorialScore": 102,
       "editorialScoreReasons": [
@@ -56750,9 +56750,9 @@
       "distinctRepoCount": 2,
       "medianRepoStars": 32582,
       "bestRepoStars": 64289,
-      "totalInstalls": 1199967,
+      "totalInstalls": 1202458,
       "skillsWithInstalls": 12,
-      "avgInstallsPerSkill": 16216,
+      "avgInstallsPerSkill": 16249,
       "goldBasketCount": 0,
       "editorialScore": 90,
       "editorialScoreReasons": [
@@ -59273,9 +59273,9 @@
       "distinctRepoCount": 2,
       "medianRepoStars": 12774,
       "bestRepoStars": 21546,
-      "totalInstalls": 45466,
+      "totalInstalls": 45677,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 548,
+      "avgInstallsPerSkill": 550,
       "goldBasketCount": 0,
       "editorialScore": 75,
       "editorialScoreReasons": [
@@ -68611,7 +68611,7 @@
     "leaderboardCategories": {
       "most-used": {
         "rank": 19,
-        "value": "517.2k installs",
+        "value": "518.7k installs",
         "detail": "6 skills · 6 with installs"
       },
       "peak": {
@@ -68626,7 +68626,7 @@
       },
       "efficient": {
         "rank": 12,
-        "value": "86.2k installs/skill",
+        "value": "86.4k installs/skill",
         "detail": "6 skills with installs"
       }
     },
@@ -68643,9 +68643,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 196682,
       "bestRepoStars": 196682,
-      "totalInstalls": 517167,
+      "totalInstalls": 518678,
       "skillsWithInstalls": 6,
-      "avgInstallsPerSkill": 86195,
+      "avgInstallsPerSkill": 86446,
       "goldBasketCount": 1,
       "editorialScore": 182,
       "editorialScoreReasons": [
@@ -77874,7 +77874,7 @@
       },
       "efficient": {
         "rank": 3,
-        "value": "210.8k installs/skill",
+        "value": "211.5k installs/skill",
         "detail": "21 skills with installs"
       }
     },
@@ -77891,9 +77891,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 62663,
       "bestRepoStars": 62663,
-      "totalInstalls": 4426548,
+      "totalInstalls": 4440596,
       "skillsWithInstalls": 21,
-      "avgInstallsPerSkill": 210788,
+      "avgInstallsPerSkill": 211457,
       "goldBasketCount": 1,
       "editorialScore": 182,
       "editorialScoreReasons": [
@@ -86268,9 +86268,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 35,
       "bestRepoStars": 35,
-      "totalInstalls": 341463,
+      "totalInstalls": 345154,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 170732,
+      "avgInstallsPerSkill": 172577,
       "goldBasketCount": 0,
       "editorialScore": 45,
       "editorialScoreReasons": [
@@ -95700,7 +95700,7 @@
       },
       "efficient": {
         "rank": 18,
-        "value": "25.2k installs/skill",
+        "value": "25.3k installs/skill",
         "detail": "7 skills with installs"
       }
     },
@@ -95717,9 +95717,9 @@
       "distinctRepoCount": 8,
       "medianRepoStars": 2065,
       "bestRepoStars": 25565,
-      "totalInstalls": 4291960,
+      "totalInstalls": 4296891,
       "skillsWithInstalls": 7,
-      "avgInstallsPerSkill": 25247,
+      "avgInstallsPerSkill": 25276,
       "goldBasketCount": 9,
       "editorialScore": 284,
       "editorialScoreReasons": [
@@ -95866,9 +95866,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 28785,
       "bestRepoStars": 28785,
-      "totalInstalls": 103451,
+      "totalInstalls": 103803,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 51726,
+      "avgInstallsPerSkill": 51902,
       "goldBasketCount": 0,
       "editorialScore": 90,
       "editorialScoreReasons": [
@@ -103062,7 +103062,7 @@
       },
       "efficient": {
         "rank": 5,
-        "value": "175.1k installs/skill",
+        "value": "175.6k installs/skill",
         "detail": "7 skills with installs"
       }
     },
@@ -103079,9 +103079,9 @@
       "distinctRepoCount": 6,
       "medianRepoStars": 310,
       "bestRepoStars": 95705,
-      "totalInstalls": 7003297,
+      "totalInstalls": 7022917,
       "skillsWithInstalls": 7,
-      "avgInstallsPerSkill": 175082,
+      "avgInstallsPerSkill": 175573,
       "goldBasketCount": 7,
       "editorialScore": 250,
       "editorialScoreReasons": [
@@ -103735,7 +103735,7 @@
       },
       "efficient": {
         "rank": 4,
-        "value": "202.5k installs/skill",
+        "value": "202.9k installs/skill",
         "detail": "9 skills with installs"
       }
     },
@@ -103752,9 +103752,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 1954,
       "bestRepoStars": 1954,
-      "totalInstalls": 1822466,
+      "totalInstalls": 1826318,
       "skillsWithInstalls": 9,
-      "avgInstallsPerSkill": 202496,
+      "avgInstallsPerSkill": 202924,
       "goldBasketCount": 0,
       "editorialScore": 80,
       "editorialScoreReasons": [
@@ -109213,9 +109213,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 601,
       "bestRepoStars": 601,
-      "totalInstalls": 52643,
+      "totalInstalls": 53009,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 52643,
+      "avgInstallsPerSkill": 53009,
       "goldBasketCount": 0,
       "editorialScore": 48,
       "editorialScoreReasons": [
@@ -112797,9 +112797,9 @@
       "distinctRepoCount": 4,
       "medianRepoStars": 10,
       "bestRepoStars": 281,
-      "totalInstalls": 118256,
+      "totalInstalls": 118339,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 4078,
+      "avgInstallsPerSkill": 4081,
       "goldBasketCount": 0,
       "editorialScore": 51,
       "editorialScoreReasons": [
@@ -127198,7 +127198,7 @@
       },
       "efficient": {
         "rank": 9,
-        "value": "146.2k installs/skill",
+        "value": "146.4k installs/skill",
         "detail": "21 skills with installs"
       }
     },
@@ -127215,9 +127215,9 @@
       "distinctRepoCount": 3,
       "medianRepoStars": 1156,
       "bestRepoStars": 124243,
-      "totalInstalls": 4823408,
+      "totalInstalls": 4829737,
       "skillsWithInstalls": 21,
-      "avgInstallsPerSkill": 146164,
+      "avgInstallsPerSkill": 146356,
       "goldBasketCount": 12,
       "editorialScore": 320,
       "editorialScoreReasons": [
@@ -139066,7 +139066,7 @@
       },
       "efficient": {
         "rank": 1,
-        "value": "358.4k installs/skill",
+        "value": "358.5k installs/skill",
         "detail": "25 skills with installs"
       }
     },
@@ -139083,9 +139083,9 @@
       "distinctRepoCount": 4,
       "medianRepoStars": 1400,
       "bestRepoStars": 18305,
-      "totalInstalls": 11469518,
+      "totalInstalls": 11472023,
       "skillsWithInstalls": 25,
-      "avgInstallsPerSkill": 358422,
+      "avgInstallsPerSkill": 358501,
       "goldBasketCount": 5,
       "editorialScore": 236,
       "editorialScoreReasons": [
@@ -142618,12 +142618,12 @@
     "leaderboardCategories": {
       "most-used": {
         "rank": 17,
-        "value": "588.0k installs",
+        "value": "589.1k installs",
         "detail": "4 skills · 4 with installs"
       },
       "efficient": {
         "rank": 8,
-        "value": "147.0k installs/skill",
+        "value": "147.3k installs/skill",
         "detail": "4 skills with installs"
       }
     },
@@ -142640,9 +142640,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 5,
       "bestRepoStars": 5,
-      "totalInstalls": 587981,
+      "totalInstalls": 589093,
       "skillsWithInstalls": 4,
-      "avgInstallsPerSkill": 146995,
+      "avgInstallsPerSkill": 147273,
       "goldBasketCount": 0,
       "editorialScore": 45,
       "editorialScoreReasons": [
@@ -155085,9 +155085,9 @@
       "distinctRepoCount": 3,
       "medianRepoStars": 99,
       "bestRepoStars": 30009,
-      "totalInstalls": 119994,
+      "totalInstalls": 120330,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 8571,
+      "avgInstallsPerSkill": 8595,
       "goldBasketCount": 0,
       "editorialScore": 76,
       "editorialScoreReasons": [
@@ -156134,7 +156134,7 @@
       },
       "efficient": {
         "rank": 2,
-        "value": "219.1k installs/skill",
+        "value": "219.5k installs/skill",
         "detail": "20 skills with installs"
       }
     },
@@ -156151,9 +156151,9 @@
       "distinctRepoCount": 7,
       "medianRepoStars": 856,
       "bestRepoStars": 339115,
-      "totalInstalls": 13583102,
+      "totalInstalls": 13607969,
       "skillsWithInstalls": 20,
-      "avgInstallsPerSkill": 219082,
+      "avgInstallsPerSkill": 219483,
       "goldBasketCount": 44,
       "editorialScore": 694,
       "editorialScoreReasons": [
@@ -160876,9 +160876,9 @@
       "distinctRepoCount": 53,
       "medianRepoStars": 1644,
       "bestRepoStars": 195753,
-      "totalInstalls": 18182313,
+      "totalInstalls": 18211001,
       "skillsWithInstalls": 25,
-      "avgInstallsPerSkill": 26699,
+      "avgInstallsPerSkill": 26742,
       "goldBasketCount": 57,
       "editorialScore": 866,
       "editorialScoreReasons": [
@@ -172198,9 +172198,9 @@
       "distinctRepoCount": 7,
       "medianRepoStars": 52,
       "bestRepoStars": 654,
-      "totalInstalls": 327478,
+      "totalInstalls": 327749,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 14238,
+      "avgInstallsPerSkill": 14250,
       "goldBasketCount": 0,
       "editorialScore": 59,
       "editorialScoreReasons": [
@@ -173217,7 +173217,7 @@
       },
       "efficient": {
         "rank": 17,
-        "value": "26.3k installs/skill",
+        "value": "26.4k installs/skill",
         "detail": "3 skills with installs"
       }
     },
@@ -173234,9 +173234,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 158616,
       "bestRepoStars": 158616,
-      "totalInstalls": 184245,
+      "totalInstalls": 184794,
       "skillsWithInstalls": 3,
-      "avgInstallsPerSkill": 26321,
+      "avgInstallsPerSkill": 26399,
       "goldBasketCount": 1,
       "editorialScore": 182,
       "editorialScoreReasons": [
@@ -177347,9 +177347,9 @@
       "distinctRepoCount": 3,
       "medianRepoStars": 218,
       "bestRepoStars": 29512,
-      "totalInstalls": 110540,
+      "totalInstalls": 110864,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 36847,
+      "avgInstallsPerSkill": 36955,
       "goldBasketCount": 0,
       "editorialScore": 86,
       "editorialScoreReasons": [
@@ -177759,9 +177759,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 53110,
       "bestRepoStars": 53110,
-      "totalInstalls": 139903,
+      "totalInstalls": 140519,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 139903,
+      "avgInstallsPerSkill": 140519,
       "goldBasketCount": 0,
       "editorialScore": 90,
       "editorialScoreReasons": [
@@ -178691,7 +178691,7 @@
       },
       "efficient": {
         "rank": 13,
-        "value": "71.8k installs/skill",
+        "value": "71.9k installs/skill",
         "detail": "15 skills with installs"
       }
     },
@@ -178708,9 +178708,9 @@
       "distinctRepoCount": 6,
       "medianRepoStars": 452,
       "bestRepoStars": 332650,
-      "totalInstalls": 4237683,
+      "totalInstalls": 4241669,
       "skillsWithInstalls": 15,
-      "avgInstallsPerSkill": 71825,
+      "avgInstallsPerSkill": 71893,
       "goldBasketCount": 15,
       "editorialScore": 346,
       "editorialScoreReasons": [
@@ -186389,9 +186389,9 @@
       "distinctRepoCount": 4,
       "medianRepoStars": 175,
       "bestRepoStars": 121885,
-      "totalInstalls": 458880,
+      "totalInstalls": 459799,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 65554,
+      "avgInstallsPerSkill": 65686,
       "goldBasketCount": 1,
       "editorialScore": 178,
       "editorialScoreReasons": [
@@ -192147,7 +192147,7 @@
       },
       "efficient": {
         "rank": 11,
-        "value": "115.3k installs/skill",
+        "value": "115.4k installs/skill",
         "detail": "11 skills with installs"
       }
     },
@@ -192164,9 +192164,9 @@
       "distinctRepoCount": 2,
       "medianRepoStars": 247,
       "bestRepoStars": 414,
-      "totalInstalls": 4265335,
+      "totalInstalls": 4270952,
       "skillsWithInstalls": 11,
-      "avgInstallsPerSkill": 115279,
+      "avgInstallsPerSkill": 115431,
       "goldBasketCount": 0,
       "editorialScore": 55,
       "editorialScoreReasons": [
@@ -198785,7 +198785,7 @@
       },
       "efficient": {
         "rank": 10,
-        "value": "140.6k installs/skill",
+        "value": "141.4k installs/skill",
         "detail": "13 skills with installs"
       }
     },
@@ -198802,9 +198802,9 @@
       "distinctRepoCount": 5,
       "medianRepoStars": 197,
       "bestRepoStars": 77595,
-      "totalInstalls": 6187008,
+      "totalInstalls": 6220975,
       "skillsWithInstalls": 13,
-      "avgInstallsPerSkill": 140614,
+      "avgInstallsPerSkill": 141386,
       "goldBasketCount": 13,
       "editorialScore": 322,
       "editorialScoreReasons": [
@@ -211761,9 +211761,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 129964,
       "bestRepoStars": 129964,
-      "totalInstalls": 171511,
+      "totalInstalls": 172018,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 85756,
+      "avgInstallsPerSkill": 86009,
       "goldBasketCount": 0,
       "editorialScore": 90,
       "editorialScoreReasons": [
@@ -220695,9 +220695,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 177,
       "bestRepoStars": 177,
-      "totalInstalls": 116128,
+      "totalInstalls": 116456,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 116128,
+      "avgInstallsPerSkill": 116456,
       "goldBasketCount": 0,
       "editorialScore": 55,
       "editorialScoreReasons": [
@@ -225333,9 +225333,9 @@
       "distinctRepoCount": 3,
       "medianRepoStars": 2944,
       "bestRepoStars": 115871,
-      "totalInstalls": 382345,
+      "totalInstalls": 382584,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 17379,
+      "avgInstallsPerSkill": 17390,
       "goldBasketCount": 6,
       "editorialScore": 248,
       "editorialScoreReasons": [
@@ -243534,9 +243534,9 @@
       "distinctRepoCount": 2,
       "medianRepoStars": 157,
       "bestRepoStars": 195,
-      "totalInstalls": 241780,
+      "totalInstalls": 245989,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 120890,
+      "avgInstallsPerSkill": 122995,
       "goldBasketCount": 1,
       "editorialScore": 147,
       "editorialScoreReasons": [
@@ -245227,9 +245227,9 @@
       "distinctRepoCount": 38,
       "medianRepoStars": 888,
       "bestRepoStars": 55463,
-      "totalInstalls": 6531202,
+      "totalInstalls": 6541365,
       "skillsWithInstalls": 2,
-      "avgInstallsPerSkill": 50240,
+      "avgInstallsPerSkill": 50318,
       "goldBasketCount": 2,
       "editorialScore": 196,
       "editorialScoreReasons": [
@@ -253189,9 +253189,9 @@
       "distinctRepoCount": 1,
       "medianRepoStars": 138,
       "bestRepoStars": 138,
-      "totalInstalls": 273020,
+      "totalInstalls": 273117,
       "skillsWithInstalls": 1,
-      "avgInstallsPerSkill": 91007,
+      "avgInstallsPerSkill": 91039,
       "goldBasketCount": 1,
       "editorialScore": 147,
       "editorialScoreReasons": [

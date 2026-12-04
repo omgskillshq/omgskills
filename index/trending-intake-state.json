@@ -57,6 +57,24 @@
       "reason": "catalog-identity-or-path"
     },
     {
+      "sourceId": "amplitude/mcp-marketplace:discover-event-surfaces",
+      "checkedAt": "2026-12-04T20:44:28.766Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "amplitude/mcp-marketplace:instrument-events",
+      "checkedAt": "2026-12-04T20:44:28.766Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "amplitude/mcp-marketplace:taxonomy",
+      "checkedAt": "2026-12-04T20:44:28.766Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
       "sourceId": "anthropics/skills:frontend-design",
       "checkedAt": "2026-12-01T01:52:36.616Z",
       "outcome": "existing",
@@ -213,6 +231,12 @@
       "reason": "confirmed-upstream-copy"
     },
     {
+      "sourceId": "bmad-code-org/bmad-method:bmad-agent-po",
+      "checkedAt": "2026-12-04T20:44:28.766Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
       "sourceId": "bmad-code-org/bmad-method:bmad-facilitate",
       "checkedAt": "2026-12-01T01:52:36.616Z",
       "outcome": "added",
@@ -249,6 +273,12 @@
       "reason": "verified-trending"
     },
     {
+      "sourceId": "coreyhaines31/marketingskills:ad-creative",
+      "checkedAt": "2026-12-04T20:44:28.766Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
       "sourceId": "coreyhaines31/marketingskills:ai-seo",
       "checkedAt": "2026-11-27T21:09:02.583Z",
       "outcome": "existing",
@@ -261,8 +291,14 @@
       "reason": "catalog-identity-or-path"
     },
     {
+      "sourceId": "coreyhaines31/marketingskills:copy-editing",
+      "checkedAt": "2026-12-04T20:44:28.766Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
       "sourceId": "coreyhaines31/marketingskills:copywriting",
-      "checkedAt": "2026-11-26T21:26:51.128Z",
+      "checkedAt": "2026-12-04T20:44:28.766Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -275,6 +311,24 @@
     {
       "sourceId": "coreyhaines31/marketingskills:marketing-psychology",
       "checkedAt": "2026-11-27T21:09:02.583Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "coreyhaines31/marketingskills:pricing",
+      "checkedAt": "2026-12-04T20:44:28.766Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "coreyhaines31/marketingskills:product-marketing",
+      "checkedAt": "2026-12-04T20:44:28.766Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "coreyhaines31/marketingskills:schema",
+      "checkedAt": "2026-12-04T20:44:28.766Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -375,6 +429,18 @@
       "reason": "catalog-identity-or-path"
     },
     {
+      "sourceId": "greensock/gsap-skills:gsap-plugins",
+      "checkedAt": "2026-12-04T20:44:28.766Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "greensock/gsap-skills:gsap-react",
+      "checkedAt": "2026-12-04T20:44:28.766Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
       "sourceId": "greensock/gsap-skills:gsap-scrolltrigger",
       "checkedAt": "2026-11-27T21:09:02.583Z",
       "outcome": "existing",
@@ -430,7 +496,7 @@
     },
     {
       "sourceId": "juliusbrussee/caveman:caveman-compress",
-      "checkedAt": "2026-11-26T21:26:51.128Z",
+      "checkedAt": "2026-12-04T20:44:28.766Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -592,7 +658,7 @@
     },
     {
       "sourceId": "mcollina/skills:fastify-best-practices",
-      "checkedAt": "2026-12-03T15:01:06.250Z",
+      "checkedAt": "2026-12-04T20:44:28.766Z",
       "outcome": "unresolved",
       "reason": "path-unresolved"
     },
@@ -640,7 +706,7 @@
     },
     {
       "sourceId": "qu-skills/superpowers:agent-browser",
-      "checkedAt": "2026-11-26T21:26:51.128Z",
+      "checkedAt": "2026-12-04T20:44:28.766Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -712,7 +778,7 @@
     },
     {
       "sourceId": "sentry/dev:sentry-cli",
-      "checkedAt": "2026-12-03T15:01:06.250Z",
+      "checkedAt": "2026-12-04T20:44:28.766Z",
       "outcome": "unresolved",
       "reason": "source-not-found"
     },
@@ -832,7 +898,7 @@
     },
     {
       "sourceId": "vercel-labs/agent-skills:deploy-to-vercel",
-      "checkedAt": "2026-11-26T21:26:51.128Z",
+      "checkedAt": "2026-12-04T20:44:28.766Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -856,13 +922,13 @@
     },
     {
       "sourceId": "vercel-labs/agent-skills:vercel-react-native-skills",
-      "checkedAt": "2026-11-26T21:26:51.128Z",
+      "checkedAt": "2026-12-04T20:44:28.766Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
     {
       "sourceId": "vercel-labs/agent-skills:vercel-react-view-transitions",
-      "checkedAt": "2026-11-26T21:26:51.128Z",
+      "checkedAt": "2026-12-04T20:44:28.766Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -874,7 +940,7 @@
     },
     {
       "sourceId": "vercel-labs/agent-skills:writing-guidelines",
-      "checkedAt": "2026-11-26T21:26:51.128Z",
+      "checkedAt": "2026-12-04T20:44:28.766Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
