@@ -233,7 +233,7 @@ export function GroupDetailPage({
                 <div>
                   <h2>{group.name}</h2>
                   <p className="group-meta">
-                    <span>{group.itemCount} skills</span>
+                    <span>{group.itemCount} {group.itemCount === 1 ? "skill" : "skills"}</span>
                     <span>{groupVisibilityLabel(group.visibility)}</span>
                     <span>{group.accessRole}</span>
                     {group.ownerDisplayName ? <span>{group.ownerDisplayName}</span> : null}

@@ -132,7 +132,7 @@ export function GroupsPanel({
                 <h3 className="group-title-line">
                   <span>{group.name}</span>
                   <span className="group-meta">
-                    <span>{group.description || `${group.itemCount} skills`}</span>
+                    <span>{group.description || `${group.itemCount} ${group.itemCount === 1 ? "skill" : "skills"}`}</span>
                     <span>{groupVisibilityLabel(group.visibility)}</span>
                   </span>
                 </h3>
