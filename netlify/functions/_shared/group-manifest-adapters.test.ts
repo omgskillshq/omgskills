@@ -549,3 +549,12 @@ test("read-only manifest snapshot commits successes and rolls back failures", as
     ]);
   });
 });
+
+test("a public GitHub skill at the repository root links to the repository, not a /. folder", async () => {
+  const row = manifestRow({ itemKind: "synced", syncedName: "root-skill", syncedDescription: "Local", syncedGithubUrl: "https://github.com/me/fork",
+    syncedIdentityStatus: "ambiguous", syncedIsCurrent: true, itemGithubUrl: null, sourceKind: "public_github",
+    sourceRepositorySlug: "owner/root-skill", sourceNormalizedRoot: ".", itemDescription: "Public" });
+  const publicView = await buildPublicGroupManifestByRoute("jon", "team-skills",
+    sequenceClient([[{ id: "group-id" }], [accessFacts({ visibility: "public", invited: false })], [row]]));
+  assert.equal(publicView.linkHints.get("item-id")?.githubUrl, `https://github.com/owner/root-skill/tree/${sha.commit}`);
+});

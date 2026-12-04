@@ -202,7 +202,9 @@ function publicReleaseUrl(row: GroupManifestRow): string | null {
     && row.sourceNormalizedRoot
     && row.releaseCommitSha
   ) {
-    return `https://github.com/${row.sourceRepositorySlug}/tree/${row.releaseCommitSha}/${row.sourceNormalizedRoot}`;
+    // "." is the repository root: the link is the repository at that commit.
+    const folder = row.sourceNormalizedRoot === "." ? "" : `/${row.sourceNormalizedRoot}`;
+    return `https://github.com/${row.sourceRepositorySlug}/tree/${row.releaseCommitSha}${folder}`;
   }
   return null;
 }
