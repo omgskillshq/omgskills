@@ -4,6 +4,13 @@ All notable changes to omgskills are documented here.
 
 ## [Unreleased]
 
+## [0.0.55] - 2026-12-04
+
+### App
+- Missing agent folders no longer cause a partial inventory warning; unreadable folders still do.
+- Set updates keep skills you replaced with your own folders and update the rest. Unreadable skills are named when they block an update.
+- Resync checks followed Sets right away. Skills put back in sync upload sooner, with more chances to sync in the background.
+
 ## [0.0.54] - 2026-11-30
 
 ### App
