@@ -45,6 +45,8 @@ type GroupManifestRow = {
   releaseSkillMdSha: string | null;
   syncedName: string | null;
   syncedDescription: string | null;
+  /** The saved skill's description, from its SKILL.md, for an item shared from a saved copy. */
+  savedDescription?: string | null;
   syncedGithubUrl: string | null;
   syncedIdentityStatus: string | null;
   syncedCatalogSkillId: string | null;
@@ -251,6 +253,7 @@ export async function loadGroupManifestInput(
         release.skill_md_sha AS "releaseSkillMdSha",
         synced.name AS "syncedName",
         synced.description AS "syncedDescription",
+        saved.skill_description AS "savedDescription",
         synced.github_url AS "syncedGithubUrl",
         synced.identity_status AS "syncedIdentityStatus",
         synced.catalog_skill_id AS "syncedCatalogSkillId",
@@ -265,6 +268,7 @@ export async function loadGroupManifestInput(
       LEFT JOIN skill_sources source ON source.id = i.source_id
       LEFT JOIN skill_releases release ON release.id = i.release_id
       LEFT JOIN synced_skills synced ON synced.id = i.synced_skill_id
+      LEFT JOIN cloud_saved_skills saved ON saved.source_id = i.source_id
       WHERE g.id = $1
       ORDER BY i.position ASC, i.id ASC
     `,
@@ -296,7 +300,7 @@ export async function loadGroupManifestInput(
       kind: row.itemKind,
       position: row.itemPosition,
       name: row.syncedName || row.itemName || catalogSkillId || row.itemGithubUrl || "Skill",
-      description: row.syncedDescription || row.itemDescription,
+      description: row.syncedDescription || row.itemDescription || row.savedDescription || null,
       note: row.itemNote,
       catalogSkillId: row.itemCatalogSkillId,
       metadataOnlyReason: row.metadataOnlyReason,

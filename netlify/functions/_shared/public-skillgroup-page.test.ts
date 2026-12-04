@@ -67,6 +67,10 @@ function dependencies(
     async loadCatalogSkillUrls() {
       return new Map([["owner/repo:design", "/library/owner/repo/design/"]]);
     },
+    async loadCatalogSkillDetails(ids) {
+      return new Map(ids.filter(id => id === "owner/repo:nopage").map(id => [id, { id, name: "nopage", author: "owner",
+        treeSha: null, description: "From the library.", githubUrl: "https://github.com/owner/repo/tree/main/nopage" }]));
+    },
     async recordAnalytics() {},
     skillGroupsEnabled: false,
   };
@@ -171,4 +175,19 @@ test("keeps a private profile generic and out of search", async () => {
   assert.equal(response.status, 200);
   assert.match(body, /This profile is private/);
   assert.match(body, /noindex,follow/);
+});
+
+test("a library skill without a skill page shows the library's description and GitHub link", async () => {
+  const view = manifestView();
+  view.manifest.items.push({ id: "nopage-item", kind: "catalog", position: 1, name: "nopage", description: null, note: null,
+    installability: { status: "metadata_only", reason: "release_unavailable" } } as never);
+  const linked = { ...view, linkHints: new Map([...view.linkHints,
+    ["nopage-item", { catalogSkillId: "owner/repo:nopage", githubUrl: null, isLocalOnly: false }]]) };
+  const response = await publicSkillgroupPage(new Request("https://omgskills.com/u/jon/sets/design-tools"), context,
+    dependencies([[publishedUser]], async () => linked));
+  const body = await response.text();
+  assert.equal(response.status, 200, body);
+  assert.match(body, /From the library\./);
+  assert.match(body, /skill-open\?itemId=nopage-item&url=https%3A%2F%2Fgithub\.com%2Fowner%2Frepo%2Ftree%2Fmain%2Fnopage">GitHub</);
+  assert.doesNotMatch(body, /Metadata only|Catalog skill/);
 });

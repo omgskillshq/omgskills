@@ -22,6 +22,7 @@ import {
   publicProfilePath,
 } from "./_shared/public-group-routes.js";
 import { isSkillGroupsFeatureEnabled } from "./_shared/feature-flags.js";
+import { loadCatalogSkillDetails } from "./_shared/published-catalog.js";
 
 function escapeHtml(value: unknown): string {
   return String(value ?? "")
@@ -71,6 +72,8 @@ export type PublicSkillgroupPageDependencies = {
   pool: GroupAccessClient;
   loadPublicGroupManifest(handle: string, groupSlug: string): Promise<GroupManifestView>;
   loadCatalogSkillUrls: typeof loadCatalogSkillUrls;
+  /** Library skills' descriptions and GitHub links, for ones without a skill page here. */
+  loadCatalogSkillDetails: typeof loadCatalogSkillDetails;
   recordAnalytics: typeof recordAnalytics;
   skillGroupsEnabled: boolean;
 };
@@ -82,6 +85,7 @@ function defaultDependencies(): PublicSkillgroupPageDependencies {
       return readPublicGroupManifestByRoute(getPgPool(), handle, groupSlug);
     },
     loadCatalogSkillUrls,
+    loadCatalogSkillDetails,
     recordAnalytics,
     skillGroupsEnabled: isSkillGroupsFeatureEnabled(),
   };
@@ -166,13 +170,24 @@ export async function publicSkillgroupPage(
     });
     const catalogSkillUrls = await dependencies.loadCatalogSkillUrls(req.url)
       .catch(() => new Map<string, string>());
+    // A library skill with no skill page here still has the library's description and GitHub link.
+    const libraryId = (item: { id: string; kind: string }) => item.kind === "catalog" ? manifestView.linkHints.get(item.id)?.catalogSkillId ?? null : null;
+    const withoutPage = manifest.items.flatMap((item) => {
+      const id = libraryId(item);
+      return id && !catalogSkillUrls.has(id) ? [id] : [];
+    });
+    const catalogDetails = withoutPage.length
+      ? await dependencies.loadCatalogSkillDetails(withoutPage).catch(() => new Map<string, never>())
+      : new Map<string, never>();
     const skills = manifest.items
       .map((item) => {
-        const description = item.description || item.note || (item.kind === "catalog" ? "Catalog skill" : "No description");
+        const id = libraryId(item);
+        const library = id ? catalogDetails.get(id) : undefined;
+        const description = item.description || item.note || library?.description || (item.kind === "catalog" ? "Catalog skill" : "No description");
         const hint = manifestView.linkHints.get(item.id);
         const resolvedLink = resolvePublicSkillLink({
           catalogSkillId: hint?.catalogSkillId,
-          githubUrl: hint?.githubUrl,
+          githubUrl: hint?.githubUrl || library?.githubUrl,
           isLocalOnly: hint?.isLocalOnly,
         }, catalogSkillUrls);
         const link = resolvedLink.kind === "skillPage"

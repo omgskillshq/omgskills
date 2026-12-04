@@ -78,7 +78,8 @@ for (const role of ["owner", "invited", "public"] as const) {
       assert.deepEqual(detailBody.group.allowedEmails, [{ id: emailId, email: "member@example.test" }]);
     } else {
       assert.ok(detailBody.items.every((item: object) => !Object.hasOwn(item, "syncedSkillId")));
-      assert.ok(detailBody.items.every((item: object) => !Object.hasOwn(item, "catalogSkillId")));
+      // Only a library skill's (public) ID, so the Set shows the library's details to everyone.
+      assert.deepEqual(detailBody.items.map((item: { catalogSkillId?: string | null }) => item.catalogSkillId), [undefined, undefined, "author/repo:skill", undefined]);
       assert.deepEqual(detailBody.group.allowedEmails, []);
       assert.equal(JSON.stringify(detailBody).includes(physicalId), false);
       assert.equal(JSON.stringify(detailBody).includes(emailId), false);

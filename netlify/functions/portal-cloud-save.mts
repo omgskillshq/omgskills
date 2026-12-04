@@ -34,6 +34,7 @@ import { corsHeaders, optionsResponse, secretJsonResponse } from "./_shared/http
 import { skillPackageNdjson, SkillPackageValidationError } from "./_shared/skill-package.js";
 import { requirePortalUser } from "./_shared/user.js";
 import { requireJsonObject } from "./_shared/validation.js";
+import { fillSavedSkillDescription } from "./_shared/saved-skill-description.js";
 
 type Route =
   | { action: "state" }
@@ -235,6 +236,8 @@ export async function portalCloudSave(
           skillName: body.skillName
         });
         if (result.status === "missing_files") return secretJsonResponse(req, result, { status: 409 });
+        // A Mac sends only files: the description is read from the saved SKILL.md.
+        if (result.status === "saved") await fillSavedSkillDescription(dependencies.pool(), () => dependencies.store(), { userId: device.userId, skillKey: result.skill.key });
         return secretJsonResponse(req, result, { status: result.created ? 201 : 200 });
       }
       case "deleted-locally": {
