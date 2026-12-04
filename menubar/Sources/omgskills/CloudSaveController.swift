@@ -38,10 +38,14 @@ final class CloudSaveController {
     @ObservationIgnored private var taskID: UUID?
     @ObservationIgnored private var rerun = false
     @ObservationIgnored private var change = UUID()
+    @ObservationIgnored private let now: () -> Date
+    /// When the last pass finished (saved, or failed), for passes asked for only when the last one is old.
+    @ObservationIgnored private(set) var lastPassAt: Date?
 
     init(api: any CloudSaveServing, credential: @escaping @MainActor () -> StoredDeviceCredential?, scan: @escaping Scan,
          folderKeys: @escaping FolderKeys, treeRecord: URL? = CloudSaveController.defaultTreeRecord,
-         pace: CloudSaveSync.Pace? = nil, links: CloudSaveFolder.LinkPolicy? = nil) {
+         pace: CloudSaveSync.Pace? = nil, links: CloudSaveFolder.LinkPolicy? = nil, now: @escaping () -> Date = Date.init) {
+        self.now = now
         self.api = api
         var sync = CloudSaveSync(api: api)
         if let pace { sync.pace = pace }
@@ -106,6 +110,16 @@ final class CloudSaveController {
         return task
     }
 
+    /// Runs a pass unless one is running or the last one finished less than `maxAge` seconds ago. For moments that
+    /// don't change skills here (the panel opening, a regular check that didn't run a pass), so a change made on the
+    /// web, like turning "Sync this skill" back on, still reaches this Mac.
+    @discardableResult
+    func requestRunIfStale(maxAge: TimeInterval) -> Task<Void, Never>? {
+        guard task == nil else { return nil }
+        if let lastPassAt, now().timeIntervalSince(lastPassAt) < maxAge { return nil }
+        return requestRun()
+    }
+
     @discardableResult
     func setEnabled(_ enabled: Bool) -> Task<Void, Never>? {
         guard let record = credential() else { return nil }
@@ -149,14 +163,17 @@ final class CloudSaveController {
             let result = try await scan()
             let deviceID = record.connection.deviceID
             let keyRecord = treeRecord?.deletingLastPathComponent().appendingPathComponent("cloud-save-keys.json")
+            let memory = CloudSaveKeys.remembered(at: keyRecord)
             let next = try await sync.run(installations: result.installations, localFolderKeys: folderKeys(),
-                lastTrees: lastTrees(for: deviceID), lastKeys: CloudSaveKeys.remembered(at: keyRecord).keys,
+                lastTrees: lastTrees(for: deviceID), lastKeys: memory.keys, lastExcluded: memory.excluded.map(Set.init),
                 deviceID: deviceID, credential: record)
             guard !Task.isCancelled else { return }
+            lastPassAt = now()
             // Only a pass that reached every skill can say what this Mac's copies look like now.
             if [.upToDate, .incomplete].contains(next.status) {
                 remember(next.localTrees, for: deviceID)
-                CloudSaveKeys.remember(.init(keys: next.keys, records: next.records), at: keyRecord)
+                CloudSaveKeys.remember(.init(keys: next.keys, records: next.records,
+                                             excluded: next.excludedKeys.sorted()), at: keyRecord)
             }
             // A newer report asked for another pass while this one ran: its scan is out of date, so the count
             // here would replace a newer one. The queued pass publishes instead.
@@ -172,6 +189,8 @@ final class CloudSaveController {
             message = nil
         } catch is CancellationError {
         } catch {
+            // A failed pass counts as a pass: the next one waits for the usual triggers, never a tight loop.
+            lastPassAt = now()
             message = "Sync could not finish. It will try again."
         }
     }

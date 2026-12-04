@@ -167,10 +167,12 @@ enum CloudSaveKeys {
             .appendingPathComponent("omgskills/cloud-save-keys.json")
     }
 
-    /// What the last cloud save pass knew: each skill folder's key (by path) and the account's saved skills.
+    /// What the last cloud save pass knew: each skill folder's key (by path), the account's saved skills, and the
+    /// keys left out of cloud save (nil when written before this was kept).
     struct Memory: Codable, Equatable {
         var keys: [String: String] = [:]
         var records: [Record] = []
+        var excluded: [String]? = nil
     }
 
     static func remembered(at url: URL? = defaultRecord) -> Memory {

@@ -1644,10 +1644,73 @@ struct SetBackgroundUpdatesTests {
         let more = GroupSubscriptionDiff(groupId: "g", installedRevision: 7, currentRevision: 8,
                                          changes: diff.changes + [change("fresh", .update, .clean)])
         #expect(SetUpdateDecision.decide(more, manifest: manifest) == .apply(kept: kept))
-        // Something here the Set doesn't own still stops it.
+        // A skill replaced with the person's own folder is kept like an edited one; the rest still updates.
         let replaced = GroupSubscriptionDiff(groupId: "g", installedRevision: 7, currentRevision: 8,
                                              changes: [change("mine", .update, .replaced), change("fresh", .update, .clean)])
-        #expect(SetUpdateDecision.decide(replaced, manifest: manifest) == .blocked)
+        #expect(SetUpdateDecision.decide(replaced, manifest: manifest) == .apply(kept: KeptSkills(changed: ["mine"])))
+        let replacedAndRemoved = GroupSubscriptionDiff(groupId: "g", installedRevision: 7, currentRevision: 8,
+                                                       changes: [change("mine", .remove, .replaced), change("fresh", .update, .clean)])
+        #expect(SetUpdateDecision.decide(replacedAndRemoved, manifest: manifest) == .apply(kept: KeptSkills(changed: ["mine"])))
+        // A rename can't keep it: that waits for the person, naming it.
+        let renamed = GroupSubscriptionDiff(groupId: "g", installedRevision: 7, currentRevision: 8,
+                                            changes: [change("mine", .rename, .replaced), change("fresh", .update, .clean)])
+        #expect(SetUpdateDecision.decide(renamed, manifest: manifest) == .waitForEdits(["mine"]))
+        // A skill here that can't be read still stops it, and says which.
+        let unreadable = GroupSubscriptionDiff(groupId: "g", installedRevision: 7, currentRevision: 8,
+                                               changes: [change("broken", .update, .unreadable), change("mine", .update, .replaced),
+                                                         change("fresh", .update, .clean)])
+        #expect(SetUpdateDecision.decide(unreadable, manifest: manifest) == .blocked(["broken"]))
+        let note = SetUpdateNote(setName: "Team", target: .claude,
+                                 route: try DeviceGroupManifestRoute(handle: "owner", groupSlug: "team"),
+                                 groupId: "g", revision: 8, kind: .waitingForUnreadable(names: ["broken"]))
+        #expect(SetUpdateNotesView.text(note).contains("broken"))
+        #expect(SetUpdateNotesView.isWaiting(note.kind))
+    }
+
+    @Test func aReplacedCopyIsKeptWhileTheRestOfTheSetUpdatesInTheBackground() async throws {
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let installer = fixture.installer()
+        let baseline = try fixture.manifest(revision: 7, items: [
+            fixture.installable(id: "mine", name: "mine", kind: "catalog",
+                                source: fixture.catalogSource(), releaseID: "release-old"),
+            fixture.installable(id: "fresh", name: "fresh", kind: "catalog",
+                                source: fixture.catalogSource(id: "source-2"), releaseID: "release-old")
+        ])
+        _ = try await installer.installGroupSnapshot(
+            fixture.request(baseline, mode: .subscribed),
+            credential: fixture.credential,
+            packageLoader: RecordingGroupPackageLoader(package: fixture.package)
+        )
+        // Managed files are read-only, so the person put their own folder in the Set's skill's place.
+        let target = fixture.targetRoot.appendingPathComponent("mine", isDirectory: true)
+        try FileManager.default.removeItem(at: target)
+        try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+        try Data("# mine\n".utf8).write(to: target.appendingPathComponent("SKILL.md"))
+        let freshBefore = try fixture.targetDestination("fresh")
+        let next = try fixture.manifest(revision: 8, items: [
+            fixture.installable(id: "mine", name: "mine", kind: "catalog",
+                                source: fixture.catalogSource(), releaseID: "release-new"),
+            fixture.installable(id: "fresh", name: "fresh", kind: "catalog",
+                                source: fixture.catalogSource(id: "source-2"), releaseID: "release-new")
+        ])
+
+        let updates = updates(fixture, installer: installer, manifest: next)
+        await updates.requestRun(force: true)?.value
+
+        #expect(updates.notes.map(\.kind) == [.updated(count: 1, kept: KeptSkills(changed: ["mine"]))])
+        #expect(SetUpdateNotesView.text(updates.notes[0]).contains("You changed mine here, so we kept your version."))
+        // Their folder is untouched; the other skill moved to the Set's new version.
+        #expect(try String(contentsOf: target.appendingPathComponent("SKILL.md"), encoding: .utf8) == "# mine\n")
+        #expect(try fixture.targetDestination("fresh") != freshBefore)
+        let record = try #require(try GroupSubscriptionStore.read(groupId: fixture.groupID, targetRoot: fixture.targetRoot))
+        #expect(record.groupRevision == 8)
+        // Its record entry stays at the version this Mac had, so the Set's version is still offered, never forced.
+        let diff = try #require(try await installer.detectGroupSubscription(
+            manifest: next, route: fixture.request(next, mode: .subscribed).route, destination: fixture.destination))
+        #expect(diff.keptChanges.map(\.name) == ["mine"])
+        let pending = diff.changes.filter { $0.kind != .unchanged }
+        #expect(pending.allSatisfy { $0.isKeptByUpdate })
     }
 
     @Test func aClosedNoteHidesOnlyThatVersionsNews() async throws {

@@ -385,7 +385,7 @@ struct InstalledSkillsScannerTests {
         #expect(InstalledSkillsScanner.scanWithSummary(filesystemPaths: paths).installations.first?.githubUrl == "https://github.com/outside/repository")
     }
 
-    @Test func reconciliationDistinguishesEmptyMissingAndUnreadableRoots() async throws {
+    @Test func reconciliationReportsMissingRootsAsCheckedAndEmpty() async throws {
         let root = try temporaryDirectory().resolvingSymlinksInPath()
         defer { try? FileManager.default.removeItem(at: root) }
         let paths = SkillFilesystemPaths.isolated(testRoot: root)
@@ -396,12 +396,24 @@ struct InstalledSkillsScannerTests {
         let scan = try await InstalledSkillsScanner.scanForReconciliation(filesystemPaths: paths, pathAnchor: root)
         #expect(scan.issues == [.unreadableRoot(source: "Agents")])
         #expect(scan.roots == [
-            .init(source: "claude", state: .unavailable, reason: .missing),
+            .init(source: "claude", state: .complete, reason: nil),
             .init(source: "codex", state: .complete, reason: nil),
             .init(source: "agents", state: .unavailable, reason: .unreadable)
         ])
         #expect(try SkillSyncService.reconciliationPayload(baseRevision: nil, scan: scan).skills.isEmpty)
         #expect(InstalledSkillsScanner.scanWithSummary(filesystemPaths: paths).roots.isEmpty)
+    }
+
+    @Test func reconciliationDoesNotTreatABrokenRootLinkAsEmpty() throws {
+        let root = try temporaryDirectory().resolvingSymlinksInPath()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let agentRoot = root.appendingPathComponent("codex")
+        try FileManager.default.createSymbolicLink(at: agentRoot, withDestinationURL: root.appendingPathComponent("gone"))
+        let scan = InstalledSkillsScanner.scan(roots: [.init(url: agentRoot, origin: "Codex")],
+            pathAnchor: root, collectCoverage: true)
+        #expect(scan.roots.count == 1)
+        #expect(scan.roots.first?.state == .unavailable)
+        #expect(scan.roots.first?.reason != nil)
     }
 
     @Test(arguments: [false, true], [false, true])

@@ -502,6 +502,54 @@ struct CloudSaveSyncTests {
         #expect(second.olderHereCount == 1 && second.uploadedCount == 0)
     }
 
+    @Test func aSkillPutBackInSyncGoesFirstAndIsNotHeldBackByTheInstallLimit() async throws {
+        let root = try temporaryRoot()
+        let own = try makeSkill(root, "a-own")
+        var installs: [URL] = []
+        for index in 0..<(CloudSaveSync.installUploadsPerPass + 2) {
+            let folder = try makeSkill(root, String(format: "a-lib-%02d", index))
+            try markInstalled(folder)
+            installs.append(folder)
+        }
+        // Sorted last among the installs, and left out until the person turned "Sync this skill" back on.
+        let back = try makeSkill(root, "zz-back")
+        try markInstalled(back)
+        let all = ([own] + installs + [back]).map { installation($0) }
+
+        // Still left out: not saved, and remembered as left out.
+        let leftOut = try await sync(FakeCloudSave(excluded: ["zz-back"])).run(installations: all, localFolderKeys: [],
+            lastExcluded: [], deviceID: "device-1", credential: credential())
+        #expect(leftOut.excludedKeys == ["zz-back"])
+
+        // Put back in sync on the web: the next pass saves it first, even though the per-pass limit is already
+        // used up by the other installs.
+        let api = FakeCloudSave()
+        let summary = try await sync(api).run(installations: all, localFolderKeys: [],
+            lastExcluded: leftOut.excludedKeys, deviceID: "device-1", credential: credential())
+        let saves = await api.calls.filter { $0.hasPrefix("version:") }
+        #expect(saves.first == "version:zz-back")
+        #expect(saves.contains("version:a-own"))
+        #expect(summary.notSavedYetCount == 2)
+        #expect(summary.excludedKeys.isEmpty)
+
+        // Without knowing what was left out before, it waits its turn like any unchanged install.
+        let unknown = FakeCloudSave()
+        let plain = try await sync(unknown).run(installations: all, localFolderKeys: [], deviceID: "device-1",
+            credential: credential())
+        #expect(!(await unknown.calls).contains("version:zz-back"))
+        #expect(plain.notSavedYetCount == 3)
+    }
+
+    @Test func theLeftOutKeysAreRememberedNextToTheKeys() throws {
+        let root = try temporaryRoot()
+        let url = root.appendingPathComponent("cloud-save-keys.json")
+        // A file from before this was kept reads as not known.
+        try Data(#"{"keys":{"/a":"a"},"records":[]}"#.utf8).write(to: url)
+        #expect(CloudSaveKeys.remembered(at: url).excluded == nil)
+        CloudSaveKeys.remember(.init(keys: ["/a": "a"], records: [], excluded: ["b"]), at: url)
+        #expect(CloudSaveKeys.remembered(at: url) == .init(keys: ["/a": "a"], records: [], excluded: ["b"]))
+    }
+
     @Test func aLinkIntoTheLibraryNeverReadsARepoHiddenFiles() throws {
         let home = try temporaryRoot()
         let fm = FileManager.default
@@ -1169,6 +1217,33 @@ struct CloudSaveControllerTests {
         await api.setCounts(nil)
         await controller.requestRun()?.value
         #expect(controller.summary?.server == counts)
+    }
+
+    @Test func aPassAskedForOnlyWhenStaleRunsOnceTheLastOneIsOld() async throws {
+        let api = FakeCloudSave(enabled: true)
+        var clock = Date(timeIntervalSince1970: 1_000_000)
+        let root = try temporaryRoot()
+        let controller = CloudSaveController(api: api, credential: { credential() },
+            scan: { InstalledSkillsScanner.ScanResult(skills: [], installations: [], summary: InstalledSkillSummary()) },
+            folderKeys: { [] }, treeRecord: root.appendingPathComponent("cloud-save-trees.json"), pace: {}, now: { clock })
+        func passes() async -> Int { await api.calls.filter { $0 == "state" }.count }
+        // Never ran: runs.
+        await controller.requestRunIfStale(maxAge: 60)?.value
+        #expect(await passes() == 1)
+        #expect(controller.lastPassAt == clock)
+        // The pass remembered what was left out, next to the keys.
+        #expect(CloudSaveKeys.remembered(at: root.appendingPathComponent("cloud-save-keys.json")).excluded == [])
+        clock.addTimeInterval(59)
+        #expect(controller.requestRunIfStale(maxAge: 60) == nil)
+        clock.addTimeInterval(1)
+        await controller.requestRunIfStale(maxAge: 60)?.value
+        #expect(await passes() == 2)
+        // One already running isn't asked for again.
+        clock.addTimeInterval(600)
+        let running = controller.requestRun()
+        #expect(controller.requestRunIfStale(maxAge: 60) == nil)
+        await running?.value
+        #expect(await passes() == 3)
     }
 
     @Test func aFailedPassAfterTurningOnKeepsTheSwitchOn() async throws {

@@ -599,6 +599,7 @@ final class CatalogInstallWindowController: NSObject, NSPopoverDelegate {
         NSApp.activate()
         if !popover.isShown {
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+            connectedRuntime?.panelOpened()
         }
         contentController.view.window?.makeKey()
     }

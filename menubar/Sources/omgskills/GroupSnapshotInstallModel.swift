@@ -318,6 +318,28 @@ final class GroupSnapshotInstallModel {
         return conflicts.map(\.name)
     }
 
+    /// Skills changed here (edited, or replaced with the person's own folder) that updating leaves as they are.
+    var keptChangedNames: [String] {
+        guard let diff = existingSubscription, diff.hasUpstreamChanges, diff.canKeepEdits else { return [] }
+        return diff.keptChanges.filter(\.isChangedHere).map(\.name)
+    }
+
+    /// The skills holding this update back, when updating can't keep the person's changes: the ones it can't keep
+    /// (can't be read, or renamed by the Set), or every changed one when the Set gives a kept skill's folder away.
+    var blockingNames: [String] {
+        guard let diff = existingSubscription, !diff.canKeepEdits else { return [] }
+        let held = diff.changes.filter { $0.hasBlockingLocalConflict || $0.restoresRemovedSkill }
+        let notKept = held.filter { !$0.isKeptByUpdate }
+        return (notKept.isEmpty ? held : notKept).map(\.name)
+    }
+
+    /// "a here blocks this update. ..." naming what holds it back.
+    static func blockedText(_ names: [String]) -> String {
+        guard !names.isEmpty else { return "Local changes block this update. Restore or reinstall the affected skills first." }
+        return "\(SetInstallList.text(names)) here \(names.count == 1 ? "blocks" : "block") this update. "
+            + "Restore or reinstall \(names.count == 1 ? "it" : "them") first."
+    }
+
     /// Skills the person deleted here that applying this update puts back.
     var restoredNames: [String] {
         existingSubscription?.changes.filter(\.restoresRemovedSkill).map(\.name) ?? []

@@ -350,12 +350,17 @@ struct GroupSubscriptionChange: Identifiable, Equatable, Sendable {
         localState == .missing && (packageAction == .update || packageAction == .rename)
     }
 
-    /// Left as the person has it by an update that keeps edits: a skill they changed here that the Set updates or
-    /// takes out, or one they removed here that the Set updates. Never a rename: the folder name moves, so the Set's
-    /// version and the person's copy can't both keep it.
+    /// Left as the person has it by an update that keeps edits: a skill they changed here (edited in place, or
+    /// replaced with a folder of their own) that the Set updates or takes out, or one they removed here that the Set
+    /// updates. Never a rename: the folder name moves, so the Set's version and the person's copy can't both keep it.
     var isKeptByUpdate: Bool {
-        (localState == .modified && (packageAction == .update || packageAction == .remove))
+        (isChangedHere && (packageAction == .update || packageAction == .remove))
             || (localState == .missing && packageAction == .update)
+    }
+
+    /// The person changed this skill here: edited the Set's files, or put their own folder in its place.
+    var isChangedHere: Bool {
+        localState == .modified || localState == .replaced
     }
 
     var hasBlockingLocalConflict: Bool {

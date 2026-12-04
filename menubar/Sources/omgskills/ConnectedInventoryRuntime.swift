@@ -38,8 +38,16 @@ final class ConnectedInventoryRuntime {
             if current == session {
                 if let event = ConnectedAppEvent.inventoryResult(outcome) { track(event) }
                 if outcome == .reconnectRequired { stopAutomation() }
-                if case .reported = outcome { cloudSave?.requestRun(); setUpdates?.requestRun() }
-                if outcome == .checked { cloudSave?.requestRun(); setUpdates?.requestRun() }
+                switch outcome {
+                case .reported, .checked:
+                    cloudSave?.requestRun(); setUpdates?.requestRun()
+                case .retryable, .revisionConflict, .needsAttention:
+                    // The inventory didn't go through, but cloud save has its own server calls: a change made on
+                    // the web (a skill put back in sync) still reaches this Mac at the regular pace.
+                    cloudSave?.requestRunIfStale(maxAge: Self.cloudSaveMaxAge)
+                case .reconnectRequired, .cancelled:
+                    break
+                }
             }
             return outcome
         }
@@ -49,6 +57,11 @@ final class ConnectedInventoryRuntime {
     nonisolated static let fallbackCheckInterval: TimeInterval = 900
     /// How late the fallback check may wake, so macOS can batch it with other work.
     nonisolated static let fallbackCheckTolerance: TimeInterval = 60
+    /// A cloud save pass older than this runs again on a regular check, wake or Resync, even when the inventory
+    /// check itself didn't run one.
+    nonisolated static let cloudSaveMaxAge: TimeInterval = fallbackCheckInterval - fallbackCheckTolerance
+    /// Opening the panel runs a cloud save pass when the last one is older than this, so what it shows is current.
+    nonisolated static let panelCloudSaveMaxAge: TimeInterval = 60
 
     private static let defaultSleep: InventoryReportScheduler.Sleep = { try await Task.sleep(for: .seconds($0)) }
 
@@ -144,10 +157,19 @@ final class ConnectedInventoryRuntime {
         else { connection.requestInventoryReport() }
     }
 
+    /// Resync: a full inventory report now, and the followed Sets' update check now instead of within the half hour.
     func resync() {
+        setUpdates?.requestRun(force: true)
         guard automation != nil else { connection.requestInventoryReport(); return }
         connection.requireFullInventoryReport()
         trigger(changed: false, session: session)
+    }
+
+    /// The panel opened: a cloud save pass when the last one is more than a minute old, so a change made on the web
+    /// (a skill put back in sync, say) shows up without waiting for the next check.
+    func panelOpened() {
+        guard case .connected = connection.state else { return }
+        cloudSave?.requestRunIfStale(maxAge: Self.panelCloudSaveMaxAge)
     }
 
     @discardableResult
@@ -232,6 +254,8 @@ final class ConnectedInventoryRuntime {
                 // wait out the rest of the interval from then instead.
                 if let last = scheduler.lastSuccessAt, now() - last < Self.fallbackCheckInterval - Self.fallbackCheckTolerance {
                     delay = Self.fallbackCheckInterval - (now() - last)
+                    // That success asked for a cloud save pass; one that didn't finish since is asked for again.
+                    cloudSave?.requestRunIfStale(maxAge: Self.cloudSaveMaxAge)
                     continue
                 }
                 delay = Self.fallbackCheckInterval

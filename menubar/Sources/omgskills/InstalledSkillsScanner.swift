@@ -141,9 +141,13 @@ enum InstalledSkillsScanner {
                     issues.append(.unreadableRoot(source: root.origin))
                 }
                 if collectCoverage {
-                    let missing = !isLink && rootStart == nil && failure.domain == NSCocoaErrorDomain
+                    // A folder that does not exist was checked and holds no skills. Re-checking after the read
+                    // keeps a folder created mid-scan from being reported as confirmed empty.
+                    let missing = !isLink && rootStart == nil && fileStamp(root.url) == nil
+                        && !fm.fileExists(atPath: root.url.path) && failure.domain == NSCocoaErrorDomain
                         && [NSFileNoSuchFileError, NSFileReadNoSuchFileError].contains(failure.code)
-                    coverage.append(.init(source: source, state: .unavailable, reason: missing ? .missing : .unreadable))
+                    coverage.append(missing ? .init(source: source, state: .complete, reason: nil)
+                        : .init(source: source, state: .unavailable, reason: .unreadable))
                 }
                 continue
             }

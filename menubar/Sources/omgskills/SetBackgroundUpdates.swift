@@ -63,6 +63,9 @@ struct SetUpdateNote: Identifiable, Equatable, Sendable {
         case waitingForEdits(names: [String])
         /// Waiting for the person: the new version of these skills has something worth a look in its scan.
         case waitingForScan(names: [String])
+        /// Waiting for the person: these skills here couldn't be read, so nothing updates until they're looked at in
+        /// the Set's window.
+        case waitingForUnreadable(names: [String])
     }
 
     let setName: String
@@ -96,19 +99,20 @@ enum SetUpdateDecision: Equatable, Sendable {
     case waitForScan([String])
     /// A new private version our scan hasn't finished with yet: try again next time, say nothing now.
     case notYet
-    /// Something here the Set doesn't own, or can't read: the Set's window explains; nothing to do in the background.
-    case blocked
+    /// Skills here that can't be read: the Set's window explains; nothing to do in the background.
+    case blocked([String])
 
     static func decide(_ diff: GroupSubscriptionDiff, manifest: GroupManifest) -> SetUpdateDecision {
         guard diff.hasUpstreamChanges else { return .upToDate }
         let conflicts = diff.changes.filter(\.hasBlockingLocalConflict)
-        if !conflicts.isEmpty, !conflicts.allSatisfy({ $0.localState == .modified }) { return .blocked }
-        // Edited skills aren't replaced, and a skill the person deleted here isn't put back: they stay as the person
-        // has them (no question), and the rest of the Set updates.
+        let unreadable = conflicts.filter { !$0.isChangedHere }
+        if !unreadable.isEmpty { return .blocked(unreadable.map(\.name)) }
+        // Changed skills (edited, or replaced with the person's own folder) aren't replaced, and a skill the person
+        // deleted here isn't put back: they stay as the person has them (no question), and the rest of the Set updates.
         let removedHere = diff.changes.filter(\.restoresRemovedSkill)
         guard diff.canKeepEdits else { return .waitForEdits((conflicts + removedHere).map(\.name)) }
         let keptChanges = diff.keptChanges
-        let kept = KeptSkills(changed: keptChanges.filter { $0.localState == .modified }.map(\.name),
+        let kept = KeptSkills(changed: keptChanges.filter(\.isChangedHere).map(\.name),
                               removed: keptChanges.filter { $0.localState == .missing }.map(\.name))
         let keptIDs = Set(keptChanges.map(\.id))
         let rest = diff.changes.filter { $0.kind != .unchanged && !keptIDs.contains($0.id) }
@@ -262,8 +266,10 @@ final class SetBackgroundUpdates {
                 case .upToDate:
                     settled.insert("\(set.target.rawValue):\(set.record.groupId)")
                     note = nil
-                case .blocked, .notYet:
+                case .notYet:
                     note = nil
+                case .blocked(let names):
+                    note = .waitingForUnreadable(names: names)
                 case .keepOnly(let kept):
                     note = .updated(count: 0, kept: kept)
                 case .waitForEdits(let names):
@@ -344,6 +350,7 @@ struct SetUpdateNotesView: View {
         case .updated(let count, _): count > 0 ? "checkmark.circle" : "pencil.circle"
         case .waitingForEdits: "pencil.circle"
         case .waitingForScan: "exclamationmark.shield"
+        case .waitingForUnreadable: "exclamationmark.triangle"
         }
     }
 
@@ -359,6 +366,8 @@ struct SetUpdateNotesView: View {
             return "\(note.setName) has an update. You changed or removed \(SetInstallList.text(names)) in \(place), so it waits for you."
         case .waitingForScan(let names):
             return "\(note.setName) has an update. The new \(SetInstallList.text(names)) is worth a look first."
+        case .waitingForUnreadable(let names):
+            return "\(note.setName) has an update. \(SetInstallList.text(names)) in \(place) couldn't be read, so it waits for you."
         }
     }
 

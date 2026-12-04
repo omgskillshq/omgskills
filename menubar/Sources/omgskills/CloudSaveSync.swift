@@ -56,6 +56,8 @@ struct CloudSaveSummary: Equatable, Sendable {
     var keys: [String: String] = [:]
     /// The account's saved skills, for finding keys between passes.
     var records: [CloudSaveKeys.Record] = []
+    /// The keys left out of cloud save in this pass, so the next pass can tell which ones were just put back.
+    var excludedKeys: Set<String> = []
 }
 
 /// Saves every skill on this Mac to the cloud, library and Set installs included. One pass compares every
@@ -73,8 +75,9 @@ struct CloudSaveSync: Sendable {
     /// skills folder couldn't be read; deletions are only marked when it is known.
     /// `lastTrees` is what each skill looked like on this Mac at the end of the previous pass.
     /// `lastKeys` is each skill's cloud key from the previous pass, by `installCmd`.
+    /// `lastExcluded` is the keys left out in the previous pass, or nil when not known.
     func run(installations: [Skill], localFolderKeys: Set<String>?, lastTrees: [String: String] = [:],
-             lastKeys: [String: String] = [:], deviceID: String,
+             lastKeys: [String: String] = [:], lastExcluded: Set<String>? = nil, deviceID: String,
              credential: StoredDeviceCredential) async throws -> CloudSaveSummary {
         let state: CloudSaveState
         do { state = try await api.state(credential: credential) }
@@ -111,6 +114,10 @@ struct CloudSaveSync: Sendable {
             }
             excluded.formUnion(split)
         }
+        summary.excludedKeys = excluded
+        // Put back in sync since the last pass ("Sync this skill" turned on again): saved first, and never held back
+        // by the per-pass limit on unchanged installs, so turning it on shows up on the next pass.
+        let reincluded = lastExcluded?.subtracting(excluded) ?? []
         let folders = candidates(installations, keys: keys, summary: &summary)
         // What is here: every skill by its key, and folders that aren't readable skills by their name. A folder
         // name alone doesn't keep another skill's key here (the skill once saved under it may be gone).
@@ -120,9 +127,12 @@ struct CloudSaveSync: Sendable {
         // so it still counts as changed here next time.
         summary.localTrees = lastTrees.filter { key, _ in folders.contains { $0.key == key } }
 
-        // Your own and edited skills go first, so unchanged installs never crowd them out of storage.
+        // Skills just put back in sync go first, then your own and edited skills, so unchanged installs never crowd
+        // them out of storage.
         let unchanged = Set(folders.filter(Self.isUnchangedInstall).map(\.key))
-        let ordered = folders.filter { !unchanged.contains($0.key) } + folders.filter { unchanged.contains($0.key) }
+        let rest = folders.filter { !reincluded.contains($0.key) }
+        let ordered = folders.filter { reincluded.contains($0.key) } + rest.filter { !unchanged.contains($0.key) }
+            + rest.filter { unchanged.contains($0.key) }
         var installUploads = 0
 
         for folder in ordered where !excluded.contains(folder.key) {
@@ -148,7 +158,7 @@ struct CloudSaveSync: Sendable {
                 summary.localTrees[folder.key] = folder.treeSha
                 continue
             }
-            if unchanged.contains(folder.key) {
+            if unchanged.contains(folder.key), !reincluded.contains(folder.key) {
                 guard installUploads < Self.installUploadsPerPass else { summary.notSavedYetCount += 1; continue }
                 installUploads += 1
             }
