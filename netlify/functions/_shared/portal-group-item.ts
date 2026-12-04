@@ -21,6 +21,8 @@ export type PortalGroupItemRow = {
   position: number;
   skillName: string | null;
   skillDescription: string | null;
+  /** The saved skill's description, from its SKILL.md: what a Set item shared from a saved copy goes by. */
+  savedDescription?: string | null;
   githubUrl: string | null;
   source: string | null;
   sourceKind?: string | null;
@@ -59,9 +61,10 @@ export function portalGroupItem(row: PortalGroupItemRow, role: GroupAccessRole) 
     id: row.id,
     kind: row.kind,
     ...(role === "owner" ? { syncedSkillId: row.kind === "synced" ? row.syncedSkillId ?? null : null } : {}),
-    ...(role === "owner" ? { catalogSkillId: row.kind === "catalog" ? row.catalogSkillId ?? null : null } : {}),
+    // A library skill's ID is public (its name already falls back to it), so everyone gets it and sees the library's details.
+    ...(row.kind === "catalog" ? { catalogSkillId: row.catalogSkillId ?? null } : role === "owner" ? { catalogSkillId: null } : {}),
     name: row.skillName || row.snapshotName || row.catalogSkillId || row.itemGithubUrl || "Skill",
-    description: publicCloudItem ? "" : row.skillDescription || row.snapshotDescription || row.note || "",
+    description: publicCloudItem ? "" : row.skillDescription || row.snapshotDescription || row.savedDescription || row.note || "",
     githubUrl: publicCloudItem ? null : row.githubUrl || row.itemGithubUrl || null,
     source: publicCloudItem ? row.kind : row.source || row.kind,
     position: row.position,
@@ -109,6 +112,8 @@ export async function readPortalGroupItems(db: Queryable, groupId: string, role:
         i.position,
         s.name AS "skillName",
         s.description AS "skillDescription",
+        -- Only when the Set holds the saved version it describes.
+        CASE WHEN saved.current_release_id = i.release_id THEN saved.skill_description END AS "savedDescription",
         s.github_url AS "githubUrl",
         s.source,
         src.kind AS "sourceKind",

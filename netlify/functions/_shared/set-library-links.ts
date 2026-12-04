@@ -39,7 +39,8 @@ export async function linkSetItemsToLibrary(pool: Pool, deps: SetLinkDeps): Prom
       SELECT item.id AS "itemId", item.group_id AS "groupId", source.owner_user_id AS "ownerUserId",
         item.release_id AS "releaseId",
         COALESCE(NULLIF(btrim(item.name), ''), saved.skill_name) AS name,
-        COALESCE(NULLIF(btrim(item.description), ''), saved.skill_description) AS description,
+        COALESCE(NULLIF(btrim(item.description), ''),
+          CASE WHEN saved.current_release_id = item.release_id THEN saved.skill_description END) AS description,
         release.skill_md_sha AS "itemSha"
       FROM skill_group_items item
       JOIN skill_sources source ON source.id = item.source_id AND source.kind = 'cloud'

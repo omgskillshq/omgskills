@@ -323,6 +323,9 @@ export type CatalogSkillDetail = {
   id: string; name: string; author: string; treeSha: string | null;
   /** "owner/repo" on GitHub, when listed. */
   repoSlug?: string | null;
+  description?: string | null;
+  /** The skill on GitHub, when listed. */
+  githubUrl?: string | null;
 };
 
 function skillDetail(row: unknown): CatalogSkillDetail | null {
@@ -330,7 +333,9 @@ function skillDetail(row: unknown): CatalogSkillDetail | null {
   const author = typeof row.author_handle === "string" && row.author_handle.trim() ? row.author_handle : row.id.split("/")[0];
   const treeSha = typeof row.skill_tree_sha === "string" && /^[0-9a-f]{40}$/.test(row.skill_tree_sha) ? row.skill_tree_sha : null;
   const repoSlug = typeof row.repo_slug === "string" && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(row.repo_slug) ? row.repo_slug : null;
-  return { id: row.id, name: row.name.slice(0, 200), author: author.slice(0, 100), treeSha, repoSlug };
+  const description = typeof row.description === "string" && row.description.trim() ? row.description.trim().slice(0, 2000) : null;
+  const githubUrl = typeof row.github_url === "string" && row.github_url.startsWith("https://github.com/") ? row.github_url : null;
+  return { id: row.id, name: row.name.slice(0, 200), author: author.slice(0, 100), treeSha, repoSlug, description, githubUrl };
 }
 
 /** These library skills' details, from the detail shards that hold them; a skill not listed is left out. */
