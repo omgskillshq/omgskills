@@ -1362,7 +1362,7 @@ export function UnifiedApp({
           <span>
             <strong>{data.profile.name.split(" ")[0]}</strong>
             <small>
-              {sources.length} sources{!readOnlyAccount && ` · ${data.devices.length} devices`}
+              {sources.length} {sources.length === 1 ? "source" : "sources"}{!readOnlyAccount && ` · ${data.devices.length} ${data.devices.length === 1 ? "device" : "devices"}`}
             </small>
           </span>
           <ChevronsUpDown />
@@ -1867,7 +1867,7 @@ export function UnifiedApp({
     : nav.view === "all" && listState === "loading"
       ? "Loading skills\u2026"
     : nav.view === "all"
-      ? notInstalledAll.length ? `${allMine.length} skills · ${notInstalledAll.length} not installed` : `${mine.length} skills across ${sources.length} sources`
+      ? notInstalledAll.length ? `${allMine.length} ${allMine.length === 1 ? "skill" : "skills"} · ${notInstalledAll.length} not installed` : `${mine.length} ${mine.length === 1 ? "skill" : "skills"} across ${sources.length} ${sources.length === 1 ? "source" : "sources"}`
       : nav.view === "discover"
         ? "Find skills to add to My skills."
         : nav.view === "favorites"
@@ -2386,7 +2386,7 @@ export function UnifiedApp({
                       <span>
                         <strong>{set.name}</strong>
                         <small>
-                          {set.itemCount ?? set.items.length} skills ·{" "}
+                          {(set.itemCount ?? set.items.length) === 1 ? "1 skill" : `${set.itemCount ?? set.items.length} skills`} ·{" "}
                           {visibilityLabels[set.visibility]}
                           {set.hidden ? " · Hidden" : ""}
                           {set.role === "owner" && set.updateCount ? ` · ${set.updateCount === 1 ? "1 update" : `${set.updateCount} updates`} ${set.updatePolicy === "auto" ? (set.updateCount === 1 ? "needs a look" : "need a look") : "to review"}` : ""}
@@ -3051,7 +3051,7 @@ export function UnifiedApp({
               />
             </label>
             <p className="ua-muted">
-              Only me · {actionSkills.length} selected skills
+              Only me · {actionSkills.length} selected {actionSkills.length === 1 ? "skill" : "skills"}
             </p>
             <button
               type="submit"

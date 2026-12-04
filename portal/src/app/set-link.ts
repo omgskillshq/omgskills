@@ -6,7 +6,7 @@ export function setLink(set: PortalSet, profile: PortalData["profile"], origin: 
   const detail = new URL(`${base}groups/${encodeURIComponent(set.id)}`, origin).href;
   const description = set.hidden || set.visibility === "private" ? "Only the owner can open this set. Copying its link does not grant access."
     : set.visibility === "restricted" ? "Sign in with an allowed email to view this set. Copying its link does not grant access."
-    : "Sign in to view this set in the portal.";
+    : "Sign in to view this set.";
   if (local) return { url: detail, description: `Local test link. ${description}`, copied: "Local set link copied." };
   const validSegment = (value: string) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(value) && value.length <= 80;
   if (set.role === "owner" && !set.hidden && set.visibility === "public" && profile.published &&
@@ -14,7 +14,7 @@ export function setLink(set: PortalSet, profile: PortalData["profile"], origin: 
     return { url: publicGroupUrl(profile.handle.toLowerCase(), set.slug.toLowerCase(), origin),
       description: "Anyone with this link can view this public set.", copied: "Public set link copied." };
   }
-  return { url: detail, description, copied: "Portal set link copied." };
+  return { url: detail, description, copied: "Set link copied." };
 }
 
 export async function copySetLink(link: SetLink, writeText: (text: string) => Promise<void>) {

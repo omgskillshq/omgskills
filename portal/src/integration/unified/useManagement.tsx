@@ -34,7 +34,7 @@ function cannotInstall(names: string[] | undefined) {
   return ` People can't install ${list} yet; open ${names.length === 1 ? "it" : "them"} in the Set to see why.`;
 }
 
-export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveMembership, detail, base, local, installEnabled = false, readUpdate, readHistory }: {
+export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveMembership, detail, base, local, installEnabled = false, readUpdate, readHistory, openSet }: {
   data: PortalData; mine: SkillDisplay[]; busy: boolean; blocked: boolean; scope: string;
   saveSet: (command: SetCommand) => Promise<{ groupId: string; refreshed: boolean }>;
   saveMembership: (command: MembershipCommand) => Promise<MembershipResult>;
@@ -44,6 +44,8 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
   readUpdate?: (groupId: string, itemId: string) => Promise<SetItemUpdate>;
   /** The Set's history, for its owner. */
   readHistory?: (groupId: string) => Promise<SetHistoryEntry[]>;
+  /** Shows a Set: a new Set opens once it's made. */
+  openSet?: (id: string) => void;
 }): UnifiedManagement {
   const [request, setRequest] = useState<Request | null>(null);
   const [name, setName] = useState("");
@@ -116,6 +118,7 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
       let message = "Saved.";
       // Adds and removes confirm with a toast instead of the inline note.
       let toastText = "";
+      let created = "";
       if (request.kind === "publish") {
         const saved = await saveSet({ kind: "update", id: request.set.id, changes: { visibility: "public" } });
         message = saved.refreshed ? "Set is now public." : "Saved. Refresh to confirm public access.";
@@ -132,8 +135,11 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
             : await saveMembership({ kind: "add-many", name: name.trim(), ...addable(request.skills) });
         } else {
           const saved = await saveSet({ kind: "create", name: name.trim() });
-          if (!saved.refreshed) message = "Set created. Refresh to see the latest data.";
+          // Not refreshed: the note asks for a refresh, so it stays here instead of opening a Set the list doesn't have yet.
+          if (saved.refreshed) created = saved.groupId;
+          else message = "Set created. Refresh to see the latest data.";
         }
+        created ||= result?.groupId ?? "";
         if (message === "Saved.") message = `Set created.${cannotInstall(result?.viewOnly)}`;
       } else if (request.kind === "favorite") {
         result = !request.add
@@ -209,7 +215,9 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
       }
       if (generation.current === version) {
         setRequest(null);
-        if (toastText) { setNotice(""); setToast({ text: toastText, id: Date.now() }); } else setNotice(message);
+        // The new Set opens; its page says what people can't install, so the toast just confirms.
+        if (created && openSet) { setNotice(""); setToast({ text: `Created ${name.trim()}`, id: Date.now() }); openSet(created); }
+        else if (toastText) { setNotice(""); setToast({ text: toastText, id: Date.now() }); } else setNotice(message);
       }
     } catch (error) {
       if (generation.current === version) {
@@ -318,7 +326,8 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
         <div className="ua-toolbar"><button type="button" className="ua-pill" onClick={close}>Done</button></div>
       </Modal>
       : request?.kind === "access" ? <SetPermissions key={request.set.id} theme={theme} close={close}
-      detail={detail} busy={busy} blocked={blocked} save={saveSet} copyLink={() => copyLink(detail.set ?? request.set)} copyNotice={notice} /> : request && <Modal theme={theme} close={close} title={
+      detail={detail} busy={busy} blocked={blocked} save={saveSet} copyLink={() => copyLink(detail.set ?? request.set)} copyNotice={notice} /> : request && <Modal theme={theme} close={close}
+      className={request.kind === "add" && !request.set ? "ua-set-add-modal" : ""} title={
       request.kind === "moderate" ? request.set.hidden ? "Restore set?" : "Hide set?"
         : request.kind === "publish" ? "Make this set public?"
         : request.kind === "favorite" ? request.add ? "Add to public Favorites?" : "Remove from Favorites?"
@@ -334,7 +343,7 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
         {(request.kind === "create" || request.kind === "rename") && <label>Set name
           <input autoFocus required maxLength={120} value={name} disabled={disabled} onChange={event => setName(event.target.value)} />
         </label>}
-        {request.kind === "create" && <p className="ua-muted">Only me{request.skills.length ? ` · ${request.skills.length} skills` : ""}</p>}
+        {request.kind === "create" && <p className="ua-muted">Only me{request.skills.length ? ` · ${request.skills.length} ${request.skills.length === 1 ? "skill" : "skills"}` : ""}</p>}
         {request.kind === "add" && <>
           {!request.set && request.skills.length > 0 && <p className="ua-muted">Add {request.skills.length === 1 ? request.skills[0].name : `${request.skills.length} skills`} to:</p>}
           {request.set ? <p>{request.set.name}</p> : <div className="ua-set-picker" role="group" aria-label="Choose sets">

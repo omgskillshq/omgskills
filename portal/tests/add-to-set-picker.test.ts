@@ -72,3 +72,20 @@ test("Edit uses a bar along the bottom: count, Select all, Add to set, Remove, D
   assert.doesNotMatch(css, /\.ua-bulk \{\s*position: sticky/);
   assert.match(css, /\.ua-bulk svg \{ display: none; \}/);
 });
+
+test("Add to set keeps Add on screen: only the list scrolls", () => {
+  const css = readFileSync(new URL("../src/app/unified/unified.css", import.meta.url), "utf8");
+  assert.match(source, /className=\{request\.kind === "add" && !request\.set \? "ua-set-add-modal" : ""\}/);
+  assert.match(css, /\.ua-set-add-modal \.ua-set-pick \{ flex-shrink: 0; \}/);
+  assert.match(css, /\.ua-set-add-modal > form \{ flex: 1 1 auto; min-height: 0; \}/);
+});
+
+test("a new Set opens once it's made", () => {
+  const session = readFileSync(new URL("../src/integration/unified/Session.tsx", import.meta.url), "utf8");
+  assert.match(source, /if \(saved\.refreshed\) created = saved\.groupId;/);
+  assert.match(source, /created \|\|= result\?\.groupId \?\? ""/);
+  assert.match(source, /if \(created && openSet\) \{ setNotice\(""\); setToast\(\{ text: `Created \$\{name\.trim\(\)\}`, id: Date\.now\(\) \}\); openSet\(created\); \}/);
+  assert.match(session, /openSet: id => navigate\(\{ \.\.\.initialNavigation, view: "set", id \}\)/);
+  // While a saved account paints before the live one, the Set page loads instead of showing "No skills here yet".
+  assert.match(session, /liveDetail\.state === "ready" && !liveDetail\.set\s+\? \{ \.\.\.liveDetail, state: "loading" as const \}/);
+});

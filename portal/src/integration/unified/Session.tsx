@@ -313,7 +313,10 @@ function AccountView({ identity, signedIn, accountKey, base, local, connectedInv
   const shown = available && !snapshot.accessDenied ? snapshot.data ?? saved?.data ?? null : null;
   const data = shown ? { ...shown, profile: { ...shown.profile, ...identity } } : emptyAccount(available ? identity : { name: "Visitor", email: "" });
   const setId = nav.view === "set" ? nav.id : nav.view === "favorites" ? data.sets.find(set => set.isFavorites && set.role === "owner")?.id ?? "" : "";
-  const detail = useSetDetail(api, setId, snapshot.revision, available && !!snapshot.data && !snapshot.accessDenied);
+  const liveDetail = useSetDetail(api, setId, snapshot.revision, available && !!snapshot.data && !snapshot.accessDenied);
+  // A saved account paints before the live one; the Set's own read waits for the live one, so it is still loading.
+  const detail = setId && available && !snapshot.accessDenied && !snapshot.data && !snapshot.error && liveDetail.state === "ready" && !liveDetail.set
+    ? { ...liveDetail, state: "loading" as const } : liveDetail;
   const setCatalog = useSetCatalog(publicClient, detail.set);
   // Both start with the account load instead of after it. The account's first load is revision 1: no second fetch.
   const extras = available && !snapshot.accessDenied && !composition?.readOnly && !local;
@@ -347,6 +350,7 @@ function AccountView({ identity, signedIn, accountKey, base, local, connectedInv
     busy: snapshot.setSaving || snapshot.profileSaving, blocked: !!composition?.readOnly || !available || !snapshot.data || !!snapshot.error || snapshot.accessDenied,
     scope: `${nav.view}:${nav.id}:${nav.query}`, saveSet: account.saveSet, saveMembership: account.saveMembership,
     detail: { ...detail, catalog: setCatalog }, base, local,
+    openSet: id => navigate({ ...initialNavigation, view: "set", id }),
     readUpdate: async (groupId, itemId) => {
       const update = parseSetItemUpdate(await readGroupItemUpdate(api, groupId, itemId), itemId);
       if (!update) throw new Error("Unexpected response. Refresh before trying again.");
