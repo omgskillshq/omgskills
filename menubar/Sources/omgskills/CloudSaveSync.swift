@@ -58,8 +58,9 @@ struct CloudSaveSummary: Equatable, Sendable {
     var records: [CloudSaveKeys.Record] = []
     /// The keys left out of cloud save in this pass, so the next pass can tell which ones were just put back.
     var excludedKeys: Set<String> = []
-    /// Skills put back in sync that this pass didn't settle (the save failed or waits for review): they keep their
-    /// place first until saved, left out again, or gone from this Mac.
+    /// Skills put back in sync whose save failed this pass for a passing reason, by `installCmd` (where the skill
+    /// is here, so it keeps its place even when its cloud key changes): they stay first until saved, left out
+    /// again, or gone from this Mac.
     var putBackPending: Set<String> = []
 }
 
@@ -79,7 +80,7 @@ struct CloudSaveSync: Sendable {
     /// `lastTrees` is what each skill looked like on this Mac at the end of the previous pass.
     /// `lastKeys` is each skill's cloud key from the previous pass, by `installCmd`.
     /// `lastExcluded` is the keys left out in the previous pass, or nil when not known.
-    /// `lastPutBack` is the skills put back in sync that earlier passes haven't saved yet.
+    /// `lastPutBack` is the skills put back in sync that earlier passes haven't saved yet, by `installCmd`.
     func run(installations: [Skill], localFolderKeys: Set<String>?, lastTrees: [String: String] = [:],
              lastKeys: [String: String] = [:], lastExcluded: Set<String>? = nil, lastPutBack: Set<String> = [],
              deviceID: String,
@@ -123,7 +124,10 @@ struct CloudSaveSync: Sendable {
         // Put back in sync since the last pass ("Sync this skill" turned on again): saved first, and never held back
         // by the per-pass limit on unchanged installs, so turning it on shows up on the next pass. One an earlier pass
         // couldn't save keeps that place until it is saved.
-        let reincluded = (lastExcluded ?? []).union(lastPutBack).subtracting(excluded)
+        // Waiting ones are found by where they are here, under whatever key they have now (a name clash may have
+        // moved them to another).
+        let waiting = Set(lastPutBack.compactMap { keys[$0] })
+        let reincluded = (lastExcluded ?? []).union(waiting).subtracting(excluded)
         /// Skills this pass settled: saved, already the same in the cloud, older here than the cloud's copy, or kept
         /// from saving for a lasting reason (too large, held for review, refused).
         var settled = Set<String>()
@@ -197,7 +201,10 @@ struct CloudSaveSync: Sendable {
         // Only skills still here whose save failed for a passing reason stay waiting (a skill too large, held for
         // review or refused waits for the person, not for another try first), so this never outgrows the skills on
         // this Mac. Skills that can't be read at all (links, size) never reach a save and drop out here too.
-        summary.putBackPending = reincluded.intersection(folders.map(\.key)).subtracting(settled)
+        let pendingKeys = reincluded.intersection(folders.map(\.key)).subtracting(settled)
+        summary.putBackPending = Set(installations.compactMap { skill in
+            keys[skill.installCmd].flatMap { pendingKeys.contains($0) ? skill.installCmd : nil }
+        })
 
         // A skill this Mac saved and no longer has stays in the cloud, marked deleted on this Mac.
         if let localFolderKeys {

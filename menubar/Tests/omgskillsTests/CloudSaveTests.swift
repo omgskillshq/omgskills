@@ -563,22 +563,30 @@ struct CloudSaveSyncTests {
             deviceID: "device-1", credential: credential())
         #expect(await saved(failing))
         #expect(first.excludedKeys.isEmpty)
-        #expect(first.putBackPending == ["zz-back"])
+        // Remembered by where it is here, not by the key it lost.
+        #expect(first.putBackPending == [back.path])
+        #expect(first.keys[back.path] == nil)
 
-        // Next pass: no longer in the left-out list, but still first and outside the limit until saved.
-        let api = FakeCloudSave()
-        let second = try await sync(api).run(installations: all, localFolderKeys: [], lastExcluded: first.excludedKeys,
-            lastPutBack: first.putBackPending, deviceID: "device-1", credential: credential())
-        #expect(await api.calls.first { $0.hasPrefix("version:") } == "version:zz-back")
+        // Next pass: the other Mac's skill now holds "zz-back", so this one moves to a key of its own. It is no
+        // longer in the left-out list under either key, but still first and outside the limit until saved.
+        let other = CloudSaveState.SavedSkill(key: "zz-back", name: "someone-else",
+            currentVersion: .init(id: "r1", treeSha: "other", deviceId: "device-2", savedAt: "2026-11-01T00:00:00.000Z",
+                                  labels: []), deletedLocallyAt: nil)
+        let api = FakeCloudSave(skills: [other])
+        let second = try await sync(api).run(installations: all, localFolderKeys: [], lastKeys: first.keys,
+            lastExcluded: first.excludedKeys, lastPutBack: first.putBackPending, deviceID: "device-1", credential: credential())
+        let newKey = try #require(second.keys[back.path])
+        #expect(newKey != "zz-back")
+        #expect(await api.calls.first { $0.hasPrefix("version:") } == "version:\(newKey)")
         #expect(second.notSavedYetCount == 0)
         #expect(second.putBackPending.isEmpty, "Saved: it waits its turn like any other skill from now on")
 
         // Left out again, or gone from this Mac: it stops waiting.
         let leftOut = try await sync(FakeCloudSave(excluded: ["zz-back"])).run(installations: all, localFolderKeys: [],
-            lastExcluded: [], lastPutBack: ["zz-back"], deviceID: "device-1", credential: credential())
+            lastExcluded: [], lastPutBack: [back.path], deviceID: "device-1", credential: credential())
         #expect(leftOut.putBackPending.isEmpty)
         let gone = try await sync(FakeCloudSave()).run(installations: installs.map { installation($0) }, localFolderKeys: [],
-            lastExcluded: [], lastPutBack: ["zz-back"], deviceID: "device-1", credential: credential())
+            lastExcluded: [], lastPutBack: [back.path], deviceID: "device-1", credential: credential())
         #expect(gone.putBackPending.isEmpty)
 
         // Held for review (a lasting reason, like too large or using links): it waits for the person, not first in line.

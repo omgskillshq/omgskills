@@ -176,7 +176,7 @@ enum CloudSaveKeys {
         var excluded: [String]? = nil
         /// The connection `excluded` and `putBack` belong to.
         var excludedDeviceID: String? = nil
-        /// Skills put back in sync that no pass has saved yet, on that connection.
+        /// Skills put back in sync that no pass has saved yet, on that connection, by path (`installCmd`).
         var putBack: [String]? = nil
 
         /// The keys left out in the last pass on this connection; nil when unknown or from another connection
