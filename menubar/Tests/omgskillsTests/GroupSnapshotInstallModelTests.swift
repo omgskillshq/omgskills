@@ -327,6 +327,50 @@ struct GroupSnapshotInstallModelTests {
         #expect(request.keepingEdits && !request.replacingEdits)
     }
 
+    @Test func aReplacedCopyIsKeptAndOnlyAnUnreadableSkillBlocksByName() async throws {
+        func change(_ id: String, _ state: GroupSubscriptionLocalState,
+                    _ action: GroupSubscriptionPackageAction = .update) -> GroupSubscriptionChange {
+            GroupSubscriptionChange(id: id, name: id, kind: .updated, wasReordered: false, isMetadataOnly: false,
+                                    localState: state, packageAction: action)
+        }
+        let items = [installableItem(id: "first", position: 0, name: "first"),
+                     installableItem(id: "second", position: 1, name: "second"),
+                     installableItem(id: "third", position: 2, name: "third")]
+        let groupID = "10000000-0000-4000-8000-000000000001"
+
+        // Replaced with the person's own folder: kept, the rest updates, and there's no Set's version to trade it for.
+        let kept = GroupSubscriptionDiff(groupId: groupID, installedRevision: 6, currentRevision: 7,
+                                         changes: [change("first", .replaced), change("second", .clean)])
+        let installer = RecordingGroupSnapshotInstaller(
+            outcomes: [.success(ManagedGroupSnapshotInstallResult(installedCount: 0, updatedCount: 1, removedCount: 0,
+                                                                  metadataOnlyItems: []))],
+            detectedSubscription: kept)
+        let model = try makeModel(manifest: manifest(items: items), installer: installer)
+        model.selectTarget(.claude)
+        await model.refreshSubscription()
+        #expect(model.canApplySubscriptionUpdate)
+        #expect(model.keptChangedNames == ["first"])
+        #expect(model.blockingNames.isEmpty)
+        #expect(model.editedNames.isEmpty)
+        #expect(!model.canReplaceEdits)
+        try await #require(model.startSubscriptionUpdate()).value
+        let request = try #require(await installer.recordedUpdateRequests().first)
+        #expect(request.keepingEdits && !request.replacingEdits)
+
+        // A skill that can't be read holds it back, by name.
+        let blocked = GroupSubscriptionDiff(groupId: groupID, installedRevision: 6, currentRevision: 7,
+                                            changes: [change("first", .replaced), change("second", .clean),
+                                                      change("third", .unreadable)])
+        let blockedModel = try makeModel(manifest: manifest(items: items),
+                                         installer: RecordingGroupSnapshotInstaller(outcomes: [], detectedSubscription: blocked))
+        blockedModel.selectTarget(.claude)
+        await blockedModel.refreshSubscription()
+        #expect(!blockedModel.canApplySubscriptionUpdate)
+        #expect(blockedModel.blockingNames == ["third"])
+        #expect(GroupSnapshotInstallModel.blockedText(blockedModel.blockingNames)
+            == "third here blocks this update. Restore or reinstall it first.")
+    }
+
     @Test func anUpToDateSetIsNotSaidToKeepChanges() async throws {
         let diff = GroupSubscriptionDiff(groupId: "10000000-0000-4000-8000-000000000001", installedRevision: 7,
                                          currentRevision: 7, changes: [GroupSubscriptionChange(

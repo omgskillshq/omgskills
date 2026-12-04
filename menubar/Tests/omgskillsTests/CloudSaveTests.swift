@@ -502,6 +502,132 @@ struct CloudSaveSyncTests {
         #expect(second.olderHereCount == 1 && second.uploadedCount == 0)
     }
 
+    @Test func aSkillPutBackInSyncGoesFirstWithinItsKindAndIsNotHeldBackByTheInstallLimit() async throws {
+        let root = try temporaryRoot()
+        let own = try makeSkill(root, "a-own")
+        let ownBack = try makeSkill(root, "b-own-back")
+        var installs: [URL] = []
+        for index in 0..<(CloudSaveSync.installUploadsPerPass + 2) {
+            let folder = try makeSkill(root, String(format: "a-lib-%02d", index))
+            try markInstalled(folder)
+            installs.append(folder)
+        }
+        // Sorted last among the installs, and left out until the person turned "Sync this skill" back on.
+        let back = try makeSkill(root, "zz-back")
+        try markInstalled(back)
+        let all = ([own, ownBack] + installs + [back]).map { installation($0) }
+
+        // Still left out: not saved, and remembered as left out.
+        let leftOut = try await sync(FakeCloudSave(excluded: ["zz-back", "b-own-back"])).run(installations: all,
+            localFolderKeys: [], lastExcluded: [], deviceID: "device-1", credential: credential())
+        #expect(leftOut.excludedKeys == ["zz-back", "b-own-back"])
+
+        // Put back in sync on the web: the next pass saves each first within its kind. Your own and edited skills
+        // still come before any install (so a big install put back can't keep a small edit out of storage), and
+        // the install put back is saved although the per-pass limit is used up by the others.
+        let api = FakeCloudSave()
+        let summary = try await sync(api).run(installations: all, localFolderKeys: [],
+            lastExcluded: leftOut.excludedKeys, deviceID: "device-1", credential: credential())
+        // Each save asks twice (files first, then the version): keep each skill's first ask.
+        var saves: [String] = []
+        for call in await api.calls where call.hasPrefix("version:") && !saves.contains(call) { saves.append(call) }
+        #expect(Array(saves.prefix(3)) == ["version:b-own-back", "version:a-own", "version:zz-back"])
+        #expect(summary.notSavedYetCount == 2)
+        #expect(summary.excludedKeys.isEmpty)
+
+        // Without knowing what was left out before, it waits its turn like any unchanged install.
+        let unknown = FakeCloudSave()
+        let plain = try await sync(unknown).run(installations: all, localFolderKeys: [], deviceID: "device-1",
+            credential: credential())
+        #expect(!(await unknown.calls).contains("version:zz-back"))
+        #expect(plain.notSavedYetCount == 3)
+    }
+
+    @Test func aSkillPutBackKeepsItsPlaceUntilItIsSaved() async throws {
+        let root = try temporaryRoot()
+        var installs: [URL] = []
+        for index in 0..<CloudSaveSync.installUploadsPerPass {
+            let folder = try makeSkill(root, String(format: "a-lib-%02d", index))
+            try markInstalled(folder)
+            installs.append(folder)
+        }
+        let back = try makeSkill(root, "zz-back", files: ["notes.md": "only in this skill"])
+        try markInstalled(back)
+        let all = (installs + [back]).map { installation($0) }
+        func saved(_ api: FakeCloudSave) async -> Bool { await api.calls.contains("version:zz-back") }
+
+        // Put back in sync, but its save fails this pass (another Mac took the key, say).
+        let failing = FakeCloudSave()
+        await failing.take("zz-back")
+        let first = try await sync(failing).run(installations: all, localFolderKeys: [], lastExcluded: ["zz-back"],
+            deviceID: "device-1", credential: credential())
+        #expect(await saved(failing))
+        #expect(first.excludedKeys.isEmpty)
+        // Remembered by where it is here, not by the key it lost.
+        #expect(first.putBackPending == [back.path])
+        #expect(first.keys[back.path] == nil)
+
+        // Next pass: the other Mac's skill now holds "zz-back", so this one moves to a key of its own. It is no
+        // longer in the left-out list under either key, but still first and outside the limit until saved.
+        let other = CloudSaveState.SavedSkill(key: "zz-back", name: "someone-else",
+            currentVersion: .init(id: "r1", treeSha: "other", deviceId: "device-2", savedAt: "2026-11-01T00:00:00.000Z",
+                                  labels: []), deletedLocallyAt: nil)
+        let api = FakeCloudSave(skills: [other])
+        let second = try await sync(api).run(installations: all, localFolderKeys: [], lastKeys: first.keys,
+            lastExcluded: first.excludedKeys, lastPutBack: first.putBackPending, deviceID: "device-1", credential: credential())
+        let newKey = try #require(second.keys[back.path])
+        #expect(newKey != "zz-back")
+        #expect(await api.calls.first { $0.hasPrefix("version:") } == "version:\(newKey)")
+        #expect(second.notSavedYetCount == 0)
+        #expect(second.putBackPending.isEmpty, "Saved: it waits its turn like any other skill from now on")
+
+        // Left out again, or gone from this Mac: it stops waiting.
+        let leftOut = try await sync(FakeCloudSave(excluded: ["zz-back"])).run(installations: all, localFolderKeys: [],
+            lastExcluded: [], lastPutBack: [back.path], deviceID: "device-1", credential: credential())
+        #expect(leftOut.putBackPending.isEmpty)
+        let gone = try await sync(FakeCloudSave()).run(installations: installs.map { installation($0) }, localFolderKeys: [],
+            lastExcluded: [], lastPutBack: [back.path], deviceID: "device-1", credential: credential())
+        #expect(gone.putBackPending.isEmpty)
+
+        // Held for review (a lasting reason, like too large or using links): it waits for the person, not first in line.
+        let held = FakeCloudSave()
+        for entry in try CloudSaveFolder.read(directory: back).entries where entry.path == "notes.md" {
+            await held.hold(entry.blobSha)
+        }
+        let review = try await sync(held).run(installations: all, localFolderKeys: [], lastExcluded: ["zz-back"],
+            deviceID: "device-1", credential: credential())
+        #expect(review.needsReview == ["zz-back"])
+        #expect(review.putBackPending.isEmpty)
+
+        // Uses links outside its folder: it can't be read for saving, so it doesn't wait either.
+        let linked = try makeSkill(root, "zz-linked")
+        try markInstalled(linked)
+        try FileManager.default.createSymbolicLink(at: linked.appendingPathComponent("hosts"),
+                                                   withDestinationURL: URL(fileURLWithPath: "/etc/hosts"))
+        let links = try await sync(FakeCloudSave()).run(installations: all + [installation(linked)], localFolderKeys: [],
+            lastExcluded: ["zz-linked"], deviceID: "device-1", credential: credential())
+        #expect(links.skipped["zz-linked"] == .links)
+        #expect(links.putBackPending.isEmpty)
+    }
+
+    @Test func theLeftOutKeysAreRememberedNextToTheKeys() throws {
+        let root = try temporaryRoot()
+        let url = root.appendingPathComponent("cloud-save-keys.json")
+        // A file from before this was kept reads as not known.
+        try Data(#"{"keys":{"/a":"a"},"records":[]}"#.utf8).write(to: url)
+        #expect(CloudSaveKeys.remembered(at: url).excluded == nil)
+        #expect(CloudSaveKeys.remembered(at: url).excluded(for: "device-1") == nil)
+        let memory = CloudSaveKeys.Memory(keys: ["/a": "a"], records: [], excluded: ["b"], excludedDeviceID: "device-1",
+                                          putBack: ["c"])
+        CloudSaveKeys.remember(memory, at: url)
+        #expect(CloudSaveKeys.remembered(at: url) == memory)
+        #expect(CloudSaveKeys.remembered(at: url).excluded(for: "device-1") == ["b"])
+        #expect(CloudSaveKeys.remembered(at: url).putBack(for: "device-1") == ["c"])
+        // Connected again, to another account: the other connection's choices aren't this one's.
+        #expect(CloudSaveKeys.remembered(at: url).excluded(for: "device-2") == nil)
+        #expect(CloudSaveKeys.remembered(at: url).putBack(for: "device-2").isEmpty)
+    }
+
     @Test func aLinkIntoTheLibraryNeverReadsARepoHiddenFiles() throws {
         let home = try temporaryRoot()
         let fm = FileManager.default
@@ -1169,6 +1295,34 @@ struct CloudSaveControllerTests {
         await api.setCounts(nil)
         await controller.requestRun()?.value
         #expect(controller.summary?.server == counts)
+    }
+
+    @Test func aPassAskedForOnlyWhenStaleRunsOnceTheLastOneIsOld() async throws {
+        let api = FakeCloudSave(enabled: true)
+        var clock = Date(timeIntervalSince1970: 1_000_000)
+        let root = try temporaryRoot()
+        let controller = CloudSaveController(api: api, credential: { credential() },
+            scan: { InstalledSkillsScanner.ScanResult(skills: [], installations: [], summary: InstalledSkillSummary()) },
+            folderKeys: { [] }, treeRecord: root.appendingPathComponent("cloud-save-trees.json"), pace: {}, now: { clock })
+        func passes() async -> Int { await api.calls.filter { $0 == "state" }.count }
+        // Never ran: runs.
+        await controller.requestRunIfStale(maxAge: 60)?.value
+        #expect(await passes() == 1)
+        #expect(controller.lastPassAt == clock)
+        // The pass remembered what was left out, next to the keys.
+        let memory = CloudSaveKeys.remembered(at: root.appendingPathComponent("cloud-save-keys.json"))
+        #expect(memory.excluded(for: credential().connection.deviceID) == [])
+        clock.addTimeInterval(59)
+        #expect(controller.requestRunIfStale(maxAge: 60) == nil)
+        clock.addTimeInterval(1)
+        await controller.requestRunIfStale(maxAge: 60)?.value
+        #expect(await passes() == 2)
+        // One already running isn't asked for again.
+        clock.addTimeInterval(600)
+        let running = controller.requestRun()
+        #expect(controller.requestRunIfStale(maxAge: 60) == nil)
+        await running?.value
+        #expect(await passes() == 3)
     }
 
     @Test func aFailedPassAfterTurningOnKeepsTheSwitchOn() async throws {

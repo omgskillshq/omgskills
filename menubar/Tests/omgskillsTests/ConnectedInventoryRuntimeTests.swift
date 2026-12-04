@@ -212,6 +212,69 @@ struct ConnectedInventoryRuntimeTests {
         await runtime.stop()
     }
 
+    @Test func resyncChecksTheFollowedSetsNow() async throws {
+        let api = InventoryAPIFixture(reportMode: .reconciliation)
+        let authorizer = InventoryAuthorizerFixture()
+        let connection = makeConnection(store: InventoryCredentialFixture(), api: api, authorizer: authorizer, automation: true)
+        let events = InventoryAutomationFixture()
+        let runtime = ConnectedInventoryRuntime(connection: connection, authorizer: authorizer, automation: events.configuration)
+        let home = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: home) }
+        let checks = SetCheckCounter()
+        let updates = SetBackgroundUpdates(credential: { inventoryCredential }, manifests: NoSetManifests(),
+            installer: NoSetInstaller(), packageLoader: NoSetPackages(), coordinator: UpdateInstallCoordinator(), home: home,
+            isBlocked: { checks.count += 1; return false })
+        runtime.setUpdates = updates
+        await runtime.start().value
+        await updates.requestRun()?.value
+        let before = checks.count
+        // Checked recently: the regular schedule waits for the half hour.
+        #expect(updates.requestRun() == nil)
+        runtime.resync()
+        for _ in 0..<200 where checks.count == before { await Task.yield() }
+        #expect(checks.count == before + 1)
+        await events.clock.advance(0)
+        await runtime.stop()
+    }
+
+    @Test func cloudSaveRunsOnARegularCheckThatFailsAndWhenThePanelOpens() async throws {
+        let api = InventoryAPIFixture(reportMode: .reconciliation)
+        let authorizer = InventoryAuthorizerFixture()
+        let connection = makeConnection(store: InventoryCredentialFixture(), api: api, authorizer: authorizer, automation: true)
+        let events = InventoryAutomationFixture()
+        let runtime = ConnectedInventoryRuntime(connection: connection, authorizer: authorizer, automation: events.configuration)
+        let cloud = CountingCloudSave()
+        var date = Date(timeIntervalSince1970: 1_000_000)
+        let controller = CloudSaveController(api: cloud, credential: { inventoryCredential },
+            scan: { InstalledSkillsScanner.ScanResult(skills: [], installations: [], summary: InstalledSkillSummary()) },
+            folderKeys: { [] }, treeRecord: nil, pace: {}, now: { date })
+        runtime.cloudSave = controller
+        func passes(_ expected: Int) async -> Int {
+            for _ in 0..<500 where await cloud.passes < expected { await Task.yield() }
+            return await cloud.passes
+        }
+        await runtime.start().value
+        #expect(await passes(1) == 1)
+
+        // The inventory check fails (server busy), so it runs no pass of its own; cloud save still runs.
+        await api.setCheckError(.retryableServer(statusCode: 503, retryAfter: 3_000))
+        date.addTimeInterval(ConnectedInventoryRuntime.fallbackCheckInterval)
+        await events.clock.advance(ConnectedInventoryRuntime.fallbackCheckInterval)
+        #expect(await api.checks == 1)
+        #expect(await passes(2) == 2)
+
+        // Opening the panel runs one when the last is over a minute old, and not again right away.
+        date.addTimeInterval(ConnectedInventoryRuntime.panelCloudSaveMaxAge - 1)
+        runtime.panelOpened()
+        #expect(await passes(3) == 2)
+        date.addTimeInterval(1)
+        runtime.panelOpened()
+        #expect(await passes(3) == 3)
+        runtime.panelOpened()
+        #expect(await passes(4) == 3)
+        await runtime.stop()
+    }
+
     @Test func automatedStartupIsSingleAndAllTriggersUseTheSameScheduler() async {
         let api = InventoryAPIFixture(reportMode: .reconciliation)
         let authorizer = InventoryAuthorizerFixture()
@@ -1080,5 +1143,50 @@ private actor InventoryInstallFixture: CatalogInstallFlowServing {
         }
         return .installed
     }
+}
+
+@MainActor
+private final class SetCheckCounter {
+    var count = 0
+}
+
+private struct NoSetManifests: DeviceGroupManifestServing {
+    func fetchManifest(route: DeviceGroupManifestRoute, credential: StoredDeviceCredential) async throws -> GroupManifest {
+        throw CancellationError()
+    }
+}
+
+private struct NoSetInstaller: GroupSnapshotInstalling {
+    func installGroupSnapshot(_ request: ManagedGroupSnapshotInstallRequest, credential: StoredDeviceCredential,
+                              packageLoader: any GroupSkillPackageLoading) async throws -> ManagedGroupSnapshotInstallResult {
+        throw CancellationError()
+    }
+    func applyGroupSubscriptionUpdate(_ request: ManagedGroupSnapshotInstallRequest, credential: StoredDeviceCredential,
+                                      packageLoader: any GroupSkillPackageLoading) async throws -> ManagedGroupSnapshotInstallResult {
+        throw CancellationError()
+    }
+}
+
+private struct NoSetPackages: GroupSkillPackageLoading {
+    func loadPackage(for item: GroupManifestItem, credential: StoredDeviceCredential) async throws -> SkillPackage {
+        throw CancellationError()
+    }
+}
+
+/// Cloud save that is off on the server: each pass reads the state once and stops.
+private actor CountingCloudSave: CloudSaveServing {
+    var passes = 0
+    func state(credential: StoredDeviceCredential) async throws -> CloudSaveState {
+        passes += 1
+        return CloudSaveState(settings: .init(enabled: false, excludedSkillKeys: []),
+                              usage: .init(bytes: 0, limitBytes: 1_000), skills: [], needsReview: [])
+    }
+    func setEnabled(_ enabled: Bool, credential: StoredDeviceCredential) async throws {}
+    func uploadFile(_ entry: SkillPackageEntry, confirmSecrets: Bool, credential: StoredDeviceCredential) async throws {}
+    func saveVersion(_ folder: CloudSaveFolder, credential: StoredDeviceCredential) async throws -> CloudSaveVersionResult {
+        .saved(created: false)
+    }
+    func markDeletedLocally(key: String, deleted: Bool, credential: StoredDeviceCredential) async throws {}
+    func withdrawReview(key: String, credential: StoredDeviceCredential) async throws {}
 }
 #endif

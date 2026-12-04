@@ -283,13 +283,18 @@ private struct SetInstallContent: View {
                      + "\(model.editedNames.count == 1 ? "it" : "them"); your edited "
                      + "\(model.editedNames.count == 1 ? "copy goes" : "copies go") to the Trash.")
                     .font(.callout).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
-            } else if diff.hasBlockingLocalConflicts, !model.canApplySubscriptionUpdate, !model.onlyKeptChanges {
-                Text("Local edits block this update.").font(.callout).foregroundStyle(.orange)
+            } else if diff.hasBlockingLocalConflicts, !model.blockingNames.isEmpty {
+                Text(GroupSnapshotInstallModel.blockedText(model.blockingNames))
+                    .font(.callout).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
             } else if model.onlyKeptChanges {
                 Label("Up to date (version \(diff.installedRevision)), keeping your changes.", systemImage: "checkmark")
                     .font(.callout).foregroundStyle(.green)
             } else if diff.hasUpstreamChanges {
-                Text("Update available: \(Self.changeSummary(diff)).").font(.callout)
+                // A skill replaced with the person's own folder stays theirs while the rest of the Set updates.
+                Text((["Update available: \(Self.changeSummary(diff))."]
+                      + SetUpdateNotesView.keptText(KeptSkills(changed: model.keptChangedNames,
+                                                               managedElsewhere: model.keptElsewhereNames))).joined(separator: " "))
+                    .font(.callout).fixedSize(horizontal: false, vertical: true)
             } else {
                 Label("Up to date (version \(diff.installedRevision)).", systemImage: "checkmark")
                     .font(.callout).foregroundStyle(.green)

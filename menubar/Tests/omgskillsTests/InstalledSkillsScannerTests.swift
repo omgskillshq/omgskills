@@ -385,7 +385,7 @@ struct InstalledSkillsScannerTests {
         #expect(InstalledSkillsScanner.scanWithSummary(filesystemPaths: paths).installations.first?.githubUrl == "https://github.com/outside/repository")
     }
 
-    @Test func reconciliationDistinguishesEmptyMissingAndUnreadableRoots() async throws {
+    @Test func reconciliationReportsMissingRootsAsCheckedAndEmpty() async throws {
         let root = try temporaryDirectory().resolvingSymlinksInPath()
         defer { try? FileManager.default.removeItem(at: root) }
         let paths = SkillFilesystemPaths.isolated(testRoot: root)
@@ -396,12 +396,70 @@ struct InstalledSkillsScannerTests {
         let scan = try await InstalledSkillsScanner.scanForReconciliation(filesystemPaths: paths, pathAnchor: root)
         #expect(scan.issues == [.unreadableRoot(source: "Agents")])
         #expect(scan.roots == [
-            .init(source: "claude", state: .unavailable, reason: .missing),
+            .init(source: "claude", state: .complete, reason: nil),
             .init(source: "codex", state: .complete, reason: nil),
             .init(source: "agents", state: .unavailable, reason: .unreadable)
         ])
         #expect(try SkillSyncService.reconciliationPayload(baseRevision: nil, scan: scan).skills.isEmpty)
         #expect(InstalledSkillsScanner.scanWithSummary(filesystemPaths: paths).roots.isEmpty)
+    }
+
+    @Test func reconciliationDoesNotTreatABrokenRootLinkAsEmpty() throws {
+        let root = try temporaryDirectory().resolvingSymlinksInPath()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let agentRoot = root.appendingPathComponent("codex")
+        try FileManager.default.createSymbolicLink(at: agentRoot, withDestinationURL: root.appendingPathComponent("gone"))
+        let scan = InstalledSkillsScanner.scan(roots: [.init(url: agentRoot, origin: "Codex")],
+            pathAnchor: root, collectCoverage: true)
+        #expect(scan.roots.count == 1)
+        #expect(scan.roots.first?.state == .unavailable)
+        #expect(scan.roots.first?.reason != nil)
+    }
+
+    @Test func reconciliationDoesNotTreatAFolderUnderABrokenLinkAsEmpty() throws {
+        let root = try temporaryDirectory().resolvingSymlinksInPath()
+        defer { try? FileManager.default.removeItem(at: root) }
+        // The agent folder (say ~/.claude) is a link to a volume that isn't mounted.
+        let agentHome = root.appendingPathComponent("agent")
+        try FileManager.default.createSymbolicLink(at: agentHome, withDestinationURL: root.appendingPathComponent("unmounted"))
+        // Or a folder further up is.
+        let deeper = root.appendingPathComponent("home")
+        try FileManager.default.createSymbolicLink(at: deeper, withDestinationURL: root.appendingPathComponent("gone"))
+        // A real agent folder without a skills folder is still checked and empty.
+        let real = root.appendingPathComponent("real")
+        try FileManager.default.createDirectory(at: real, withIntermediateDirectories: true)
+        let scan = InstalledSkillsScanner.scan(roots: [
+            .init(url: agentHome.appendingPathComponent("skills"), origin: "Claude"),
+            .init(url: deeper.appendingPathComponent(".codex/skills"), origin: "Codex"),
+            .init(url: real.appendingPathComponent("skills"), origin: "Agents"),
+        ], collectCoverage: true)
+        #expect(scan.roots == [
+            .init(source: "claude", state: .unavailable, reason: .missing),
+            .init(source: "codex", state: .unavailable, reason: .missing),
+            .init(source: "agents", state: .complete, reason: nil),
+        ])
+    }
+
+    @Test func reconciliationTreatsAMissingFolderUnderALinkedAgentFolderAsEmpty() throws {
+        let root = try temporaryDirectory().resolvingSymlinksInPath()
+        defer { try? FileManager.default.removeItem(at: root) }
+        // ~/.codex is a link to a real folder (dotfiles, say) that has no skills folder.
+        let dotfiles = root.appendingPathComponent("dotfiles/codex", isDirectory: true)
+        try FileManager.default.createDirectory(at: dotfiles, withIntermediateDirectories: true)
+        let agentHome = root.appendingPathComponent(".codex")
+        try FileManager.default.createSymbolicLink(at: agentHome, withDestinationURL: dotfiles)
+        // A link to something that isn't a folder doesn't count.
+        let file = root.appendingPathComponent("file")
+        try Data("x".utf8).write(to: file)
+        let fileLink = root.appendingPathComponent(".agents")
+        try FileManager.default.createSymbolicLink(at: fileLink, withDestinationURL: file)
+        let scan = InstalledSkillsScanner.scan(roots: [
+            .init(url: agentHome.appendingPathComponent("skills"), origin: "Codex"),
+            .init(url: fileLink.appendingPathComponent("skills"), origin: "Agents"),
+        ], pathAnchor: root, collectCoverage: true)
+        #expect(scan.roots.first == .init(source: "codex", state: .complete, reason: nil))
+        #expect(scan.roots.last?.state == .unavailable)
+        #expect(scan.issues.isEmpty || scan.issues == [.unreadableRoot(source: "Agents")])
     }
 
     @Test(arguments: [false, true], [false, true])

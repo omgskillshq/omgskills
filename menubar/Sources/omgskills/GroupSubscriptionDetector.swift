@@ -52,7 +52,10 @@ extension ManagedSkillInstaller: GroupSubscriptionDetecting {
                 }
                 packageRoot = resolved
             } catch InstallError.unmanagedTargetExists {
-                localStates[item.id] = .replaced
+                // A library install records itself next to its folder; without such a record it's the person's own.
+                localStates[item.id] = LocalManagedPackageInspector.ownedElsewhere(
+                    targetName: item.name, groupId: baseline.groupId, destination: destination
+                ) ? .managedElsewhere : .replaced
                 continue
             } catch {
                 localStates[item.id] = .unreadable
@@ -81,6 +84,13 @@ extension ManagedSkillInstaller: GroupSubscriptionDetecting {
 }
 
 private enum LocalManagedPackageInspector {
+    /// The folder's install record says another install owns it: another Set, or a library install.
+    static func ownedElsewhere(targetName: String, groupId: String, destination: ManagedGroupSnapshotDestination) -> Bool {
+        guard let provenance = SkillInstallProvenanceStore.read(targetRoot: destination.rootURL, targetName: targetName)
+        else { return false }
+        return provenance.groupId != groupId
+    }
+
     static func inspect(
         packageRoot: URL,
         targetName: String,
@@ -104,7 +114,8 @@ private enum LocalManagedPackageInspector {
               provenance.targetScope == destination.scope.rawValue,
               provenance.targetRootIdentifier == destination.rootIdentifier
         else {
-            return .replaced
+            return ownedElsewhere(targetName: targetName, groupId: groupId, destination: destination)
+                ? .managedElsewhere : .replaced
         }
 
         do {

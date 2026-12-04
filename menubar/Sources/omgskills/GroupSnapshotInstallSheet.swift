@@ -210,9 +210,9 @@ struct GroupSnapshotInstallSheet: View {
         if model.onlyKeptChanges {
             Label("Up to date, keeping your changes.", systemImage: "checkmark.circle")
                 .foregroundStyle(.secondary)
-        } else if diff.hasBlockingLocalConflicts, !model.canApplySubscriptionUpdate {
+        } else if diff.hasBlockingLocalConflicts, !model.blockingNames.isEmpty {
             Label(
-                "Local changes block this update. Restore or reinstall the affected skills first.",
+                GroupSnapshotInstallModel.blockedText(model.blockingNames),
                 systemImage: "exclamationmark.triangle.fill"
             )
             .foregroundStyle(.orange)
@@ -416,7 +416,8 @@ private struct GroupSubscriptionChangeRow: View {
         case .clean: "Installed package"
         case .modified: "Modified on this Mac"
         case .missing: "Missing from this Mac"
-        case .replaced: "Replaced by another installation"
+        case .replaced: "Replaced with a different folder"
+        case .managedElsewhere: "Managed by another installation"
         case .unreadable: "Could not verify local files"
         }
     }

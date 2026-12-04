@@ -141,9 +141,17 @@ enum InstalledSkillsScanner {
                     issues.append(.unreadableRoot(source: root.origin))
                 }
                 if collectCoverage {
-                    let missing = !isLink && rootStart == nil && failure.domain == NSCocoaErrorDomain
+                    let missing = !isLink && rootStart == nil && fileStamp(root.url) == nil
+                        && !fm.fileExists(atPath: root.url.path) && failure.domain == NSCocoaErrorDomain
                         && [NSFileNoSuchFileError, NSFileReadNoSuchFileError].contains(failure.code)
-                    coverage.append(.init(source: source, state: .unavailable, reason: missing ? .missing : .unreadable))
+                    // A folder that does not exist was checked and holds no skills. Re-checking after the read
+                    // keeps a folder created mid-scan from being reported as confirmed empty, and a folder under a
+                    // link that leads nowhere (an unmounted volume, say) isn't known to be empty.
+                    if missing && isConfirmedAbsent(root.url) {
+                        coverage.append(.init(source: source, state: .complete, reason: nil))
+                    } else {
+                        coverage.append(.init(source: source, state: .unavailable, reason: missing ? .missing : .unreadable))
+                    }
                 }
                 continue
             }
@@ -225,6 +233,23 @@ enum InstalledSkillsScanner {
 
         summary.recentSkills = Array(recent.sorted { $0.installedAt > $1.installedAt }.prefix(recentSkillLimit))
         return ScanResult(skills: skills, installations: installations, summary: summary, issues: issues, roots: coverage)
+    }
+
+    /// A skills folder that isn't there is known to be absent only when its agent folder (its parent) is absent too
+    /// or is a folder (itself, or through a link to one), and no folder above it is a link that leads nowhere.
+    private static func isConfirmedAbsent(_ url: URL, fileManager fm: FileManager = .default) -> Bool {
+        let parent = url.deletingLastPathComponent()
+        if (try? fm.attributesOfItem(atPath: parent.path)) != nil {
+            var isDirectory: ObjCBool = false
+            guard fm.fileExists(atPath: parent.path, isDirectory: &isDirectory), isDirectory.boolValue else { return false }
+        }
+        var ancestor = parent
+        while ancestor.path != "/" && !ancestor.path.isEmpty {
+            if (try? fm.attributesOfItem(atPath: ancestor.path)[.type] as? FileAttributeType) == .typeSymbolicLink,
+               !fm.fileExists(atPath: ancestor.path) { return false }
+            ancestor = ancestor.deletingLastPathComponent()
+        }
+        return true
     }
 
     private struct FileStamp: Equatable {

@@ -167,10 +167,30 @@ enum CloudSaveKeys {
             .appendingPathComponent("omgskills/cloud-save-keys.json")
     }
 
-    /// What the last cloud save pass knew: each skill folder's key (by path) and the account's saved skills.
+    /// What the last cloud save pass knew: each skill folder's key (by path), the account's saved skills, and the
+    /// keys left out of cloud save with the connection (device ID) they belong to (nil when written before this was
+    /// kept).
     struct Memory: Codable, Equatable {
         var keys: [String: String] = [:]
         var records: [Record] = []
+        var excluded: [String]? = nil
+        /// The connection `excluded` and `putBack` belong to.
+        var excludedDeviceID: String? = nil
+        /// Skills put back in sync that no pass has saved yet, on that connection, by path (`installCmd`).
+        var putBack: [String]? = nil
+
+        /// The keys left out in the last pass on this connection; nil when unknown or from another connection
+        /// (another account's choices say nothing about this one's).
+        func excluded(for deviceID: String) -> Set<String>? {
+            guard excludedDeviceID == deviceID, let excluded else { return nil }
+            return Set(excluded)
+        }
+
+        /// Skills put back in sync on this connection that aren't saved yet.
+        func putBack(for deviceID: String) -> Set<String> {
+            guard excludedDeviceID == deviceID, let putBack else { return [] }
+            return Set(putBack)
+        }
     }
 
     static func remembered(at url: URL? = defaultRecord) -> Memory {

@@ -18,6 +18,32 @@ struct GroupSubscriptionTests {
         }
     }
 
+    @Test func aReplacedCopyIsKeptLikeAnEditedOneButNeverOnARename() {
+        func change(_ action: GroupSubscriptionPackageAction, _ state: GroupSubscriptionLocalState) -> GroupSubscriptionChange {
+            GroupSubscriptionChange(id: "a", name: "a", kind: .updated, wasReordered: false, isMetadataOnly: false,
+                                    localState: state, packageAction: action)
+        }
+        #expect(change(.update, .replaced).isKeptByUpdate)
+        #expect(change(.remove, .replaced).isKeptByUpdate)
+        #expect(!change(.rename, .replaced).isKeptByUpdate)
+        #expect(!change(.update, .unreadable).isKeptByUpdate)
+        // One another install now owns is left as is too, but it isn't the person's change.
+        #expect(change(.update, .managedElsewhere).isKeptByUpdate)
+        #expect(change(.remove, .managedElsewhere).isKeptByUpdate)
+        #expect(!change(.rename, .managedElsewhere).isKeptByUpdate)
+        #expect(!change(.update, .managedElsewhere).isChangedHere)
+        #expect(!change(.update, .managedElsewhere).isReplaceableEdit)
+        // Only an edit in place can be traded for the Set's version.
+        #expect(!change(.update, .replaced).isReplaceableEdit)
+        let diff = GroupSubscriptionDiff(groupId: "g", installedRevision: 1, currentRevision: 2,
+                                         changes: [change(.update, .replaced)])
+        #expect(diff.canKeepEdits)
+        #expect(diff.keptChanges.map(\.name) == ["a"])
+        let renamed = GroupSubscriptionDiff(groupId: "g", installedRevision: 1, currentRevision: 2,
+                                            changes: [change(.rename, .replaced)])
+        #expect(!renamed.canKeepEdits)
+    }
+
     @Test func storeRoundTripsAValidatedRecordAtAnOpaquePath() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(
             UUID().uuidString,
