@@ -1667,7 +1667,8 @@ struct SetBackgroundUpdatesTests {
         #expect(SetUpdateNotesView.isWaiting(note.kind))
     }
 
-    @Test func aReplacedCopyIsKeptWhileTheRestOfTheSetUpdatesInTheBackground() async throws {
+    @Test(arguments: [false, true])
+    func aReplacedCopyIsKeptWhileTheRestOfTheSetUpdatesInTheBackground(_ libraryOwnsIt: Bool) async throws {
         let fixture = try GroupTransactionFixture()
         defer { fixture.remove() }
         let installer = fixture.installer()
@@ -1687,6 +1688,12 @@ struct SetBackgroundUpdatesTests {
         try FileManager.default.removeItem(at: target)
         try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
         try Data("# mine\n".utf8).write(to: target.appendingPathComponent("SKILL.md"))
+        if libraryOwnsIt {
+            // Or a library install took the folder: its install record says so.
+            try SkillInstallProvenanceStore.write(catalogSkillId: "owner/repo:mine", githubUrl: "https://github.com/owner/repo",
+                                                  skillMdSha: String(repeating: "a", count: 40),
+                                                  targetRoot: fixture.targetRoot, targetName: "mine")
+        }
         let freshBefore = try fixture.targetDestination("fresh")
         let next = try fixture.manifest(revision: 8, items: [
             fixture.installable(id: "mine", name: "mine", kind: "catalog",
@@ -1698,8 +1705,15 @@ struct SetBackgroundUpdatesTests {
         let updates = updates(fixture, installer: installer, manifest: next)
         await updates.requestRun(force: true)?.value
 
-        #expect(updates.notes.map(\.kind) == [.updated(count: 1, kept: KeptSkills(changed: ["mine"]))])
-        #expect(SetUpdateNotesView.text(updates.notes[0]).contains("You changed mine here, so we kept your version."))
+        let kept = libraryOwnsIt ? KeptSkills(managedElsewhere: ["mine"]) : KeptSkills(changed: ["mine"])
+        #expect(updates.notes.map(\.kind) == [.updated(count: 1, kept: kept)])
+        let text = SetUpdateNotesView.text(updates.notes[0])
+        if libraryOwnsIt {
+            #expect(text.contains("mine here is managed by something else, so it was left as is."))
+            #expect(!text.contains("You changed"))
+        } else {
+            #expect(text.contains("You changed mine here, so we kept your version."))
+        }
         // Their folder is untouched; the other skill moved to the Set's new version.
         #expect(try String(contentsOf: target.appendingPathComponent("SKILL.md"), encoding: .utf8) == "# mine\n")
         #expect(try fixture.targetDestination("fresh") != freshBefore)
@@ -1709,6 +1723,7 @@ struct SetBackgroundUpdatesTests {
         let diff = try #require(try await installer.detectGroupSubscription(
             manifest: next, route: fixture.request(next, mode: .subscribed).route, destination: fixture.destination))
         #expect(diff.keptChanges.map(\.name) == ["mine"])
+        #expect(diff.keptChanges.first?.localState == (libraryOwnsIt ? .managedElsewhere : .replaced))
         let pending = diff.changes.filter { $0.kind != .unchanged }
         #expect(pending.allSatisfy { $0.isKeptByUpdate })
     }

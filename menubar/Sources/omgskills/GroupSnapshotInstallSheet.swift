@@ -416,7 +416,8 @@ private struct GroupSubscriptionChangeRow: View {
         case .clean: "Installed package"
         case .modified: "Modified on this Mac"
         case .missing: "Missing from this Mac"
-        case .replaced: "Replaced by another installation"
+        case .replaced: "Replaced with a different folder"
+        case .managedElsewhere: "Managed by another installation"
         case .unreadable: "Could not verify local files"
         }
     }

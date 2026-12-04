@@ -168,11 +168,20 @@ enum CloudSaveKeys {
     }
 
     /// What the last cloud save pass knew: each skill folder's key (by path), the account's saved skills, and the
-    /// keys left out of cloud save (nil when written before this was kept).
+    /// keys left out of cloud save with the connection (device ID) they belong to (nil when written before this was
+    /// kept).
     struct Memory: Codable, Equatable {
         var keys: [String: String] = [:]
         var records: [Record] = []
         var excluded: [String]? = nil
+        var excludedDeviceID: String? = nil
+
+        /// The keys left out in the last pass on this connection; nil when unknown or from another connection
+        /// (another account's choices say nothing about this one's).
+        func excluded(for deviceID: String) -> Set<String>? {
+            guard excludedDeviceID == deviceID, let excluded else { return nil }
+            return Set(excluded)
+        }
     }
 
     static func remembered(at url: URL? = defaultRecord) -> Memory {

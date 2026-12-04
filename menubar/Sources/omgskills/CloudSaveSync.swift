@@ -127,12 +127,14 @@ struct CloudSaveSync: Sendable {
         // so it still counts as changed here next time.
         summary.localTrees = lastTrees.filter { key, _ in folders.contains { $0.key == key } }
 
-        // Skills just put back in sync go first, then your own and edited skills, so unchanged installs never crowd
-        // them out of storage.
+        // Your own and edited skills go first, so unchanged installs never crowd them out of storage. Within each,
+        // skills just put back in sync go first.
         let unchanged = Set(folders.filter(Self.isUnchangedInstall).map(\.key))
-        let rest = folders.filter { !reincluded.contains($0.key) }
-        let ordered = folders.filter { reincluded.contains($0.key) } + rest.filter { !unchanged.contains($0.key) }
-            + rest.filter { unchanged.contains($0.key) }
+        func backFirst(_ group: [CloudSaveFolder]) -> [CloudSaveFolder] {
+            group.filter { reincluded.contains($0.key) } + group.filter { !reincluded.contains($0.key) }
+        }
+        let ordered = backFirst(folders.filter { !unchanged.contains($0.key) })
+            + backFirst(folders.filter { unchanged.contains($0.key) })
         var installUploads = 0
 
         for folder in ordered where !excluded.contains(folder.key) {

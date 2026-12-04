@@ -292,7 +292,8 @@ private struct SetInstallContent: View {
             } else if diff.hasUpstreamChanges {
                 // A skill replaced with the person's own folder stays theirs while the rest of the Set updates.
                 Text((["Update available: \(Self.changeSummary(diff))."]
-                      + SetUpdateNotesView.keptText(KeptSkills(changed: model.keptChangedNames))).joined(separator: " "))
+                      + SetUpdateNotesView.keptText(KeptSkills(changed: model.keptChangedNames,
+                                                               managedElsewhere: model.keptElsewhereNames))).joined(separator: " "))
                     .font(.callout).fixedSize(horizontal: false, vertical: true)
             } else {
                 Label("Up to date (version \(diff.installedRevision)).", systemImage: "checkmark")

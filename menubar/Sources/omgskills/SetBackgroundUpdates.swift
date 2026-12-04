@@ -80,11 +80,13 @@ struct SetUpdateNote: Identifiable, Equatable, Sendable {
 }
 
 /// Skills a background update left as the person has them: changed here (their version stays) or removed here
-/// (they stay removed). The Set's window still offers the Set's version.
+/// (they stay removed), or now owned by another install (left as is). The Set's window still offers the Set's version.
 struct KeptSkills: Equatable, Sendable {
     var changed: [String] = []
     var removed: [String] = []
-    var isEmpty: Bool { changed.isEmpty && removed.isEmpty }
+    var managedElsewhere: [String] = []
+    var isEmpty: Bool { changed.isEmpty && removed.isEmpty && managedElsewhere.isEmpty }
+    var names: [String] { changed + removed + managedElsewhere }
 }
 
 /// What to do with one followed Set's new version, decided before anything changes.
@@ -105,15 +107,17 @@ enum SetUpdateDecision: Equatable, Sendable {
     static func decide(_ diff: GroupSubscriptionDiff, manifest: GroupManifest) -> SetUpdateDecision {
         guard diff.hasUpstreamChanges else { return .upToDate }
         let conflicts = diff.changes.filter(\.hasBlockingLocalConflict)
-        let unreadable = conflicts.filter { !$0.isChangedHere }
+        let unreadable = conflicts.filter { $0.localState == .unreadable }
         if !unreadable.isEmpty { return .blocked(unreadable.map(\.name)) }
-        // Changed skills (edited, or replaced with the person's own folder) aren't replaced, and a skill the person
-        // deleted here isn't put back: they stay as the person has them (no question), and the rest of the Set updates.
+        // Changed skills (edited, or replaced with the person's own folder) and ones another install now owns aren't
+        // replaced, and a skill the person deleted here isn't put back: they stay as they are (no question), and the
+        // rest of the Set updates.
         let removedHere = diff.changes.filter(\.restoresRemovedSkill)
         guard diff.canKeepEdits else { return .waitForEdits((conflicts + removedHere).map(\.name)) }
         let keptChanges = diff.keptChanges
         let kept = KeptSkills(changed: keptChanges.filter(\.isChangedHere).map(\.name),
-                              removed: keptChanges.filter { $0.localState == .missing }.map(\.name))
+                              removed: keptChanges.filter { $0.localState == .missing }.map(\.name),
+                              managedElsewhere: keptChanges.filter { $0.localState == .managedElsewhere }.map(\.name))
         let keptIDs = Set(keptChanges.map(\.id))
         let rest = diff.changes.filter { $0.kind != .unchanged && !keptIDs.contains($0.id) }
         if rest.isEmpty { return .keepOnly(kept) }
@@ -360,7 +364,7 @@ struct SetUpdateNotesView: View {
         case .updated(let count, let kept):
             let updated = count > 0
                 ? "\(note.setName) updated \(count) \(count == 1 ? "skill" : "skills") in \(place)."
-                : "\(note.setName) has a new version of \(SetInstallList.text(kept.changed + kept.removed))."
+                : "\(note.setName) has a new version of \(SetInstallList.text(kept.names))."
             return ([updated] + keptText(kept)).joined(separator: " ")
         case .waitingForEdits(let names):
             return "\(note.setName) has an update. You changed or removed \(SetInstallList.text(names)) in \(place), so it waits for you."
@@ -379,6 +383,11 @@ struct SetUpdateNotesView: View {
         }
         if !kept.removed.isEmpty {
             lines.append("You removed \(SetInstallList.text(kept.removed)) here, so \(kept.removed.count == 1 ? "it stays" : "they stay") removed.")
+        }
+        if !kept.managedElsewhere.isEmpty {
+            let one = kept.managedElsewhere.count == 1
+            lines.append("\(SetInstallList.text(kept.managedElsewhere)) here \(one ? "is" : "are") managed by something else, "
+                         + "so \(one ? "it was" : "they were") left as \(one ? "is" : "they are").")
         }
         return lines
     }

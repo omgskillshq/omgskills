@@ -165,7 +165,7 @@ final class CloudSaveController {
             let keyRecord = treeRecord?.deletingLastPathComponent().appendingPathComponent("cloud-save-keys.json")
             let memory = CloudSaveKeys.remembered(at: keyRecord)
             let next = try await sync.run(installations: result.installations, localFolderKeys: folderKeys(),
-                lastTrees: lastTrees(for: deviceID), lastKeys: memory.keys, lastExcluded: memory.excluded.map(Set.init),
+                lastTrees: lastTrees(for: deviceID), lastKeys: memory.keys, lastExcluded: memory.excluded(for: deviceID),
                 deviceID: deviceID, credential: record)
             guard !Task.isCancelled else { return }
             lastPassAt = now()
@@ -173,7 +173,8 @@ final class CloudSaveController {
             if [.upToDate, .incomplete].contains(next.status) {
                 remember(next.localTrees, for: deviceID)
                 CloudSaveKeys.remember(.init(keys: next.keys, records: next.records,
-                                             excluded: next.excludedKeys.sorted()), at: keyRecord)
+                                             excluded: next.excludedKeys.sorted(), excludedDeviceID: deviceID),
+                                     at: keyRecord)
             }
             // A newer report asked for another pass while this one ran: its scan is out of date, so the count
             // here would replace a newer one. The queued pass publishes instead.

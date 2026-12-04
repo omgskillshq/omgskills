@@ -502,9 +502,10 @@ struct CloudSaveSyncTests {
         #expect(second.olderHereCount == 1 && second.uploadedCount == 0)
     }
 
-    @Test func aSkillPutBackInSyncGoesFirstAndIsNotHeldBackByTheInstallLimit() async throws {
+    @Test func aSkillPutBackInSyncGoesFirstWithinItsKindAndIsNotHeldBackByTheInstallLimit() async throws {
         let root = try temporaryRoot()
         let own = try makeSkill(root, "a-own")
+        let ownBack = try makeSkill(root, "b-own-back")
         var installs: [URL] = []
         for index in 0..<(CloudSaveSync.installUploadsPerPass + 2) {
             let folder = try makeSkill(root, String(format: "a-lib-%02d", index))
@@ -514,21 +515,23 @@ struct CloudSaveSyncTests {
         // Sorted last among the installs, and left out until the person turned "Sync this skill" back on.
         let back = try makeSkill(root, "zz-back")
         try markInstalled(back)
-        let all = ([own] + installs + [back]).map { installation($0) }
+        let all = ([own, ownBack] + installs + [back]).map { installation($0) }
 
         // Still left out: not saved, and remembered as left out.
-        let leftOut = try await sync(FakeCloudSave(excluded: ["zz-back"])).run(installations: all, localFolderKeys: [],
-            lastExcluded: [], deviceID: "device-1", credential: credential())
-        #expect(leftOut.excludedKeys == ["zz-back"])
+        let leftOut = try await sync(FakeCloudSave(excluded: ["zz-back", "b-own-back"])).run(installations: all,
+            localFolderKeys: [], lastExcluded: [], deviceID: "device-1", credential: credential())
+        #expect(leftOut.excludedKeys == ["zz-back", "b-own-back"])
 
-        // Put back in sync on the web: the next pass saves it first, even though the per-pass limit is already
-        // used up by the other installs.
+        // Put back in sync on the web: the next pass saves each first within its kind. Your own and edited skills
+        // still come before any install (so a big install put back can't keep a small edit out of storage), and
+        // the install put back is saved although the per-pass limit is used up by the others.
         let api = FakeCloudSave()
         let summary = try await sync(api).run(installations: all, localFolderKeys: [],
             lastExcluded: leftOut.excludedKeys, deviceID: "device-1", credential: credential())
-        let saves = await api.calls.filter { $0.hasPrefix("version:") }
-        #expect(saves.first == "version:zz-back")
-        #expect(saves.contains("version:a-own"))
+        // Each save asks twice (files first, then the version): keep each skill's first ask.
+        var saves: [String] = []
+        for call in await api.calls where call.hasPrefix("version:") && !saves.contains(call) { saves.append(call) }
+        #expect(Array(saves.prefix(3)) == ["version:b-own-back", "version:a-own", "version:zz-back"])
         #expect(summary.notSavedYetCount == 2)
         #expect(summary.excludedKeys.isEmpty)
 
@@ -546,8 +549,13 @@ struct CloudSaveSyncTests {
         // A file from before this was kept reads as not known.
         try Data(#"{"keys":{"/a":"a"},"records":[]}"#.utf8).write(to: url)
         #expect(CloudSaveKeys.remembered(at: url).excluded == nil)
-        CloudSaveKeys.remember(.init(keys: ["/a": "a"], records: [], excluded: ["b"]), at: url)
-        #expect(CloudSaveKeys.remembered(at: url) == .init(keys: ["/a": "a"], records: [], excluded: ["b"]))
+        #expect(CloudSaveKeys.remembered(at: url).excluded(for: "device-1") == nil)
+        let memory = CloudSaveKeys.Memory(keys: ["/a": "a"], records: [], excluded: ["b"], excludedDeviceID: "device-1")
+        CloudSaveKeys.remember(memory, at: url)
+        #expect(CloudSaveKeys.remembered(at: url) == memory)
+        #expect(CloudSaveKeys.remembered(at: url).excluded(for: "device-1") == ["b"])
+        // Connected again, to another account: the other connection's choices aren't this one's.
+        #expect(CloudSaveKeys.remembered(at: url).excluded(for: "device-2") == nil)
     }
 
     @Test func aLinkIntoTheLibraryNeverReadsARepoHiddenFiles() throws {
@@ -1232,7 +1240,8 @@ struct CloudSaveControllerTests {
         #expect(await passes() == 1)
         #expect(controller.lastPassAt == clock)
         // The pass remembered what was left out, next to the keys.
-        #expect(CloudSaveKeys.remembered(at: root.appendingPathComponent("cloud-save-keys.json")).excluded == [])
+        let memory = CloudSaveKeys.remembered(at: root.appendingPathComponent("cloud-save-keys.json"))
+        #expect(memory.excluded(for: credential().connection.deviceID) == [])
         clock.addTimeInterval(59)
         #expect(controller.requestRunIfStale(maxAge: 60) == nil)
         clock.addTimeInterval(1)

@@ -324,6 +324,12 @@ final class GroupSnapshotInstallModel {
         return diff.keptChanges.filter(\.isChangedHere).map(\.name)
     }
 
+    /// Skills another install (another Set, a library install) now owns here, which updating leaves as they are.
+    var keptElsewhereNames: [String] {
+        guard let diff = existingSubscription, diff.hasUpstreamChanges, diff.canKeepEdits else { return [] }
+        return diff.keptChanges.filter { $0.localState == .managedElsewhere }.map(\.name)
+    }
+
     /// The skills holding this update back, when updating can't keep the person's changes: the ones it can't keep
     /// (can't be read, or renamed by the Set), or every changed one when the Set gives a kept skill's folder away.
     var blockingNames: [String] {
