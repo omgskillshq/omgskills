@@ -58,6 +58,9 @@ struct CloudSaveSummary: Equatable, Sendable {
     var records: [CloudSaveKeys.Record] = []
     /// The keys left out of cloud save in this pass, so the next pass can tell which ones were just put back.
     var excludedKeys: Set<String> = []
+    /// Skills put back in sync that this pass didn't settle (the save failed or waits for review): they keep their
+    /// place first until saved, left out again, or gone from this Mac.
+    var putBackPending: Set<String> = []
 }
 
 /// Saves every skill on this Mac to the cloud, library and Set installs included. One pass compares every
@@ -76,8 +79,10 @@ struct CloudSaveSync: Sendable {
     /// `lastTrees` is what each skill looked like on this Mac at the end of the previous pass.
     /// `lastKeys` is each skill's cloud key from the previous pass, by `installCmd`.
     /// `lastExcluded` is the keys left out in the previous pass, or nil when not known.
+    /// `lastPutBack` is the skills put back in sync that earlier passes haven't saved yet.
     func run(installations: [Skill], localFolderKeys: Set<String>?, lastTrees: [String: String] = [:],
-             lastKeys: [String: String] = [:], lastExcluded: Set<String>? = nil, deviceID: String,
+             lastKeys: [String: String] = [:], lastExcluded: Set<String>? = nil, lastPutBack: Set<String> = [],
+             deviceID: String,
              credential: StoredDeviceCredential) async throws -> CloudSaveSummary {
         let state: CloudSaveState
         do { state = try await api.state(credential: credential) }
@@ -116,8 +121,11 @@ struct CloudSaveSync: Sendable {
         }
         summary.excludedKeys = excluded
         // Put back in sync since the last pass ("Sync this skill" turned on again): saved first, and never held back
-        // by the per-pass limit on unchanged installs, so turning it on shows up on the next pass.
-        let reincluded = lastExcluded?.subtracting(excluded) ?? []
+        // by the per-pass limit on unchanged installs, so turning it on shows up on the next pass. One an earlier pass
+        // couldn't save keeps that place until it is saved.
+        let reincluded = (lastExcluded ?? []).union(lastPutBack).subtracting(excluded)
+        /// Skills this pass settled: saved, already the same in the cloud, or older here than the cloud's copy.
+        var settled = Set<String>()
         let folders = candidates(installations, keys: keys, summary: &summary)
         // What is here: every skill by its key, and folders that aren't readable skills by their name. A folder
         // name alone doesn't keep another skill's key here (the skill once saved under it may be gone).
@@ -142,6 +150,7 @@ struct CloudSaveSync: Sendable {
             if let current = saved[folder.key], current.currentVersion.treeSha == folder.treeSha {
                 summary.savedCount += 1
                 summary.localTrees[folder.key] = folder.treeSha
+                settled.insert(folder.key)
                 // Only the Mac that saved it clears its "deleted" mark; another Mac's copy would flip it back and forth.
                 if current.deletedLocallyAt != nil && current.currentVersion.deviceId == deviceID {
                     do {
@@ -158,6 +167,7 @@ struct CloudSaveSync: Sendable {
                                                                    deviceID: deviceID, unchangedInstall: unchanged.contains(folder.key)) {
                 summary.olderHereCount += 1
                 summary.localTrees[folder.key] = folder.treeSha
+                settled.insert(folder.key)
                 continue
             }
             if unchanged.contains(folder.key), !reincluded.contains(folder.key) {
@@ -168,6 +178,7 @@ struct CloudSaveSync: Sendable {
                 if try await save(folder, credential: credential) { summary.uploadedCount += 1 }
                 summary.savedCount += 1
                 summary.localTrees[folder.key] = folder.treeSha
+                settled.insert(folder.key)
             } catch let error as CloudSaveAPIError {
                 if let stop = Self.stopStatus(error) { summary.status = stop; return summary }
                 switch error {
@@ -181,6 +192,8 @@ struct CloudSaveSync: Sendable {
                 }
             }
         }
+        // Only skills still here and not saved yet stay waiting, so this never outgrows the skills on this Mac.
+        summary.putBackPending = reincluded.intersection(folders.map(\.key)).subtracting(settled)
 
         // A skill this Mac saved and no longer has stays in the cloud, marked deleted on this Mac.
         if let localFolderKeys {

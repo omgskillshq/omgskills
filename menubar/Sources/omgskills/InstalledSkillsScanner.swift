@@ -236,11 +236,13 @@ enum InstalledSkillsScanner {
     }
 
     /// A skills folder that isn't there is known to be absent only when its agent folder (its parent) is absent too
-    /// or is a real folder, and no folder above it is a link that leads nowhere.
+    /// or is a folder (itself, or through a link to one), and no folder above it is a link that leads nowhere.
     private static func isConfirmedAbsent(_ url: URL, fileManager fm: FileManager = .default) -> Bool {
         let parent = url.deletingLastPathComponent()
-        if let type = try? fm.attributesOfItem(atPath: parent.path)[.type] as? FileAttributeType,
-           type != .typeDirectory { return false }
+        if (try? fm.attributesOfItem(atPath: parent.path)) != nil {
+            var isDirectory: ObjCBool = false
+            guard fm.fileExists(atPath: parent.path, isDirectory: &isDirectory), isDirectory.boolValue else { return false }
+        }
         var ancestor = parent
         while ancestor.path != "/" && !ancestor.path.isEmpty {
             if (try? fm.attributesOfItem(atPath: ancestor.path)[.type] as? FileAttributeType) == .typeSymbolicLink,

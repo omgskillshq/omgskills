@@ -174,13 +174,22 @@ enum CloudSaveKeys {
         var keys: [String: String] = [:]
         var records: [Record] = []
         var excluded: [String]? = nil
+        /// The connection `excluded` and `putBack` belong to.
         var excludedDeviceID: String? = nil
+        /// Skills put back in sync that no pass has saved yet, on that connection.
+        var putBack: [String]? = nil
 
         /// The keys left out in the last pass on this connection; nil when unknown or from another connection
         /// (another account's choices say nothing about this one's).
         func excluded(for deviceID: String) -> Set<String>? {
             guard excludedDeviceID == deviceID, let excluded else { return nil }
             return Set(excluded)
+        }
+
+        /// Skills put back in sync on this connection that aren't saved yet.
+        func putBack(for deviceID: String) -> Set<String> {
+            guard excludedDeviceID == deviceID, let putBack else { return [] }
+            return Set(putBack)
         }
     }
 

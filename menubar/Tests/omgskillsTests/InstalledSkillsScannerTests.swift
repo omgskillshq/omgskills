@@ -440,6 +440,28 @@ struct InstalledSkillsScannerTests {
         ])
     }
 
+    @Test func reconciliationTreatsAMissingFolderUnderALinkedAgentFolderAsEmpty() throws {
+        let root = try temporaryDirectory().resolvingSymlinksInPath()
+        defer { try? FileManager.default.removeItem(at: root) }
+        // ~/.codex is a link to a real folder (dotfiles, say) that has no skills folder.
+        let dotfiles = root.appendingPathComponent("dotfiles/codex", isDirectory: true)
+        try FileManager.default.createDirectory(at: dotfiles, withIntermediateDirectories: true)
+        let agentHome = root.appendingPathComponent(".codex")
+        try FileManager.default.createSymbolicLink(at: agentHome, withDestinationURL: dotfiles)
+        // A link to something that isn't a folder doesn't count.
+        let file = root.appendingPathComponent("file")
+        try Data("x".utf8).write(to: file)
+        let fileLink = root.appendingPathComponent(".agents")
+        try FileManager.default.createSymbolicLink(at: fileLink, withDestinationURL: file)
+        let scan = InstalledSkillsScanner.scan(roots: [
+            .init(url: agentHome.appendingPathComponent("skills"), origin: "Codex"),
+            .init(url: fileLink.appendingPathComponent("skills"), origin: "Agents"),
+        ], pathAnchor: root, collectCoverage: true)
+        #expect(scan.roots.first == .init(source: "codex", state: .complete, reason: nil))
+        #expect(scan.roots.last?.state == .unavailable)
+        #expect(scan.issues.isEmpty || scan.issues == [.unreadableRoot(source: "Agents")])
+    }
+
     @Test(arguments: [false, true], [false, true])
     func scanIgnoresConfirmedEmptyFolders(_ collectCoverage: Bool, _ bounded: Bool) throws {
         let root = try temporaryDirectory().resolvingSymlinksInPath()

@@ -166,14 +166,15 @@ final class CloudSaveController {
             let memory = CloudSaveKeys.remembered(at: keyRecord)
             let next = try await sync.run(installations: result.installations, localFolderKeys: folderKeys(),
                 lastTrees: lastTrees(for: deviceID), lastKeys: memory.keys, lastExcluded: memory.excluded(for: deviceID),
-                deviceID: deviceID, credential: record)
+                lastPutBack: memory.putBack(for: deviceID), deviceID: deviceID, credential: record)
             guard !Task.isCancelled else { return }
             lastPassAt = now()
             // Only a pass that reached every skill can say what this Mac's copies look like now.
             if [.upToDate, .incomplete].contains(next.status) {
                 remember(next.localTrees, for: deviceID)
                 CloudSaveKeys.remember(.init(keys: next.keys, records: next.records,
-                                             excluded: next.excludedKeys.sorted(), excludedDeviceID: deviceID),
+                                             excluded: next.excludedKeys.sorted(), excludedDeviceID: deviceID,
+                                             putBack: next.putBackPending.sorted()),
                                      at: keyRecord)
             }
             // A newer report asked for another pass while this one ran: its scan is out of date, so the count
