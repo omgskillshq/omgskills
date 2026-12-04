@@ -88,6 +88,9 @@ export function syncedSkillGithubUrl(skill: SyncedPublicSource): string | null {
   return `https://github.com/${match[1]}/${match[2]}/blob/HEAD/${path}`;
 }
 
+/** A synced skill's public release, with the public SKILL.md's description for the Set to show. */
+export type SyncedPublicRelease = PreparedPublicRelease & { description?: string | null };
+
 export type SyncedPublicReleaseDeps = {
   validate?: (url: string) => Promise<ValidatedGithubSkill>;
   loadIdentity?: () => Promise<PublishedCatalogIdentity | null>;
@@ -114,7 +117,7 @@ export function sameSkill(skill: SyncedPublicSource, found: Pick<ValidatedGithub
 export async function resolveSyncedPublicRelease(
   skill: SyncedPublicSource,
   deps: SyncedPublicReleaseDeps = {},
-): Promise<PreparedPublicRelease | null> {
+): Promise<SyncedPublicRelease | null> {
   const url = syncedSkillGithubUrl(skill);
   if (!url) return null;
   const validate = deps.validate ?? ((value: string) => validateGithubSkill(value));
@@ -124,17 +127,19 @@ export async function resolveSyncedPublicRelease(
   const lookup = async () => {
     const validated = await validate(url);
     if (!sameSkill(skill, validated)) return null;
+    // What the Set shows for it: the public SKILL.md's description, never the owner's local copy's.
+    const description = validated.description || null;
     // As adding a GitHub link: the library skill comes first; a catalog that can't be read leaves the GitHub version.
     const identity = await withTimeout(loadIdentity(), 5_000).catch(() => null);
     const item = groupItemForValidatedGithubSkill(validated, identity);
     if (item.kind === "catalog") {
       try {
-        return await resolveCatalog(item.catalogSkillId);
+        return { ...await resolveCatalog(item.catalogSkillId), description };
       } catch {
         // The library's listing can lag GitHub; the GitHub folder still installs.
       }
     }
-    return await resolveGithub(validated);
+    return { ...await resolveGithub(validated), description };
   };
   try {
     return await withTimeout(lookup(), deps.timeoutMs ?? 8_000);
@@ -152,15 +157,20 @@ export async function hasSavedCloudCopy(client: QueryClient, userId: string, ski
   return found.rows.length > 0;
 }
 
-/** Why the owner's Macs didn't sync the skill under this key, as cloud save shows it (the newest report wins). */
-export async function cloudSkipReasonOf(client: QueryClient, userId: string, skillKey: string): Promise<string | null> {
+/**
+ * Why the skill's own Mac didn't sync it under this key, from that Mac's last skip report (a disconnected Mac's
+ * doesn't count). Null when that Mac reported nothing for the key, sent no report, or isn't known: other Macs'
+ * reports are about their own copies.
+ */
+export async function cloudSkipReasonOf(client: QueryClient, userId: string, skillKey: string,
+  deviceId: string | null | undefined): Promise<string | null> {
+  if (!deviceId) return null;
   const found = await client.query<{ reason: string | null }>(
     `SELECT report.skipped->>$2 AS reason FROM cloud_skip_reports report
      JOIN device_tokens device ON device.id = report.device_id AND device.revoked_at IS NULL
-     WHERE report.user_id = $1 AND report.skipped->>$2 IS NOT NULL
-     ORDER BY report.reported_at DESC, report.device_id DESC
+     WHERE report.user_id = $1 AND report.device_id = $3::uuid
      LIMIT 1`,
-    [userId, skillKey],
+    [userId, skillKey, deviceId],
   );
   return found.rows[0]?.reason ?? null;
 }
@@ -184,7 +194,7 @@ export type SyncedPublicationInput = {
   cloudKey: string | null;
   hasSavedCopy: (skillKey: string) => Promise<boolean>;
   skipReason: (skillKey: string) => Promise<string | null>;
-  publicRelease: () => Promise<PreparedPublicRelease | null>;
+  publicRelease: () => Promise<SyncedPublicRelease | null>;
 };
 
 /**

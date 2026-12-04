@@ -159,6 +159,7 @@ export async function createGroup(req: Request, dependencies = createDependencie
     source: string;
     githubUrl?: string | null;
     gitRelativePath?: string | null;
+    deviceId?: string | null;
   };
   const ownedSkills = await pool.query<OwnedSkill>(
     `
@@ -172,7 +173,8 @@ export async function createGroup(req: Request, dependencies = createDependencie
         stable_key AS "stableKey",
         source,
         github_url AS "githubUrl",
-        git_relative_path AS "gitRelativePath"
+        git_relative_path AS "gitRelativePath",
+        device_id AS "deviceId"
       FROM synced_skills
       WHERE user_id = $1
         AND is_current = true
@@ -208,7 +210,7 @@ export async function createGroup(req: Request, dependencies = createDependencie
         ownerUserId: user.id,
         cloudKey,
         hasSavedCopy: (key) => hasSavedCloudCopy(pool, user.id, key),
-        skipReason: (key) => cloudSkipReasonOf(pool, user.id, key),
+        skipReason: (key) => cloudSkipReasonOf(pool, user.id, key, skill.deviceId),
         publicRelease: () => resolveSyncedPublicRelease(skill),
       }));
     });

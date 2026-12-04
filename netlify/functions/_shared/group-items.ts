@@ -12,6 +12,7 @@ import type { SkillPackageCoordinates } from "./skill-package.js";
 import type { PreparedPublicRelease } from "./public-releases.js";
 import { recordSetItemChange, recordSetUpdate, type SetUpdateApproval } from "./set-history.js";
 import { takesSourceUpdatesSql } from "./set-contributors.js";
+import { lockCloudKey } from "./cloud-save.js";
 
 export type GroupItemInput = {
   kind: "synced" | "catalog" | "github";
@@ -42,7 +43,8 @@ export type GroupItemPublication =
       skillKey: string;
       fallback: string;
       required?: boolean;
-      publicFallback?: PreparedPublicRelease;
+      /** With the public SKILL.md's description, which the item shows instead of the owner's local one. */
+      publicFallback?: PreparedPublicRelease & { description?: string | null };
     };
 
 type CloudVersion = { sourceId: string; releaseId: string; confirmedSecret: boolean };
@@ -106,6 +108,11 @@ export async function addGroupItemWithClient(
   /** `addedBy`: who added it (the owner, or a contributor), kept with it and in the Set's history. */
   options: { incrementRevision?: boolean; addedBy?: string } = {},
 ) {
+  // A public version goes in only while no copy is saved: a first save of this key waits for this to commit (or this
+  // sees it), as saves take the same lock. Taken before any row lock, as saves do.
+  if (publication?.kind === "cloud" && publication.publicFallback) {
+    await lockCloudKey(client, publication.ownerUserId, publication.skillKey);
+  }
   const cloud = publication?.kind === "cloud"
     ? await lockCurrentCloudVersion(client, publication)
     : null;
@@ -171,6 +178,8 @@ export async function addGroupItemWithClient(
     && !await setHoldsPublicSource(client, groupId, publication.publicFallback.source)
     ? publication.publicFallback : null;
   const release = publication?.kind === "release" ? publication : publicFallback;
+  // Pinned to its public version: it shows that version's description, not the owner's local copy's.
+  if (publicFallback) snapshotDescription = publicFallback.description ?? null;
   if (release) {
     sourceId = await upsertPublicSkillSource(client, release.source);
     releaseId = await appendSkillRelease(client, {

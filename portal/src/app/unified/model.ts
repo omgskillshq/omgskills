@@ -531,7 +531,8 @@ export function setSkillDisplays(set: PortalSet, mine: SkillDisplay[], catalog: 
       ? mine.find(skill => skill.installed?.allSkillIds.includes(item.syncedSkillId!))
       : item.catalogSkillId ? mine.find(skill => skill.catalogId === item.catalogSkillId
         || (skill.installed && hasCatalogId(skill.installed, item.catalogSkillId!))) : undefined;
-    const publicSkill = item.kind === "catalog" && item.catalogSkillId ? byId.get(item.catalogSkillId) : undefined;
+    // A library skill, or a skill from the owner's Mac installing the library's release (the server names it then).
+    const publicSkill = item.catalogSkillId ? byId.get(item.catalogSkillId) : undefined;
     const installation = installed?.installed?.sourceSkills.find(skill => skill.id === item.syncedSkillId);
     return { key: `set-item:${item.id}`, setItemId: item.id, setItemKind: item.kind, name: publicSkill?.name || item.name,
       ...(item.cloudShared ? { setItemCloudShared: true } : {}),

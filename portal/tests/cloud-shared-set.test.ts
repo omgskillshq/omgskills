@@ -194,6 +194,18 @@ test("people learn which Set skills they can't install and why; only the owner c
   assert.equal(viewOnlyText({}, "owner"), "");
 });
 
+test("a skill from a Mac installing the library's release shows the library's details", async () => {
+  const items = [{ id: "a", kind: "synced", name: "last30days", description: "", githubUrl: null, position: 0,
+    catalogSkillId: "mvanhorn/last30days:last30days" }];
+  const viewer = await loadSetData(async <T>() => ({ group, accessRole: "public", items }) as T, "set-1");
+  const library = { id: "mvanhorn/last30days:last30days", name: "last30days", description: "From the library.",
+    githubUrl: "https://github.com/mvanhorn/last30days", author: "mvanhorn", tags: [] };
+  const [display] = setSkillDisplays(viewer, [], [library] as never);
+  assert.equal(display.description, "From the library.");
+  assert.equal(display.githubUrl, "https://github.com/mvanhorn/last30days");
+  assert.equal(display.author, "mvanhorn");
+});
+
 test("a skill too large to sync (with no public version) says so, not that its source can't be found", async () => {
   const items = [{ id: "a", kind: "synced", name: "last30days", description: "", githubUrl: "https://github.com/mvanhorn/last30days",
     position: 0, viewOnly: "too_large" }];

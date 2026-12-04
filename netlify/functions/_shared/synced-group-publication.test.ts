@@ -137,14 +137,14 @@ test("a synced skill's public version is the library skill when the library list
     resolveGithub: async () => githubRelease,
   };
   assert.deepEqual(await resolveSyncedPublicRelease(source,
-    { ...deps, loadIdentity: async () => identity(["mvanhorn/last30days:last30days"]) }), libraryRelease);
+    { ...deps, loadIdentity: async () => identity(["mvanhorn/last30days:last30days"]) }), { ...libraryRelease, description: "Research" });
   assert.deepEqual(seen, ["https://github.com/mvanhorn/last30days/blob/HEAD/skills/last30days/SKILL.md"]);
-  assert.deepEqual(await resolveSyncedPublicRelease(source, { ...deps, loadIdentity: async () => identity([]) }), githubRelease);
+  assert.deepEqual(await resolveSyncedPublicRelease(source, { ...deps, loadIdentity: async () => identity([]) }), { ...githubRelease, description: "Research" });
   // The catalog can't be read, or the library's release can't be resolved: its GitHub folder.
   assert.deepEqual(await resolveSyncedPublicRelease(source,
-    { ...deps, loadIdentity: async () => { throw new Error("down"); } }), githubRelease);
+    { ...deps, loadIdentity: async () => { throw new Error("down"); } }), { ...githubRelease, description: "Research" });
   assert.deepEqual(await resolveSyncedPublicRelease(source, { ...deps, loadIdentity: async () => identity(["mvanhorn/last30days:last30days"]),
-    resolveCatalog: async () => { throw new Error("skill changed"); } }), githubRelease);
+    resolveCatalog: async () => { throw new Error("skill changed"); } }), { ...githubRelease, description: "Research" });
 });
 
 test("a synced skill with no public version, or one that can't be read now, has none (never an error)", async () => {
@@ -201,10 +201,17 @@ test("the saved-copy and skip-reason reads ask about one key of one account", as
   const db = (rows: unknown[]) => ({ query: async (sql: string, values?: unknown[]) => { queries.push({ sql, values }); return { rows }; } }) as never;
   assert.equal(await hasSavedCloudCopy(db([{}]), "u", "k"), true);
   assert.equal(await hasSavedCloudCopy(db([]), "u", "k"), false);
-  assert.equal(await cloudSkipReasonOf(db([{ reason: "too_large" }]), "u", "k"), "too_large");
-  assert.equal(await cloudSkipReasonOf(db([]), "u", "k"), null);
   assert.ok(queries.every(q => JSON.stringify(q.values) === '["u","k"]'));
-  // A disconnected Mac's report doesn't count, and the newest report wins.
+  // The skill's own Mac's report decides: only that Mac's, and only while it's connected.
+  assert.equal(await cloudSkipReasonOf(db([{ reason: "too_large" }]), "u", "k", "mac-1"), "too_large");
+  assert.deepEqual(queries[2].values, ["u", "k", "mac-1"]);
+  assert.match(queries[2].sql, /report\.device_id = \$3::uuid/);
   assert.match(queries[2].sql, /revoked_at IS NULL/);
-  assert.match(queries[2].sql, /ORDER BY report\.reported_at DESC/);
+  // That Mac's report doesn't list the key, or it sent none: not a lasting skip.
+  assert.equal(await cloudSkipReasonOf(db([{ reason: null }]), "u", "k", "mac-1"), null);
+  assert.equal(await cloudSkipReasonOf(db([]), "u", "k", "mac-1"), null);
+  // A copy from a Mac too old to say which it is: no report to go by, so nothing is asked.
+  const before = queries.length;
+  assert.equal(await cloudSkipReasonOf(db([{ reason: "too_large" }]), "u", "k", null), null);
+  assert.equal(queries.length, before);
 });

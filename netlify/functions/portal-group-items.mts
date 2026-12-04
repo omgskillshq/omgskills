@@ -334,7 +334,7 @@ export default async (req: Request, _context: Context) => {
         ownerUserId: user.id,
         cloudKey,
         hasSavedCopy: (key) => hasSavedCloudCopy(pool, user.id, key),
-        skipReason: (key) => cloudSkipReasonOf(pool, user.id, key),
+        skipReason: (key) => cloudSkipReasonOf(pool, user.id, key, available.deviceId),
         publicRelease: () => resolveSyncedPublicRelease(available),
       });
       const item = await persistGroupItem(

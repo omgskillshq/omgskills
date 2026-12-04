@@ -51,7 +51,7 @@ function addClient(saved: { sourceId: string; releaseId: string; confirmedSecret
 }
 
 const fromMac = { kind: "synced" as const, syncedSkillId: "synced-1" };
-const cloud = (publicFallback?: PreparedPublicRelease) => ({
+const cloud = (publicFallback?: PreparedPublicRelease & { description?: string | null }) => ({
   kind: "cloud" as const, ownerUserId: "owner", skillKey: "last30days", fallback: "synced_ambiguous",
   ...(publicFallback ? { publicFallback } : {}),
 });
@@ -83,6 +83,26 @@ test("the owner's saved copy beats the public version, and a confirmed key keeps
   const none = addClient(null);
   await addGroupItemWithClient(none.client, "group", fromMac, { ...cloud(), fallback: "cloud_too_large" });
   assert.deepEqual(none.inserted().slice(9, 12), [null, null, "cloud_too_large"]);
+});
+
+test("pinned to its public version, the item shows the public SKILL.md's description, with the saved-skill key locked first", async () => {
+  const add = addClient(null);
+  await addGroupItemWithClient(add.client, "group", fromMac, cloud({ ...githubRelease, description: "Public description" }));
+  // The Mac copy's own description ("Research") isn't what the Set keeps.
+  assert.equal(add.inserted()[6], "Public description");
+  const keyLock = add.queries.findIndex(query => query.sql.includes("pg_advisory_xact_lock"));
+  const savedLock = add.queries.findIndex(query => query.sql.includes("FROM cloud_saved_skills saved"));
+  assert.ok(keyLock === 0 && savedLock > keyLock, "as a save takes it: before any row lock");
+  assert.deepEqual(add.queries[keyLock].values, ["owner", "last30days"]);
+  // Nothing public to put in: no lock beyond what adding always takes, and the Mac copy's description as before.
+  const plain = addClient(null);
+  await addGroupItemWithClient(plain.client, "group", fromMac, cloud());
+  assert.ok(!plain.queries.some(query => query.sql.includes("pg_advisory_xact_lock")));
+  assert.equal(plain.inserted()[6], "Research");
+  // The Set already holds it: view-only, keeping the Mac copy's description for the owner.
+  const dup = addClient(null, true);
+  await addGroupItemWithClient(dup.client, "group", fromMac, cloud({ ...githubRelease, description: "Public description" }));
+  assert.equal(dup.inserted()[6], "Research");
 });
 
 test("a Set that already holds that public skill keeps the new item view-only, with its truthful reason", async () => {
@@ -192,6 +212,7 @@ function jobPool(options: {
 const candidate = (overrides: Record<string, unknown> = {}) => ({
   itemId: "item-1", groupId: "group-1", syncedSkillId: "synced-1", syncedOwnerId: "owner", reason: "synced_ambiguous",
   githubUrl: "https://github.com/mvanhorn/last30days", gitRelativePath: "skills/last30days", name: "last30days", skillMdSha: sha("3"),
+  deviceId: "mac-1",
   ...overrides,
 });
 const keyOf = async () => new Map([["synced-1", "last30days"], ["synced-2", "two"], ["synced-3", "three"]]);
@@ -201,7 +222,10 @@ test("hourly: an item added before gets its public version, recorded in the Set'
   const job = jobPool({ candidates: [candidate()] });
   const looked: unknown[] = [];
   const result = await linkSyncedSetItemsToPublic(job.pool, {
-    resolveRelease: async (skill) => { looked.push([skill.gitRelativePath, skill.name, skill.skillMdSha]); return libraryRelease; },
+    resolveRelease: async (skill) => {
+      looked.push([skill.gitRelativePath, skill.name, skill.skillMdSha]);
+      return { ...libraryRelease, description: "Public description" };
+    },
     savedKeys: keyOf, cursor: null, now: () => NOW,
   });
   assert.deepEqual(result, { checked: 1, linked: 1, skipped: 0, cursor: null, later: {} });
@@ -214,12 +238,22 @@ test("hourly: an item added before gets its public version, recorded in the Set'
   assert.match(candidates.sql, /synced\.is_current = true/);
   assert.match(candidates.sql, /synced\.git_relative_path IS NOT NULL/);
   assert.match(candidates.sql, /g\.update_policy = 'auto'/);
+  // Only the Set owner's own skills: a copied Set's item from someone else's Mac is left alone.
+  assert.match(candidates.sql, /g\.owner_user_id = synced\.user_id/);
   assert.deepEqual(candidates.values[2], ["synced_ambiguous", "synced_unresolved", "synced_local_only", "cloud_too_large"]);
   const update = job.queries.find(query => query.sql.includes("UPDATE skill_group_items"))!;
-  assert.deepEqual(update.values, ["item-1", "group-1", "public-source", "public-release", "mvanhorn/last30days:last30days", "synced_ambiguous"]);
+  // It shows the public SKILL.md's description; its note stays (the public could already see this item).
+  assert.deepEqual(update.values, ["item-1", "group-1", "public-source", "public-release", "mvanhorn/last30days:last30days",
+    "synced_ambiguous", "Public description", false]);
   assert.match(update.sql, /kind = 'synced' AND source_id IS NULL AND metadata_only_reason = \$6/);
-  // Its note and description were written while the public couldn't see them.
-  assert.match(update.sql, /description = NULL, note = NULL/);
+  assert.match(update.sql, /description = \$7, note = CASE WHEN \$8 THEN NULL ELSE note END/);
+  // The skip that lets it in is its own Mac's.
+  assert.ok(job.queries.filter(query => query.sql.includes("FROM cloud_skip_reports")).every(query => query.values[2] === "mac-1"));
+  // The saved-skill key is locked (as a save locks it) before the Set, so a first save can't slip in.
+  const keyLock = job.queries.findIndex(query => query.sql.includes("pg_advisory_xact_lock"));
+  const setLock = job.queries.findIndex(query => query.sql.includes("FOR UPDATE"));
+  assert.ok(keyLock >= 0 && keyLock < setLock);
+  assert.deepEqual(job.queries[keyLock].values, ["owner", "last30days"]);
   const history = job.queries.find(query => query.sql.includes("INSERT INTO skill_group_history"))!;
   assert.deepEqual(history.values.slice(0, 6), ["group-1", "item-1", "library_linked", null, null, "public-release"]);
   assert.equal(job.queries.at(-1)?.sql, "COMMIT");
@@ -228,6 +262,12 @@ test("hourly: an item added before gets its public version, recorded in the Set'
   await linkSyncedSetItemsToPublic(github.pool, { resolveRelease: async () => githubRelease, savedKeys: keyOf, cursor: null });
   assert.equal(github.queries.find(query => query.sql.includes("INSERT INTO skill_group_history"))!.values[2], "public_linked");
   assert.equal(github.queries.find(query => query.sql.includes("UPDATE skill_group_items"))!.values[4], null);
+  // An item the public couldn't see before (only on the Mac, too large): its note goes too.
+  for (const reason of ["synced_local_only", "cloud_too_large"]) {
+    const hidden = jobPool({ candidates: [candidate({ reason })] });
+    await linkSyncedSetItemsToPublic(hidden.pool, { resolveRelease: async () => githubRelease, savedKeys: keyOf, cursor: null });
+    assert.deepEqual(hidden.queries.find(query => query.sql.includes("UPDATE skill_group_items"))!.values.slice(5), [reason, null, true]);
+  }
 });
 
 test("hourly: only while the owner's copy can't sync for a lasting reason, checked again with the Set locked", async () => {
@@ -239,6 +279,11 @@ test("hourly: only while the owner's copy can't sync for a lasting reason, check
     assert.deepEqual(await linkSyncedSetItemsToPublic(job.pool, { resolveRelease, savedKeys: keyOf, cursor: null }),
       { checked: 1, linked: 0, skipped: 0, cursor: null, later: {} }, JSON.stringify(options));
   }
+  assert.equal(looked, 0);
+  // A copy whose Mac isn't known has no report of its own to go by (another Mac's doesn't count): it waits.
+  const unknownMac = jobPool({ candidates: [candidate({ deviceId: null })] });
+  assert.equal((await linkSyncedSetItemsToPublic(unknownMac.pool, { resolveRelease, savedKeys: keyOf, cursor: null })).linked, 0);
+  assert.ok(!unknownMac.queries.some(query => query.sql.includes("FROM cloud_skip_reports")));
   assert.equal(looked, 0);
   // No key for it (its Mac's copies can't be worked out): it waits.
   const keyless = jobPool({ candidates: [candidate()] });

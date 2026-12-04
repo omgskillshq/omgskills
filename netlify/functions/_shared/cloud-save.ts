@@ -1129,7 +1129,19 @@ export async function confirmSkillReview(
   return review;
 }
 
+/**
+ * Serializes work on one saved-skill key of one account until the transaction ends: a save (which may write its first
+ * copy) and a Set putting in the skill's public version because no copy is saved. Taken before any row lock.
+ */
+export async function lockCloudKey(client: Pick<PoolClient, "query">, userId: string, skillKey: string) {
+  await client.query(
+    "SELECT pg_advisory_xact_lock(hashtextextended('omgskills:cloud-key:' || $1::text || ':' || $2::text, 0))",
+    [userId, skillKey]
+  );
+}
+
 async function lockCloudSource(client: PoolClient, userId: string, skillKey: string): Promise<string> {
+  await lockCloudKey(client, userId, skillKey);
   await client.query(
     `
       INSERT INTO skill_sources (kind, normalized_root, owner_user_id)

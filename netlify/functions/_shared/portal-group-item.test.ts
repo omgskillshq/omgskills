@@ -73,3 +73,26 @@ test("people who can install a private item see its scan result first; public vi
   assert.equal(portalGroupItem({ ...item, metadataOnlyReason: "cloud_deleted" }, "invited").scan, undefined);
   assert.equal(portalGroupItem({ ...item, sharedByOwner: false }, "owner").scan, undefined);
 });
+
+test("public viewers see a Mac skill on a public release as that release, never the owner's local copy", () => {
+  const fromMac = row({ skillDescription: "My local notes about it", snapshotDescription: "Research the last 30 days.",
+    githubUrl: "https://github.com/me/my-fork", releaseId: "r1", releaseCommitSha: "c".repeat(40) });
+  const github = { ...fromMac, sourceKind: "public_github", sourceRepositorySlug: "mvanhorn/last30days", sourceNormalizedRoot: "skills/last30days" };
+  const shown = portalGroupItem(github, "public");
+  assert.equal(shown.description, "Research the last 30 days.");
+  assert.equal(shown.githubUrl, `https://github.com/mvanhorn/last30days/tree/${"c".repeat(40)}/skills/last30days`);
+  assert.equal(portalGroupItem({ ...github, sourceNormalizedRoot: "." }, "public").githubUrl,
+    `https://github.com/mvanhorn/last30days/tree/${"c".repeat(40)}`);
+  // A library release: named by its library skill, so the web shows the library's details.
+  const library = { ...fromMac, sourceKind: "catalog", sourceCatalogSkillId: "mvanhorn/last30days:last30days" };
+  const publicLibrary = portalGroupItem(library, "public");
+  assert.equal(publicLibrary.description, "");
+  assert.equal(publicLibrary.githubUrl, null);
+  assert.equal(publicLibrary.catalogSkillId, "mvanhorn/last30days:last30days");
+  assert.equal(portalGroupItem(library, "owner").catalogSkillId, "mvanhorn/last30days:last30days");
+  // The owner and invitees still see their own description; a view-only item isn't a public release.
+  assert.equal(portalGroupItem(github, "owner").description, "My local notes about it");
+  assert.equal(portalGroupItem(github, "invited").githubUrl, "https://github.com/me/my-fork");
+  assert.equal(portalGroupItem({ ...github, releaseId: null, metadataOnlyReason: "synced_ambiguous" }, "public").description,
+    "My local notes about it");
+});

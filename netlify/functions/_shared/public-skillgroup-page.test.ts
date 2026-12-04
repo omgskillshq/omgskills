@@ -177,6 +177,20 @@ test("keeps a private profile generic and out of search", async () => {
   assert.match(body, /noindex,follow/);
 });
 
+test("a skill from the owner's Mac installing the library's release reads as that library skill", async () => {
+  const view = manifestView();
+  view.manifest.items.push({ id: "mac-item", kind: "synced", position: 1, name: "nopage", description: null, note: null,
+    installability: { status: "installable", source: { id: "s", kind: "catalog", catalogSkillId: "owner/repo:nopage", normalizedRoot: "nopage" },
+      release: { id: "r", commitSha: "1".repeat(40), treeSha: "2".repeat(40), skillMdSha: "3".repeat(40) } } } as never);
+  // The public hint names the library skill, not the owner's git remote.
+  const linked = { ...view, linkHints: new Map([...view.linkHints,
+    ["mac-item", { catalogSkillId: "owner/repo:nopage", githubUrl: null, isLocalOnly: false }]]) };
+  const body = await (await publicSkillgroupPage(new Request("https://omgskills.com/u/jon/sets/design-tools"), context,
+    dependencies([[publishedUser]], async () => linked))).text();
+  assert.match(body, /From the library\./);
+  assert.match(body, /itemId=mac-item&url=https%3A%2F%2Fgithub\.com%2Fowner%2Frepo%2Ftree%2Fmain%2Fnopage">GitHub</);
+});
+
 test("a library skill without a skill page shows the library's description and GitHub link", async () => {
   const view = manifestView();
   view.manifest.items.push({ id: "nopage-item", kind: "catalog", position: 1, name: "nopage", description: null, note: null,

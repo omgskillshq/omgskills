@@ -7,7 +7,8 @@ import { PublicReleaseResolutionError, type PreparedPublicRelease } from "./publ
 
 const catalogId = "author/repo:skill";
 const user = { id: "owner", clerkUserId: "clerk", email: "owner@example.test", displayName: "Owner" };
-const skill = { id: "synced", name: "Skill", description: "", identityStatus: "localOnly", catalogSkillId: null, skillMdSha: "a".repeat(40) };
+const skill = { id: "synced", name: "Skill", description: "", identityStatus: "localOnly", catalogSkillId: null, skillMdSha: "a".repeat(40),
+  deviceId: "mac" };
 const request = (body: unknown) => new Request("https://omgskills.com/api/portal/groups", {
   method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
 });
