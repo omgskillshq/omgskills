@@ -23,6 +23,7 @@ import {
 } from "./_shared/public-group-routes.js";
 import { isSkillGroupsFeatureEnabled } from "./_shared/feature-flags.js";
 import { loadCatalogSkillDetails } from "./_shared/published-catalog.js";
+import { withTimeout } from "./_shared/http.js";
 
 function escapeHtml(value: unknown): string {
   return String(value ?? "")
@@ -177,7 +178,7 @@ export async function publicSkillgroupPage(
       return id && !catalogSkillUrls.has(id) ? [id] : [];
     });
     const catalogDetails = withoutPage.length
-      ? await dependencies.loadCatalogSkillDetails(withoutPage).catch(() => new Map<string, never>())
+      ? await withTimeout(dependencies.loadCatalogSkillDetails(withoutPage), 2_500).catch(() => new Map<string, never>())
       : new Map<string, never>();
     const skills = manifest.items
       .map((item) => {

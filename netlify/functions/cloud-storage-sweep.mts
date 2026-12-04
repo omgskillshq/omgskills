@@ -7,16 +7,15 @@ import { backfillSavedSkillDescriptions } from "./_shared/saved-skill-descriptio
 export const config: Config = { schedule: "0 * * * *" };
 
 export default async () => {
+  // Saved skills from before descriptions were read from SKILL.md; a few at a time, whether or not the sweep works.
   try {
-    const store = createCloudObjectStore();
-    const result = await sweepCloudStorage(getPgPool(), store);
+    console.info("saved skill descriptions", await backfillSavedSkillDescriptions(getPgPool(), createCloudObjectStore(), { deadline: Date.now() + 5_000 }));
+  } catch (error) {
+    console.error("saved skill descriptions failed; retrying next hour", error instanceof Error ? error.message : String(error));
+  }
+  try {
+    const result = await sweepCloudStorage(getPgPool(), createCloudObjectStore());
     console.info("cloud storage sweep", result);
-    // Saved skills from before descriptions were read from SKILL.md; a few at a time, in what's left of the run.
-    try {
-      console.info("saved skill descriptions", await backfillSavedSkillDescriptions(getPgPool(), store, { deadline: Date.now() + 5_000 }));
-    } catch (error) {
-      console.error("saved skill descriptions failed; retrying next hour", error instanceof Error ? error.message : String(error));
-    }
     return new Response(null, { status: 204 });
   } catch (error) {
     console.error("cloud storage sweep failed; retrying next hour", { error: error instanceof Error ? error.message : String(error) });

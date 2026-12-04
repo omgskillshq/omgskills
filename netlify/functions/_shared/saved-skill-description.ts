@@ -1,6 +1,7 @@
 import type { Pool } from "pg";
 import { cloudBlobKey, CloudStoreError, type CloudObjectStore } from "./cloud-store.js";
 import { skillMdHeader } from "./github-skill-import.js";
+import { withTimeout } from "./http.js";
 
 /*
  * A saved skill's description comes from its SKILL.md, read the way the Mac reads it. A Mac's save sends only
@@ -45,12 +46,16 @@ async function fill(db: Db, store: Store, row: Row): Promise<void> {
   );
 }
 
-/** After a Mac's save: the description of the version now saved. A failure leaves it for the hourly run. */
-export async function fillSavedSkillDescription(db: Db, store: () => Store, input: { userId: string; skillKey: string }): Promise<void> {
+/** After a Mac's save: the description of the version now saved. Kept short so a slow store never holds up the
+ * save's answer; anything not done in time is left for the hourly run. */
+export async function fillSavedSkillDescription(db: Db, store: () => Store, input: { userId: string; skillKey: string },
+  timeoutMs = 1_500): Promise<void> {
   try {
-    const row = (await db.query<Row>(`${ROW_SQL} WHERE saved.user_id = $1 AND saved.skill_key = $2 AND saved.skill_description IS NULL`,
-      [input.userId, input.skillKey])).rows[0];
-    if (row) await fill(db, store(), row);
+    await withTimeout((async () => {
+      const row = (await db.query<Row>(`${ROW_SQL} WHERE saved.user_id = $1 AND saved.skill_key = $2 AND saved.skill_description IS NULL`,
+        [input.userId, input.skillKey])).rows[0];
+      if (row) await fill(db, store(), row);
+    })(), timeoutMs);
   } catch (error) {
     console.error("saved skill description failed", error instanceof Error ? error.message : error);
   }

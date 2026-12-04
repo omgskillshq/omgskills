@@ -112,7 +112,8 @@ export async function readPortalGroupItems(db: Queryable, groupId: string, role:
         i.position,
         s.name AS "skillName",
         s.description AS "skillDescription",
-        saved.skill_description AS "savedDescription",
+        -- Only when the Set holds the saved version it describes.
+        CASE WHEN saved.current_release_id = i.release_id THEN saved.skill_description END AS "savedDescription",
         s.github_url AS "githubUrl",
         s.source,
         src.kind AS "sourceKind",

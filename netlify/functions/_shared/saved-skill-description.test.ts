@@ -47,3 +47,11 @@ test("hourly: a missing file or no SKILL.md is checked as empty; storage down st
   await assert.rejects(backfillSavedSkillDescriptions(db as never, store, { deadline: Date.now() + 10_000 }), /down/);
   assert.deepEqual(db.updates, [["s1", "r-s1", ""], ["s2", "r-s2", ""], ["s3", "r-s3", "Two"]]);
 });
+
+test("a slow store never holds up the save's answer", async () => {
+  const db = fakeDb([row("s1")]);
+  const started = Date.now();
+  await fillSavedSkillDescription(db as never, () => ({ get: () => new Promise<Buffer>(() => {}) }), { userId: "u1", skillKey: "k" }, 50);
+  assert.ok(Date.now() - started < 1_000);
+  assert.deepEqual(db.updates, []);
+});

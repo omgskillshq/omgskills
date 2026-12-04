@@ -253,7 +253,8 @@ export async function loadGroupManifestInput(
         release.skill_md_sha AS "releaseSkillMdSha",
         synced.name AS "syncedName",
         synced.description AS "syncedDescription",
-        saved.skill_description AS "savedDescription",
+        -- Only when the Set holds the saved version it describes.
+        CASE WHEN saved.current_release_id = i.release_id THEN saved.skill_description END AS "savedDescription",
         synced.github_url AS "syncedGithubUrl",
         synced.identity_status AS "syncedIdentityStatus",
         synced.catalog_skill_id AS "syncedCatalogSkillId",
