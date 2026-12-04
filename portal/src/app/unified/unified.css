@@ -2714,7 +2714,8 @@
    isn't enough. Rows keep their height. */
 .ua-set-add-modal .ua-set-pick { flex-shrink: 0; }
 .ua-set-add-modal > form { flex: 1 1 auto; min-height: 0; }
-.ua-set-add-modal .ua-set-picker { flex: 1 1 auto; min-height: 88px; max-height: 360px; }
+.ua-set-add-modal > form > * { flex-shrink: 0; }
+.ua-set-add-modal > form > .ua-set-picker { flex: 0 1 auto; min-height: 88px; }
 .ua-modal form label.ua-set-pick { position: relative; flex-direction: row; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 10px; border-radius: 10px; cursor: pointer; }
 .ua-modal form .ua-set-pick input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .ua-set-pick > svg { width: 18px; height: 18px; flex: none; color: var(--ua-muted); }
