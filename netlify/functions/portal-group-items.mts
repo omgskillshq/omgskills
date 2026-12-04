@@ -37,7 +37,11 @@ import {
   type PreparedPublicRelease,
 } from "./_shared/public-releases.js";
 import {
+  cloudSkipReasonOf,
+  hasSavedCloudCopy,
   prepareSyncedGroupPublication,
+  publicationForSyncedSkill,
+  resolveSyncedPublicRelease,
   sameSyncedGroupPublicationIdentity,
 } from "./_shared/synced-group-publication.js";
 import { requirePortalUser } from "./_shared/user.js";
@@ -321,11 +325,18 @@ export default async (req: Request, _context: Context) => {
       }
       const note = optionalString(body?.note, 1000);
       const prepared = await prepareSyncedGroupPublication(available);
-      // A skill only on the owner's Macs is shared from its cloud save copy, when there is one.
-      const cloudKey = prepared.kind === "metadata_only" ? await cloudKeyOf(getPgPool(), user.id, available) : null;
-      const publication: GroupItemPublication = prepared.kind === "metadata_only" && cloudKey
-        ? { kind: "cloud", ownerUserId: user.id, skillKey: cloudKey, fallback: prepared.reason }
-        : prepared;
+      // A skill only on the owner's Macs is shared from its cloud save copy, when there is one, else its public
+      // version (the library's or its GitHub folder's), so people can install it.
+      const pool = getPgPool();
+      const cloudKey = prepared.kind === "metadata_only" ? await cloudKeyOf(pool, user.id, available) : null;
+      const publication = await publicationForSyncedSkill({
+        prepared,
+        ownerUserId: user.id,
+        cloudKey,
+        hasSavedCopy: (key) => hasSavedCloudCopy(pool, user.id, key),
+        skipReason: (key) => cloudSkipReasonOf(pool, user.id, key, available.deviceId),
+        publicRelease: () => resolveSyncedPublicRelease(available),
+      });
       const item = await persistGroupItem(
         user,
         groupId,

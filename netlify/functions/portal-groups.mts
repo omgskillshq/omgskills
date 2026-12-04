@@ -9,11 +9,16 @@ import {
 import { resolveCreateGroupSlug } from "./_shared/group-slug.js";
 import { findOwnedGroupIds, requireGroupAccess } from "./_shared/group-access.js";
 import { errorResponse, jsonResponse, optionsResponse } from "./_shared/http.js";
-import { PublicReleaseResolutionError, resolveCatalogPublicRelease } from "./_shared/public-releases.js";
+import { PublicReleaseResolutionError, resolveCatalogPublicRelease, type PreparedPublicRelease } from "./_shared/public-releases.js";
 import {
+  cloudSkipReasonOf,
+  hasSavedCloudCopy,
   prepareSyncedGroupPublication,
+  publicationForSyncedSkill,
+  resolveSyncedPublicRelease,
   sameSyncedGroupPublicationIdentity,
   type SyncedGroupPublicationIdentity,
+  type SyncedPublicSource,
 } from "./_shared/synced-group-publication.js";
 import { cloudKeyOf, keyInputs, type KeyInputs } from "./_shared/synced-cloud-key.js";
 import { newerLibraryReleaseSql } from "./_shared/set-library-updates.js";
@@ -89,14 +94,38 @@ async function listGroups(req: Request, dependencies = readDependencies) {
   return jsonResponse(req, { groups: result.rows });
 }
 
+const PUBLIC_LOOKUPS_AT_ONCE = 4;
+
+/**
+ * Runs the tasks, at most `limit` at once. Rejects with the first failure once every started task has settled, so no
+ * task's failure goes unhandled; tasks not started yet are skipped after one fails.
+ */
+export async function runLimited(tasks: (() => Promise<void>)[], limit: number): Promise<void> {
+  let next = 0;
+  let failed: { error: unknown } | null = null;
+  const worker = async () => {
+    while (!failed && next < tasks.length) {
+      const task = tasks[next++];
+      try {
+        await task();
+      } catch (error) {
+        failed ??= { error };
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, tasks.length) }, worker));
+  if (failed) throw (failed as { error: unknown }).error;
+}
+
 const createDependencies = {
   getPgPool, requirePortalUser, prepareSyncedGroupPublication,
   resolveCatalogPublicRelease, addGroupItemWithClient, cloudKeyOf,
+  resolveSyncedPublicRelease: resolveSyncedPublicRelease as (skill: SyncedPublicSource) => Promise<PreparedPublicRelease | null>,
 };
 
 export async function createGroup(req: Request, dependencies = createDependencies) {
   const { getPgPool, requirePortalUser, prepareSyncedGroupPublication,
-    resolveCatalogPublicRelease, addGroupItemWithClient, cloudKeyOf } = dependencies;
+    resolveCatalogPublicRelease, addGroupItemWithClient, cloudKeyOf, resolveSyncedPublicRelease } = dependencies;
   const user = await requirePortalUser(req);
   const body = await requireJsonObject(req);
   const name = requireString(body?.name, "name", 120);
@@ -128,6 +157,9 @@ export async function createGroup(req: Request, dependencies = createDependencie
     description: string | null;
     stableKey: string;
     source: string;
+    githubUrl?: string | null;
+    gitRelativePath?: string | null;
+    deviceId?: string | null;
   };
   const ownedSkills = await pool.query<OwnedSkill>(
     `
@@ -139,7 +171,10 @@ export async function createGroup(req: Request, dependencies = createDependencie
         catalog_skill_id AS "catalogSkillId",
         skill_md_sha AS "skillMdSha",
         stable_key AS "stableKey",
-        source
+        source,
+        github_url AS "githubUrl",
+        git_relative_path AS "gitRelativePath",
+        device_id AS "deviceId"
       FROM synced_skills
       WHERE user_id = $1
         AND is_current = true
@@ -152,22 +187,37 @@ export async function createGroup(req: Request, dependencies = createDependencie
   }
   const ownedSkillById = new Map(ownedSkills.rows.map((skill) => [skill.id, skill]));
   const publicationById = new Map<string, GroupItemPublication>();
-  // As when adding to a Set: a skill only on the owner's Macs is shared from its synced copy, when there is one.
+  // As when adding to a Set: a skill only on the owner's Macs is shared from its synced copy, when there is one,
+  // else from its public version.
   let read: Promise<KeyInputs> | undefined;
   const known = () => (read ??= keyInputs(pool, user.id));
   // Two picks can be the same synced skill (copies on two Macs): it's shared once, the other stays name only,
   // since a Set holds a saved skill once.
   const sharedKeys = new Set<string>();
+  const deciding: (() => Promise<void>)[] = [];
   for (const syncedSkillId of syncedSkillIds) {
     const skill = ownedSkillById.get(syncedSkillId)!;
     const prepared = await prepareSyncedGroupPublication(skill);
     const cloudKey = prepared.kind === "metadata_only" ? await cloudKeyOf(pool, user.id, skill, known) : null;
-    const shared = cloudKey !== null && !sharedKeys.has(cloudKey);
-    if (shared) sharedKeys.add(cloudKey);
-    publicationById.set(syncedSkillId, prepared.kind === "metadata_only" && shared
-      ? { kind: "cloud", ownerUserId: user.id, skillKey: cloudKey!, fallback: prepared.reason }
-      : prepared);
+    if (cloudKey !== null && sharedKeys.has(cloudKey)) {
+      publicationById.set(syncedSkillId, prepared);
+      continue;
+    }
+    if (cloudKey !== null) sharedKeys.add(cloudKey);
+    deciding.push(async () => {
+      publicationById.set(syncedSkillId, await publicationForSyncedSkill({
+        prepared,
+        ownerUserId: user.id,
+        cloudKey,
+        hasSavedCopy: (key) => hasSavedCloudCopy(pool, user.id, key),
+        skipReason: (key) => cloudSkipReasonOf(pool, user.id, key, skill.deviceId),
+        publicRelease: () => resolveSyncedPublicRelease(skill),
+      }));
+    });
   }
+  // A few at a time (public versions are looked up only for skills that can't sync), so a Set of many skills isn't
+  // held up one GitHub lookup at a time, nor floods GitHub.
+  await runLimited(deciding, PUBLIC_LOOKUPS_AT_ONCE);
   const catalogPublication: GroupItemPublication | undefined = catalogSkillId
     ? { kind: "release", ...await resolveCatalogPublicRelease(catalogSkillId) }
     : undefined;

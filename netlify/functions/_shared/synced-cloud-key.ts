@@ -12,6 +12,11 @@ export type SyncedSkill = {
   skillMdSha: string;
   stableKey: string;
   source: string;
+  /** The repository its Mac's git remote names, and the skill's folder in it: where its public version may be. */
+  githubUrl?: string | null;
+  gitRelativePath?: string | null;
+  /** The Mac it's on: its skip report says why it didn't sync. */
+  deviceId?: string | null;
 };
 
 /**
@@ -67,7 +72,10 @@ export async function getSyncedSkill(
         catalog_skill_id AS "catalogSkillId",
         skill_md_sha AS "skillMdSha",
         stable_key AS "stableKey",
-        source
+        source,
+        github_url AS "githubUrl",
+        git_relative_path AS "gitRelativePath",
+        device_id AS "deviceId"
       FROM synced_skills
       WHERE id = $1
         AND user_id = $2

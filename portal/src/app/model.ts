@@ -53,10 +53,11 @@ export type SetItem = {
 };
 /**
  * Why a Set's skill can't be installed: not synced from the owner's Mac yet, its synced version has a key
- * the owner confirmed, its synced copy was deleted, or its source can't be found.
+ * the owner confirmed, its synced copy was deleted, it's too large to sync (with no public version to share
+ * instead), or its source can't be found.
  */
-export type SetItemViewOnly = "not_synced" | "has_key" | "deleted" | "unavailable";
-export const setItemViewOnlyKinds: readonly SetItemViewOnly[] = ["not_synced", "has_key", "deleted", "unavailable"];
+export type SetItemViewOnly = "not_synced" | "has_key" | "deleted" | "too_large" | "unavailable";
+export const setItemViewOnlyKinds: readonly SetItemViewOnly[] = ["not_synced", "has_key", "deleted", "too_large", "unavailable"];
 export type PortalSet = {
   id: string;
   appDeepLink?: string | null;

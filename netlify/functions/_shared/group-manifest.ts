@@ -242,8 +242,10 @@ function normalizeInstallability(
   let manifestSource: ManifestSource;
   if (source.kind === "catalog") {
     const catalogSkillId = optionalText(source.catalogSkillId);
+    // A skill from a Mac names the library skill it was pinned to when it was added by its public version
+    // (its Mac's copy can still be unresolved); otherwise its synced identity does.
     const expectedCatalogSkillId = item.kind === "synced"
-      ? optionalText(item.syncedIdentity?.catalogSkillId)
+      ? optionalText(item.catalogSkillId) ?? optionalText(item.syncedIdentity?.catalogSkillId)
       : optionalText(item.catalogSkillId);
     if (
       !catalogSkillId

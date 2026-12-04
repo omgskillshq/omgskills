@@ -172,7 +172,11 @@ export async function publicSkillgroupPage(
     const catalogSkillUrls = await dependencies.loadCatalogSkillUrls(req.url)
       .catch(() => new Map<string, string>());
     // A library skill with no skill page here still has the library's description and GitHub link.
-    const libraryId = (item: { id: string; kind: string }) => item.kind === "catalog" ? manifestView.linkHints.get(item.id)?.catalogSkillId ?? null : null;
+    // A skill from the owner's Mac installing the library's release reads as that library skill too.
+    const libraryId = (item: GroupManifestView["manifest"]["items"][number]) => item.kind === "catalog"
+      ? manifestView.linkHints.get(item.id)?.catalogSkillId ?? null
+      : item.installability.status === "installable" && item.installability.source.kind === "catalog"
+        ? item.installability.source.catalogSkillId : null;
     const withoutPage = manifest.items.flatMap((item) => {
       const id = libraryId(item);
       return id && !catalogSkillUrls.has(id) ? [id] : [];

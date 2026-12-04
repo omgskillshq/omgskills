@@ -372,8 +372,34 @@ test("owner and invited Macs see each private item's scan before installing; the
   assert.ok(member.manifest.items.every(item => !("scan" in item)));
 });
 
+test("in a public Set, a skill from the owner's Mac on a public release shows that release, not the local copy", async () => {
+  const fromMac = { itemKind: "synced", syncedName: "last30days", syncedDescription: "My local notes about it",
+    syncedGithubUrl: "https://github.com/me/my-fork", syncedIdentityStatus: "ambiguous", syncedIsCurrent: true, itemGithubUrl: null };
+  const githubRow = manifestRow({ ...fromMac, sourceKind: "public_github", sourceRepositorySlug: "mvanhorn/last30days",
+    sourceNormalizedRoot: "skills/last30days", itemDescription: "Research the last 30 days." });
+  const catalogRow = manifestRow({ ...fromMac, itemId: "item-2", sourceId: "source-2", releaseSourceId: "source-2",
+    sourceKind: "catalog", sourceCatalogSkillId: "mvanhorn/last30days:last30days", sourceNormalizedRoot: "skills/last30days",
+    itemCatalogSkillId: "mvanhorn/last30days:last30days", itemDescription: "My local notes about it" });
+  const publicView = await buildPublicGroupManifestByRoute("jon", "team-skills",
+    sequenceClient([[{ id: "group-id" }], [accessFacts({ visibility: "public", invited: false })], [githubRow, catalogRow]]));
+  const github = publicView.manifest.items.find(item => item.id === "item-id")!;
+  const library = publicView.manifest.items.find(item => item.id === "item-2")!;
+  assert.equal(github.description, "Research the last 30 days.");
+  assert.deepEqual(publicView.linkHints.get("item-id"), { catalogSkillId: null, isLocalOnly: false,
+    githubUrl: `https://github.com/mvanhorn/last30days/tree/${sha.commit}/skills/last30days` });
+  // A library release: the library's details (by its ID), none of the local copy's.
+  assert.equal(library.description, null);
+  assert.deepEqual(publicView.linkHints.get("item-2"), { catalogSkillId: "mvanhorn/last30days:last30days", githubUrl: null, isLocalOnly: false });
+  assert.ok(!JSON.stringify([...publicView.linkHints.values(), publicView.manifest]).includes("my-fork"));
+  assert.ok(!JSON.stringify(publicView.manifest).includes("My local notes"));
+  // The Set's own people still see the owner's description.
+  const member = await buildMemberGroupManifest({ id: "owner-id", email: "owner@example.com" }, "group-id",
+    sequenceClient([[accessFacts()], [githubRow]]));
+  assert.equal(member.manifest.items[0].description, "My local notes about it");
+});
+
 test("a deleted or withheld cloud skill remains name-only in a public Set", async () => {
-  for (const reason of ["cloud_deleted", "cloud_confirmed_secret", "synced_local_only"]) {
+  for (const reason of ["cloud_deleted", "cloud_confirmed_secret", "cloud_too_large", "synced_local_only"]) {
     const cloudRow = manifestRow({ itemKind: "synced", sourceId: null, sourceKind: null,
       releaseId: null, metadataOnlyReason: reason, itemNote: "private note" });
     const publicView = await buildPublicGroupManifestByRoute(
@@ -522,4 +548,13 @@ test("read-only manifest snapshot commits successes and rolls back failures", as
       "release",
     ]);
   });
+});
+
+test("a public GitHub skill at the repository root links to the repository, not a /. folder", async () => {
+  const row = manifestRow({ itemKind: "synced", syncedName: "root-skill", syncedDescription: "Local", syncedGithubUrl: "https://github.com/me/fork",
+    syncedIdentityStatus: "ambiguous", syncedIsCurrent: true, itemGithubUrl: null, sourceKind: "public_github",
+    sourceRepositorySlug: "owner/root-skill", sourceNormalizedRoot: ".", itemDescription: "Public" });
+  const publicView = await buildPublicGroupManifestByRoute("jon", "team-skills",
+    sequenceClient([[{ id: "group-id" }], [accessFacts({ visibility: "public", invited: false })], [row]]));
+  assert.equal(publicView.linkHints.get("item-id")?.githubUrl, `https://github.com/owner/root-skill/tree/${sha.commit}`);
 });

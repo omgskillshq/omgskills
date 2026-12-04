@@ -6,15 +6,16 @@ import { keyInputs, type KeyInputs, type QueryClient } from "./synced-cloud-key.
 /**
  * Why people in a Set can't install one of its skills, in the few kinds the web explains:
  * not synced from the owner's Mac yet, its synced version holds a key the owner confirmed,
- * its synced copy was deleted, or its source can't be found.
+ * its synced copy was deleted, it's too large to sync (and has no public version), or its source can't be found.
  */
-export type SetItemViewOnly = "not_synced" | "has_key" | "deleted" | "unavailable";
+export type SetItemViewOnly = "not_synced" | "has_key" | "deleted" | "too_large" | "unavailable";
 
 export function setItemViewOnly(reason: string | null | undefined): SetItemViewOnly | undefined {
   if (!reason) return undefined;
   if (reason === "synced_local_only") return "not_synced";
   if (reason === "cloud_confirmed_secret") return "has_key";
   if (reason === "cloud_deleted") return "deleted";
+  if (reason === "cloud_too_large") return "too_large";
   return "unavailable";
 }
 

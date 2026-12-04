@@ -2,7 +2,7 @@ import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode 
 import { ArrowUpRight, RefreshCw } from "lucide-react";
 import type { SkillDisplay } from "./model";
 import { PublicReadmeClient, publicReadmeId, readmeBrowseUrl, readmeTitle, type SkillDocuments } from "./public-readme";
-import { installationCloudKey, restoreVersionLink, type SavedSkillMd, type SavedSkillMdLoader, type SavedVersions, type SavedVersionsLoader, type SharedSkillMd, type SharedSkillMdLoader } from "../../cloud-save/cloud-save";
+import { installationCloudKey, localOnlyReason, restoreVersionLink, type CloudSkillRow, type SavedSkillMd, type SavedSkillMdLoader, type SavedVersions, type SavedVersionsLoader, type SharedSkillMd, type SharedSkillMdLoader } from "../../cloud-save/cloud-save";
 
 const MarkdownBody = lazy(() => import("./ReadmeMarkdown"));
 const publicClient = new PublicReadmeClient();
@@ -80,8 +80,33 @@ export function savedSkillKeys(skill: SkillDisplay): string[] {
 
 type SavedState = { id: string; status: "loading" | "ready" | "error"; doc: SavedSkillMd | null };
 
+/**
+ * Why a skill's instructions can't be read here, from its sync status: only a skill sync is off for is asked to turn
+ * it on; otherwise the reason it hasn't synced. Unknown (sync not loaded): no promise either way.
+ */
+export function unsyncedInstructionsText(status: CloudSkillRow["status"] | null | undefined) {
+  if (status === "off") return "Turn on sync to read this skill's instructions here.";
+  if (status === "excluded") return "You left this skill out of sync, so its instructions can't be read here.";
+  const reason = status ? localOnlyReason[status] : undefined;
+  if (reason) return `${reason}, so its instructions can't be read here.`;
+  if (status === "waiting" || status === "confirmed") return "Not synced yet, so its instructions can't be read here.";
+  return "Its instructions haven't synced, so they can't be read here.";
+}
+
+/** A skill with no synced copy: why, and where its public source has the instructions, when its Mac knows one. */
+export function UnsyncedInstructions({ status, githubUrl }: { status: CloudSkillRow["status"] | null | undefined; githubUrl: string | null }) {
+  return <>
+    <p className="ua-muted">{unsyncedInstructionsText(status)}</p>
+    {githubUrl && <a className="ua-link" href={githubUrl} target="_blank" rel="noopener noreferrer">View on GitHub <ArrowUpRight /></a>}
+  </>;
+}
+
 /** A local skill's instructions, read from its cloud save copy; nothing leaves the Mac for this. */
-export function SavedSkillReadme({ skill, load }: { skill: SkillDisplay; load: SavedSkillMdLoader }) {
+export function SavedSkillReadme({ skill, load, syncStatus }: {
+  skill: SkillDisplay; load: SavedSkillMdLoader;
+  /** The skill's sync status (its row in Sync), so a missing copy is explained truthfully. */
+  syncStatus?: CloudSkillRow["status"] | null;
+}) {
   const keys = publicReadmeId(skill) ? [] : savedSkillKeys(skill);
   const id = keys.join("\n");
   const [revision, setRevision] = useState(0);
@@ -109,7 +134,7 @@ export function SavedSkillReadme({ skill, load }: { skill: SkillDisplay; load: S
       : current.status === "error" ? <div className="ua-readme-error">
         <p className="ua-muted" role="status">Skill instructions unavailable.</p>
         <button className="ua-icon" type="button" title="Retry" aria-label="Retry loading skill instructions" onClick={() => setRevision(value => value + 1)}><RefreshCw /></button>
-      </div> : !current.doc ? <p className="ua-muted">Turn on sync to read this skill's instructions here.</p>
+      </div> : !current.doc ? <UnsyncedInstructions status={syncStatus} githubUrl={skill.githubUrl} />
       : !current.doc.markdown.trim() ? <p className="ua-muted">No instructions beyond the name and description.</p>
       : <div>
         <ReadmeRenderBoundary key={`${id}:${revision}`}>
