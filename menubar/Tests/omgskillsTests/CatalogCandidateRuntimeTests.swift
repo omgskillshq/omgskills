@@ -10,7 +10,7 @@ struct CatalogCandidateRuntimeTests {
             CatalogCandidateRuntime.updateKey: Data(repeating: 1, count: 32).base64EncodedString(),
             "CFBundleIdentifier": CatalogCandidateRuntime.bundleID,
             "CFBundleURLTypes": [["CFBundleURLSchemes": ["omgskills"]]],
-            "LSMinimumSystemVersion": "14.0", "LSUIElement": true, "LSMultipleInstancesProhibited": true,
+            "LSMinimumSystemVersion": "14.0", "LSUIElement": true,
             "CFBundleShortVersionString": "0.0.21", "CFBundleVersion": "21",
             "SUFeedURL": CatalogCandidateRuntime.feedURL,
             "SUPublicEDKey": Data(repeating: 1, count: 32).base64EncodedString(),
@@ -88,6 +88,8 @@ struct CatalogCandidateRuntimeTests {
             [SetupTestRuntime.websiteKey: CatalogCandidateRuntime.website.absoluteString],
             [SetupTestUpdateConfiguration.enabledKey: false],
             [AppRuntimeConfiguration.skillGroupsAuthEnabledKey: true],
+            // Must run in several macOS accounts at once.
+            ["LSMultipleInstancesProhibited": true],
             ["SUDefaultsDomain": "another.app"], ["SUScheduledCheckInterval": 5],
             ["SUSignedFeedFailureExpirationInterval": false], ["SUSignedFeedFailureExpirationInterval": 10],
             ["CFBundleShortVersionString": "../21"], ["CFBundleVersion": "0"],
