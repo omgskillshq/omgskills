@@ -540,11 +540,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
     }
 
     /// Restarts only once no sync, install, update check or open review is in progress, and the new app is fully
-    /// in place. An update this account already downloaded restarts the app itself, so that case is left to it.
+    /// in place. An update this account already downloaded restarts the app itself (Sparkle's installer is already
+    /// waiting for this app to quit), so that case is left to it; the watcher re-arms so a later check looks again.
     private func restartIntoReplacedApp() {
         let coordinator = updateInstallCoordinator
-        guard !coordinator.isAppReplacementActive, catalogCandidateUpdater?.phase != .restartRequired,
-              !appRelauncher.isPending else { return }
+        guard !appRelauncher.isPending else { return }
+        guard !coordinator.isAppReplacementActive, catalogCandidateUpdater?.phase != .restartRequired else {
+            bundleReplacementWatcher?.reset(); return
+        }
         let bundleURL = Bundle.main.bundleURL
         let running = Bundle.main.infoDictionary?["CFBundleVersion"] as? String
         let disk = AppBundleReplacementWatcher.build(at: bundleURL, bundleID: Bundle.main.bundleIdentifier)
