@@ -108,15 +108,18 @@ test("owner can remove allowed email by record ID without an email address", asy
   assert.deepEqual(await result.json(), { emailId });
   assert.equal(deps.queries.length, 1);
   // Only that Set's record, with the Set locked (as its other changes are).
-  assert.match(deps.queries[0].sql, /SELECT id FROM skill_groups WHERE id = \$2 FOR UPDATE[\s\S]*WHERE id = \$1 AND group_id = \(SELECT id FROM locked\)/);
-  assert.deepEqual(deps.queries[0].values, [emailId, groupId]);
+  assert.match(deps.queries[0].sql, /SELECT id, name FROM skill_groups WHERE id = \$2 FOR UPDATE[\s\S]*WHERE id = \$1 AND group_id = \(SELECT id FROM locked\)/);
+  // Only an email that was there goes in the owner's activity, in the same statement.
+  assert.match(deps.queries[0].sql, /INSERT INTO user_activity[\s\S]*'set_uninvited'[\s\S]*FROM removed, locked/);
+  assert.deepEqual(deps.queries[0].values, [emailId, groupId, user.id]);
 });
 
 test("email addition still normalizes and validates; deletion still requires its ID", async () => {
   const deps = dependencies("owner");
   const result = await portalGroupAllowedEmails(emailRequest("POST", { email: " Member@Example.Test " }), context, deps);
   assert.equal(result.status, 201);
-  assert.deepEqual(deps.queries[0].values, [groupId, "member@example.test"]);
+  assert.deepEqual(deps.queries[0].values, [groupId, "member@example.test", user.id]);
+  assert.match(deps.queries[0].sql, /INSERT INTO user_activity[\s\S]*'set_invited'[\s\S]*FROM invited/);
   for (const [method, body] of [["POST", {}], ["POST", { email: "invalid" }], ["DELETE", { email: "member@example.test" }], ["DELETE", null]] as const) {
     const invalid = dependencies("owner");
     assert.equal((await portalGroupAllowedEmails(emailRequest(method, body), context, invalid)).status, 400);

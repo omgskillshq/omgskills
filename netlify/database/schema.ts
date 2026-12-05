@@ -544,6 +544,35 @@ export const skillGroupHistory = pgTable(
   ]
 );
 
+// A person's own activity, newest first on their Activity page; names kept for after the skill or Set is gone.
+export const userActivity = pgTable(
+  "user_activity",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    event: text("event").notNull(),
+    skillName: text("skill_name"),
+    catalogSkillId: text("catalog_skill_id"),
+    groupId: uuid("group_id").references(() => skillGroups.id, { onDelete: "set null" }),
+    setName: text("set_name"),
+    detail: text("detail"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().default(sql`clock_timestamp()`)
+  },
+  (table) => [
+    index("user_activity_user_created_idx").on(table.userId, table.createdAt.desc()),
+    index("user_activity_group_idx").on(table.groupId).where(sql`${table.groupId} IS NOT NULL`),
+    check(
+      "user_activity_event_check",
+      sql`(${table.event} IN ('skill_added', 'skill_removed') AND (${table.skillName} IS NOT NULL OR ${table.catalogSkillId} IS NOT NULL) AND ${table.setName} IS NULL)
+        OR (${table.event} IN ('skill_favorited', 'skill_unfavorited') AND (${table.skillName} IS NOT NULL OR ${table.catalogSkillId} IS NOT NULL))
+        OR (${table.event} IN ('set_created', 'set_deleted') AND ${table.setName} IS NOT NULL)
+        OR (${table.event} IN ('set_skill_added', 'set_skill_removed') AND ${table.setName} IS NOT NULL AND (${table.skillName} IS NOT NULL OR ${table.catalogSkillId} IS NOT NULL))
+        OR (${table.event} = 'set_visibility' AND ${table.setName} IS NOT NULL AND ${table.detail} IN ('private', 'restricted', 'public'))
+        OR (${table.event} IN ('set_invited', 'set_uninvited') AND ${table.setName} IS NOT NULL AND ${table.detail} IS NOT NULL)`
+    )
+  ]
+);
+
 export const cloudSaveSettings = pgTable(
   "cloud_save_settings",
   {

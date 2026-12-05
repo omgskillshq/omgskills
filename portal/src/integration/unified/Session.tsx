@@ -19,6 +19,7 @@ import { readGroupHistory, readGroupItemUpdate } from "../../groups/api";
 import { DevicesPanel } from "../DevicesPanel";
 import { PrivateSourcesPanel } from "../PrivateSourcesPanel";
 import { McpPanel } from "../../app/unified/McpPanel";
+import { ActivityPanel } from "../../app/unified/ActivityPanel";
 import { SyncSettings } from "../../cloud-save/SyncSettings";
 import { PortalApiError } from "../../api-error";
 import { confirmCloudReview, deleteCloudSaved, loadCloudSave, saveCloudSettings, setSkillLeftOut, loadSavedSkillMd, loadSavedVersions, loadSharedSkillMd, type CloudSaveState, type CloudSaveView } from "../../cloud-save/cloud-save";
@@ -418,7 +419,9 @@ function AccountView({ identity, signedIn, accountKey, base, local, connectedInv
         deleteAll={async () => { await deleteCloudSaved(api); await reloadCloud(); }} /></div>
       : view === "devices" ? <div className="portal-design ua-connected-panel"><DevicesPanel key={accountKey} sessionKey={accountKey} api={api} local={local} readOnly={composition?.readOnly} browserConnection={productionInstall} denied={account.invalidate} theme={theme} inventoryDevices={connectedInventory ? data.devices : undefined} /></div>
       : view === "github" && !composition?.readOnly ? <div className="portal-design ua-connected-panel"><PrivateSourcesPanel api={api} local={local} denied={account.invalidate} /></div>
-      : view === "mcp" && !composition?.readOnly && !local ? <div className="portal-design ua-connected-panel"><McpPanel key={accountKey} api={api} denied={account.invalidate} /></div> : undefined : undefined}
+      : view === "mcp" && !composition?.readOnly && !local ? <div className="portal-design ua-connected-panel"><McpPanel key={accountKey} api={api} denied={account.invalidate} /></div>
+      : view === "activity" && !composition?.readOnly && !local ? <ActivityPanel key={accountKey} api={api} denied={account.invalidate}
+        openSet={id => navigate({ ...initialNavigation, view: "set", id })} /> : undefined : undefined}
     previewBar={(local || sessionError || (available && (snapshot.error || composition?.readOnly))) && <div className="ua-preview">
       {local && <span>Local test · Unified app</span>}
       <div>

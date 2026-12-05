@@ -36,6 +36,7 @@
     "test:public-scan-integration": "tsx --test ./netlify/functions/_shared/public-scan-driver.integration.test.ts",
     "test:cloud-save-integration": "tsx --test ./netlify/functions/_shared/cloud-save.integration.test.ts",
     "test:account-delete-integration": "tsx --test ./netlify/functions/_shared/account-delete.integration.test.ts",
+    "test:activity-integration": "tsx --test ./netlify/functions/_shared/activity.integration.test.ts",
     "test:group-storage-integration": "tsx --test ./netlify/functions/_shared/group-storage.integration.test.ts",
     "test:device-auth-integration": "tsx --test ./netlify/functions/_shared/device-pairing.integration.test.ts ./netlify/functions/_shared/terminal-sign-in.integration.test.ts",
     "test:install-ack-integration": "tsx --test ./netlify/functions/_shared/install-ack.integration.test.ts",

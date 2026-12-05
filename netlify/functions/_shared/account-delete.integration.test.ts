@@ -115,6 +115,7 @@ async function fullAccount(pool: Pool, store: CloudObjectStore) {
     [userId, deviceId]
   );
   await pool.query("INSERT INTO my_skill_additions (user_id, catalog_skill_id) VALUES ($1, 'a/b/c')", [userId]);
+  await pool.query("INSERT INTO user_activity (user_id, event, set_name, detail) VALUES ($1, 'set_invited', 'tools', 'friend@example.com')", [userId]);
   await pool.query(`INSERT INTO skill_link_choices (user_id, match_key, catalog_skill_id) VALUES ($1, 'sha:${"a".repeat(40)}', 'a/b:c')`, [userId]);
   await pool.query("INSERT INTO library_agent_connections (user_id, client_id) VALUES ($1, 'cursor')", [userId]);
 
@@ -246,7 +247,7 @@ test("deleting an account removes its data, empties its record, retires its priv
       ["my_skill_additions", "user_id"], ["skill_link_choices", "user_id"], ["library_agent_connections", "user_id"],
       ["cloud_save_settings", "user_id"], ["cloud_blobs", "user_id"], ["cloud_saved_skills", "user_id"],
       ["analytics_events", "actor_user_id"], ["analytics_events", "profile_user_id"], ["skill_group_history", "actor_user_id"],
-      ["skill_group_items", "added_by_user_id"]
+      ["skill_group_items", "added_by_user_id"], ["user_activity", "user_id"]
     ]) {
       assert.equal(await count(pool, table, column, ada.userId), 0, `${table}.${column}`);
     }

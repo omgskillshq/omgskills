@@ -3,6 +3,7 @@ import test from "node:test";
 import { handleMySkills, MY_SKILLS_LIMIT, type MySkillsDependencies } from "./my-skills.js";
 
 const catalogId = "author/repo:skill";
+const CATALOG_NAME = "Skill name";
 const user = { id: "user-1", clerkUserId: "clerk", email: "u@example.test", displayName: "U" };
 const base = "https://omgskills.com/api/portal/my-skills";
 
@@ -50,7 +51,7 @@ function harness(options: { denied?: boolean; catalogDown?: boolean; rows?: Row[
       catalogLoads++;
       if (options.catalogDown) throw new Error("Published catalog unavailable");
       return [
-        { id: catalogId },
+        { id: catalogId, name: CATALOG_NAME },
         { id: "other/repo:two" },
         { id: "new/repo:b", name: "B", description: "Does b", author_handle: "newauthor", github_url: "https://github.com/new/repo" },
         { id: "old/repo:a", name: "A", githubUrl: "https://github.com/old/repo" },
@@ -92,7 +93,9 @@ test("POST adds a catalog skill, and a repeat add is a no-op", async () => {
   assert.equal(h.rows.length, 1);
   const insert = h.queries.find((q) => q.sql.includes("INSERT"))!;
   assert.match(insert.sql, /ON CONFLICT \(user_id, catalog_skill_id\) DO NOTHING/);
-  assert.deepEqual(insert.values, [user.id, catalogId, MY_SKILLS_LIMIT]);
+  // Only an add that went in is in the person's activity, with the skill's name, in the same statement.
+  assert.match(insert.sql, /INSERT INTO user_activity[\s\S]*'skill_added'[\s\S]*FROM added/);
+  assert.deepEqual(insert.values, [user.id, catalogId, MY_SKILLS_LIMIT, CATALOG_NAME]);
 });
 
 test("POST rejects ids missing from the published catalog", async () => {

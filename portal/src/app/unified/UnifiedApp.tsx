@@ -745,8 +745,8 @@ export function UnifiedApp({
   const [onMac] = useState(() => isMacDevice());
   const supportsView = (view: View) => !supportedAccountViews || isDiscovery(view) || supportedAccountViews.includes(view);
   // The Settings page's sections, in order; each old account page's address opens it at its section.
-  const settingsViews: View[] = ["profile", "devices", "github", "mcp", "cloud"];
-  const settingsLabels: Partial<Record<View, string>> = { profile: "Profile", cloud: "Sync", devices: "Devices", github: "GitHub sources", mcp: "MCP server" };
+  const settingsViews: View[] = ["profile", "activity", "devices", "github", "mcp", "cloud"];
+  const settingsLabels: Partial<Record<View, string>> = { profile: "Profile", cloud: "Sync", devices: "Devices", github: "GitHub sources", mcp: "MCP server", activity: "Activity" };
   const settingsSections = settingsViews.filter(view => supportsView(view)
     && (view === "profile" || view === "cloud" || !readOnlyAccount || !!accountPages));
   const [rail, setRail] = useState(false);
@@ -1373,9 +1373,13 @@ export function UnifiedApp({
         <strong>{data.profile.name}</strong>
         <small>{data.profile.email}</small>
       </div>
-      {/* Settings holds the account, its sync, Devices, GitHub sources and MCP; Agents and Safety scan stay apart. */}
+      {/* Settings holds the account, its activity, sync, Devices, GitHub sources and MCP; Activity also opens from here.
+          Agents and Safety scan stay apart. */}
       {settingsSections.length > 0 && <MenuItem icon={Settings} onSelect={() => goFromAccount(settingsSections[0])}>
         Settings
+      </MenuItem>}
+      {settingsSections.includes("activity") && <MenuItem icon={History} onSelect={() => goFromAccount("activity")}>
+        Activity
       </MenuItem>}
       {supportsView("agents") && <MenuItem icon={Bot} onSelect={() => goFromAccount("agents")}>
         Agents <small>{sources.length}</small>
@@ -1404,6 +1408,7 @@ export function UnifiedApp({
   /** What an account page shows when the host has no panel for it (previews, signed out). */
   function accountFallback(view: View) {
     return <div className="ua-account-page">
+{view === "activity" && <p className="ua-muted">What you do with your skills and Sets shows here.</p>}
 {view === "agents" && (
                     <>
                       {sources.map((source) => (
@@ -1856,6 +1861,7 @@ export function UnifiedApp({
     cloud: "settings",
     safety: "Safety scan",
     mcp: "settings",
+    activity: "settings",
   };
   const title = nav.query
     ? submittedQuery === nav.query ? `\u201c${nav.query.trim()}\u201d` : "Search results"

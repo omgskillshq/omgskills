@@ -24,6 +24,7 @@ import { cloudKeyOf, keyInputs, type KeyInputs } from "./_shared/synced-cloud-ke
 import { newerLibraryReleaseSql } from "./_shared/set-library-updates.js";
 import { scanStatusSql, shownUpdateSql } from "./_shared/set-update-policy.js";
 import { requirePortalUser } from "./_shared/user.js";
+import { recordActivity } from "./_shared/activity.js";
 import { optionalString, requireJsonObject, requireString } from "./_shared/validation.js";
 
 const readDependencies = { getPgPool, requirePortalUser, findOwnedGroupIds, requireGroupAccess };
@@ -236,6 +237,7 @@ export async function createGroup(req: Request, dependencies = createDependencie
       [user.id, isFavorites ? "Favorite Skills" : name, description, slug, visibility, isFavorites, isFavorites ? "review" : "auto"]
     );
     const groupId = groupResult.rows[0].id;
+    if (!isFavorites) await recordActivity(client, user.id, { event: "set_created", groupId, setName: name });
 
     const currentSkills = await client.query<OwnedSkill>(
       `

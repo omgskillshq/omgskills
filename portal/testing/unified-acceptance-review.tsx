@@ -10,6 +10,8 @@ import { emptyAccount } from "../src/integration/data";
 import { PublicCatalogClient } from "../src/app/unified/public-catalog";
 import { usePublicCatalog, usePublicCatalogPreload } from "../src/app/unified/use-public-catalog";
 import { AccountDialogReview } from "./account-dialog-review";
+import { ActivityPanel } from "../src/app/unified/ActivityPanel";
+import type { PortalApi } from "../src/portal-api";
 import { useSetCatalog } from "../src/app/unified/use-set-catalog";
 import { LoadingScreen } from "../src/app/LoadingScreen";
 import { publicPagingFixture } from "./public-paging-fixture";
@@ -18,6 +20,20 @@ import { emptyMembershipResult, type MembershipCommand } from "../src/integratio
 
 // Browser-only presentation fixture. No Clerk, backend, or account writes.
 const base = "/app/testing/unified-acceptance/";
+
+// ?activity=1: the Activity section with sample entries (in memory only).
+const activityAt = (minutes: number) => new Date(Date.UTC(2026, 11, 5, 15, 0) - minutes * 60_000).toISOString();
+const activityReviewApi = (async () => ({ entries: [
+  { id: "a1", at: activityAt(2), event: "set_invited", skill: null, set: { id: "set-design", name: "Design" }, detail: "sam@example.com" },
+  { id: "a2", at: activityAt(5), event: "set_visibility", skill: null, set: { id: "set-design", name: "Design" }, detail: "restricted" },
+  { id: "a3", at: activityAt(9), event: "set_skill_added", skill: "frontend-design", set: { id: "set-design", name: "Design" }, detail: null },
+  { id: "a4", at: activityAt(12), event: "set_created", skill: null, set: { id: "set-design", name: "Design" }, detail: null },
+  { id: "a5", at: activityAt(60), event: "skill_favorited", skill: "pdf", set: null, detail: null },
+  { id: "a6", at: activityAt(180), event: "skill_removed", skill: "old-notes", set: null, detail: null },
+  { id: "a7", at: activityAt(1500), event: "set_deleted", skill: null, set: { id: null, name: "Scratch" }, detail: null },
+  { id: "a8", at: activityAt(3000), event: "set_policy_changed", skill: null, set: { id: "set-design", name: "Design" }, detail: "review" },
+  { id: "a9", at: activityAt(4000), event: "skill_added", skill: "last30days", set: null, detail: null },
+] })) as unknown as PortalApi;
 if (!import.meta.env.DEV || !["127.0.0.1", "localhost"].includes(location.hostname) || !location.pathname.startsWith(base)) {
   throw new Error("This fixture only runs on the local review route.");
 }
@@ -121,7 +137,9 @@ function Review() {
   return <UnifiedApp key={String(signedIn)} data={data} catalog={shownCatalog} publicStatus={publicReview ? remote.status : undefined} nav={nav} navigate={navigate}
     signedIn={signedIn} onSession={next => { setSignedIn(next); setRequested({ ...initialNavigation, view: "discover" }); }}
     onSignIn={() => setSignedIn(true)} readOnlyAccount management={signedIn ? management : undefined}
-    accountPages={params.get("accountDialogs") === "1" ? (_view, theme) => <AccountDialogReview theme={theme} /> : undefined}
+    accountPages={params.get("accountDialogs") === "1" ? (_view, theme) => <AccountDialogReview theme={theme} />
+      : params.get("activity") === "1" ? view => view === "activity" ? <ActivityPanel api={activityReviewApi} denied={() => undefined}
+        openSet={id => navigate({ ...initialNavigation, view: "set", id })} /> : undefined : undefined}
     onFavorite={rejectWrite} onCreateSet={rejectWrite} onMembership={rejectWrite} onVisibility={rejectWrite}
     state={!recovered && (scenario === "loading" || scenario === "error") ? scenario : "ready"}
     retry={() => setRecovered(true)} previewBar={null} />;
