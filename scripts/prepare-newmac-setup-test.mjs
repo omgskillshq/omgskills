@@ -54,7 +54,7 @@ export function metadata(website, update) {
     CFBundleName: 'OMGSkills Setup Test', CFBundleDisplayName: 'OMGSkills Setup Test',
     CFBundleExecutable: executable, CFBundlePackageType: 'APPL',
     CFBundleShortVersionString: '0.1.0', CFBundleVersion: '1', CFBundleIconFile: 'omgskills.icns',
-    LSMinimumSystemVersion: '14.0', LSUIElement: true, LSMultipleInstancesProhibited: true,
+    LSMinimumSystemVersion: '14.0', LSUIElement: true,
     CFBundleURLTypes: [{ CFBundleURLName: 'OMGSkills Setup Test', CFBundleURLSchemes: ['omgskills-setup-test'] }],
     OMGSkillsSetupTestWebsite: validateWebsite(website),
     ...updateMetadata,
