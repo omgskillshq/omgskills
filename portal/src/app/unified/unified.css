@@ -3801,3 +3801,6 @@ div.ua-set-history { gap: 8px; align-items: flex-start; }
 .ua-file-removed { color: var(--ua-danger); }
 .ua-set-update-retry { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .ua-set-update-retry > p { flex: 1 1 220px; margin: 0; font-size: 13px; }
+/* Activity: the Set's name links inline, inside the sentence. */
+.ua-activity .ua-set-history { max-height: none; }
+.ua-activity .ua-set-history .ua-link { display: inline; min-height: 0; font: inherit; background: none; border: 0; cursor: pointer; }

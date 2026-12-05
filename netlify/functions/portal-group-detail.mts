@@ -93,7 +93,12 @@ export async function portalGroupDetail(req: Request, _context: Context, depende
     const access = await requireGroupAccess(user, groupId, "manage", pool);
     if (req.method === "DELETE") {
       assertGroupCanBeDeleted(access);
-      await pool.query("DELETE FROM skill_groups WHERE id = $1", [groupId]);
+      // The person's activity keeps the Set's name (not the Set, which is gone).
+      await pool.query(
+        `WITH gone AS (DELETE FROM skill_groups WHERE id = $1 RETURNING name, is_favorites)
+         INSERT INTO user_activity (user_id, event, set_name) SELECT $2, 'set_deleted', name FROM gone WHERE NOT is_favorites`,
+        [groupId, user.id]
+      );
       return jsonResponse(req, { groupId: access.id, deleted: true });
     }
 
@@ -115,7 +120,7 @@ export async function portalGroupDetail(req: Request, _context: Context, depende
             update_policy = CASE WHEN $8 THEN $9 ELSE g.update_policy END,
             updated_at = now()
           -- The setting as it was, read with the Set locked (so two changes at once each see the other's result).
-          FROM (SELECT id, update_policy FROM skill_groups WHERE id = $1 FOR UPDATE) prior
+          FROM (SELECT id, update_policy, visibility FROM skill_groups WHERE id = $1 FOR UPDATE) prior
           WHERE g.id = prior.id
             -- Contributors' saved skills were shared with the people invited, not the public: a Set holding one isn't
             -- made public (the owner takes those out first).
@@ -124,7 +129,14 @@ export async function portalGroupDetail(req: Request, _context: Context, depende
               WHERE item.group_id = g.id AND source.kind IN ('cloud', 'private_github')
                 AND source.owner_user_id <> g.owner_user_id AND source.owner_user_id = item.added_by_user_id
             ))
-          RETURNING g.name, g.description, g.visibility, g.update_policy, prior.update_policy AS prior_policy
+          RETURNING g.id, g.name, g.description, g.visibility, g.update_policy, prior.update_policy AS prior_policy,
+            prior.visibility AS prior_visibility, g.is_favorites
+        ), shared AS (
+          -- Who can see the Set changed: in the person's own activity.
+          INSERT INTO user_activity (user_id, event, group_id, set_name, detail)
+          SELECT $10, 'set_visibility', changed.id, changed.name, changed.visibility
+          FROM changed
+          WHERE changed.visibility IS DISTINCT FROM changed.prior_visibility AND NOT changed.is_favorites
         ), logged AS (
           -- A change to the updates setting goes in the Set's history, with who made it.
           INSERT INTO skill_group_history (group_id, event, actor_user_id, update_policy)

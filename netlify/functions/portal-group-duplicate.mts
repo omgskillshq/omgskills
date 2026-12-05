@@ -4,6 +4,7 @@ import { requireGroupAccess } from "./_shared/group-access.js";
 import { getPgPool } from "./_shared/db.js";
 import { errorResponse, jsonResponse, optionsResponse } from "./_shared/http.js";
 import { requirePortalUser } from "./_shared/user.js";
+import { recordActivity } from "./_shared/activity.js";
 import { slugify } from "./_shared/validation.js";
 
 function groupIdFromPath(req: Request): string | undefined {
@@ -65,6 +66,7 @@ export default async (req: Request, _context: Context) => {
       [user.id, `${source.name} Copy`, source.description, slug]
     );
     const newGroupId = newGroup.rows[0].id;
+    await recordActivity(client, user.id, { event: "set_created", groupId: newGroupId, setName: `${source.name} Copy` });
 
     await client.query(
       `

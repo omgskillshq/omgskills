@@ -49,9 +49,11 @@ export async function portalGroupAllowedEmails(req: Request, _context: Context, 
     if (req.method === "DELETE") {
       const emailId = requireString(body?.emailId, "emailId", 100);
       await pool.query(
-        `WITH locked AS (SELECT id FROM skill_groups WHERE id = $2 FOR UPDATE)
-         DELETE FROM skill_group_allowed_emails WHERE id = $1 AND group_id = (SELECT id FROM locked)`,
-        [emailId, groupId]
+        `WITH locked AS (SELECT id, name FROM skill_groups WHERE id = $2 FOR UPDATE),
+         removed AS (DELETE FROM skill_group_allowed_emails WHERE id = $1 AND group_id = (SELECT id FROM locked) RETURNING email)
+         INSERT INTO user_activity (user_id, event, group_id, set_name, detail)
+         SELECT $3, 'set_uninvited', locked.id, locked.name, removed.email FROM removed, locked`,
+        [emailId, groupId, user.id]
       );
       return jsonResponse(req, { emailId });
     }
@@ -59,11 +61,16 @@ export async function portalGroupAllowedEmails(req: Request, _context: Context, 
     const email = normalizeEmail(body.email);
     await pool.query(
       `
-        INSERT INTO skill_group_allowed_emails (group_id, email)
-        VALUES ($1, $2)
-        ON CONFLICT (group_id, email) DO NOTHING
+        WITH invited AS (
+          INSERT INTO skill_group_allowed_emails (group_id, email)
+          VALUES ($1, $2)
+          ON CONFLICT (group_id, email) DO NOTHING
+          RETURNING group_id, email
+        )
+        INSERT INTO user_activity (user_id, event, group_id, set_name, detail)
+        SELECT $3, 'set_invited', g.id, g.name, invited.email FROM invited JOIN skill_groups g ON g.id = invited.group_id
       `,
-      [groupId, email]
+      [groupId, email, user.id]
     );
 
     return jsonResponse(req, { email }, { status: 201 });

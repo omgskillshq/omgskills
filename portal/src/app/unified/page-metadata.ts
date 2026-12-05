@@ -4,7 +4,7 @@ import type { CatalogDisplay, Navigation } from "./model";
 const viewTitles: Partial<Record<Navigation["view"], string>> = {
   all: "My skills", favorites: "Favorites", sets: "Sets", discover: "Discover", data: "Data", developers: "Developers & Agents",
   top: "Trending skills", collections: "Collections", agents: "Agents", devices: "Settings",
-  profile: "Settings", github: "Settings", cloud: "Settings", safety: "Safety scan", mcp: "Settings",
+  profile: "Settings", github: "Settings", cloud: "Settings", safety: "Safety scan", mcp: "Settings", activity: "Settings",
 };
 
 export function pageTitle(nav: Navigation, catalog: Pick<CatalogDisplay, "skills" | "creators" | "collections">) {

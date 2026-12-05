@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { type Pool, type PoolClient, type QueryResult, type QueryResultRow } from "pg";
 import { appendSkillRelease } from "./group-storage.js";
+import { recordActivity } from "./activity.js";
 import { cloudBlobKey, type CloudObjectStore } from "./cloud-store.js";
 import { forgetContentMatches } from "./content-match.js";
 import { skillMdBody } from "./skill-readme.js";
@@ -1068,6 +1069,10 @@ export async function saveCloudVersion(
         input.deviceId !== null, githubSourceJson(input.githubSource)]
     );
     await client.query("DELETE FROM cloud_skill_reviews WHERE user_id = $1 AND skill_key = $2", [input.userId, skillKey]);
+    // Added on the web (from GitHub or a folder): the person's activity says so. A Mac's saves are its sync, not a choice.
+    if (input.deviceId === null && !existing) {
+      await recordActivity(client, input.userId, { event: "skill_added", skillName: keptName ?? skillKey });
+    }
     await client.query("COMMIT");
     return { status: "saved", created: true, skill: { key: skillKey, currentVersion: await readVersion(pool, releaseId) } };
   } catch (error) {
@@ -1251,7 +1256,14 @@ export async function deleteCloudSkills(
       [sourceIds]
     );
     const candidates = skillKey === null ? null : skillFiles.rows.map((row) => row.blob_sha);
-    await client.query("DELETE FROM cloud_saved_skills WHERE source_id = ANY($1::uuid[])", [sourceIds]);
+    const removed = await client.query<{ name: string }>(
+      "DELETE FROM cloud_saved_skills WHERE source_id = ANY($1::uuid[]) RETURNING COALESCE(NULLIF(skill_name, ''), skill_key) AS name",
+      [sourceIds]
+    );
+    // One skill taken out of My skills goes in the person's activity (deleting everything saved is a Sync setting).
+    if (skillKey !== null) {
+      for (const { name } of removed.rows) await recordActivity(client, input.userId, { event: "skill_removed", skillName: name });
+    }
     // Sets keep the skill's name, and members keep what they installed; a Set can't keep a deleted version.
     // Lock those Sets before their items, the same order Set edits use, so the two can't deadlock.
     await client.query(

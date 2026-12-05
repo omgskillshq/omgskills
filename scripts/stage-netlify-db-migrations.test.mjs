@@ -95,6 +95,7 @@ test("merged release stages all reviewed migrations without changing their SQL",
     "20261201130000_sets_update_automatically",
     "20261201160000_add_terminal_sign_in",
     "20261204120000_add_set_public_source_history",
+    "20261205120000_add_user_activity",
   ];
   const destinationDir = path.join(root, "staged");
   assert.deepEqual(await stageNetlifyDbMigrations({ destinationDir }), expected);

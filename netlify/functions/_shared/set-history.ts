@@ -55,6 +55,24 @@ export async function recordSetItemChange(client: Queryable, entry: {
     `,
     [entry.groupId, entry.itemId, entry.event, entry.by],
   );
+  // And in the person's own activity: a favorite, or a skill put in or taken out of a Set.
+  await client.query(
+    `
+      INSERT INTO user_activity (user_id, event, skill_name, catalog_skill_id, group_id, set_name)
+      SELECT $4,
+        CASE WHEN g.is_favorites THEN CASE WHEN $3 = 'item_added' THEN 'skill_favorited' ELSE 'skill_unfavorited' END
+          ELSE CASE WHEN $3 = 'item_added' THEN 'set_skill_added' ELSE 'set_skill_removed' END END,
+        COALESCE(NULLIF(synced.name, ''), NULLIF(item.name, ''), CASE WHEN item.catalog_skill_id IS NULL THEN COALESCE(item.github_url, 'Skill') END),
+        item.catalog_skill_id,
+        CASE WHEN NOT g.is_favorites THEN g.id END,
+        CASE WHEN NOT g.is_favorites THEN g.name END
+      FROM skill_group_items item
+      JOIN skill_groups g ON g.id = item.group_id
+      LEFT JOIN synced_skills synced ON synced.id = item.synced_skill_id
+      WHERE item.id = $2 AND item.group_id = $1
+    `,
+    [entry.groupId, entry.itemId, entry.event, entry.by],
+  );
 }
 
 export type SetHistoryEntry = {

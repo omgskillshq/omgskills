@@ -147,7 +147,8 @@ export type View =
   | "github"
   | "cloud"
   | "safety"
-  | "mcp";
+  | "mcp"
+  | "activity";
 const views: View[] = [
   "all",
   "favorites",
@@ -169,6 +170,7 @@ const views: View[] = [
   "cloud",
   "safety",
   "mcp",
+  "activity",
 ];
 export type Navigation = {
   sort?: PublicSort;

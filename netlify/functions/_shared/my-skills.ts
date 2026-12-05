@@ -41,17 +41,23 @@ async function listMySkills(pool: QueryPool, userId: string) {
   return result.rows.map((row) => ({ catalogSkillId: row.catalogSkillId, addedAt: new Date(row.addedAt).toISOString() }));
 }
 
-async function addMySkill(pool: QueryPool, userId: string, catalogSkillId: string): Promise<boolean> {
-  // The cap is checked in the same statement as the insert.
+async function addMySkill(pool: QueryPool, userId: string, catalogSkillId: string, skillName: string | null): Promise<boolean> {
+  // The cap is checked in the same statement as the insert, and the person's activity says it was added.
   const inserted = await pool.query(
     `
-      INSERT INTO my_skill_additions (user_id, catalog_skill_id)
-      SELECT $1, $2
-      WHERE (SELECT count(*) FROM my_skill_additions WHERE user_id = $1) < $3
-      ON CONFLICT (user_id, catalog_skill_id) DO NOTHING
-      RETURNING catalog_skill_id
+      WITH added AS (
+        INSERT INTO my_skill_additions (user_id, catalog_skill_id)
+        SELECT $1, $2
+        WHERE (SELECT count(*) FROM my_skill_additions WHERE user_id = $1) < $3
+        ON CONFLICT (user_id, catalog_skill_id) DO NOTHING
+        RETURNING catalog_skill_id
+      ), logged AS (
+        INSERT INTO user_activity (user_id, event, catalog_skill_id, skill_name)
+        SELECT $1, 'skill_added', catalog_skill_id, $4 FROM added
+      )
+      SELECT catalog_skill_id FROM added
     `,
-    [userId, catalogSkillId, MY_SKILLS_LIMIT],
+    [userId, catalogSkillId, MY_SKILLS_LIMIT, skillName],
   );
   if (inserted.rows.length > 0) return true;
   const existing = await pool.query(
@@ -65,9 +71,20 @@ async function addMySkill(pool: QueryPool, userId: string, catalogSkillId: strin
 async function removeMySkill(pool: QueryPool, userId: string, catalogSkillId: string): Promise<boolean> {
   const result = await pool.query(
     `
-      DELETE FROM my_skill_additions
-      WHERE user_id = $1 AND catalog_skill_id = $2
-      RETURNING catalog_skill_id
+      WITH removed AS (
+        DELETE FROM my_skill_additions
+        WHERE user_id = $1 AND catalog_skill_id = $2
+        RETURNING catalog_skill_id
+      ), logged AS (
+        -- Named as when it was added, if that's in the person's activity.
+        INSERT INTO user_activity (user_id, event, catalog_skill_id, skill_name)
+        SELECT $1, 'skill_removed', catalog_skill_id, (
+          SELECT skill_name FROM user_activity
+          WHERE user_id = $1 AND catalog_skill_id = $2 AND skill_name IS NOT NULL
+          ORDER BY created_at DESC LIMIT 1
+        ) FROM removed
+      )
+      SELECT catalog_skill_id FROM removed
     `,
     [userId, catalogSkillId],
   );
@@ -108,10 +125,11 @@ export async function handleMySkills(
       } catch {
         return errorResponse(req, 503, "Catalog is unavailable; try again");
       }
-      if (!skills.some((skill) => skill.id === catalogSkillId)) {
+      const skill = skills.find((entry) => entry.id === catalogSkillId);
+      if (!skill) {
         return errorResponse(req, 404, "Catalog skill not found");
       }
-      const added = await addMySkill(deps.getPgPool(), user.id, catalogSkillId);
+      const added = await addMySkill(deps.getPgPool(), user.id, catalogSkillId, skill.name || null);
       return jsonResponse(req, { catalogSkillId, added });
     }
 
