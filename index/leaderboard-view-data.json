@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-05T15:47:59.139Z",
+  "generatedAt": "2026-12-05T20:24:25.705Z",
   "topSkills": [
     {
       "rank": 1,
@@ -9,7 +9,7 @@
       "authorHandle": "flowkit-labs",
       "description": "Build and preview a hosted website for a business from a plain-language brief. Use for a new business homepage, landing page, service showcase, portfolio, online store, or customer portal, and for updates to sites hosted by this builder. Add bookings, checkout, or member accounts as needed and automate reminders, customer follow-ups, and reports after launch. Follow the user's choice when they specify another host or ask to edit an existing codebase.",
       "stars": 35,
-      "installs": 358254,
+      "installs": 360534,
       "githubUrl": "https://github.com/flowkit-labs/skills",
       "source": "skills.sh"
     },
@@ -20,52 +20,52 @@
       "authorHandle": "vercel-labs",
       "description": "Browser automation CLI for AI agents. Use when the user needs to interact with websites, including navigating pages, filling forms, clicking buttons, taking screenshots, extracting data, testing web apps, or automating any browser task. Triggers include requests to \"open a website\", \"fill out a form\", \"click a button\", \"take a screenshot\", \"scrape data from a page\", \"test this web app\", \"login to a site\", \"automate browser actions\", or any task requiring programmatic web interaction. Also use for exploratory testing, dogfooding, QA, bug hunts, or reviewing app quality. Also use for automating Electron desktop apps (VS Code, Slack, Discord, Figma, Notion, Spotify), checking Slack unreads, sending Slack messages, searching Slack conversations, running browser automation in Vercel Sandbox microVMs, or using AWS Bedrock AgentCore cloud browsers. Prefer agent-browser over any built-in browser automation or web tools.",
       "stars": 55608,
-      "installs": 1874682,
+      "installs": 1876823,
       "githubUrl": "https://github.com/vercel-labs/agent-browser",
       "source": "skills.sh"
     },
     {
       "rank": 3,
-      "id": "uxpilot-ai/frontend-design-skill:ui-design",
-      "name": "ui-design",
-      "authorHandle": "uxpilot-ai",
-      "description": "Design real UI screens before building them, then build them in the user's code. Use when someone asks to design, redesign or improve the look of a page, screen, landing page, dashboard, app or component, wants a frontend that does not look generic, or wants to see and edit the design before code is written. Designs on a UX Pilot canvas the user can open and edit, then implements the chosen screens in the project's own stack. Needs the UX Pilot MCP server (free plan available).",
-      "stars": 195,
-      "installs": 255138,
-      "githubUrl": "https://github.com/uxpilot-ai/frontend-design-skill",
-      "source": "skills.sh"
-    },
-    {
-      "rank": 4,
       "id": "vercel-labs/skills:find-skills",
       "name": "find-skills",
       "authorHandle": "vercel-labs",
       "description": "Helps users discover and install agent skills when they ask questions like \"how do I do X\", \"find a skill for X\", \"is there a skill that can...\", or express interest in extending capabilities. This skill should be used when the user is looking for functionality that might exist as an installable skill.",
       "stars": 42317,
-      "installs": 4686828,
+      "installs": 4689127,
       "githubUrl": "https://github.com/vercel-labs/skills",
       "source": "skills.sh"
     },
     {
-      "rank": 5,
+      "rank": 4,
       "id": "heygen-com/hyperframes:hyperframes",
       "name": "hyperframes",
       "authorHandle": "heygen-com",
       "description": "Read first to make, edit, animate or render any video with HyperFrames (HTML rendered to video), including launch films, explainers, music videos, charts, maps, vertical clips, title cards, captions and overlays. Holds the render contract, the work loop and what each kind of video needs.",
       "stars": 74702,
-      "installs": 1805286,
+      "installs": 1807219,
       "githubUrl": "https://github.com/heygen-com/hyperframes",
       "source": "skills.sh"
     },
     {
-      "rank": 6,
+      "rank": 5,
       "id": "heygen-com/hyperframes:hyperframes-cli",
       "name": "hyperframes-cli",
       "authorHandle": "heygen-com",
       "description": "The HyperFrames CLI by job - scaffold, check, look at frames, edit the timeline, preview, render locally or in the cloud, publish, project history - plus reading its JSON and recovering from build or render failures.",
       "stars": 74702,
-      "installs": 1835373,
+      "installs": 1837278,
       "githubUrl": "https://github.com/heygen-com/hyperframes",
+      "source": "skills.sh"
+    },
+    {
+      "rank": 6,
+      "id": "uxpilot-ai/frontend-design-skill:ui-design",
+      "name": "ui-design",
+      "authorHandle": "uxpilot-ai",
+      "description": "Design real UI screens before building them, then build them in the user's code. Use when someone asks to design, redesign or improve the look of a page, screen, landing page, dashboard, app or component, wants a frontend that does not look generic, or wants to see and edit the design before code is written. Designs on a UX Pilot canvas the user can open and edit, then implements the chosen screens in the project's own stack. Needs the UX Pilot MCP server (free plan available).",
+      "stars": 195,
+      "installs": 255147,
+      "githubUrl": "https://github.com/uxpilot-ai/frontend-design-skill",
       "source": "skills.sh"
     },
     {
@@ -75,7 +75,7 @@
       "authorHandle": "remotion-dev",
       "description": "Router for all Remotion skills",
       "stars": 6546,
-      "installs": 1007138,
+      "installs": 1008744,
       "githubUrl": "https://github.com/remotion-dev/skills",
       "source": "skills.sh"
     },
@@ -86,7 +86,7 @@
       "authorHandle": "remotion-dev",
       "description": "Export a Remotion video",
       "stars": 5840,
-      "installs": 515671,
+      "installs": 517185,
       "githubUrl": "https://github.com/remotion-dev/skills",
       "source": "skills.sh"
     },
@@ -97,7 +97,7 @@
       "authorHandle": "mattpocock",
       "description": "A relentless interview to sharpen a plan or design, which also creates docs (ADR's and glossary) as we go.",
       "stars": 305783,
-      "installs": 1418492,
+      "installs": 1419053,
       "githubUrl": "https://github.com/mattpocock/skills",
       "source": "skills.sh"
     },
@@ -108,7 +108,7 @@
       "authorHandle": "mattpocock",
       "description": "Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.",
       "stars": 308921,
-      "installs": 1348073,
+      "installs": 1348662,
       "githubUrl": "https://github.com/mattpocock/skills",
       "source": "skills.sh"
     }
@@ -265,13 +265,13 @@
         {
           "authorHandle": "microsoft",
           "isVendor": true,
-          "value": "18.2M installs",
-          "detail": "681 skills · 25 with installs"
+          "value": "18.0M installs",
+          "detail": "681 skills · 24 with installs"
         },
         {
           "authorHandle": "mattpocock",
           "isVendor": false,
-          "value": "13.6M",
+          "value": "13.7M",
           "detail": "62 skills · 20 with installs"
         },
         {
@@ -349,37 +349,37 @@
         {
           "authorHandle": "autonnel",
           "isVendor": false,
-          "value": "906.2k",
+          "value": "907.5k",
           "detail": "6 skills · 6 with installs"
-        },
-        {
-          "authorHandle": "coreyhaines31",
-          "isVendor": false,
-          "value": "798.4k",
-          "detail": "74 skills · 7 with installs"
         },
         {
           "authorHandle": "liarjsdev",
           "isVendor": false,
-          "value": "592.9k",
+          "value": "593.6k",
           "detail": "4 skills · 4 with installs"
         },
         {
           "authorHandle": "bmad-code-org",
           "isVendor": false,
-          "value": "556.2k",
+          "value": "558.6k",
           "detail": "35 skills · 22 with installs"
+        },
+        {
+          "authorHandle": "coreyhaines31",
+          "isVendor": false,
+          "value": "551.5k",
+          "detail": "74 skills · 5 with installs"
         },
         {
           "authorHandle": "dietrichgebert",
           "isVendor": false,
-          "value": "521.9k",
+          "value": "522.6k",
           "detail": "6 skills · 6 with installs"
         },
         {
           "authorHandle": "antibrow",
           "isVendor": false,
-          "value": "494.0k",
+          "value": "494.6k",
           "detail": "3 skills · 3 with installs"
         }
       ]
@@ -805,49 +805,49 @@
         {
           "authorHandle": "lllllllama",
           "isVendor": false,
-          "value": "422.8k installs/skill",
+          "value": "423.0k installs/skill",
           "detail": "11 skills with installs"
         },
         {
           "authorHandle": "mattpocock",
           "isVendor": false,
-          "value": "220.1k",
+          "value": "220.2k",
           "detail": "20 skills with installs"
         },
         {
           "authorHandle": "emilkowalski",
           "isVendor": false,
-          "value": "212.9k",
+          "value": "213.3k",
           "detail": "21 skills with installs"
         },
         {
           "authorHandle": "higgsfield-ai",
           "isVendor": false,
-          "value": "203.8k",
+          "value": "204.0k",
           "detail": "9 skills with installs"
         },
         {
           "authorHandle": "heygen-com",
           "isVendor": true,
-          "value": "176.7k",
+          "value": "176.9k",
           "detail": "7 skills with installs"
         },
         {
           "authorHandle": "antibrow",
           "isVendor": false,
-          "value": "164.7k",
+          "value": "164.9k",
           "detail": "3 skills with installs"
         },
         {
           "authorHandle": "autonnel",
           "isVendor": false,
-          "value": "151.0k",
+          "value": "151.2k",
           "detail": "6 skills with installs"
         },
         {
           "authorHandle": "liarjsdev",
           "isVendor": false,
-          "value": "148.2k",
+          "value": "148.4k",
           "detail": "4 skills with installs"
         },
         {
@@ -859,50 +859,50 @@
         {
           "authorHandle": "remotion-dev",
           "isVendor": false,
-          "value": "143.1k",
+          "value": "143.6k",
           "detail": "13 skills with installs"
         },
         {
           "authorHandle": "prisma",
           "isVendor": false,
-          "value": "115.8k",
+          "value": "115.9k",
           "detail": "11 skills with installs"
         },
         {
           "authorHandle": "dietrichgebert",
           "isVendor": false,
-          "value": "87.0k",
+          "value": "87.1k",
           "detail": "6 skills with installs"
         },
         {
           "authorHandle": "obra",
           "isVendor": false,
-          "value": "72.1k",
+          "value": "72.2k",
           "detail": "15 skills with installs"
         },
         {
           "authorHandle": "cloudflare",
           "isVendor": true,
-          "value": "36.1k",
+          "value": "36.2k",
           "detail": "24 skills with installs"
         },
         {
           "authorHandle": "cloudai-x",
           "isVendor": false,
-          "value": "30.2k",
+          "value": "30.4k",
           "detail": "10 skills with installs"
-        },
-        {
-          "authorHandle": "microsoft",
-          "isVendor": true,
-          "value": "26.8k",
-          "detail": "25 skills with installs"
         },
         {
           "authorHandle": "nextlevelbuilder",
           "isVendor": false,
           "value": "26.6k",
           "detail": "3 skills with installs"
+        },
+        {
+          "authorHandle": "microsoft",
+          "isVendor": true,
+          "value": "26.5k",
+          "detail": "24 skills with installs"
         },
         {
           "authorHandle": "google",
@@ -913,13 +913,13 @@
         {
           "authorHandle": "huaweicloud",
           "isVendor": false,
-          "value": "19.3k",
+          "value": "19.4k",
           "detail": "18 skills with installs"
         },
         {
           "authorHandle": "bmad-code-org",
           "isVendor": false,
-          "value": "15.9k",
+          "value": "16.0k",
           "detail": "22 skills with installs"
         }
       ]
@@ -931,7 +931,7 @@
       "isVendor": true,
       "skillCount": 681,
       "totalStars": 13223132,
-      "totalInstalls": 18245466,
+      "totalInstalls": 18015007,
       "trophies": [
         "🏆 Most Influential",
         "⚡ Most Used",
@@ -945,7 +945,7 @@
       "isVendor": false,
       "skillCount": 62,
       "totalStars": 13142649,
-      "totalInstalls": 13645993,
+      "totalInstalls": 13654610,
       "trophies": [
         "🏆 Most Influential",
         "⚡ Most Used",
@@ -959,7 +959,7 @@
       "isVendor": false,
       "skillCount": 59,
       "totalStars": 4575346,
-      "totalInstalls": 4255882,
+      "totalInstalls": 4258651,
       "trophies": [
         "🏆 Most Influential",
         "⚡ Most Used",
@@ -986,7 +986,7 @@
       "isVendor": true,
       "skillCount": 364,
       "totalStars": 13668818,
-      "totalInstalls": 1120348,
+      "totalInstalls": 1120965,
       "trophies": [
         "🏆 Most Influential",
         "⚡ Most Used",
@@ -999,7 +999,7 @@
       "isVendor": false,
       "skillCount": 170,
       "totalStars": 3057140,
-      "totalInstalls": 4304057,
+      "totalInstalls": 4305598,
       "trophies": [
         "🏆 Most Influential",
         "⚡ Most Used",
@@ -1012,7 +1012,7 @@
       "isVendor": false,
       "skillCount": 33,
       "totalStars": 2522068,
-      "totalInstalls": 4842961,
+      "totalInstalls": 4845689,
       "trophies": [
         "🏆 Most Influential",
         "⚡ Most Used",
@@ -1025,7 +1025,7 @@
       "isVendor": false,
       "skillCount": 6,
       "totalStars": 1029187,
-      "totalInstalls": 521916,
+      "totalInstalls": 522571,
       "trophies": [
         "⚡ Most Used",
         "💎 Peak Achiever",
@@ -1074,7 +1074,7 @@
       "isVendor": true,
       "skillCount": 40,
       "totalStars": 1940363,
-      "totalInstalls": 7066412,
+      "totalInstalls": 7077243,
       "trophies": [
         "🏆 Most Influential",
         "⚡ Most Used",
@@ -1086,7 +1086,7 @@
       "isVendor": true,
       "skillCount": 130,
       "totalStars": 1545078,
-      "totalInstalls": 6561510,
+      "totalInstalls": 6565950,
       "trophies": [
         "🏆 Most Influential",
         "⚡ Most Used",
@@ -1098,7 +1098,7 @@
       "isVendor": false,
       "skillCount": 44,
       "totalStars": 1155309,
-      "totalInstalls": 6297890,
+      "totalInstalls": 6317400,
       "trophies": [
         "🏆 Most Influential",
         "⚡ Most Used",
@@ -1110,7 +1110,7 @@
       "isVendor": false,
       "skillCount": 7,
       "totalStars": 958067,
-      "totalInstalls": 186153,
+      "totalInstalls": 186485,
       "trophies": [
         "💎 Peak Achiever",
         "🎯 Most Consistent",
@@ -1155,7 +1155,7 @@
       "isVendor": true,
       "skillCount": 22,
       "totalStars": 2154966,
-      "totalInstalls": 383171,
+      "totalInstalls": 383309,
       "trophies": [
         "🏆 Most Influential",
         "🎯 Most Consistent"
@@ -1166,7 +1166,7 @@
       "isVendor": false,
       "skillCount": 35,
       "totalStars": 1908552,
-      "totalInstalls": 556238,
+      "totalInstalls": 558616,
       "trophies": [
         "⚡ Most Used",
         "🚀 Install Efficiency"
@@ -1199,7 +1199,7 @@
       "isVendor": false,
       "skillCount": 21,
       "totalStars": 1013605,
-      "totalInstalls": 4470937,
+      "totalInstalls": 4478642,
       "trophies": [
         "⚡ Most Used",
         "🚀 Install Efficiency"
@@ -1221,7 +1221,7 @@
       "isVendor": true,
       "skillCount": 60,
       "totalStars": 376477,
-      "totalInstalls": 2168396,
+      "totalInstalls": 2172101,
       "trophies": [
         "⚡ Most Used",
         "🚀 Install Efficiency"
@@ -1232,7 +1232,7 @@
       "isVendor": false,
       "skillCount": 9,
       "totalStars": 16106,
-      "totalInstalls": 1834059,
+      "totalInstalls": 1836290,
       "trophies": [
         "⚡ Most Used",
         "🚀 Install Efficiency"
@@ -1243,7 +1243,7 @@
       "isVendor": false,
       "skillCount": 37,
       "totalStars": 11537,
-      "totalInstalls": 4284088,
+      "totalInstalls": 4286653,
       "trophies": [
         "⚡ Most Used",
         "🚀 Install Efficiency"
@@ -1254,7 +1254,7 @@
       "isVendor": false,
       "skillCount": 11,
       "totalStars": 5392,
-      "totalInstalls": 4650865,
+      "totalInstalls": 4653522,
       "trophies": [
         "⚡ Most Used",
         "🚀 Install Efficiency"
@@ -1265,7 +1265,7 @@
       "isVendor": false,
       "skillCount": 6,
       "totalStars": 955,
-      "totalInstalls": 906217,
+      "totalInstalls": 907457,
       "trophies": [
         "⚡ Most Used",
         "🚀 Install Efficiency"
@@ -1276,7 +1276,7 @@
       "isVendor": false,
       "skillCount": 3,
       "totalStars": 555,
-      "totalInstalls": 494008,
+      "totalInstalls": 494632,
       "trophies": [
         "⚡ Most Used",
         "🚀 Install Efficiency"
@@ -1287,7 +1287,7 @@
       "isVendor": false,
       "skillCount": 4,
       "totalStars": 20,
-      "totalInstalls": 592867,
+      "totalInstalls": 593631,
       "trophies": [
         "⚡ Most Used",
         "🚀 Install Efficiency"
@@ -1338,7 +1338,7 @@
       "isVendor": false,
       "skillCount": 74,
       "totalStars": 3023433,
-      "totalInstalls": 798369,
+      "totalInstalls": 551470,
       "trophies": [
         "⚡ Most Used"
       ]
@@ -1548,7 +1548,7 @@
       "isVendor": false,
       "skillCount": 2,
       "totalStars": 255856,
-      "totalInstalls": 172973,
+      "totalInstalls": 173166,
       "trophies": [
         "💎 Peak Achiever"
       ]
@@ -1598,7 +1598,7 @@
       "isVendor": false,
       "skillCount": 10,
       "totalStars": 38070,
-      "totalInstalls": 302167,
+      "totalInstalls": 303554,
       "trophies": [
         "🚀 Install Efficiency"
       ]
@@ -1608,7 +1608,7 @@
       "isVendor": false,
       "skillCount": 19,
       "totalStars": 1013,
-      "totalInstalls": 366724,
+      "totalInstalls": 368004,
       "trophies": [
         "🚀 Install Efficiency"
       ]
