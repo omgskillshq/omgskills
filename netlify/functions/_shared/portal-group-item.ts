@@ -26,6 +26,11 @@ export type PortalGroupItemRow = {
   githubUrl: string | null;
   source: string | null;
   sourceKind?: string | null;
+  /** The item's public source: its library skill, or its GitHub repository, folder and version. */
+  sourceCatalogSkillId?: string | null;
+  sourceRepositorySlug?: string | null;
+  sourceNormalizedRoot?: string | null;
+  releaseCommitSha?: string | null;
   metadataOnlyReason?: string | null;
   releaseId?: string | null;
   /** The owner's newest saved version when the owner is asked about it (the Set's updates setting), for owners only. */
@@ -50,22 +55,43 @@ export type PortalGroupItemRow = {
   libraryReleaseId?: string | null;
 };
 
+/** A public GitHub release's folder at its version, as the Set's public page links it. */
+function publicReleaseUrl(row: PortalGroupItemRow): string | null {
+  if (row.sourceKind !== "public_github" || !row.sourceRepositorySlug || !row.sourceNormalizedRoot || !row.releaseCommitSha) return null;
+  const folder = row.sourceNormalizedRoot === "." ? "" : `/${row.sourceNormalizedRoot}`;
+  return `https://github.com/${row.sourceRepositorySlug}/tree/${row.releaseCommitSha}${folder}`;
+}
+
 export function portalGroupItem(row: PortalGroupItemRow, role: GroupAccessRole) {
   const shared = role !== "public" && (row.sourceKind === "cloud" || row.sourceKind === "private_github") && !!row.releaseId
     && !row.metadataOnlyReason && row.sharedByOwner === true;
   const publicCloudItem = role === "public" && (row.sourceKind === "cloud"
     || row.metadataOnlyReason === "cloud_deleted"
     || row.metadataOnlyReason === "cloud_confirmed_secret"
+    || row.metadataOnlyReason === "cloud_too_large"
     || row.metadataOnlyReason === "synced_local_only");
+  // A skill from the owner's Mac that installs from a public release: the library's, or a public GitHub folder's.
+  const publicRelease = row.kind === "synced" && !!row.releaseId && !row.metadataOnlyReason
+    && (row.sourceKind === "catalog" || row.sourceKind === "public_github");
+  const libraryRelease = publicRelease && row.sourceKind === "catalog" && !!row.sourceCatalogSkillId;
+  // Public viewers see that release's details, never the owner's local copy's description or git remote: the
+  // library's (by its ID), or the description and folder of the public SKILL.md it was pinned to.
+  const asPublicRelease = role === "public" && publicRelease;
   return {
     id: row.id,
     kind: row.kind,
     ...(role === "owner" ? { syncedSkillId: row.kind === "synced" ? row.syncedSkillId ?? null : null } : {}),
     // A library skill's ID is public (its name already falls back to it), so everyone gets it and sees the library's details.
-    ...(row.kind === "catalog" ? { catalogSkillId: row.catalogSkillId ?? null } : role === "owner" ? { catalogSkillId: null } : {}),
+    ...(row.kind === "catalog" ? { catalogSkillId: row.catalogSkillId ?? null }
+      : libraryRelease ? { catalogSkillId: row.sourceCatalogSkillId }
+      : role === "owner" ? { catalogSkillId: null } : {}),
     name: row.skillName || row.snapshotName || row.catalogSkillId || row.itemGithubUrl || "Skill",
-    description: publicCloudItem ? "" : row.skillDescription || row.snapshotDescription || row.savedDescription || row.note || "",
-    githubUrl: publicCloudItem ? null : row.githubUrl || row.itemGithubUrl || null,
+    description: publicCloudItem ? ""
+      : asPublicRelease ? (row.sourceKind === "public_github" ? row.snapshotDescription : null) || row.note || ""
+      : row.skillDescription || row.snapshotDescription || row.savedDescription || row.note || "",
+    githubUrl: publicCloudItem ? null
+      : asPublicRelease ? publicReleaseUrl(row)
+      : row.githubUrl || row.itemGithubUrl || null,
     source: publicCloudItem ? row.kind : row.source || row.kind,
     position: row.position,
     // Shared from the owner's cloud save; the owner also learns when a newer version is saved.
@@ -117,6 +143,10 @@ export async function readPortalGroupItems(db: Queryable, groupId: string, role:
         s.github_url AS "githubUrl",
         s.source,
         src.kind AS "sourceKind",
+        src.catalog_skill_id AS "sourceCatalogSkillId",
+        src.repository_slug AS "sourceRepositorySlug",
+        src.normalized_root AS "sourceNormalizedRoot",
+        release.commit_sha AS "releaseCommitSha",
         i.metadata_only_reason AS "metadataOnlyReason",
         i.release_id AS "releaseId",
         -- A duplicated Set holds someone else's version, which only that person's Sets (or a Set they added it to as a

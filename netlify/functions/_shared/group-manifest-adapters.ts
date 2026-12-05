@@ -195,17 +195,42 @@ function releaseFromRow(row: GroupManifestRow) {
   };
 }
 
-function githubUrlFromRow(row: GroupManifestRow): string | null {
-  if (row.syncedGithubUrl || row.itemGithubUrl) {
-    return row.syncedGithubUrl || row.itemGithubUrl;
-  }
+function publicReleaseUrl(row: GroupManifestRow): string | null {
   if (
     row.sourceKind === "public_github"
     && row.sourceRepositorySlug
     && row.sourceNormalizedRoot
     && row.releaseCommitSha
   ) {
-    return `https://github.com/${row.sourceRepositorySlug}/tree/${row.releaseCommitSha}/${row.sourceNormalizedRoot}`;
+    // "." is the repository root: the link is the repository at that commit.
+    const folder = row.sourceNormalizedRoot === "." ? "" : `/${row.sourceNormalizedRoot}`;
+    return `https://github.com/${row.sourceRepositorySlug}/tree/${row.releaseCommitSha}${folder}`;
+  }
+  return null;
+}
+
+function githubUrlFromRow(row: GroupManifestRow): string | null {
+  if (row.syncedGithubUrl || row.itemGithubUrl) {
+    return row.syncedGithubUrl || row.itemGithubUrl;
+  }
+  return publicReleaseUrl(row);
+}
+
+/**
+ * What public viewers see of a skill from the owner's Mac that installs from a public release (the library's, or a
+ * public GitHub folder's): that release's details, never the owner's local copy's description or git remote. A
+ * library skill shows the library's description (none here); a GitHub folder, the description taken from its public
+ * SKILL.md when it was pinned.
+ */
+export type PublicReleaseView = { description: string | null; hint: PublicManifestLinkHint };
+
+function publicReleaseView(row: GroupManifestRow): PublicReleaseView | null {
+  if (row.itemKind !== "synced" || !row.releaseId || row.metadataOnlyReason) return null;
+  if (row.sourceKind === "catalog") {
+    return { description: null, hint: { catalogSkillId: row.sourceCatalogSkillId, githubUrl: null, isLocalOnly: false } };
+  }
+  if (row.sourceKind === "public_github") {
+    return { description: row.itemDescription, hint: { catalogSkillId: null, githubUrl: publicReleaseUrl(row), isLocalOnly: false } };
   }
   return null;
 }
@@ -220,7 +245,8 @@ export async function loadGroupManifestInput(
   groupId: string,
   client: GroupAccessClient,
   options: { scans?: boolean } = {}
-): Promise<{ input: GroupManifestInput; linkHints: Map<string, PublicManifestLinkHint>; scans: GroupManifestScans }> {
+): Promise<{ input: GroupManifestInput; linkHints: Map<string, PublicManifestLinkHint>; scans: GroupManifestScans;
+  publicReleases: Map<string, PublicReleaseView> }> {
   const withScans = options.scans === true;
   const result = await client.query<GroupManifestRow>(
     `
@@ -282,6 +308,7 @@ export async function loadGroupManifestInput(
 
   const linkHints = new Map<string, PublicManifestLinkHint>();
   const scans: GroupManifestScans = new Map();
+  const publicReleases = new Map<string, PublicReleaseView>();
   const items = result.rows.flatMap((row) => {
     if (!row.itemId || !row.itemKind || row.itemPosition === null) {
       return [];
@@ -290,6 +317,8 @@ export async function loadGroupManifestInput(
       && !row.metadataOnlyReason && row.sharedByOwner === true && row.scan !== undefined) {
       scans.set(row.itemId, row.scan);
     }
+    const publicRelease = publicReleaseView(row);
+    if (publicRelease) publicReleases.set(row.itemId, publicRelease);
     const catalogSkillId = row.itemCatalogSkillId || row.syncedCatalogSkillId;
     linkHints.set(row.itemId, {
       catalogSkillId,
@@ -329,7 +358,8 @@ export async function loadGroupManifestInput(
       items
     },
     linkHints,
-    scans
+    scans,
+    publicReleases
   };
 }
 
@@ -337,6 +367,7 @@ function isCloudItem(item: GroupManifestInput["items"][number]): boolean {
   return item.source?.kind === "cloud"
     || item.metadataOnlyReason === "cloud_deleted"
     || item.metadataOnlyReason === "cloud_confirmed_secret"
+    || item.metadataOnlyReason === "cloud_too_large"
     || item.metadataOnlyReason === "synced_local_only";
 }
 
@@ -345,7 +376,7 @@ function isPrivateSource(item: GroupManifestInput["items"][number]): boolean {
   return item.source?.kind === "private_github" || isCloudItem(item);
 }
 
-function publicInput(input: GroupManifestInput): GroupManifestInput {
+function publicInput(input: GroupManifestInput, publicReleases: ReadonlyMap<string, PublicReleaseView>): GroupManifestInput {
   return {
     group: input.group,
     items: input.items.map((item) => isPrivateSource(item)
@@ -356,13 +387,16 @@ function publicInput(input: GroupManifestInput): GroupManifestInput {
           release: null,
           metadataOnlyReason: "source_unavailable"
         }
+      // A skill from the owner's Mac installing from a public release reads as that release, not the local copy.
+      : publicReleases.has(item.id) ? { ...item, description: publicReleases.get(item.id)!.description }
       : item)
   };
 }
 
 function publicLinkHints(
   input: GroupManifestInput,
-  hints: ReadonlyMap<string, PublicManifestLinkHint>
+  hints: ReadonlyMap<string, PublicManifestLinkHint>,
+  publicReleases: ReadonlyMap<string, PublicReleaseView>
 ): Map<string, PublicManifestLinkHint> {
   const privateItemIds = new Set(
     input.items
@@ -373,7 +407,7 @@ function publicLinkHints(
     itemId,
     privateItemIds.has(itemId)
       ? { catalogSkillId: null, githubUrl: null, isLocalOnly: true }
-      : hint
+      : publicReleases.get(itemId)?.hint ?? hint
   ]));
 }
 
@@ -387,9 +421,9 @@ async function buildAuthorizedManifest(
   await requireGroupAccess(actor, groupId, capability, client);
   const loaded = await loadGroupManifestInput(groupId, client);
   return {
-    manifest: buildGroupManifest(publicView ? publicInput(loaded.input) : loaded.input),
+    manifest: buildGroupManifest(publicView ? publicInput(loaded.input, loaded.publicReleases) : loaded.input),
     linkHints: publicView
-      ? publicLinkHints(loaded.input, loaded.linkHints)
+      ? publicLinkHints(loaded.input, loaded.linkHints, loaded.publicReleases)
       : loaded.linkHints
   };
 }
@@ -460,11 +494,11 @@ export async function buildDeviceGroupManifest(
   const publicView = access.accessRole === "public";
   // The owner and invitees see what the background scan found before they install; the public never does.
   const loaded = await loadGroupManifestInput(groupId, client, { scans: !publicView });
-  const manifest = buildGroupManifest(publicView ? publicInput(loaded.input) : loaded.input);
+  const manifest = buildGroupManifest(publicView ? publicInput(loaded.input, loaded.publicReleases) : loaded.input);
   return {
     manifest: publicView ? manifest : withScans(manifest, loaded.scans),
     linkHints: publicView
-      ? publicLinkHints(loaded.input, loaded.linkHints)
+      ? publicLinkHints(loaded.input, loaded.linkHints, loaded.publicReleases)
       : loaded.linkHints
   };
 }

@@ -531,7 +531,8 @@ export function setSkillDisplays(set: PortalSet, mine: SkillDisplay[], catalog: 
       ? mine.find(skill => skill.installed?.allSkillIds.includes(item.syncedSkillId!))
       : item.catalogSkillId ? mine.find(skill => skill.catalogId === item.catalogSkillId
         || (skill.installed && hasCatalogId(skill.installed, item.catalogSkillId!))) : undefined;
-    const publicSkill = item.kind === "catalog" && item.catalogSkillId ? byId.get(item.catalogSkillId) : undefined;
+    // A library skill, or a skill from the owner's Mac installing the library's release (the server names it then).
+    const publicSkill = item.catalogSkillId ? byId.get(item.catalogSkillId) : undefined;
     const installation = installed?.installed?.sourceSkills.find(skill => skill.id === item.syncedSkillId);
     return { key: `set-item:${item.id}`, setItemId: item.id, setItemKind: item.kind, name: publicSkill?.name || item.name,
       ...(item.cloudShared ? { setItemCloudShared: true } : {}),
@@ -575,6 +576,8 @@ export function viewOnlyText(skill: Pick<SkillDisplay, "setItemViewOnly" | "setI
     if (skill.setItemSyncedCopyReady) return why === "has_key"
       ? "People in this Set can't install it: the version in it has a key or password. You've synced one without it; share that one."
       : "People in this Set can't install it yet. It has synced since you added it; share that version.";
+    // True wherever it came from; nothing here can make it smaller.
+    if (why === "too_large") return "It's too large to sync, so people in this Set can't install it.";
     // Not from the owner's own Mac (a copied Set's skill, or one added by a saved copy that's since gone).
     if (why !== "unavailable" && !skill.setItemFixableHere) {
       return "People in this Set can't install it, and it can't be fixed from here. Remove it, or add it again from My skills.";
@@ -584,6 +587,7 @@ export function viewOnlyText(skill: Pick<SkillDisplay, "setItemViewOnly" | "setI
       : why === "deleted" ? "You deleted its synced copy, so people in this Set can't install it. Sync it again and share it from here, or remove it."
       : "Its source can't be found, so people in this Set can't install it.";
   }
+  if (role === "invited" && why === "too_large") return "It's too large to share, so you can't install it from this Set.";
   if (role === "invited" && why !== "unavailable") return "The owner hasn't shared a version you can install yet.";
   return why === "unavailable" && role === "invited" ? "Its source can't be found, so it can't be installed." : "This skill can't be installed.";
 }

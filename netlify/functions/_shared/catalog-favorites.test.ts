@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { Pool, PoolClient } from "pg";
-import { createGroup } from "../portal-groups.mjs";
+import { createGroup, runLimited } from "../portal-groups.mjs";
 import { addGroupItemWithClient } from "./group-items.js";
-import { PublicReleaseResolutionError } from "./public-releases.js";
+import { PublicReleaseResolutionError, type PreparedPublicRelease } from "./public-releases.js";
 
 const catalogId = "author/repo:skill";
 const user = { id: "owner", clerkUserId: "clerk", email: "owner@example.test", displayName: "Owner" };
-const skill = { id: "synced", name: "Skill", description: "", identityStatus: "localOnly", catalogSkillId: null, skillMdSha: "a".repeat(40) };
+const skill = { id: "synced", name: "Skill", description: "", identityStatus: "localOnly", catalogSkillId: null, skillMdSha: "a".repeat(40),
+  deviceId: "mac" };
 const request = (body: unknown) => new Request("https://omgskills.com/api/portal/groups", {
   method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
 });
@@ -16,7 +17,7 @@ const favorites = { name: "Favorite Skills", isFavorites: true, catalogSkillId: 
 
 // Only dependencies are simulated: exercise real parsing, transaction control and responses.
 function creation(options: { failItem?: boolean; unavailable?: boolean; collision?: boolean; denied?: boolean; foreignSkill?: boolean;
-  syncedKey?: string; twoCopies?: boolean } = {}) {
+  syncedKey?: string; twoCopies?: boolean; savedCopy?: boolean; publicRelease?: PreparedPublicRelease; tooLarge?: boolean } = {}) {
   const queries: { sql: string; values?: unknown[] }[] = [];
   const items: Parameters<typeof addGroupItemWithClient>[2][] = [];
   const publications: Parameters<typeof addGroupItemWithClient>[3][] = [];
@@ -32,6 +33,8 @@ function creation(options: { failItem?: boolean; unavailable?: boolean; collisio
       if (options.collision) throw Object.assign(new Error("unique slug"), { code: "23505" });
       return { rows: [{ id: "group" }] };
     }
+    if (sql.includes("FROM cloud_saved_skills")) return { rows: options.savedCopy ? [{ "?column?": 1 }] : [] };
+    if (sql.includes("FROM cloud_skip_reports")) return { rows: options.tooLarge ? [{ reason: "too_large" }] : [] };
     return { rows: [] };
   };
   const client = { query, release: () => { released = true; } } as unknown as PoolClient;
@@ -55,6 +58,7 @@ function creation(options: { failItem?: boolean; unavailable?: boolean; collisio
       return { itemId: "item", position: 0 };
     },
     cloudKeyOf: async () => options.syncedKey ?? null,
+    resolveSyncedPublicRelease: async () => options.publicRelease ?? null,
   };
   return { deps, queries, items, publications, released: () => released, resolutions: () => resolutions };
 }
@@ -141,6 +145,55 @@ test("a new Set with a skill only on the owner's Mac shares its synced copy, as 
   assert.equal((await createGroup(request({ name: "Team", syncedSkillIds: [skill.id, "copy-2"] }), twice.deps)).status, 201);
   assert.deepEqual(twice.publications, [{ kind: "cloud", ownerUserId: user.id, skillKey: "notes", fallback: "local" },
     { kind: "metadata_only", reason: "local" }]);
+});
+
+test("a new Set with a skill that can't sync takes its public version, else says why", async () => {
+  const release: PreparedPublicRelease = {
+    source: { kind: "public_github", normalizedRoot: "skills/notes", repositoryId: "1", repositorySlug: "owner/repo" },
+    coordinates: { commitSha: "a".repeat(40), treeSha: "b".repeat(40), skillMdSha: "c".repeat(40) },
+    createdBy: "github:owner/repo",
+  };
+  const body = { name: "Team", syncedSkillIds: [skill.id] };
+  // Its Mac said it's too large to sync and none is saved: its public version (the owner's copy still wins if one is
+  // saved meanwhile; the truthful reason if it stays view-only).
+  const keyed = creation({ syncedKey: "notes", publicRelease: release, tooLarge: true });
+  assert.equal((await createGroup(request(body), keyed.deps)).status, 201);
+  assert.deepEqual(keyed.publications, [{ kind: "cloud", ownerUserId: user.id, skillKey: "notes", fallback: "cloud_too_large", publicFallback: release }]);
+  // Just waiting to sync, or no cloud key: as before, no public version.
+  const waiting = creation({ syncedKey: "notes", publicRelease: release });
+  assert.equal((await createGroup(request(body), waiting.deps)).status, 201);
+  assert.deepEqual(waiting.publications, [{ kind: "cloud", ownerUserId: user.id, skillKey: "notes", fallback: "local" }]);
+  const plain = creation({ publicRelease: release, tooLarge: true });
+  assert.equal((await createGroup(request(body), plain.deps)).status, 201);
+  assert.deepEqual(plain.publications, [{ kind: "metadata_only", reason: "local" }]);
+  // A saved copy: the owner's version, as before.
+  const saved = creation({ syncedKey: "notes", publicRelease: release, savedCopy: true, tooLarge: true });
+  assert.equal((await createGroup(request(body), saved.deps)).status, 201);
+  assert.deepEqual(saved.publications, [{ kind: "cloud", ownerUserId: user.id, skillKey: "notes", fallback: "local" }]);
+  // No public version, and its Mac said it's too large to sync: the truthful reason.
+  const large = creation({ syncedKey: "notes", tooLarge: true });
+  assert.equal((await createGroup(request(body), large.deps)).status, 201);
+  assert.deepEqual(large.publications, [{ kind: "cloud", ownerUserId: user.id, skillKey: "notes", fallback: "cloud_too_large" }]);
+});
+
+test("a new Set's public lookups run a few at a time, and a failure is reported once all started ones settle", async () => {
+  let running = 0, most = 0, done = 0;
+  const task = (fail = false) => async () => {
+    running++; most = Math.max(most, running);
+    await new Promise(resolve => setTimeout(resolve, 2));
+    running--; done++;
+    if (fail) throw new Error("lookup failed");
+  };
+  await runLimited(Array.from({ length: 10 }, () => task()), 4);
+  assert.equal(most, 4);
+  assert.equal(done, 10);
+  running = 0; done = 0;
+  const tasks = [task(), task(true), task(), task(), task(), task(), task()];
+  await assert.rejects(runLimited(tasks, 2), /lookup failed/);
+  // Nothing still running when it rejects (so nothing rejects unhandled later), and nothing new started after.
+  assert.equal(running, 0);
+  assert.ok(done < tasks.length);
+  await runLimited([], 4);
 });
 
 // Simulate row-lock serialization, not a live database or a disposable server.

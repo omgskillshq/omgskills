@@ -194,6 +194,34 @@ test("people learn which Set skills they can't install and why; only the owner c
   assert.equal(viewOnlyText({}, "owner"), "");
 });
 
+test("a skill from a Mac installing the library's release shows the library's details", async () => {
+  const items = [{ id: "a", kind: "synced", name: "last30days", description: "", githubUrl: null, position: 0,
+    catalogSkillId: "mvanhorn/last30days:last30days" }];
+  const viewer = await loadSetData(async <T>() => ({ group, accessRole: "public", items }) as T, "set-1");
+  const library = { id: "mvanhorn/last30days:last30days", name: "last30days", description: "From the library.",
+    githubUrl: "https://github.com/mvanhorn/last30days", author: "mvanhorn", tags: [] };
+  const [display] = setSkillDisplays(viewer, [], [library] as never);
+  assert.equal(display.description, "From the library.");
+  assert.equal(display.githubUrl, "https://github.com/mvanhorn/last30days");
+  assert.equal(display.author, "mvanhorn");
+});
+
+test("a skill too large to sync (with no public version) says so, not that its source can't be found", async () => {
+  const items = [{ id: "a", kind: "synced", name: "last30days", description: "", githubUrl: "https://github.com/mvanhorn/last30days",
+    position: 0, viewOnly: "too_large" }];
+  const owner = await loadSetData(async <T>() => ({ group, accessRole: "owner", items }) as T, "set-1");
+  assert.equal(owner.items[0].viewOnly, "too_large");
+  const [display] = setSkillDisplays(owner, []);
+  assert.equal(viewOnlyText(display, "owner"), "It's too large to sync, so people in this Set can't install it.");
+  // Also for a copied Set's skill: still true, and nothing here could fix it.
+  assert.equal(viewOnlyText({ setItemViewOnly: "too_large", setItemFixableHere: false }, "owner"),
+    "It's too large to sync, so people in this Set can't install it.");
+  assert.equal(viewOnlyText({ setItemViewOnly: "too_large" }, "invited"), "It's too large to share, so you can't install it from this Set.");
+  assert.equal(viewOnlyText({ setItemViewOnly: "too_large" }, "public"), "This skill can't be installed.");
+  // Once it has synced (trimmed under the limit), the owner can share that version.
+  assert.match(viewOnlyText({ setItemViewOnly: "too_large", setItemSyncedCopyReady: true }, "owner"), /share that version/);
+});
+
 test("sharing a synced version calls the item route and checks the answer", async () => {
   const calls: string[] = [];
   await shareSyncedMembershipItem(async <T>(path: string, init?: RequestInit) => {

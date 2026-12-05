@@ -538,7 +538,7 @@ export const skillGroupHistory = pgTable(
     index("skill_group_history_to_release_idx").on(table.toReleaseId).where(sql`${table.toReleaseId} IS NOT NULL`),
     check(
       "skill_group_history_event_check",
-      sql`(${table.event} IN ('update_approved', 'update_auto', 'library_linked', 'item_added', 'item_removed') AND ${table.skillName} IS NOT NULL AND ${table.updatePolicy} IS NULL)
+      sql`(${table.event} IN ('update_approved', 'update_auto', 'library_linked', 'public_linked', 'item_added', 'item_removed') AND ${table.skillName} IS NOT NULL AND ${table.updatePolicy} IS NULL)
         OR (${table.event} = 'policy_changed' AND ${table.updatePolicy} IN ('review', 'auto', 'frozen') AND ${table.skillName} IS NULL)`
     )
   ]
