@@ -31,7 +31,7 @@ test('inspection uses product identity/storage contract and only the fixed candi
     CFBundleIdentifier: 'com.jonslimak.omgskills', CFBundleName: 'omgskills',
     CFBundleDisplayName: 'OMGSkills Candidate', CFBundleExecutable: 'omgskills', CFBundlePackageType: 'APPL',
     CFBundleShortVersionString: '0.0.0', CFBundleVersion: '1', CFBundleIconFile: 'omgskills.icns',
-    LSMinimumSystemVersion: '14.0', LSUIElement: true, LSMultipleInstancesProhibited: true,
+    LSMinimumSystemVersion: '14.0', LSUIElement: true,
     CFBundleURLTypes: [{ CFBundleURLName: 'com.jonslimak.omgskills.catalog-candidate', CFBundleURLSchemes: ['omgskills'] }],
     OMGSkillsCatalogCandidate: true, OMGSkillsCatalogCandidateWebsite: website,
     OMGSkillsCatalogCandidateUpdatePublicKey: inspectionPublicKey, OMGSkillsSkillGroupsAuthEnabled: false,

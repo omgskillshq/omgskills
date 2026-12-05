@@ -36,6 +36,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
     private var backgroundCheckAsked = false
     /// Set by that case: no more quiet checks this session; "Check for app updates" still shows it.
     private var automaticUpdateNeedsAttention = false
+    private var bundleReplacementWatcher: AppBundleReplacementWatcher?
+    private var bundleReplacementTimer: Timer?
+    private var bundleReplacementObservers: [NSObjectProtocol] = []
     #endif
     #if DEBUG || OMGSKILLS_SETUP_TEST
     private var f1Controller: PublicSkillInstallWindowController?
@@ -53,6 +56,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
     private var clickMonitor: Any?
     private var updaterController: SPUStandardUpdaterController!
     private let updateInstallCoordinator = UpdateInstallCoordinator()
+    private let appRelauncher = AppRelauncher()
     private lazy var updateInstallHandler = UpdateInstallHandler(coordinator: updateInstallCoordinator)
     private var libraryRefreshScheduler: NSBackgroundActivityScheduler?
     private var libraryRefreshTask: Task<Void, Never>?
@@ -142,7 +146,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
             }
             catalogCandidateUpdater = updater
             controller.configureUpdates(updater)
-            if configuration.profile == .production { startAutomaticAppUpdates(updater) }
+            if configuration.profile == .production {
+                startAutomaticAppUpdates(updater)
+                startBundleReplacementWatch()
+            }
             pendingConnectedURLs.forEach(controller.receive)
             pendingConnectedURLs.removeAll()
             #endif
@@ -284,6 +291,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        appRelauncher.confirm()
         skillGroupsFeatureRefreshTask?.cancel()
         libraryRefreshTask?.cancel()
         libraryRefreshTimer?.invalidate()
@@ -296,16 +304,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
         if let automaticUpdateWakeObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(automaticUpdateWakeObserver)
         }
+        bundleReplacementTimer?.invalidate()
+        bundleReplacementObservers.forEach(NSWorkspace.shared.notificationCenter.removeObserver)
+        #endif
+    }
+
+    /// The quit didn't happen, so the app must not reopen later; a restart into a new version is tried again.
+    private func relaunchCancelled() {
+        appRelauncher.cancel()
+        #if OMGSKILLS_CATALOG_CANDIDATE
+        bundleReplacementWatcher?.reset()
         #endif
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         #if DEBUG || OMGSKILLS_CATALOG_CANDIDATE
         if let catalogInstallController {
-            guard catalogInstallController.model.canClose else { return .terminateCancel }
+            guard catalogInstallController.model.canClose else { relaunchCancelled(); return .terminateCancel }
             Task {
                 let closed = await catalogInstallController.model.close()
-                if closed { await catalogInstallController.stopReporting() }
+                if closed { await catalogInstallController.stopReporting() } else { relaunchCancelled() }
                 sender.reply(toApplicationShouldTerminate: closed)
             }
             return .terminateLater
@@ -313,7 +331,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
         #endif
         #if DEBUG || OMGSKILLS_SETUP_TEST
         if let f1Controller {
-            guard !f1Controller.model.isApplying, f1Controller.model.phase != .cancelling else { return .terminateCancel }
+            guard !f1Controller.model.isApplying, f1Controller.model.phase != .cancelling else {
+                relaunchCancelled(); return .terminateCancel
+            }
             Task {
                 await f1Controller.model.cancel()
                 sender.reply(toApplicationShouldTerminate: true)
@@ -458,6 +478,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
             userInfo: [NSLocalizedDescriptionKey: "Finish pending work before checking for candidate app updates."])
     }
 
+    private static func alreadyUpdatedElsewhere() -> NSError {
+        NSError(domain: "com.jonslimak.omgskills.catalog-candidate.updates", code: 2,
+            userInfo: [NSLocalizedDescriptionKey: "A newer OMGSkills is already installed. OMGSkills will restart into it shortly."])
+    }
+
     private func checkCatalogCandidateUpdates(background: Bool) throws {
         guard case .enabled(let configuration) = catalogCandidateMode, catalogCandidateUpdater?.phase == .checking,
               catalogCandidateUpdater?.permitsUpdate == true else { throw Self.catalogCandidateUpdateUnavailable() }
@@ -491,11 +516,65 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
         }
     }
 
+    /// Another macOS account updated the shared app: restart into the new version (see AppBundleReplacementWatcher).
+    /// Checked every few minutes, when this account becomes the active one again, and after the Mac wakes.
+    private func startBundleReplacementWatch() {
+        bundleReplacementWatcher = AppBundleReplacementWatcher { [weak self] in self?.restartIntoReplacedApp() }
+        let check: @MainActor () -> Void = { [weak self] in self?.checkBundleReplacement() }
+        let timer = Timer(timeInterval: AppBundleReplacementWatcher.interval, repeats: true) { _ in
+            MainActor.assumeIsolated { check() }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        bundleReplacementTimer = timer
+        let center = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.sessionDidBecomeActiveNotification, NSWorkspace.didWakeNotification] {
+            bundleReplacementObservers.append(center.addObserver(forName: name, object: nil, queue: .main) { _ in
+                MainActor.assumeIsolated { check() }
+            })
+        }
+    }
+
+    private func checkBundleReplacement() {
+        guard !updateInstallCoordinator.isAppReplacementActive else { return }
+        bundleReplacementWatcher?.check()
+    }
+
+    /// Restarts only once no sync, install, update check or open review is in progress, and the new app is fully
+    /// in place. An update this account already downloaded restarts the app itself (Sparkle's installer is already
+    /// waiting for this app to quit), so that case is left to it; the watcher re-arms so a later check looks again.
+    private func restartIntoReplacedApp() {
+        let coordinator = updateInstallCoordinator
+        guard !appRelauncher.isPending else { return }
+        guard !coordinator.isAppReplacementActive, catalogCandidateUpdater?.phase != .restartRequired else {
+            bundleReplacementWatcher?.reset(); return
+        }
+        let bundleURL = Bundle.main.bundleURL
+        let running = Bundle.main.infoDictionary?["CFBundleVersion"] as? String
+        let disk = AppBundleReplacementWatcher.build(at: bundleURL, bundleID: Bundle.main.bundleIdentifier)
+        // Back to the same build, missing, half-copied or not properly signed: nothing to restart into. Updates
+        // stay possible (Sparkle can install a good copy), and the next check looks again.
+        guard disk != running, disk != nil, AppBundleReplacementWatcher.isComplete(bundleURL: bundleURL) else {
+            bundleReplacementWatcher?.reset(); return
+        }
+        guard !coordinator.isBusy, !coordinator.hasPendingInstall,
+              catalogCandidateUpdater?.phase != .checking, catalogInstallController?.hasOpenSkillWork != true else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 60) { [weak self] in
+                MainActor.assumeIsolated { self?.restartIntoReplacedApp() }
+            }
+            return
+        }
+        guard appRelauncher.prepare(bundleURL: bundleURL) else { bundleReplacementWatcher?.reset(); return }
+        NSApp.terminate(nil)
+    }
+
     /// Production checks for an app update when it opens, every hour, and after the Mac wakes, unless the
     /// "Update automatically" option is off. A check is skipped while anything else is in progress.
     private func startAutomaticAppUpdates(_ updater: CatalogCandidateUpdater) {
         let check: @MainActor () -> Void = { [weak self, weak updater] in
+            // Another account may already have installed this update; restart into it instead of downloading it.
+            self?.checkBundleReplacement()
             guard let self, AutomaticAppUpdates.enabled, !automaticUpdateNeedsAttention,
+                  bundleReplacementWatcher?.isReplaced != true,
                   catalogInstallController?.hasOpenSkillWork != true else { return }
             updater?.checkInBackground()
         }
@@ -835,6 +914,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
         #if OMGSKILLS_CATALOG_CANDIDATE
         if catalogCandidateMode != .disabled {
             try catalogCandidateMayCheck(updateCheck)
+            // Another account already installed a newer app: restart into it rather than download over it.
+            checkBundleReplacement()
+            guard bundleReplacementWatcher?.isReplaced != true else { throw Self.alreadyUpdatedElsewhere() }
             guard CatalogCandidateRuntime.acceptsArchive(url: item.fileURL, build: item.versionString,
                 version: item.displayVersionString, installationType: item.installationType, isDelta: item.isDeltaUpdate)
             else { throw Self.catalogCandidateUpdateUnavailable() }

@@ -117,7 +117,8 @@ enum CatalogCandidateRuntime {
               types[0]["CFBundleURLSchemes"] as? [String] == ["omgskills"],
               info[websiteKey] as? String == profile.website.absoluteString,
               info["LSMinimumSystemVersion"] as? String == "14.0",
-              boolean(info["LSUIElement"]) == true, boolean(info["LSMultipleInstancesProhibited"]) == true,
+              // Runs in several macOS accounts at once, so never LSMultipleInstancesProhibited.
+              boolean(info["LSUIElement"]) == true, info["LSMultipleInstancesProhibited"] == nil,
               info[AppRuntimeConfiguration.f1RootKey] == nil, info[AppRuntimeConfiguration.f1WebsiteKey] == nil,
               info[AppRuntimeConfiguration.catalogInstallEnabledKey] == nil,
               info[SetupTestRuntime.websiteKey] == nil, info[SetupTestUpdateConfiguration.enabledKey] == nil,

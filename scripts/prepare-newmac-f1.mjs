@@ -92,7 +92,7 @@ export function bundleMetadata(config, root) {
     CFBundleDisplayName: connected.connectedInventoryTest ? 'OMGSkills Connected Test' : 'OMGSkills F1 Test',
     CFBundleExecutable: 'omgskills-f1',
     CFBundlePackageType: 'APPL', CFBundleShortVersionString: '0.1', CFBundleVersion: '1',
-    LSMinimumSystemVersion: '14.0', LSUIElement: true, LSMultipleInstancesProhibited: true,
+    LSMinimumSystemVersion: '14.0', LSUIElement: true,
     CFBundleURLTypes: [{ CFBundleURLName: 'OMGSkills F1 Test', CFBundleURLSchemes: ['omgskills-f1'] }],
     OMGSkillsF1Root: root, OMGSkillsF1Website: config.website,
     OMGSkillsCatalogInstallEnabled: config.catalogInstall,

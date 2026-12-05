@@ -27,7 +27,7 @@ export function metadata(options = {}) {
     CFBundleDisplayName: connected ? 'OMGSkills Connected Inspection' : 'OMGSkills Candidate',
     CFBundleExecutable: 'omgskills', CFBundlePackageType: 'APPL',
     CFBundleShortVersionString: '0.0.0', CFBundleVersion: connected ? '2' : '1', CFBundleIconFile: 'omgskills.icns',
-    LSMinimumSystemVersion: '14.0', LSUIElement: true, LSMultipleInstancesProhibited: true,
+    LSMinimumSystemVersion: '14.0', LSUIElement: true,
     CFBundleURLTypes: [{ CFBundleURLName: 'com.jonslimak.omgskills.catalog-candidate', CFBundleURLSchemes: ['omgskills'] }],
     OMGSkillsCatalogCandidate: true, OMGSkillsCatalogCandidateWebsite: website,
     OMGSkillsCatalogCandidateUpdatePublicKey: inspectionPublicKey, OMGSkillsSkillGroupsAuthEnabled: false,
