@@ -94,6 +94,8 @@ test("the main actions land in the person's activity, in the same statement or t
       { ...deps, ...catalog });
     assert.equal((await add()).status, 200);
     assert.equal((await add()).status, 200);
+    // Another entry for the same skill under another name (a Set's copy, say) doesn't name the removal.
+    await recordActivity(pool, user.id, { event: "skill_favorited", catalogSkillId: "ann/tools:notes", skillName: "Notes fork" });
     const removeUrl = "https://omgskills.com/api/portal/my-skills?catalogSkillId=ann%2Ftools%3Anotes";
     assert.equal((await handleMySkills(new Request(removeUrl, { method: "DELETE" }), deps)).status, 200);
     // Removing what's not there leaves no entry.
@@ -143,6 +145,7 @@ test("the main actions land in the person's activity, in the same statement or t
     let entries = await readActivity(pool, user.id);
     assert.deepEqual(lines(entries), [
       "skill_added | Notes",
+      "skill_favorited | Notes fork",
       "skill_removed | Notes",
       "skill_added | drafts",
       "skill_removed | drafts",

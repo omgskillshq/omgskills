@@ -80,7 +80,7 @@ async function removeMySkill(pool: QueryPool, userId: string, catalogSkillId: st
         INSERT INTO user_activity (user_id, event, catalog_skill_id, skill_name)
         SELECT $1, 'skill_removed', catalog_skill_id, (
           SELECT skill_name FROM user_activity
-          WHERE user_id = $1 AND catalog_skill_id = $2 AND skill_name IS NOT NULL
+          WHERE user_id = $1 AND catalog_skill_id = $2 AND event = 'skill_added' AND skill_name IS NOT NULL
           ORDER BY created_at DESC LIMIT 1
         ) FROM removed
       )
