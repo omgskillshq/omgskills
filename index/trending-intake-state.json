@@ -4,7 +4,7 @@
   "reviews": [
     {
       "sourceId": "101-skills/superpowers:agent-browser",
-      "checkedAt": "2026-11-27T21:09:02.583Z",
+      "checkedAt": "2026-12-06T20:24:43.588Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -82,7 +82,7 @@
     },
     {
       "sourceId": "anthropics/skills:skill-creator",
-      "checkedAt": "2026-11-27T21:09:02.583Z",
+      "checkedAt": "2026-12-06T20:24:43.588Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -280,7 +280,7 @@
     },
     {
       "sourceId": "coreyhaines31/marketingskills:ai-seo",
-      "checkedAt": "2026-11-27T21:09:02.583Z",
+      "checkedAt": "2026-12-06T20:24:43.588Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -334,15 +334,39 @@
     },
     {
       "sourceId": "coreyhaines31/marketingskills:seo-audit",
-      "checkedAt": "2026-11-27T21:09:02.583Z",
+      "checkedAt": "2026-12-06T20:24:43.588Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
     {
       "sourceId": "coreyhaines31/marketingskills:social",
-      "checkedAt": "2026-11-27T21:09:02.583Z",
+      "checkedAt": "2026-12-06T20:24:43.588Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "dboeckli/ai-agent-skills:camel-matrix",
+      "checkedAt": "2026-12-06T20:24:43.588Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "dboeckli/ai-agent-skills:cc-best-practices",
+      "checkedAt": "2026-12-06T20:24:43.588Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "dboeckli/ai-agent-skills:cron-schedule-planner",
+      "checkedAt": "2026-12-06T20:24:43.588Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "dboeckli/ai-agent-skills:skill-best-practices",
+      "checkedAt": "2026-12-06T20:24:43.588Z",
+      "outcome": "added",
+      "reason": "verified-trending"
     },
     {
       "sourceId": "designed-by-ai/skills:design-mobile-apps",
@@ -418,7 +442,7 @@
     },
     {
       "sourceId": "greensock/gsap-skills:gsap-core",
-      "checkedAt": "2026-11-27T21:09:02.583Z",
+      "checkedAt": "2026-12-06T20:24:43.588Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -442,13 +466,13 @@
     },
     {
       "sourceId": "greensock/gsap-skills:gsap-scrolltrigger",
-      "checkedAt": "2026-11-27T21:09:02.583Z",
+      "checkedAt": "2026-12-06T20:24:43.588Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
     {
       "sourceId": "greensock/gsap-skills:gsap-timeline",
-      "checkedAt": "2026-11-27T21:09:02.583Z",
+      "checkedAt": "2026-12-06T20:24:43.588Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -467,6 +491,12 @@
     {
       "sourceId": "hustcer/pptx-nova:pptx-nova",
       "checkedAt": "2026-11-23T23:49:20.889Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "ibelick/skills:extract-taste",
+      "checkedAt": "2026-12-06T20:24:43.588Z",
       "outcome": "added",
       "reason": "verified-trending"
     },
@@ -688,7 +718,7 @@
     },
     {
       "sourceId": "neondatabase/agent-skills:neon",
-      "checkedAt": "2026-11-27T21:09:02.583Z",
+      "checkedAt": "2026-12-06T20:24:43.588Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -712,7 +742,7 @@
     },
     {
       "sourceId": "qu-skills/superpowers:agent-tools",
-      "checkedAt": "2026-11-27T21:09:02.583Z",
+      "checkedAt": "2026-12-06T20:24:43.588Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -736,19 +766,19 @@
     },
     {
       "sourceId": "qu-skills/superpowers:infsh-cli",
-      "checkedAt": "2026-11-27T21:09:02.583Z",
+      "checkedAt": "2026-12-06T20:24:43.588Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
     {
       "sourceId": "qu-skills/superpowers:python-executor",
-      "checkedAt": "2026-11-27T21:09:02.583Z",
+      "checkedAt": "2026-12-06T20:24:43.588Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
     {
       "sourceId": "qu-skills/superpowers:remotion-render",
-      "checkedAt": "2026-11-27T21:09:02.583Z",
+      "checkedAt": "2026-12-06T20:24:43.588Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -760,7 +790,7 @@
     },
     {
       "sourceId": "qu-skills/superpowers:web-search",
-      "checkedAt": "2026-11-27T21:09:02.583Z",
+      "checkedAt": "2026-12-06T20:24:43.588Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -778,7 +808,7 @@
     },
     {
       "sourceId": "sentry/dev:sentry-cli",
-      "checkedAt": "2026-12-04T20:44:28.766Z",
+      "checkedAt": "2026-12-06T20:24:43.588Z",
       "outcome": "unresolved",
       "reason": "source-not-found"
     },
