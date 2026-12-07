@@ -1,99 +1,99 @@
 {
-  "generated_at": "2026-11-30T16:30:14.494Z",
-  "total_skills": 49923,
-  "total_trending": 312,
+  "generated_at": "2026-12-07T16:36:34.133Z",
+  "total_skills": 49716,
+  "total_trending": 297,
   "total_basket": 420,
   "sections": [
     {
       "id": "install_power_law",
-      "hook": "Just 129 skills drive 80% of all 100.1M installs across the index",
+      "hook": "Just 129 skills drive 80% of all 104.0M installs across the index",
       "angle": "The Claude skill ecosystem is winner-take-all. Most skills are never installed — a tiny handful capture nearly everything. This is your content angle: the crowd doesn't know what the crowd is installing.",
       "tweet_hooks": [
-        "129 skills out of 312 tracked drive 80% of all Claude skill installs 🤯 #ClaudeCode",
-        "Top 5 authors control 55.3% of all Claude skill installs. The ecosystem has a serious power law. omgskills.app",
-        "100.1M Claude skills installs — and 129 skills account for 80% of them. Who's dominating? omgskills.app"
+        "129 skills out of 297 tracked drive 80% of all Claude skill installs 🤯 #ClaudeCode",
+        "Top 5 authors control 55.2% of all Claude skill installs. The ecosystem has a serious power law. omgskills.app",
+        "104.0M Claude skills installs — and 129 skills account for 80% of them. Who's dominating? omgskills.app"
       ],
       "data": {
-        "total_installs": 100089933,
+        "total_installs": 103969322,
         "skills_for_80_pct": 129,
         "top10": [
           {
             "id": "vercel-labs/skills:find-skills",
-            "installs": 4609095,
-            "source_rank": 7,
-            "trending_rank": 2,
-            "trending_source": "skills.sh",
-            "board": "trending"
-          },
-          {
-            "id": "vercel-labs/agent-browser:agent-browser",
-            "installs": 1780709,
-            "source_rank": 8,
+            "installs": 4713290,
+            "source_rank": 14,
             "trending_rank": 3,
             "trending_source": "skills.sh",
             "board": "trending"
           },
           {
-            "id": "heygen-com/hyperframes:hyperframes-cli",
-            "installs": 1772079,
-            "source_rank": 17,
-            "trending_rank": 6,
+            "id": "vercel-labs/agent-browser:agent-browser",
+            "installs": 1902796,
+            "source_rank": 6,
+            "trending_rank": 1,
             "trending_source": "skills.sh",
             "board": "trending"
           },
           {
-            "id": "heygen-com/hyperframes:hyperframes",
-            "installs": 1740672,
-            "source_rank": 15,
+            "id": "heygen-com/hyperframes:hyperframes-cli",
+            "installs": 1855937,
+            "source_rank": 17,
             "trending_rank": 5,
             "trending_source": "skills.sh",
             "board": "trending"
           },
           {
+            "id": "heygen-com/hyperframes:hyperframes",
+            "installs": 1826788,
+            "source_rank": 15,
+            "trending_rank": 4,
+            "trending_source": "skills.sh",
+            "board": "trending"
+          },
+          {
             "id": "heygen-com/hyperframes:hyperframes-registry",
-            "installs": 1515771,
-            "source_rank": 19,
-            "trending_rank": 67,
+            "installs": 1597162,
+            "source_rank": 18,
+            "trending_rank": 62,
             "trending_source": "skills.sh",
             "board": "trending"
           },
           {
             "id": "mattpocock/skills:grill-with-docs",
-            "installs": 1395499,
-            "source_rank": 52,
-            "trending_rank": 9,
+            "installs": 1425534,
+            "source_rank": 51,
+            "trending_rank": 8,
             "trending_source": "skills.sh",
             "board": "trending"
           },
           {
             "id": "mattpocock/skills:improve-codebase-architecture",
-            "installs": 1327936,
-            "source_rank": 63,
-            "trending_rank": 84,
+            "installs": 1355006,
+            "source_rank": 54,
+            "trending_rank": 9,
             "trending_source": "skills.sh",
             "board": "trending"
           },
           {
             "id": "mattpocock/skills:tdd",
-            "installs": 1302600,
+            "installs": 1330247,
             "source_rank": 56,
-            "trending_rank": 10,
+            "trending_rank": 78,
             "trending_source": "skills.sh",
             "board": "trending"
           },
           {
             "id": "mattpocock/skills:setup-matt-pocock-skills",
-            "installs": 1206518,
-            "source_rank": 67,
-            "trending_rank": 86,
+            "installs": 1231511,
+            "source_rank": 64,
+            "trending_rank": 81,
             "trending_source": "skills.sh",
             "board": "trending"
           },
           {
             "id": "mattpocock/skills:prototype",
-            "installs": 1138185,
-            "source_rank": 64,
-            "trending_rank": 85,
+            "installs": 1164714,
+            "source_rank": 62,
+            "trending_rank": 80,
             "trending_source": "skills.sh",
             "board": "trending"
           }
@@ -101,23 +101,23 @@
         "top_authors": [
           {
             "author": "microsoft",
-            "installs": 17498108
+            "installs": 18349131
           },
           {
             "author": "mattpocock",
-            "installs": 13335747
+            "installs": 13747940
           },
           {
             "author": "larksuite",
-            "installs": 11380975
+            "installs": 11512232
           },
           {
             "author": "heygen-com",
-            "installs": 6714417
+            "installs": 7183161
           },
           {
             "author": "vercel-labs",
-            "installs": 6389804
+            "installs": 6616086
           }
         ]
       }
@@ -136,7 +136,7 @@
             "id": "affaan-m/ecc:security-review",
             "name": "security-review",
             "author": "affaan-m",
-            "stars": 312999
+            "stars": 317717
           },
           {
             "id": "mattpocock/skills:skills",
@@ -196,142 +196,142 @@
         "efficiency_outliers": [
           {
             "id": "vercel-labs/skills:find-skills",
-            "installs": 4609095,
-            "stars": 41122
+            "installs": 4713290,
+            "stars": 42546
           },
           {
             "id": "vercel-labs/agent-browser:agent-browser",
-            "installs": 1780709,
-            "stars": 54645
+            "installs": 1902796,
+            "stars": 55745
           },
           {
             "id": "remotion-dev/skills:remotion-best-practices",
-            "installs": 959458,
+            "installs": 1024133,
             "stars": 6546
           },
           {
+            "id": "heygen-com/hyperframes:hyperframes-cli",
+            "installs": 1855937,
+            "stars": 74702
+          },
+          {
             "id": "microsoft/azure-skills:microsoft-foundry",
-            "installs": 794792,
+            "installs": 830054,
             "stars": 1627
           },
           {
             "id": "microsoft/azure-skills:azure-diagnostics",
-            "installs": 785413,
+            "installs": 820633,
             "stars": 1603
           },
           {
             "id": "microsoft/azure-skills:azure-prepare",
-            "installs": 784495,
+            "installs": 819701,
             "stars": 1603
           },
           {
             "id": "microsoft/azure-skills:azure-ai",
-            "installs": 783852,
+            "installs": 819085,
             "stars": 1627
           },
           {
             "id": "microsoft/azure-skills:azure-deploy",
-            "installs": 783452,
+            "installs": 818654,
             "stars": 1603
           },
           {
             "id": "microsoft/azure-skills:azure-validate",
-            "installs": 783149,
+            "installs": 818356,
             "stars": 1644
-          },
-          {
-            "id": "microsoft/azure-skills:azure-storage",
-            "installs": 782277,
-            "stars": 1603
           }
         ]
       }
     },
     {
       "id": "official_vs_community",
-      "hook": "Official vendor skills get 1.2x more installs than community skills — brand beats quality",
+      "hook": "Official vendor skills get 1.5x more installs than community skills — brand beats quality",
       "angle": "In the Claude ecosystem, brand trust is a multiplier. Developers reach for official vendor skills first — even when community alternatives are just as good or better. The discovery gap is real.",
       "tweet_hooks": [
-        "Official vendor Claude skills get 1.2x more installs than community-built ones. Brand trust dominates quality. omgskills.app",
-        "181 vendor skills control 48.3% of all gold-basket installs despite being 43.1% of the list. omgskills.app"
+        "Official vendor Claude skills get 1.5x more installs than community-built ones. Brand trust dominates quality. omgskills.app",
+        "188 vendor skills control 54.7% of all gold-basket installs despite being 44.8% of the list. omgskills.app"
       ],
       "data": {
         "vendor": {
-          "count": 181,
-          "avg_stars": 108783,
-          "avg_installs": 167951,
-          "avg_forks": 23033,
-          "avg_watchers": 1227,
-          "total_installs": 30399132
+          "count": 188,
+          "avg_stars": 106518,
+          "avg_installs": 189905,
+          "avg_forks": 22688,
+          "avg_watchers": 1212,
+          "total_installs": 35702223
         },
         "community": {
-          "count": 239,
-          "avg_stars": 171737,
-          "avg_installs": 136131,
-          "avg_forks": 21973,
-          "avg_watchers": 1010,
-          "total_installs": 32535379
+          "count": 232,
+          "avg_stars": 176935,
+          "avg_installs": 127260,
+          "avg_forks": 22835,
+          "avg_watchers": 1051,
+          "total_installs": 29524388
         },
-        "vendor_install_share_pct": 48.3
+        "vendor_install_share_pct": 54.7
       }
     },
     {
       "id": "stars_power_law",
-      "hook": "15.4% of the 49.9k skills in the index have zero GitHub stars",
+      "hook": "15.1% of the 49.7k skills in the index have zero GitHub stars",
       "angle": "The index is a massive iceberg. The vast majority of skills are invisible by stars — yet some get installed heavily anyway. Stars alone aren't the signal people think they are.",
       "tweet_hooks": [
-        "15.4% of Claude skills on GitHub have zero stars. The index has 49.9k skills — most are invisible. omgskills.app finds the ones worth using.",
-        "80% of all GitHub stars in the Claude ecosystem belong to just 2482 skills out of 49.9k. omgskills.app"
+        "15.1% of Claude skills on GitHub have zero stars. The index has 49.7k skills — most are invisible. omgskills.app finds the ones worth using.",
+        "80% of all GitHub stars in the Claude ecosystem belong to just 2484 skills out of 49.7k. omgskills.app"
       ],
       "data": {
-        "total_stars": 307581568,
-        "skills_for_80_pct": 2482,
+        "total_stars": 308391946,
+        "skills_for_80_pct": 2484,
         "buckets": [
           {
             "label": "0 stars",
             "min": 0,
             "max": 0,
-            "count": 7671
+            "count": 7530
           },
           {
             "label": "1–9 stars",
             "min": 1,
             "max": 9,
-            "count": 11824
+            "count": 11779
           },
           {
             "label": "10–99 stars",
             "min": 10,
             "max": 99,
-            "count": 12011
+            "count": 12000
           },
           {
             "label": "100–499 stars",
             "min": 100,
             "max": 499,
-            "count": 6329
+            "count": 6308
           },
           {
             "label": "500–999 stars",
             "min": 500,
             "max": 999,
-            "count": 1968
+            "count": 1970
           },
           {
             "label": "1000+ stars",
             "min": 1000,
             "max": null,
-            "count": 10120
+            "count": 10129
           }
         ]
       }
     },
     {
       "id": "niche_breakdown",
-      "hook": "DevOps & CI/CD dominates with 25.5% of installs — Content & Marketing is last",
+      "hook": "DevOps & CI/CD dominates with 25.1% of installs — Content & Marketing is last",
       "angle": "Developer attention isn't evenly distributed. Some niches punch far above their weight in installs — others have passionate but small communities. Knowing this shapes which content formats will resonate.",
       "tweet_hooks": [
-        "DevOps & CI/CD skills get 25.5% of all Claude skill installs. Content & Marketing is last. The niche breakdown is wilder than you'd expect. omgskills.app",
+        "DevOps & CI/CD skills get 25.1% of all Claude skill installs. Content & Marketing is last. The niche breakdown is wilder than you'd expect. omgskills.app",
         "The most community-engaged Claude skill niche (by forks/stars)? Web Scraping & Automation. The most loyal? Research & Summarization. omgskills.app"
       ],
       "data": {
@@ -339,155 +339,155 @@
           {
             "label": "DevOps & CI/CD",
             "count": 30,
-            "totalInstalls": 16033035,
-            "avgStars": 85412,
-            "avgForks": 8431,
-            "avgWatchers": 428,
-            "avgScore": 22.1,
-            "forksPerStar": 0.0987097831686414,
-            "watchersPerInstall": 0.0008008465022374117
+            "totalInstalls": 16355083,
+            "avgStars": 95801,
+            "avgForks": 9463,
+            "avgWatchers": 481,
+            "avgScore": 24.3,
+            "forksPerStar": 0.09877767455454536,
+            "watchersPerInstall": 0.0008822945135772163
           },
           {
             "label": "Media & Creative",
             "count": 30,
-            "totalInstalls": 13713378,
-            "avgStars": 70808,
-            "avgForks": 11411,
-            "avgWatchers": 528,
-            "avgScore": 27.2,
-            "forksPerStar": 0.16115410688057846,
-            "watchersPerInstall": 0.0011550764516226417
+            "totalInstalls": 15020748,
+            "avgStars": 71092,
+            "avgForks": 11598,
+            "avgWatchers": 533,
+            "avgScore": 27.7,
+            "forksPerStar": 0.1631407190682496,
+            "watchersPerInstall": 0.0010645275454990658
           },
           {
             "label": "Agent Memory & Workflow",
             "count": 30,
-            "totalInstalls": 7249470,
-            "avgStars": 233363,
-            "avgForks": 34320,
-            "avgWatchers": 1546,
-            "avgScore": 25.1,
-            "forksPerStar": 0.14706701576513842,
-            "watchersPerInstall": 0.006397709073904713
+            "totalInstalls": 7472045,
+            "avgStars": 233452,
+            "avgForks": 34653,
+            "avgWatchers": 1562,
+            "avgScore": 24.9,
+            "forksPerStar": 0.1484373661395062,
+            "watchersPerInstall": 0.0062713755069729905
           },
           {
             "label": "Coding Productivity",
             "count": 30,
-            "totalInstalls": 5970877,
-            "avgStars": 248016,
-            "avgForks": 38207,
-            "avgWatchers": 1498,
-            "avgScore": 25.7,
-            "forksPerStar": 0.1540505451261209,
-            "watchersPerInstall": 0.007526532534500375
+            "totalInstalls": 6201468,
+            "avgStars": 245414,
+            "avgForks": 39144,
+            "avgWatchers": 1503,
+            "avgScore": 25.4,
+            "forksPerStar": 0.15950190290692462,
+            "watchersPerInstall": 0.007270859093363055
           },
           {
             "label": "Design & UI",
             "count": 30,
-            "totalInstalls": 5027489,
-            "avgStars": 231210,
-            "avgForks": 35598,
-            "avgWatchers": 2519,
-            "avgScore": 25.5,
-            "forksPerStar": 0.153963928895809,
-            "watchersPerInstall": 0.015031360585771545
+            "totalInstalls": 5162381,
+            "avgStars": 237564,
+            "avgForks": 37312,
+            "avgWatchers": 2649,
+            "avgScore": 24.9,
+            "forksPerStar": 0.1570608341331178,
+            "watchersPerInstall": 0.015394059446600319
           },
           {
             "label": "AI Orchestration",
             "count": 30,
-            "totalInstalls": 3733151,
-            "avgStars": 120492,
-            "avgForks": 16745,
-            "avgWatchers": 929,
-            "avgScore": 13.1,
-            "forksPerStar": 0.13897188195066892,
-            "watchersPerInstall": 0.007465543183225109
+            "totalInstalls": 3822094,
+            "avgStars": 121645,
+            "avgForks": 16599,
+            "avgWatchers": 936,
+            "avgScore": 12.7,
+            "forksPerStar": 0.13645443709153685,
+            "watchersPerInstall": 0.007346758086012537
           },
           {
             "label": "General & Utilities",
             "count": 30,
-            "totalInstalls": 3216308,
+            "totalInstalls": 3323422,
             "avgStars": 230148,
-            "avgForks": 35046,
-            "avgWatchers": 2486,
-            "avgScore": 23.7,
-            "forksPerStar": 0.15227592679493196,
-            "watchersPerInstall": 0.023188077758722114
+            "avgForks": 35166,
+            "avgWatchers": 2495,
+            "avgScore": 23.6,
+            "forksPerStar": 0.15279733041347307,
+            "watchersPerInstall": 0.022521966816131084
           },
           {
             "label": "Writing & Documentation",
             "count": 30,
-            "totalInstalls": 2584126,
-            "avgStars": 192394,
-            "avgForks": 27982,
-            "avgWatchers": 1419,
-            "avgScore": 19,
-            "forksPerStar": 0.14544112602264103,
-            "watchersPerInstall": 0.016473654922399293
+            "totalInstalls": 2658572,
+            "avgStars": 192524,
+            "avgForks": 28522,
+            "avgWatchers": 1456,
+            "avgScore": 18.9,
+            "forksPerStar": 0.1481477633957325,
+            "watchersPerInstall": 0.016429872879124584
           },
           {
             "label": "Security",
             "count": 30,
-            "totalInstalls": 2039110,
-            "avgStars": 217628,
-            "avgForks": 33326,
-            "avgWatchers": 1260,
-            "avgScore": 18.2,
-            "forksPerStar": 0.15313286893230652,
-            "watchersPerInstall": 0.018537499203083698
+            "totalInstalls": 2019668,
+            "avgStars": 209722,
+            "avgForks": 32333,
+            "avgWatchers": 1247,
+            "avgScore": 18,
+            "forksPerStar": 0.15417075938623512,
+            "watchersPerInstall": 0.01852284632919866
           },
           {
             "label": "Web Scraping & Automation",
             "count": 30,
-            "totalInstalls": 1724643,
-            "avgStars": 124118,
-            "avgForks": 29590,
-            "avgWatchers": 831,
-            "avgScore": 10.1,
-            "forksPerStar": 0.23840216568104547,
-            "watchersPerInstall": 0.014455165503817312
+            "totalInstalls": 1507619,
+            "avgStars": 126081,
+            "avgForks": 29862,
+            "avgWatchers": 842,
+            "avgScore": 9.9,
+            "forksPerStar": 0.23684774073809695,
+            "watchersPerInstall": 0.01675489629674341
           },
           {
             "label": "Data & Analytics",
             "count": 30,
-            "totalInstalls": 1071971,
-            "avgStars": 98178,
-            "avgForks": 18557,
-            "avgWatchers": 946,
+            "totalInstalls": 1092602,
+            "avgStars": 99430,
+            "avgForks": 19022,
+            "avgWatchers": 953,
             "avgScore": 8.5,
-            "forksPerStar": 0.18901383201939334,
-            "watchersPerInstall": 0.026474596794129692
+            "forksPerStar": 0.1913104696771598,
+            "watchersPerInstall": 0.02616689334268105
           },
           {
             "label": "Research & Summarization",
             "count": 30,
-            "totalInstalls": 303243,
-            "avgStars": 68386,
-            "avgForks": 8676,
-            "avgWatchers": 474,
+            "totalInstalls": 315436,
+            "avgStars": 68539,
+            "avgForks": 8726,
+            "avgWatchers": 476,
             "avgScore": 5.7,
-            "forksPerStar": 0.12686807241248207,
-            "watchersPerInstall": 0.0468930857431169
+            "forksPerStar": 0.12731437575686835,
+            "watchersPerInstall": 0.045270672973281426
           },
           {
             "label": "MCP Servers",
             "count": 30,
-            "totalInstalls": 267710,
-            "avgStars": 73023,
-            "avgForks": 11927,
-            "avgWatchers": 369,
+            "totalInstalls": 275473,
+            "avgStars": 73071,
+            "avgForks": 12005,
+            "avgWatchers": 374,
             "avgScore": 6,
-            "forksPerStar": 0.16333210084493927,
-            "watchersPerInstall": 0.04135071532628591
+            "forksPerStar": 0.16429226368874109,
+            "watchersPerInstall": 0.040729944495467796
           },
           {
             "label": "Content & Marketing",
             "count": 30,
             "totalInstalls": 0,
             "avgStars": 31322,
-            "avgForks": 4203,
-            "avgWatchers": 214,
+            "avgForks": 4362,
+            "avgWatchers": 215,
             "avgScore": 2.7,
-            "forksPerStar": 0.13418683353553412,
+            "forksPerStar": 0.13926313773066853,
             "watchersPerInstall": 0
           }
         ]
@@ -505,63 +505,63 @@
         "top_tags": [
           {
             "tag": "claude-code",
-            "count": 12535
+            "count": 12534
           },
           {
             "tag": "agent-skills",
-            "count": 8277
+            "count": 8257
           },
           {
             "tag": "ai-agents",
-            "count": 7090
+            "count": 7075
           },
           {
             "tag": "claude",
-            "count": 5925
-          },
-          {
-            "tag": "skills",
-            "count": 4868
+            "count": 5889
           },
           {
             "tag": "claude-skills",
             "count": 4864
           },
           {
+            "tag": "skills",
+            "count": 4851
+          },
+          {
             "tag": "mcp",
-            "count": 4369
+            "count": 4351
           },
           {
             "tag": "developer-tools",
-            "count": 4136
+            "count": 4135
           },
           {
             "tag": "ai",
-            "count": 4009
+            "count": 4013
           },
           {
             "tag": "codex",
-            "count": 3916
+            "count": 3918
           },
           {
             "tag": "llm",
-            "count": 2972
+            "count": 2977
           },
           {
             "tag": "anthropic",
-            "count": 2912
+            "count": 2910
           },
           {
             "tag": "cursor",
-            "count": 2597
+            "count": 2584
           },
           {
             "tag": "claude-code-skills",
-            "count": 2418
+            "count": 2417
           },
           {
             "tag": "claude-code-plugin",
-            "count": 2325
+            "count": 2324
           },
           {
             "tag": "agents",
@@ -573,11 +573,11 @@
           },
           {
             "tag": "typescript",
-            "count": 1922
+            "count": 1921
           },
           {
             "tag": "automation",
-            "count": 1804
+            "count": 1782
           },
           {
             "tag": "agentic-ai",
@@ -587,11 +587,11 @@
         "top_pairs": [
           {
             "pair": "ai-agents + claude-code",
-            "count": 5142
+            "count": 5143
           },
           {
             "pair": "agent-skills + claude-code",
-            "count": 4587
+            "count": 4590
           },
           {
             "pair": "claude + claude-code",
@@ -599,27 +599,27 @@
           },
           {
             "pair": "claude-code + claude-skills",
-            "count": 3717
+            "count": 3718
           },
           {
             "pair": "claude-code + developer-tools",
-            "count": 3482
+            "count": 3481
           },
           {
             "pair": "claude-code + codex",
-            "count": 3301
+            "count": 3303
           },
           {
             "pair": "agent-skills + ai-agents",
-            "count": 2879
+            "count": 2865
           },
           {
             "pair": "ai-agents + developer-tools",
-            "count": 2806
+            "count": 2805
           },
           {
             "pair": "claude-code + mcp",
-            "count": 2770
+            "count": 2773
           },
           {
             "pair": "claude-code + skills",
@@ -629,43 +629,43 @@
         "high_quality_tags": [
           {
             "tag": "obra",
-            "avg": 304498
+            "avg": 304767
           },
           {
             "tag": "subagent-driven-development",
-            "avg": 304498
-          },
-          {
-            "tag": "apis",
-            "avg": 207568
-          },
-          {
-            "tag": "integration-framework",
-            "avg": 207568
-          },
-          {
-            "tag": "ipaas",
-            "avg": 207568
-          },
-          {
-            "tag": "low-code-platform",
-            "avg": 207568
+            "avg": 304767
           },
           {
             "tag": "brainstorming",
-            "avg": 198967
+            "avg": 218108
+          },
+          {
+            "tag": "apis",
+            "avg": 207597
+          },
+          {
+            "tag": "integration-framework",
+            "avg": 207597
+          },
+          {
+            "tag": "ipaas",
+            "avg": 207597
+          },
+          {
+            "tag": "low-code-platform",
+            "avg": 207597
           },
           {
             "tag": "data-flow",
-            "avg": 194194
+            "avg": 194221
           },
           {
             "tag": "visual-studio-code",
-            "avg": 193729
+            "avg": 193727
           },
           {
             "tag": "dart-platform",
-            "avg": 179471
+            "avg": 179486
           }
         ]
       }
@@ -676,39 +676,39 @@
       "angle": "Prolific doesn't always mean quality — and one-hit wonders often have the highest-starred skills. Author spotlights work best when you contrast quantity vs quality builders.",
       "tweet_hooks": [
         "@nvidia has built 878 Claude skills. The most prolific creator in the index. omgskills.app",
-        "Multi-skill Claude authors avg 1.9k ⭐ per skill vs 808 ⭐ for one-timers. Quantity drives quality. omgskills.app"
+        "Multi-skill Claude authors avg 1.9k ⭐ per skill vs 816 ⭐ for one-timers. Quantity drives quality. omgskills.app"
       ],
       "data": {
         "top_prolific": [
           {
             "author": "nvidia",
             "count": 878,
-            "avg_stars": 4186
+            "avg_stars": 4187
           },
           {
             "author": "microsoft",
             "count": 681,
-            "avg_stars": 19413
+            "avg_stars": 19418
           },
           {
             "author": "github",
             "count": 465,
-            "avg_stars": 26848
+            "avg_stars": 26851
           },
           {
             "author": "openai",
             "count": 414,
-            "avg_stars": 11637
+            "avg_stars": 11639
           },
           {
             "author": "anthropics",
             "count": 364,
-            "avg_stars": 37541
+            "avg_stars": 37554
           },
           {
             "author": "affaan-m",
             "count": 298,
-            "avg_stars": 283062
+            "avg_stars": 283078
           },
           {
             "author": "aj-geddes",
@@ -718,7 +718,7 @@
           {
             "author": "wshobson",
             "count": 251,
-            "avg_stars": 40015
+            "avg_stars": 40017
           },
           {
             "author": "plurigrid",
@@ -735,7 +735,7 @@
           {
             "author": "affaan-m",
             "count": 298,
-            "avgStars": 283062
+            "avgStars": 283078
           },
           {
             "author": "react",
@@ -744,13 +744,13 @@
           },
           {
             "author": "mattpocock",
-            "count": 61,
-            "avgStars": 209864
+            "count": 62,
+            "avgStars": 211996
           },
           {
             "author": "f",
             "count": 3,
-            "avgStars": 175341
+            "avgStars": 175509
           },
           {
             "author": "dietrichgebert",
@@ -760,59 +760,79 @@
           {
             "author": "n8n-io",
             "count": 43,
-            "avgStars": 140164
+            "avgStars": 140183
           },
           {
             "author": "garrytan",
             "count": 57,
-            "avgStars": 138085
+            "avgStars": 138080
           },
           {
             "author": "nextlevelbuilder",
             "count": 7,
-            "avgStars": 136405
+            "avgStars": 136974
           },
           {
             "author": "langgenius",
             "count": 4,
-            "avgStars": 119953
+            "avgStars": 120055
           },
           {
             "author": "supabase",
             "count": 22,
-            "avgStars": 97942
+            "avgStars": 97956
           }
         ],
         "single_skill": {
-          "count": 6441,
-          "avg_stars": 808
+          "count": 6438,
+          "avg_stars": 816
         },
         "multi_skill": {
-          "count": 4066,
-          "avg_stars": 1888
+          "count": 4050,
+          "avg_stars": 1901
         }
       }
     },
     {
       "id": "github_health",
-      "hook": "The freshest niche (Agent Memory & Workflow) averaged 0d since last push — Coding Productivity averaged 0mo",
+      "hook": "The freshest niche (General & Utilities) averaged 0d since last push — Coding Productivity averaged 0mo",
       "angle": "Repo freshness reveals which niches are actively evolving vs coasting on past work. Every niche in the gold basket pushed within the last week — the 100-star floor filtered out stale skills automatically.",
       "tweet_hooks": [
-        "Which Claude skill niches are most actively maintained? Agent Memory & Workflow wins — avg 0 days since last push. omgskills.app",
+        "Which Claude skill niches are most actively maintained? General & Utilities wins — avg 0 days since last push. omgskills.app",
         "Every niche in the omgskills gold basket pushed to GitHub in the last week. Stale skills filtered out automatically. omgskills.app"
       ],
       "data": {
         "niche_age": [
           {
-            "label": "Agent Memory & Workflow",
-            "avg_days": 0
-          },
-          {
             "label": "General & Utilities",
             "avg_days": 0
           },
           {
+            "label": "Media & Creative",
+            "avg_days": 0
+          },
+          {
+            "label": "Data & Analytics",
+            "avg_days": 0
+          },
+          {
+            "label": "Web Scraping & Automation",
+            "avg_days": 0
+          },
+          {
+            "label": "Security",
+            "avg_days": 0
+          },
+          {
+            "label": "Agent Memory & Workflow",
+            "avg_days": 1
+          },
+          {
             "label": "Writing & Documentation",
+            "avg_days": 1
+          },
+          {
+            "label": "Design & UI",
             "avg_days": 1
           },
           {
@@ -820,40 +840,20 @@
             "avg_days": 1
           },
           {
-            "label": "Media & Creative",
-            "avg_days": 1
-          },
-          {
-            "label": "Data & Analytics",
-            "avg_days": 1
-          },
-          {
             "label": "DevOps & CI/CD",
             "avg_days": 1
           },
           {
-            "label": "Web Scraping & Automation",
-            "avg_days": 1
-          },
-          {
-            "label": "Security",
-            "avg_days": 1
-          },
-          {
-            "label": "Design & UI",
-            "avg_days": 2
+            "label": "Research & Summarization",
+            "avg_days": 3
           },
           {
             "label": "MCP Servers",
-            "avg_days": 2
+            "avg_days": 3
           },
           {
             "label": "Content & Marketing",
-            "avg_days": 2
-          },
-          {
-            "label": "Research & Summarization",
-            "avg_days": 6
+            "avg_days": 5
           },
           {
             "label": "Coding Productivity",
@@ -864,27 +864,27 @@
           {
             "repo": "NousResearch/hermes-agent",
             "author": "nousresearch",
-            "open_issues": 54662
+            "open_issues": 54586
           },
           {
             "repo": "microsoft/vscode",
             "author": "microsoft",
-            "open_issues": 21974
+            "open_issues": 21937
           },
           {
             "repo": "pytorch/pytorch",
             "author": "pytorch",
-            "open_issues": 18755
+            "open_issues": 19240
           },
           {
             "repo": "anthropics/claude-code",
             "author": "anthropics",
-            "open_issues": 16052
+            "open_issues": 14549
           },
           {
             "repo": "flutter/flutter",
             "author": "flutter",
-            "open_issues": 13699
+            "open_issues": 13713
           }
         ],
         "correlations": {
