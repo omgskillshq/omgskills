@@ -12,6 +12,12 @@ export const ROLLBACK_ISSUE_TITLE = "Production deploy rollback";
 const NETLIFY_API_ORIGIN = "https://api.netlify.com/api/v1";
 const GITHUB_API_ORIGIN = "https://api.github.com";
 const DEFAULT_RECEIPT_PATH = "dist/netlify-deploy-receipt.json";
+// Netlify gives a non-production deploy its own database branch only when the deploy has a
+// branch name. An unnamed draft lands on the production branch name and gets no database.
+// A named deploy that is not also a draft becomes a branch deploy and reads the branch-deploy
+// environment values, so the test deploy is both named and a draft.
+// The name is reused: deploy workflows run one at a time in a shared concurrency group.
+export const PREVIEW_DEPLOY_ALIAS = "deploy-check";
 
 function commandText(command, args) {
   return [command, ...args].join(" ");
@@ -110,6 +116,17 @@ async function currentDeployId({ fetchImpl, siteId, netlifyToken }) {
   const deployId = publishedDeployId(site);
   if (!deployId) throw new Error("Netlify site lookup did not return a published deploy ID");
   return deployId;
+}
+
+// The alias address moves to each new test deploy, so checks must use the deploy's own address.
+function ownDeployOrigin(value, deployId) {
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    return null;
+  }
+  return url.protocol === "https:" && url.hostname.startsWith(`${deployId}--`) ? url.origin : null;
 }
 
 function parseDeployResult(stdout) {
@@ -450,7 +467,16 @@ export async function deployProduction({
 
   const previewResult = await run(
     "npx",
-    ["netlify-cli", "deploy", "--dir=dist/netlify-site", "--build", "--context=deploy-preview", "--json"],
+    [
+      "netlify-cli",
+      "deploy",
+      "--dir=dist/netlify-site",
+      "--build",
+      "--context=deploy-preview",
+      "--draft",
+      `--alias=${PREVIEW_DEPLOY_ALIAS}`,
+      "--json",
+    ],
     { env, includeFailureStdout: true, failureStdoutLines: 80 },
   );
   const previewDeploy = parseDeployResult(previewResult.stdout);
@@ -473,9 +499,15 @@ export async function deployProduction({
       { headers: { Authorization: `Bearer ${netlifyToken}` } },
       "Netlify draft database lookup",
     );
-    if (draft.site_id !== siteId || !draft.database_branch_id || draft.database_branch_id === "production") {
+    if (draft.site_id !== siteId || draft.database_branch_id !== PREVIEW_DEPLOY_ALIAS) {
       throw new Error("Netlify draft must use an isolated database branch");
     }
+    if (draft.context !== "deploy-preview") {
+      throw new Error("Netlify draft must run as a deploy preview");
+    }
+    const ownOrigin = ownDeployOrigin(draft.links?.permalink, receipt.previewDeployId);
+    if (!ownOrigin) throw new Error("Netlify draft has no address of its own");
+    receipt.previewDeployUrl = ownOrigin;
     const productionHistory = await migrationHistory({ run, env, branch: "production", migrationNames });
     const previewHistory = await migrationHistory({ run, env, branch: draft.database_branch_id, migrationNames });
     if (previewHistory.pending.length) {
