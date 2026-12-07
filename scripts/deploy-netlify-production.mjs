@@ -14,6 +14,8 @@ const GITHUB_API_ORIGIN = "https://api.github.com";
 const DEFAULT_RECEIPT_PATH = "dist/netlify-deploy-receipt.json";
 // Netlify gives a non-production deploy its own database branch only when the deploy has a
 // branch name. An unnamed draft lands on the production branch name and gets no database.
+// A named deploy that is not also a draft becomes a branch deploy and reads the branch-deploy
+// environment values, so the test deploy is both named and a draft.
 // The name is reused: deploy workflows run one at a time in a shared concurrency group.
 export const PREVIEW_DEPLOY_ALIAS = "deploy-check";
 
@@ -471,6 +473,7 @@ export async function deployProduction({
       "--dir=dist/netlify-site",
       "--build",
       "--context=deploy-preview",
+      "--draft",
       `--alias=${PREVIEW_DEPLOY_ALIAS}`,
       "--json",
     ],
@@ -498,6 +501,9 @@ export async function deployProduction({
     );
     if (draft.site_id !== siteId || draft.database_branch_id !== PREVIEW_DEPLOY_ALIAS) {
       throw new Error("Netlify draft must use an isolated database branch");
+    }
+    if (draft.context !== "deploy-preview") {
+      throw new Error("Netlify draft must run as a deploy preview");
     }
     const ownOrigin = ownDeployOrigin(draft.links?.permalink, receipt.previewDeployId);
     if (!ownOrigin) throw new Error("Netlify draft has no address of its own");

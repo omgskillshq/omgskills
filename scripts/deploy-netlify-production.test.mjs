@@ -130,6 +130,7 @@ function createHarness({
   previewMigrationCount = 4,
   previewDatabaseBranchId = PREVIEW_DEPLOY_ALIAS,
   previewPermalink = "https://preview-1--example.netlify.app/",
+  previewContext = "deploy-preview",
   productionStatus = productionHistory,
   previewStatus = previewHistory,
 } = {}) {
@@ -195,6 +196,7 @@ function createHarness({
     if (parsed.pathname === "/api/v1/deploys/preview-1") {
       return Response.json({
         site_id: "site-123",
+        context: previewContext,
         database_branch_id: previewDatabaseBranchId,
         links: previewPermalink ? { permalink: previewPermalink } : undefined,
         database_migrations: {
@@ -271,7 +273,9 @@ test("accepts the workflow's pushed commit and records a verified receipt", asyn
   assert.equal(deployCalls[0].key.includes("--build"), true);
   assert.equal(deployCalls[0].key.includes("--context=deploy-preview"), true);
   assert.equal(deployCalls[0].key.includes(`--alias=${PREVIEW_DEPLOY_ALIAS}`), true);
+  assert.equal(deployCalls[0].key.includes("--draft"), true);
   assert.equal(deployCalls[1].key.includes("--alias"), false);
+  assert.equal(deployCalls[1].key.includes("--draft"), false);
   assert.equal(deployCalls[1].key.includes("--prod"), true);
   assert.equal(deployCalls[1].key.includes("--build"), true);
   assert.equal(deployCalls[1].key.includes("--context=production"), true);
@@ -320,6 +324,9 @@ test("incomplete, mismatched or unsafe database history blocks production", asyn
     { previewDatabaseBranchId: null },
     { previewDatabaseBranchId: "production" },
     { previewDatabaseBranchId: "main" },
+    { previewContext: "branch-deploy" },
+    { previewContext: "production" },
+    { previewContext: null },
     { previewPermalink: null },
     { previewPermalink: "not a url" },
     { previewPermalink: "http://preview-1--example.netlify.app" },
