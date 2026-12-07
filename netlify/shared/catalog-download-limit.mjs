@@ -1,0 +1,96 @@
+// A daily, per-address cap on downloads of the large published catalog files.
+//
+// These files are several megabytes each and bandwidth is the site's largest cost. One client
+// stuck in a loop re-downloaded a single file every 30 seconds for weeks. Netlify's own rate
+// limit counts over three minutes at most, which a slow loop never trips, so this keeps a
+// count per address per UTC day in a Netlify Blobs store instead.
+//
+// Plain JavaScript: the edge function (Deno), the cleanup function (Node) and the tests share it.
+
+export const CATALOG_DOWNLOAD_STORE = "catalog-download-limits";
+
+// The heaviest real address measured in December 2026 made about 40 of these downloads a day.
+export const CATALOG_DOWNLOADS_PER_DAY = 200;
+
+// Every published data file of 1 MB or more must match; a test checks this against site/data.
+export const LARGE_CATALOG_FILE =
+  /^\/data\/(?:[a-z0-9]+\/)?(?:skills|search-skills|sha-history|skill-signals|author-signals|author-leaderboards)-[0-9a-f]{12}\.json$/;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The UTC day a time falls on, as YYYY-MM-DD. */
+export function utcDay(time) {
+  return new Date(time).toISOString().slice(0, 10);
+}
+
+/** One counter per address per UTC day; the day comes first so old days can be removed together. */
+export function counterKey(time, address) {
+  return `${utcDay(time)}/${String(address).replace(/[^0-9A-Za-z.]/g, "_")}`;
+}
+
+/** Seconds until the count starts again at the next UTC midnight. */
+export function secondsUntilReset(time) {
+  return Math.max(1, Math.ceil((Math.floor(time / DAY_MS) * DAY_MS + DAY_MS - time) / 1000));
+}
+
+/** Day folders that are no longer counted: everything before yesterday. Other names are left alone. */
+export function expiredDays(directories, time) {
+  const yesterday = utcDay(time - DAY_MS);
+  return directories
+    .map(directory => String(directory).replace(/\/+$/, ""))
+    .filter(day => /^\d{4}-\d{2}-\d{2}$/.test(day) && day < yesterday);
+}
+
+function tooManyDownloads(time) {
+  return new Response(
+    JSON.stringify({ error: "Too many catalog downloads from this address today. The limit resets at 00:00 UTC." }),
+    {
+      status: 429,
+      headers: {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "retry-after": String(secondsUntilReset(time)),
+      },
+    },
+  );
+}
+
+/**
+ * The edge handler. `store` returns the counter store; it is called per request because the
+ * store needs the request's environment. Anything that goes wrong lets the download through:
+ * a broken counter must never take the catalog away from the app.
+ */
+export function createCatalogDownloadLimiter({ store, limit = CATALOG_DOWNLOADS_PER_DAY, now = Date.now }) {
+  return async function catalogDownloadLimit(request, context) {
+    // Only a GET sends the file (Netlify hands a HEAD to edge functions as a GET, so those count
+    // too). The path is checked here as well as in the function's config.
+    if (request.method !== "GET" || !context.ip || !LARGE_CATALOG_FILE.test(new URL(request.url).pathname)) return;
+    const time = now();
+    try {
+      const counters = store();
+      const key = counterKey(time, context.ip);
+      const count = Number(await counters.get(key, { consistency: "strong" })) || 0;
+      if (count >= limit) return tooManyDownloads(time);
+      // Saved before the download starts, so the next request from this address sees it.
+      await counters.set(key, String(count + 1));
+    } catch (error) {
+      console.error("catalog download limit skipped", error instanceof Error ? error.message : String(error));
+    }
+  };
+}
+
+/** Removes the counters of days that are over. Stops at the deadline and continues on the next run. */
+export async function removeExpiredCounters(store, { now = Date.now, deadline = now() + 20_000 } = {}) {
+  const { directories } = await store.list({ directories: true });
+  let removed = 0;
+  for (const day of expiredDays(directories, now())) {
+    const { blobs } = await store.list({ prefix: `${day}/` });
+    for (let index = 0; index < blobs.length; index += 25) {
+      if (now() >= deadline) return { removed, finished: false };
+      const batch = blobs.slice(index, index + 25);
+      await Promise.all(batch.map(blob => store.delete(blob.key)));
+      removed += batch.length;
+    }
+  }
+  return { removed, finished: true };
+}
