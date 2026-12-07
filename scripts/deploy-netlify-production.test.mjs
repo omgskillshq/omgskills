@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   deployProduction,
+  PREVIEW_DEPLOY_ALIAS,
   runCommand,
   ROLLBACK_ISSUE_TITLE,
 } from "./deploy-netlify-production.mjs";
@@ -127,7 +128,8 @@ function createHarness({
   openIssue = null,
   helperAssetError = null,
   previewMigrationCount = 4,
-  previewDatabaseBranchId = "preview-database-1",
+  previewDatabaseBranchId = PREVIEW_DEPLOY_ALIAS,
+  previewPermalink = "https://preview-1--example.netlify.app/",
   productionStatus = productionHistory,
   previewStatus = previewHistory,
 } = {}) {
@@ -152,7 +154,7 @@ function createHarness({
       return {
         stdout: JSON.stringify({
           deploy_id: "preview-1",
-          deploy_url: "https://preview-1--example.netlify.app",
+          deploy_url: `https://${PREVIEW_DEPLOY_ALIAS}--example.netlify.app`,
         }),
         stderr: "",
       };
@@ -194,6 +196,7 @@ function createHarness({
       return Response.json({
         site_id: "site-123",
         database_branch_id: previewDatabaseBranchId,
+        links: previewPermalink ? { permalink: previewPermalink } : undefined,
         database_migrations: {
           files: migrationNames.slice(13 - previewMigrationCount).map((name) => ({ name, applied: true })),
         },
@@ -262,13 +265,15 @@ test("accepts the workflow's pushed commit and records a verified receipt", asyn
   assert.equal(deployCalls[0].key.includes("--prod"), false);
   assert.equal(deployCalls[0].key.includes("--build"), true);
   assert.equal(deployCalls[0].key.includes("--context=deploy-preview"), true);
+  assert.equal(deployCalls[0].key.includes(`--alias=${PREVIEW_DEPLOY_ALIAS}`), true);
+  assert.equal(deployCalls[1].key.includes("--alias"), false);
   assert.equal(deployCalls[1].key.includes("--prod"), true);
   assert.equal(deployCalls[1].key.includes("--build"), true);
   assert.equal(deployCalls[1].key.includes("--context=production"), true);
   for (const call of deployCalls) assert.equal(call.failureStdoutLines, 80);
   assert.equal(receipt.previewMigrationCount, 13);
   assert.deepEqual(receipt.pendingProductionMigrations, migrationNames.slice(9));
-  assert.equal(receipt.previewDatabaseBranchId, "preview-database-1");
+  assert.equal(receipt.previewDatabaseBranchId, PREVIEW_DEPLOY_ALIAS);
   const previewCheck = harness.calls.find(
     (call) => call.key?.includes("verify-production-deploy.mjs")
       && call.env.PRODUCTION_ORIGIN === "https://preview-1--example.netlify.app",
@@ -309,6 +314,7 @@ test("incomplete, mismatched or unsafe database history blocks production", asyn
     { productionStatus: { ...productionHistory, pending: [] } },
     { previewDatabaseBranchId: null },
     { previewDatabaseBranchId: "production" },
+    { previewDatabaseBranchId: "main" },
   ]) {
     await t.test(JSON.stringify(options), async () => {
       const harness = createHarness(options);
@@ -317,6 +323,19 @@ test("incomplete, mismatched or unsafe database history blocks production", asyn
       assert.equal(harness.calls.some((call) => call.key?.includes("netlify-cli deploy") && call.key.includes("--prod")), false);
     });
   }
+});
+
+test("a test deploy without its own address is verified at the alias address", async () => {
+  const harness = createHarness({ previewPermalink: null });
+  const receipt = await deployProduction({ env, ...harness });
+  const aliasOrigin = `https://${PREVIEW_DEPLOY_ALIAS}--example.netlify.app`;
+  assert.equal(receipt.status, "verified");
+  assert.equal(receipt.previewDeployUrl, aliasOrigin);
+  assert.equal(
+    harness.calls.some((call) => call.key?.includes("verify-production-deploy.mjs")
+      && call.env.PRODUCTION_ORIGIN === aliasOrigin),
+    true,
+  );
 });
 
 test("draft verification failure stops before production changes", async () => {
@@ -403,7 +422,7 @@ test("stops without restoring the previous deploy and opens the circuit-breaker 
     harness.calls.filter((call) => /database|migration|sql/i.test(call.key || call.path || "")).map((call) => call.key),
     [
       "npx netlify-cli database status --branch production --json",
-      "npx netlify-cli database status --branch preview-database-1 --json",
+      `npx netlify-cli database status --branch ${PREVIEW_DEPLOY_ALIAS} --json`,
     ],
   );
 });

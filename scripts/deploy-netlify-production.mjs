@@ -12,6 +12,10 @@ export const ROLLBACK_ISSUE_TITLE = "Production deploy rollback";
 const NETLIFY_API_ORIGIN = "https://api.netlify.com/api/v1";
 const GITHUB_API_ORIGIN = "https://api.github.com";
 const DEFAULT_RECEIPT_PATH = "dist/netlify-deploy-receipt.json";
+// Netlify gives a non-production deploy its own database branch only when the deploy has a
+// branch name. An unnamed draft lands on the production branch name and gets no database.
+// Deploy workflows share one concurrency group, so one reused name is safe.
+export const PREVIEW_DEPLOY_ALIAS = "deploy-check";
 
 function commandText(command, args) {
   return [command, ...args].join(" ");
@@ -450,7 +454,15 @@ export async function deployProduction({
 
   const previewResult = await run(
     "npx",
-    ["netlify-cli", "deploy", "--dir=dist/netlify-site", "--build", "--context=deploy-preview", "--json"],
+    [
+      "netlify-cli",
+      "deploy",
+      "--dir=dist/netlify-site",
+      "--build",
+      "--context=deploy-preview",
+      `--alias=${PREVIEW_DEPLOY_ALIAS}`,
+      "--json",
+    ],
     { env, includeFailureStdout: true, failureStdoutLines: 80 },
   );
   const previewDeploy = parseDeployResult(previewResult.stdout);
@@ -473,8 +485,13 @@ export async function deployProduction({
       { headers: { Authorization: `Bearer ${netlifyToken}` } },
       "Netlify draft database lookup",
     );
-    if (draft.site_id !== siteId || !draft.database_branch_id || draft.database_branch_id === "production") {
+    if (draft.site_id !== siteId || draft.database_branch_id !== PREVIEW_DEPLOY_ALIAS) {
       throw new Error("Netlify draft must use an isolated database branch");
+    }
+    // The alias address moves to each new test deploy; verify this deploy's own address.
+    const permalink = draft.links?.permalink;
+    if (typeof permalink === "string" && permalink) {
+      receipt.previewDeployUrl = permalink.replace(/\/$/, "");
     }
     const productionHistory = await migrationHistory({ run, env, branch: "production", migrationNames });
     const previewHistory = await migrationHistory({ run, env, branch: draft.database_branch_id, migrationNames });
