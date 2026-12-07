@@ -13,8 +13,11 @@ export const CATALOG_DOWNLOAD_STORE = "catalog-download-limits";
 export const CATALOG_DOWNLOADS_PER_DAY = 200;
 
 // Every published data file of 1 MB or more must match; a test checks this against site/data.
+// This stops a stuck or careless client. It is not a defence against someone evading it on
+// purpose: Netlify also serves a file under other spellings of its path (upper case, percent
+// encoding), which do not match, and such a client can change address anyway.
 export const LARGE_CATALOG_FILE =
-  /^\/data\/(?:[a-z0-9]+\/)?(?:skills|search-skills|sha-history|skill-signals|author-signals|author-leaderboards)-[0-9a-f]{12}\.json$/;
+  /^\/data\/(?:[a-z0-9-]+\/)?(?:skills|search-skills|sha-history|skill-signals|author-signals|author-leaderboards)-[0-9a-f]{12}\.json$/;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -41,6 +44,20 @@ export function expiredDays(directories, time) {
     .filter(day => /^\d{4}-\d{2}-\d{2}$/.test(day) && day < yesterday);
 }
 
+// The store's client retries for 25 seconds or more before it gives up, longer than any reader
+// of the catalog waits. A count that takes longer than this is skipped and the file is served.
+const COUNTER_TIMEOUT_MS = 1_500;
+
+function within(work, milliseconds) {
+  let timer;
+  const expired = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error("counter store timed out")), milliseconds);
+  });
+  // The abandoned count may still fail later; that failure has nowhere to go.
+  work.catch(() => {});
+  return Promise.race([work, expired]).finally(() => clearTimeout(timer));
+}
+
 function tooManyDownloads(time) {
   return new Response(
     JSON.stringify({ error: "Too many catalog downloads from this address today. The limit resets at 00:00 UTC." }),
@@ -60,19 +77,37 @@ function tooManyDownloads(time) {
  * store needs the request's environment. Anything that goes wrong lets the download through:
  * a broken counter must never take the catalog away from the app.
  */
-export function createCatalogDownloadLimiter({ store, limit = CATALOG_DOWNLOADS_PER_DAY, now = Date.now }) {
+export function createCatalogDownloadLimiter({
+  store,
+  limit = CATALOG_DOWNLOADS_PER_DAY,
+  now = Date.now,
+  timeoutMs = COUNTER_TIMEOUT_MS,
+}) {
+  // True when this download is over the limit.
+  async function countDownload(address, time) {
+    const counters = store();
+    const key = counterKey(time, address);
+    const count = Number(await counters.get(key, { consistency: "strong" })) || 0;
+    if (count < limit) {
+      // Saved before the download starts, so the next request from this address sees it.
+      await counters.set(key, String(count + 1));
+      return false;
+    }
+    if (count === limit) {
+      // Going one past the limit marks the address as reported: one log line per address per day.
+      console.warn("catalog download limit reached", { address, limit });
+      await counters.set(key, String(count + 1));
+    }
+    return true;
+  }
+
   return async function catalogDownloadLimit(request, context) {
     // Only a GET sends the file (Netlify hands a HEAD to edge functions as a GET, so those count
     // too). The path is checked here as well as in the function's config.
     if (request.method !== "GET" || !context.ip || !LARGE_CATALOG_FILE.test(new URL(request.url).pathname)) return;
     const time = now();
     try {
-      const counters = store();
-      const key = counterKey(time, context.ip);
-      const count = Number(await counters.get(key, { consistency: "strong" })) || 0;
-      if (count >= limit) return tooManyDownloads(time);
-      // Saved before the download starts, so the next request from this address sees it.
-      await counters.set(key, String(count + 1));
+      if (await within(countDownload(context.ip, time), timeoutMs)) return tooManyDownloads(time);
     } catch (error) {
       console.error("catalog download limit skipped", error instanceof Error ? error.message : String(error));
     }

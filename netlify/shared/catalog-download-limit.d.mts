@@ -17,6 +17,7 @@ export function createCatalogDownloadLimiter(options: {
   store: () => Pick<CounterStore, "get" | "set">;
   limit?: number;
   now?: () => number;
+  timeoutMs?: number;
 }): (request: Request, context: { ip?: string }) => Promise<Response | undefined>;
 export function removeExpiredCounters(
   store: Pick<CounterStore, "list" | "delete">,

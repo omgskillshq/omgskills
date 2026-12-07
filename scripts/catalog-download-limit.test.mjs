@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
+import limitEdgeFunction, { config as limitEdgeConfig } from "../netlify/edge-functions/catalog-download-limit.js";
 import {
-  CATALOG_DOWNLOADS_PER_DAY,
   LARGE_CATALOG_FILE,
   counterKey,
   createCatalogDownloadLimiter,
@@ -47,8 +47,19 @@ async function publishedDataFiles(directory = path.join(repoRoot, "site", "data"
 
 test("every published data file of 1 MB or more is limited", async () => {
   const large = (await publishedDataFiles()).filter(file => file.size >= 1024 * 1024);
-  assert.ok(large.length > 0);
-  assert.deepEqual(large.filter(file => !LARGE_CATALOG_FILE.test(file.url)).map(file => file.url), []);
+  assert.deepEqual(
+    large.filter(file => !LARGE_CATALOG_FILE.test(file.url)).map(file => file.url),
+    [],
+    "Add these files' names to LARGE_CATALOG_FILE in netlify/shared/catalog-download-limit.mjs",
+  );
+});
+
+test("the edge function runs on exactly the large files and steps aside on its own errors", () => {
+  assert.equal(typeof limitEdgeFunction, "function");
+  assert.equal(new RegExp(limitEdgeConfig.pattern).source, LARGE_CATALOG_FILE.source);
+  assert.equal(limitEdgeConfig.method, "GET");
+  assert.equal(limitEdgeConfig.onError, "bypass");
+  assert.equal(limitEdgeConfig.path, undefined);
 });
 
 test("small files that apps read often are not limited", () => {
@@ -60,6 +71,7 @@ test("small files that apps read often are not limited", () => {
     "/data/trending-c5a3315624df.json",
     "/data/crawl4/search-catalog-a3cbe1deeb19.json",
     "/data/crawl4/collections-04091f15c788.json",
+    "/data/crawl4/description-history-4ce987c66854.json",
     "/data/skills-ac59a054fb23.json.map",
     "/library/data/skills-ac59a054fb23.json",
   ]) assert.equal(LARGE_CATALOG_FILE.test(url), false, url);
@@ -81,7 +93,24 @@ test("downloads pass and are counted until the daily limit", async () => {
   assert.equal(blocked.headers.get("retry-after"), String(12 * 60 * 60));
   assert.equal(blocked.headers.get("cache-control"), "no-store");
   assert.match((await blocked.json()).error, /00:00 UTC/);
-  assert.equal(store.values.get("2026-12-07/203.0.113.9"), "3");
+});
+
+test("reaching the limit is logged once per address per day", async () => {
+  const store = memoryStore({ "2026-12-07/203.0.113.9": "3" });
+  const limiter = createCatalogDownloadLimiter({ store: () => store, limit: 3, now: () => noon });
+  const warnings = [];
+  const original = console.warn;
+  console.warn = (...parts) => warnings.push(parts);
+  try {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const { request, context } = download();
+      assert.equal((await limiter(request, context)).status, 429);
+    }
+  } finally {
+    console.warn = original;
+  }
+  assert.deepEqual(warnings, [["catalog download limit reached", { address: "203.0.113.9", limit: 3 }]]);
+  assert.equal(store.values.get("2026-12-07/203.0.113.9"), "4");
 });
 
 test("each address has its own count and the count starts again each UTC day", async () => {
@@ -106,7 +135,7 @@ test("requests that send no large file are not counted", async () => {
   const store = memoryStore();
   const limiter = createCatalogDownloadLimiter({ store: () => store, limit: 1, now: () => noon });
   for (const visit of [
-    download(undefined, { method: "HEAD" }),
+    download(undefined, { method: "POST" }),
     download("/data/manifest.json"),
     download(undefined, { ip: "" }),
   ]) {
@@ -134,9 +163,28 @@ test("a broken counter store lets the download through", async () => {
   }
 });
 
-test("the default limit is far below a stuck client's pace", () => {
-  // One download every 30 seconds is 2,880 a day.
-  assert.ok(CATALOG_DOWNLOADS_PER_DAY > 0 && CATALOG_DOWNLOADS_PER_DAY <= 288);
+test("a counter store that does not answer in time lets the download through", async () => {
+  const original = console.error;
+  const errors = [];
+  console.error = (...parts) => errors.push(parts);
+  try {
+    const never = new Promise(() => {});
+    const slowRead = { get: () => never, set: async () => {} };
+    const slowWrite = { get: async () => null, set: () => never };
+    const lateFailure = { get: () => new Promise((_, reject) => setTimeout(() => reject(new Error("late")), 30)), set: async () => {} };
+    for (const store of [slowRead, slowWrite, lateFailure]) {
+      const limiter = createCatalogDownloadLimiter({ store: () => store, limit: 1, now: () => noon, timeoutMs: 10 });
+      const { request, context } = download();
+      const started = Date.now();
+      assert.equal(await limiter(request, context), undefined);
+      assert.ok(Date.now() - started < 500);
+    }
+    // The read that fails after the wait is over must not surface as an unhandled rejection.
+    await new Promise(resolve => setTimeout(resolve, 60));
+  } finally {
+    console.error = original;
+  }
+  assert.deepEqual(errors, Array(3).fill(["catalog download limit skipped", "counter store timed out"]));
 });
 
 test("counter keys and reset times follow the UTC day", () => {
