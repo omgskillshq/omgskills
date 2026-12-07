@@ -247,7 +247,12 @@ test("accepts the workflow's pushed commit and records a verified receipt", asyn
   assert.equal(receipt.status, "verified");
   assert.equal(receipt.previousDeployId, "previous-1");
   assert.equal(receipt.previewDeployId, "preview-1");
+  // The CLI reports the shared alias address; the receipt and checks use the deploy's own.
   assert.equal(receipt.previewDeployUrl, "https://preview-1--example.netlify.app");
+  assert.equal(
+    harness.calls.some((call) => call.env?.PRODUCTION_ORIGIN?.includes(PREVIEW_DEPLOY_ALIAS)),
+    false,
+  );
   assert.equal(receipt.candidateDeployId, "candidate-2");
   assert.equal(receipt.sourceCommit, "commit-1");
   assert.equal(receipt.previewVerificationAttempts, 1);
@@ -315,6 +320,12 @@ test("incomplete, mismatched or unsafe database history blocks production", asyn
     { previewDatabaseBranchId: null },
     { previewDatabaseBranchId: "production" },
     { previewDatabaseBranchId: "main" },
+    { previewPermalink: null },
+    { previewPermalink: "not a url" },
+    { previewPermalink: "http://preview-1--example.netlify.app" },
+    { previewPermalink: "https://example.netlify.app" },
+    { previewPermalink: `https://${PREVIEW_DEPLOY_ALIAS}--example.netlify.app` },
+    { previewPermalink: "https://preview-2--example.netlify.app" },
   ]) {
     await t.test(JSON.stringify(options), async () => {
       const harness = createHarness(options);
@@ -323,19 +334,6 @@ test("incomplete, mismatched or unsafe database history blocks production", asyn
       assert.equal(harness.calls.some((call) => call.key?.includes("netlify-cli deploy") && call.key.includes("--prod")), false);
     });
   }
-});
-
-test("a test deploy without its own address is verified at the alias address", async () => {
-  const harness = createHarness({ previewPermalink: null });
-  const receipt = await deployProduction({ env, ...harness });
-  const aliasOrigin = `https://${PREVIEW_DEPLOY_ALIAS}--example.netlify.app`;
-  assert.equal(receipt.status, "verified");
-  assert.equal(receipt.previewDeployUrl, aliasOrigin);
-  assert.equal(
-    harness.calls.some((call) => call.key?.includes("verify-production-deploy.mjs")
-      && call.env.PRODUCTION_ORIGIN === aliasOrigin),
-    true,
-  );
 });
 
 test("draft verification failure stops before production changes", async () => {
