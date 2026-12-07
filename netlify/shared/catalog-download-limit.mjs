@@ -47,6 +47,7 @@ export function expiredDays(directories, time) {
 // The store's client retries for 25 seconds or more before it gives up, longer than any reader
 // of the catalog waits. A count that takes longer than this is skipped and the file is served.
 const COUNTER_TIMEOUT_MS = 1_500;
+const COUNT_ATTEMPTS = 4;
 
 function within(work, milliseconds) {
   let timer;
@@ -87,18 +88,23 @@ export function createCatalogDownloadLimiter({
   async function countDownload(address, time) {
     const counters = store();
     const key = counterKey(time, address);
-    const count = Number(await counters.get(key, { consistency: "strong" })) || 0;
-    if (count < limit) {
-      // Saved before the download starts, so the next request from this address sees it.
-      await counters.set(key, String(count + 1));
-      return false;
-    }
-    if (count === limit) {
-      // Going one past the limit marks the address as reported: one log line per address per day.
+    for (let attempt = 0; attempt < COUNT_ATTEMPTS; attempt++) {
+      const current = await counters.getWithMetadata(key, { consistency: "strong" });
+      const count = Number(current?.data) || 0;
+      // One past the limit means the address has already been reported today.
+      if (count > limit) return true;
+      // The new count is saved only if no other download from this address was counted in
+      // between, so downloads that overlap are each counted. It is saved before the download
+      // starts, so the next request sees it.
+      const unchanged = !current ? { onlyIfNew: true } : current.etag ? { onlyIfMatch: current.etag } : undefined;
+      const { modified } = await counters.set(key, String(count + 1), unchanged);
+      if (!modified) continue;
+      if (count < limit) return false;
       console.warn("catalog download limit reached", { address, limit });
-      await counters.set(key, String(count + 1));
+      return true;
     }
-    return true;
+    // Too many overlapping downloads to get a turn: this one is served without being counted.
+    return false;
   }
 
   return async function catalogDownloadLimit(request, context) {

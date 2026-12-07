@@ -17,12 +17,23 @@ const noon = Date.UTC(2026, 11, 7, 12, 0, 0);
 
 function memoryStore(initial = {}) {
   const values = new Map(Object.entries(initial));
+  const etags = new Map([...values.keys()].map(key => [key, `"initial-${key}"`]));
+  let writes = 0;
   return {
     values,
     reads: [],
-    async get(key, options) { this.reads.push({ key, options }); return values.get(key) ?? null; },
-    async set(key, value) { values.set(key, value); },
-    async delete(key) { values.delete(key); },
+    async getWithMetadata(key, options) {
+      this.reads.push({ key, options });
+      return values.has(key) ? { data: values.get(key), etag: etags.get(key), metadata: {} } : null;
+    },
+    async set(key, value, options = {}) {
+      if (options.onlyIfNew && values.has(key)) return { modified: false };
+      if (options.onlyIfMatch && options.onlyIfMatch !== etags.get(key)) return { modified: false };
+      values.set(key, value);
+      etags.set(key, `"write-${++writes}"`);
+      return { modified: true, etag: etags.get(key) };
+    },
+    async delete(key) { values.delete(key); etags.delete(key); },
     async list({ directories, prefix } = {}) {
       const keys = [...values.keys()].filter(key => !prefix || key.startsWith(prefix));
       if (!directories) return { blobs: keys.map(key => ({ key })), directories: [] };
@@ -113,6 +124,45 @@ test("reaching the limit is logged once per address per day", async () => {
   assert.equal(store.values.get("2026-12-07/203.0.113.9"), "4");
 });
 
+test("downloads that overlap are each counted", async () => {
+  const store = memoryStore();
+  const limiter = createCatalogDownloadLimiter({ store: () => store, limit: 3, now: () => noon });
+  const results = await Promise.all(Array.from({ length: 4 }, () => {
+    const { request, context } = download();
+    return limiter(request, context);
+  }));
+  assert.equal(results.filter(result => result === undefined).length, 3);
+  assert.equal(results.filter(result => result?.status === 429).length, 1);
+  assert.equal(store.values.get("2026-12-07/203.0.113.9"), "4");
+});
+
+test("a download that never gets a turn at the counter is served", async () => {
+  const store = memoryStore({ "2026-12-07/203.0.113.9": "1" });
+  let attempts = 0;
+  store.set = async () => { attempts += 1; return { modified: false }; };
+  const limiter = createCatalogDownloadLimiter({ store: () => store, limit: 3, now: () => noon });
+  const { request, context } = download();
+  assert.equal(await limiter(request, context), undefined);
+  assert.equal(attempts, 4);
+});
+
+test("a counter without a version tag is still counted", async () => {
+  const store = memoryStore();
+  const saved = [];
+  const limiter = createCatalogDownloadLimiter({
+    store: () => ({
+      getWithMetadata: async () => ({ data: "2" }),
+      set: async (key, value, options) => { saved.push([key, value, options]); return { modified: true }; },
+    }),
+    limit: 3,
+    now: () => noon,
+  });
+  const { request, context } = download();
+  assert.equal(await limiter(request, context), undefined);
+  assert.deepEqual(saved, [["2026-12-07/203.0.113.9", "3", undefined]]);
+  assert.equal(store.values.size, 0);
+});
+
 test("each address has its own count and the count starts again each UTC day", async () => {
   const store = memoryStore({ "2026-12-07/203.0.113.9": "3" });
   let time = noon;
@@ -150,8 +200,8 @@ test("a broken counter store lets the download through", async () => {
   try {
     const failures = [
       () => { throw new Error("no store"); },
-      () => ({ get: async () => { throw new Error("read failed"); }, set: async () => {} }),
-      () => ({ get: async () => null, set: async () => { throw new Error("write failed"); } }),
+      () => ({ getWithMetadata: async () => { throw new Error("read failed"); }, set: async () => ({ modified: true }) }),
+      () => ({ getWithMetadata: async () => null, set: async () => { throw new Error("write failed"); } }),
     ];
     for (const store of failures) {
       const limiter = createCatalogDownloadLimiter({ store, limit: 1, now: () => noon });
@@ -169,9 +219,12 @@ test("a counter store that does not answer in time lets the download through", a
   console.error = (...parts) => errors.push(parts);
   try {
     const never = new Promise(() => {});
-    const slowRead = { get: () => never, set: async () => {} };
-    const slowWrite = { get: async () => null, set: () => never };
-    const lateFailure = { get: () => new Promise((_, reject) => setTimeout(() => reject(new Error("late")), 30)), set: async () => {} };
+    const slowRead = { getWithMetadata: () => never, set: async () => ({ modified: true }) };
+    const slowWrite = { getWithMetadata: async () => null, set: () => never };
+    const lateFailure = {
+      getWithMetadata: () => new Promise((_, reject) => setTimeout(() => reject(new Error("late")), 30)),
+      set: async () => ({ modified: true }),
+    };
     for (const store of [slowRead, slowWrite, lateFailure]) {
       const limiter = createCatalogDownloadLimiter({ store: () => store, limit: 1, now: () => noon, timeoutMs: 10 });
       const { request, context } = download();
