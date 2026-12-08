@@ -358,7 +358,7 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
         {request.kind === "moderate" && <p>{request.set.hidden ? "Restore this set with its previous visibility and email access." : "Hide this set from other people. Installed skills will not be removed."}</p>}
         {request.kind === "delete" && <>
           <p>{deleteWarning(request.set)}</p>
-          <p className="ua-muted">The skills stay in My skills and on any Mac that installed them. To take it away from other people but keep it, hide it instead.</p>
+          <p className="ua-muted">The skills stay in My skills and on any Mac that installed them.{request.set.hidden ? "" : " To take it away from other people but keep it, hide it instead."}</p>
         </>}
         {request.kind === "favorite" && <p>{request.add
           ? "Favorites is public. Anyone with its link can view the skills you add."

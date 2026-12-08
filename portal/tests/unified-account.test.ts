@@ -108,9 +108,15 @@ test("management transport rejects unrelated writes without reaching the API", a
   for (const path of ["/api/portal/profile", "/api/portal/sync-token", "/api/portal/groups/test/moderation"]) {
     await assert.rejects(api(path, { method: "POST" }));
   }
-  await assert.rejects(api("/api/portal/groups/test", { method: "DELETE" }));
   await assert.rejects(api("/api/portal/devices/test", { method: "DELETE" }));
+  // "Delete set" deletes a Set and nothing else: not every Set at once, not something under a Set, and never with a body.
+  for (const path of ["/api/portal/groups", "/api/portal/groups/test/moderation", "/api/portal/groups/test/anything"]) {
+    await assert.rejects(api(path, { method: "DELETE" }));
+  }
+  await assert.rejects(api("/api/portal/groups/test", { method: "DELETE", body: "{}" }));
   assert.deepEqual(calls, []);
+  await api("/api/portal/groups/test", { method: "DELETE" });
+  assert.deepEqual(calls.splice(0), ["/api/portal/groups/test"]);
   await api("/api/portal/groups/test", { method: "GET" });
   await api("/api/portal/groups", { method: "POST", body: JSON.stringify({ name: "Test" }) });
   assert.equal(calls.length, 2);
