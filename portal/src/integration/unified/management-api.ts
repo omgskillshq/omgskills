@@ -8,7 +8,8 @@ export function managementApi(api: PortalApi, connectedInventory = false, invent
     const allowed = (isPortalRead(path, method, connectedInventory, inventoryReconciliation) && init.body == null) ||
       (path === "/api/portal/groups" && method === "POST") ||
       (path === "/api/portal/profile" && method === "PATCH") ||
-      (/^\/api\/portal\/groups\/[a-zA-Z0-9_-]+$/.test(path) && method === "PATCH") ||
+      // Deleting a Set is its owner's "Delete set"; nothing else under a Set is deleted this way.
+      (/^\/api\/portal\/groups\/[a-zA-Z0-9_-]+$/.test(path) && (method === "PATCH" || (method === "DELETE" && init.body == null))) ||
       (/^\/api\/portal\/groups\/[a-zA-Z0-9_-]+\/moderation$/.test(path) && method === "PATCH") ||
       (/^\/api\/portal\/groups\/[a-zA-Z0-9_-]+\/items$/.test(path) && ["POST", "PATCH", "DELETE"].includes(method)) ||
       (/^\/api\/portal\/groups\/[a-zA-Z0-9_-]+\/allowed-emails$/.test(path) && ["POST", "PATCH", "DELETE"].includes(method));

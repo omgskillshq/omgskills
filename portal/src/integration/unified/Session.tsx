@@ -352,6 +352,8 @@ function AccountView({ identity, signedIn, accountKey, base, local, connectedInv
     scope: `${nav.view}:${nav.id}:${nav.query}`, saveSet: account.saveSet, saveMembership: account.saveMembership,
     detail: { ...detail, catalog: setCatalog }, base, local,
     openSet: id => navigate({ ...initialNavigation, view: "set", id }),
+    // Replaces the deleted Set's page in history, so Back doesn't return to it.
+    leaveSet: id => { if (nav.view === "set" && nav.id === id) navigate({ ...initialNavigation, view: "sets" }, true); },
     readUpdate: async (groupId, itemId) => {
       const update = parseSetItemUpdate(await readGroupItemUpdate(api, groupId, itemId), itemId);
       if (!update) throw new Error("Unexpected response. Refresh before trying again.");

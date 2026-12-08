@@ -20,6 +20,7 @@ type Request =
   | { kind: "access"; set: PortalSet }
   | { kind: "create"; skills: SkillDisplay[] }
   | { kind: "moderate"; set: PortalSet }
+  | { kind: "delete"; set: PortalSet }
   | { kind: "rename"; set: PortalSet }
   | { kind: "add"; skills: SkillDisplay[]; set?: PortalSet; choices?: SkillDisplay[] }
   | { kind: "favorite"; skill: SkillDisplay; add: boolean }
@@ -34,7 +35,15 @@ function cannotInstall(names: string[] | undefined) {
   return ` People can't install ${list} yet; open ${names.length === 1 ? "it" : "them"} in the Set to see why.`;
 }
 
-export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveMembership, detail, base, local, installEnabled = false, readUpdate, readHistory, openSet }: {
+/** What deleting a Set takes away, and from whom. */
+export function deleteWarning(set: PortalSet) {
+  const invited = set.visibility === "restricted" ? set.allowedEmails?.length ?? set.emails.length : 0;
+  const others = set.hidden ? "" : set.visibility === "public" ? " Its link stops working for everyone."
+    : invited ? ` The ${invited === 1 ? "person" : `${invited} people`} you invited ${invited === 1 ? "loses" : "lose"} it too.` : "";
+  return `This deletes the Set for good.${others} It can't be undone.`;
+}
+
+export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveMembership, detail, base, local, installEnabled = false, readUpdate, readHistory, openSet, leaveSet }: {
   data: PortalData; mine: SkillDisplay[]; busy: boolean; blocked: boolean; scope: string;
   saveSet: (command: SetCommand) => Promise<{ groupId: string; refreshed: boolean }>;
   saveMembership: (command: MembershipCommand) => Promise<MembershipResult>;
@@ -46,6 +55,8 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
   readHistory?: (groupId: string) => Promise<SetHistoryEntry[]>;
   /** Shows a Set: a new Set opens once it's made. */
   openSet?: (id: string) => void;
+  /** Leaves a Set's page once the Set is deleted. */
+  leaveSet?: (id: string) => void;
 }): UnifiedManagement {
   const [request, setRequest] = useState<Request | null>(null);
   const [name, setName] = useState("");
@@ -119,12 +130,17 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
       // Adds and removes confirm with a toast instead of the inline note.
       let toastText = "";
       let created = "";
+      let deleted = "";
       if (request.kind === "publish") {
         const saved = await saveSet({ kind: "update", id: request.set.id, changes: { visibility: "public" } });
         message = saved.refreshed ? "Set is now public." : "Saved. Refresh to confirm public access.";
       } else if (request.kind === "moderate") {
         const saved = await saveSet({ kind: "moderate", id: request.set.id, hidden: !request.set.hidden });
         message = saved.refreshed ? request.set.hidden ? "Set restored." : "Set hidden from other people." : "Saved. Refresh to confirm visibility.";
+      } else if (request.kind === "delete") {
+        await saveSet({ kind: "delete", id: request.set.id });
+        deleted = request.set.id;
+        toastText = `Deleted ${request.set.name}`;
       } else if (request.kind === "rename") {
         const saved = await saveSet({ kind: "update", id: request.set.id, changes: { name: name.trim() } });
         message = saved.refreshed ? "Set renamed." : "Set renamed. Refresh to see the latest data.";
@@ -218,6 +234,8 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
         // The new Set opens; its page says what people can't install, so the toast just confirms.
         if (created && openSet) { setNotice(""); setToast({ text: `Created ${name.trim()}`, id: Date.now() }); openSet(created); }
         else if (toastText) { setNotice(""); setToast({ text: toastText, id: Date.now() }); } else setNotice(message);
+        // The Set's page has nothing to show any more.
+        if (deleted) leaveSet?.(deleted);
       }
     } catch (error) {
       if (generation.current === version) {
@@ -261,6 +279,7 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
     updatePolicy: (set, policy) => { void changeUpdatePolicy(set, policy); },
     remove: (set, skills) => { if (skills.length) show({ kind: "remove", set, skills }); },
     moderate: set => { if (set.role === "owner" && !set.isFavorites) show({ kind: "moderate", set }); },
+    deleteSet: set => { if (set.role === "owner" && !set.isFavorites) show({ kind: "delete", set }); },
     reorder: (set, itemId, offset) => {
       if (disabled || pending.current || set.role !== "owner" || set.hidden) return;
       const ids = set.items.map(item => item.id);
@@ -329,6 +348,7 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
       detail={detail} busy={busy} blocked={blocked} save={saveSet} copyLink={() => copyLink(detail.set ?? request.set)} copyNotice={notice} /> : request && <Modal theme={theme} close={close}
       className={request.kind === "add" && !request.set ? "ua-set-add-modal" : ""} title={
       request.kind === "moderate" ? request.set.hidden ? "Restore set?" : "Hide set?"
+        : request.kind === "delete" ? `Delete ${request.set.name}?`
         : request.kind === "publish" ? "Make this set public?"
         : request.kind === "favorite" ? request.add ? "Add to public Favorites?" : "Remove from Favorites?"
         : request.kind === "remove" ? "Remove from set?" : request.kind === "rename" ? "Rename set"
@@ -336,6 +356,10 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
       <form onSubmit={event => { event.preventDefault(); void submit(request); }}>
         {request.kind === "publish" && <p>Anyone with the link can view {request.set.name}. Saved emails will no longer restrict access.</p>}
         {request.kind === "moderate" && <p>{request.set.hidden ? "Restore this set with its previous visibility and email access." : "Hide this set from other people. Installed skills will not be removed."}</p>}
+        {request.kind === "delete" && <>
+          <p>{deleteWarning(request.set)}</p>
+          <p className="ua-muted">The skills stay in My skills and on any Mac that installed them.{request.set.hidden ? "" : " To take it away from other people but keep it, hide it instead."}</p>
+        </>}
         {request.kind === "favorite" && <p>{request.add
           ? "Favorites is public. Anyone with its link can view the skills you add."
           : "This removes the favorite, not the installed skill."}</p>}
@@ -367,10 +391,10 @@ export function useManagement({ data, mine, busy, blocked, scope, saveSet, saveM
         {error && <p role="alert">{error}</p>}
         <div className="ua-toolbar">
           <button type="button" className="ua-pill" disabled={busy} onClick={close}>Cancel</button>
-          <button type="submit" className="ua-pill ua-primary" disabled={disabled ||
+          <button type="submit" className={request.kind === "delete" ? "ua-pill ua-primary ua-danger-action" : "ua-pill ua-primary"} disabled={disabled ||
             ((request.kind === "create" || request.kind === "rename") && !name.trim()) ||
             (request.kind === "add" && (!targetSets.length || !targetSkills.length))}>
-            {busy ? "Saving..." : request.kind === "moderate" ? request.set.hidden ? "Restore" : "Hide" : request.kind === "publish" ? "Make public" : request.kind === "create" ? "Create set" : request.kind === "rename" ? "Save name"
+            {busy ? "Saving..." : request.kind === "delete" ? "Delete set" : request.kind === "moderate" ? request.set.hidden ? "Restore" : "Hide" : request.kind === "publish" ? "Make public" : request.kind === "create" ? "Create set" : request.kind === "rename" ? "Save name"
               : request.kind === "remove" || (request.kind === "favorite" && !request.add) ? "Remove"
               : targetSets.length > 1 ? `Add to ${targetSets.length} sets` : "Add"}
           </button>

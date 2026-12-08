@@ -171,14 +171,19 @@ export function createAccountSession({ api, identity, cacheKey, storage: supplie
       try { result = await saveSetData(api, command, controller.signal); }
       catch (error) {
         checkActive();
-        const denied = isAccessError(error);
-        const rejected = error instanceof PortalApiError && [400, 404, 409, 422, 429].includes(error.status);
-        if (denied) clearCache();
-        const message = denied ? "Account access is unavailable. Sign in again."
-          : rejected ? error.message : "Could not confirm the save. Refresh before trying again.";
-        emit({ data: denied ? null : current, accessDenied: denied, setSaving: false,
-          error: denied || !rejected ? message : "" });
-        throw new Error(message);
+        // Already gone (an earlier delete went through and its answer was lost, say): that is what was asked for.
+        if (command.kind === "delete" && error instanceof PortalApiError && error.status === 404) {
+          result = { groupId: command.id, fields: {} };
+        } else {
+          const denied = isAccessError(error);
+          const rejected = error instanceof PortalApiError && [400, 404, 409, 422, 429].includes(error.status);
+          if (denied) clearCache();
+          const message = denied ? "Account access is unavailable. Sign in again."
+            : rejected ? error.message : "Could not confirm the save. Refresh before trying again.";
+          emit({ data: denied ? null : current, accessDenied: denied, setSaving: false,
+            error: denied || !rejected ? message : "" });
+          throw new Error(message);
+        }
       }
       checkActive();
       // Preserve confirmed changes even if the following summary read fails.
