@@ -4,6 +4,11 @@ All notable changes to omgskills are documented here.
 
 ## [Unreleased]
 
+## [0.0.57] - 2026-12-08
+
+### Sets
+- A Set no longer says it "kept your version" of a skill when your copy already is the Set's newest version, such as your own skill shared in the Set or a copy linked between Claude and Codex.
+
 ## [0.0.56] - 2026-12-08
 
 ### App
