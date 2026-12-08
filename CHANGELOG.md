@@ -4,6 +4,11 @@ All notable changes to omgskills are documented here.
 
 ## [Unreleased]
 
+## [0.0.56] - 2026-12-08
+
+### App
+- omgskills can stay open in more than one macOS account on the same Mac. When another account updates the app, your copy restarts into the new version once it's idle.
+
 ## [0.0.55] - 2026-12-04
 
 ### App
