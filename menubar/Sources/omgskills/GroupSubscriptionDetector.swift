@@ -28,7 +28,9 @@ extension ManagedSkillInstaller: GroupSubscriptionDetecting {
             skipping: Set(baseline.items.filter(\.isAlreadyInstalled).map(\.id))
         )
 
+        let currentByID = Dictionary(uniqueKeysWithValues: current.items.map { ($0.id, $0) })
         var localStates: [String: GroupSubscriptionLocalState] = [:]
+        var alreadyCurrent = Set<String>()
         for item in baseline.items {
             try Task.checkCancellation()
             guard case .installable(
@@ -75,10 +77,30 @@ extension ManagedSkillInstaller: GroupSubscriptionDetecting {
                 )
             )
         }
+        // A copy the person changed here that already holds exactly the files of the Set's new version has nothing
+        // to keep back (the owner's own skill linked into another agent, say, or an edit the Set took since).
+        for item in baseline.items {
+            try Task.checkCancellation()
+            guard let state = localStates[item.id], state == .modified || state == .replaced,
+                  let next = currentByID[item.id], next.name == item.name, next.state != item.state,
+                  case .installable(_, _, _, let treeSha, let skillMdSha) = next.state,
+                  LocalManagedPackageInspector.holds(
+                      treeSha: treeSha, skillMdSha: skillMdSha,
+                      folder: destination.rootURL.appendingPathComponent(item.name, isDirectory: true))
+            else { continue }
+            if state == .modified {
+                // Still the Set's install: updating it puts the same files there, so nothing of the person's is lost.
+                localStates[item.id] = .clean
+            } else {
+                // The person's own folder: it stays theirs and untouched; only the record catches up.
+                alreadyCurrent.insert(item.id)
+            }
+        }
         return try GroupSubscriptionDiffer.compare(
             baseline: baseline,
             current: current,
-            localStates: localStates
+            localStates: localStates,
+            alreadyCurrent: alreadyCurrent
         )
     }
 }
@@ -89,6 +111,14 @@ private enum LocalManagedPackageInspector {
         guard let provenance = SkillInstallProvenanceStore.read(targetRoot: destination.rootURL, targetName: targetName)
         else { return false }
         return provenance.groupId != groupId
+    }
+
+    /// Whether the folder holds exactly the files of that version. Read as cloud save reads a skill folder (which
+    /// is how a saved version is made), so .DS_Store and .git don't count. False when it can't be read that way.
+    static func holds(treeSha: String, skillMdSha: String, folder: URL) -> Bool {
+        guard let local = try? CloudSaveFolder.read(directory: folder) else { return false }
+        return local.coordinates.treeSha.lowercased() == treeSha.lowercased()
+            && local.coordinates.skillMdSha.lowercased() == skillMdSha.lowercased()
     }
 
     static func inspect(

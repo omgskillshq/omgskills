@@ -44,6 +44,26 @@ struct GroupSubscriptionTests {
         #expect(!renamed.canKeepEdits)
     }
 
+    @Test func aCopyThatAlreadyHoldsTheNewVersionOnlyMovesTheRecord() throws {
+        let baseline = try subscriptionRecord(items: [installableRecordItem(id: "mine", name: "mine", position: 0)])
+        let current = try subscriptionRecord(revision: 8, items: [
+            installableRecordItem(id: "mine", name: "mine", position: 0, releaseID: "release-next")
+        ])
+
+        let kept = try GroupSubscriptionDiffer.compare(baseline: baseline, current: current, localStates: ["mine": .replaced])
+        #expect(kept.changes.map(\.packageAction) == [.update])
+        #expect(kept.keptChanges.map(\.name) == ["mine"])
+
+        let same = try GroupSubscriptionDiffer.compare(baseline: baseline, current: current,
+                                                       localStates: ["mine": .replaced], alreadyCurrent: ["mine"])
+        // Still the Set's news (the record has to catch up), but nothing to install, keep back or wait for.
+        #expect(same.hasUpstreamChanges)
+        #expect(same.changes.map(\.packageAction) == [.none])
+        #expect(same.keptChanges.isEmpty)
+        #expect(!same.hasBlockingLocalConflicts)
+        #expect(same.canKeepEdits)
+    }
+
     @Test func storeRoundTripsAValidatedRecordAtAnOpaquePath() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(
             UUID().uuidString,

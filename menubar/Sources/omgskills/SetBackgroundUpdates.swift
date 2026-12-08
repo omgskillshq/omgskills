@@ -291,6 +291,8 @@ final class SetBackgroundUpdates {
                     let count = result.installedCount + result.updatedCount + result.removedCount
                     if count > 0 { changed = true }
                     note = count > 0 || !kept.isEmpty ? .updated(count: count, kept: kept) : nil
+                    // Only the record caught up and nothing is kept back: an earlier "kept your version" is over.
+                    if note == nil { settled.insert("\(set.target.rawValue):\(set.record.groupId)") }
                 }
                 if let note {
                     next.append(SetUpdateNote(setName: manifest.group.name, target: set.target, route: set.route,

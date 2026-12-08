@@ -427,10 +427,13 @@ struct GroupSubscriptionDiff: Equatable, Sendable {
 }
 
 enum GroupSubscriptionDiffer {
+    /// `alreadyCurrent`: skills whose folder here is the person's own and already holds exactly the files of the
+    /// Set's new version. Nothing is installed for them and nothing is kept back: only the record catches up.
     static func compare(
         baseline: GroupSubscriptionRecord,
         current: GroupSubscriptionRecord,
-        localStates: [String: GroupSubscriptionLocalState]
+        localStates: [String: GroupSubscriptionLocalState],
+        alreadyCurrent: Set<String> = []
     ) throws -> GroupSubscriptionDiff {
         try baseline.validate()
         try current.validate()
@@ -466,7 +469,7 @@ enum GroupSubscriptionDiffer {
                 wasReordered: reordered,
                 isMetadataOnly: item.isMetadataOnly,
                 localState: localStates[item.id],
-                packageAction: packageAction(previous: previous, current: item)
+                packageAction: alreadyCurrent.contains(item.id) ? .none : packageAction(previous: previous, current: item)
             )
         }
         changes.append(contentsOf: baseline.items.compactMap { item in
