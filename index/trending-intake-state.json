@@ -172,7 +172,7 @@
     },
     {
       "sourceId": "beltsh/superpowers:landing-page-design",
-      "checkedAt": "2026-11-29T20:26:45.057Z",
+      "checkedAt": "2026-12-08T01:53:51.948Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -184,7 +184,7 @@
     },
     {
       "sourceId": "beltsh/superpowers:product-photography",
-      "checkedAt": "2026-11-29T20:26:45.057Z",
+      "checkedAt": "2026-12-08T01:53:51.948Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -202,7 +202,7 @@
     },
     {
       "sourceId": "beltsh/superpowers:storyboard-creation",
-      "checkedAt": "2026-11-29T20:26:45.057Z",
+      "checkedAt": "2026-12-08T01:53:51.948Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -214,7 +214,7 @@
     },
     {
       "sourceId": "beltsh/superpowers:video-ad-specs",
-      "checkedAt": "2026-11-29T20:26:45.057Z",
+      "checkedAt": "2026-12-08T01:53:51.948Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -370,7 +370,7 @@
     },
     {
       "sourceId": "designed-by-ai/skills:design-mobile-apps",
-      "checkedAt": "2026-11-29T20:26:45.057Z",
+      "checkedAt": "2026-12-08T01:53:51.948Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
     },
@@ -382,7 +382,7 @@
     },
     {
       "sourceId": "flowkit-labs/skills:reddit-automation",
-      "checkedAt": "2026-11-29T20:26:45.057Z",
+      "checkedAt": "2026-12-08T01:53:51.948Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
     },
@@ -400,31 +400,31 @@
     },
     {
       "sourceId": "gencraft-labs/skills:ai-image-generation",
-      "checkedAt": "2026-11-29T20:26:45.057Z",
+      "checkedAt": "2026-12-08T01:53:51.948Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
     },
     {
       "sourceId": "gencraft-labs/skills:ai-music",
-      "checkedAt": "2026-11-29T20:26:45.057Z",
+      "checkedAt": "2026-12-08T01:53:51.948Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
     },
     {
       "sourceId": "gencraft-labs/skills:ai-video-generation",
-      "checkedAt": "2026-11-29T20:26:45.057Z",
+      "checkedAt": "2026-12-08T01:53:51.948Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
     },
     {
       "sourceId": "gencraft-labs/skills:image-to-video",
-      "checkedAt": "2026-11-29T20:26:45.057Z",
+      "checkedAt": "2026-12-08T01:53:51.948Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
     },
     {
       "sourceId": "gencraft-labs/skills:video-edit",
-      "checkedAt": "2026-11-29T20:26:45.057Z",
+      "checkedAt": "2026-12-08T01:53:51.948Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
     },
@@ -478,7 +478,7 @@
     },
     {
       "sourceId": "heygen-com/hyperframes:media-use",
-      "checkedAt": "2026-11-29T20:26:45.057Z",
+      "checkedAt": "2026-12-08T01:53:51.948Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -529,6 +529,18 @@
       "checkedAt": "2026-12-04T20:44:28.766Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "leonxlnx/earshot:earshot",
+      "checkedAt": "2026-12-08T01:53:51.948Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "leonxlnx/earshot:real-sound",
+      "checkedAt": "2026-12-08T01:53:51.948Z",
+      "outcome": "added",
+      "reason": "verified-trending"
     },
     {
       "sourceId": "leonxlnx/taste-skill:design-taste-frontend",
@@ -598,7 +610,7 @@
     },
     {
       "sourceId": "mattpocock/skills:grilling",
-      "checkedAt": "2026-12-01T01:52:36.616Z",
+      "checkedAt": "2026-12-08T01:53:51.948Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -748,19 +760,19 @@
     },
     {
       "sourceId": "qu-skills/superpowers:ai-avatar-video",
-      "checkedAt": "2026-11-29T20:26:45.057Z",
+      "checkedAt": "2026-12-08T01:53:51.948Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
     {
       "sourceId": "qu-skills/superpowers:ai-image-generation",
-      "checkedAt": "2026-11-29T20:26:45.057Z",
+      "checkedAt": "2026-12-08T01:53:51.948Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
     {
       "sourceId": "qu-skills/superpowers:ai-video-generation",
-      "checkedAt": "2026-11-29T20:26:45.057Z",
+      "checkedAt": "2026-12-08T01:53:51.948Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -784,7 +796,7 @@
     },
     {
       "sourceId": "qu-skills/superpowers:twitter-automation",
-      "checkedAt": "2026-11-29T20:26:45.057Z",
+      "checkedAt": "2026-12-08T01:53:51.948Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -796,7 +808,7 @@
     },
     {
       "sourceId": "remotion-dev/skills:remotion-docs",
-      "checkedAt": "2026-12-01T01:52:36.616Z",
+      "checkedAt": "2026-12-08T01:53:51.948Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
