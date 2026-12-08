@@ -589,6 +589,7 @@ function ManagedSetHeader({ set, skills, choices, contributorChoices, management
         </DropdownMenu.Sub>}
         {management.history && <MenuItem icon={History} onSelect={() => management.history!(set)}>Set history</MenuItem>}
         <MenuItem icon={EyeOff} disabled={disabled} onSelect={() => management.moderate(set)}>{set.hidden ? "Restore set" : "Hide set"}</MenuItem>
+        {management.deleteSet && <MenuItem icon={Trash2} danger disabled={disabled} onSelect={() => management.deleteSet!(set)}>Delete set</MenuItem>}
       </Menu>}
       {headingActions}
     </div>

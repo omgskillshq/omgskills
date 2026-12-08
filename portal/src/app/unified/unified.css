@@ -761,6 +761,11 @@
     opacity: 0.88;
   }
 }
+/* Deleting for good: the confirm button says so by colour too. One red for both themes, so white text stays readable. */
+.ua-primary.ua-danger-action,
+.ua-primary.ua-danger-action:hover:not(:disabled) {
+  background: #dc2626 !important;
+}
 .ua-f1-install {
   display: inline-flex;
   align-items: center;
