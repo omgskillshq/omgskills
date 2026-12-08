@@ -1599,8 +1599,9 @@ test("an agent lists the Sets its person owns or was invited to, and opens only 
     }
 
     const listed = await listSetsFor(pool, memberId);
-    assert.deepEqual(listed.map(row => [row.name, row.role, row.ownerHandle]),
-      [["Mine", "owner", null], ["Builders", "contributor", "mcp-owner"], ["Team", "invited", "mcp-owner"]],
+    assert.deepEqual(listed.map(row => [row.name, row.role, row.ownerHandle, row.ownerName]),
+      [["Mine", "owner", null, "mcp-member"], ["Builders", "contributor", "mcp-owner", "mcp-owner"],
+        ["Team", "invited", "mcp-owner", "mcp-owner"]],
       "Own Sets first; a private or taken-down Set isn't listed even with an invite");
     assert.equal(listed[0].id, mine);
     assert.deepEqual((await listSetsFor(pool, ownerId)).map(row => row.name).sort(),

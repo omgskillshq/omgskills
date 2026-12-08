@@ -20,6 +20,8 @@ export type SetSummary = {
   visibility: "private" | "restricted" | "public";
   isFavorites: boolean;
   ownerHandle: string | null;
+  /** The owner's name as the Sets page shows it to the people invited. */
+  ownerName: string | null;
   skillCount: number;
   updatedAt: string;
 };
@@ -58,7 +60,7 @@ export async function listSetsFor(db: Database, userId: string): Promise<SetSumm
       SELECT g.id, g.name, g.description, g.visibility, g.is_favorites AS "isFavorites",
         CASE WHEN g.owner_user_id = me.id THEN 'owner'
           WHEN invite.can_contribute THEN 'contributor' ELSE 'invited' END AS role,
-        owner.handle AS "ownerHandle",
+        owner.handle AS "ownerHandle", owner.display_name AS "ownerName",
         (SELECT count(*)::int FROM skill_group_items i WHERE i.group_id = g.id) AS "skillCount",
         to_char(g.updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS "updatedAt"
       FROM visible
@@ -181,7 +183,7 @@ export function registerSetTools(
 ) {
   server.registerTool("list_my_sets", {
     title: "List my Sets",
-    description: "List the Sets the signed-in user owns or was invited to, with how many skills each has. "
+    description: "List the Sets the signed-in user owns or was invited to, with who shared each and how many skills it has. "
       + "Returns IDs to open with read_set.",
     inputSchema: z.object({}).strict(),
     annotations,
@@ -197,7 +199,8 @@ export function registerSetTools(
         name: set.name,
         description: set.description?.slice(0, 300) || undefined,
         role: set.role === "owner" ? "owner" : set.role === "contributor" ? "invited, can add skills" : "invited",
-        owner: set.role === "owner" ? "you" : set.ownerHandle ?? undefined,
+        // Who shared it, as the Sets page says it: their name, or their handle when they have no name.
+        owner: set.role === "owner" ? "you" : set.ownerName?.trim().slice(0, 100) || set.ownerHandle || undefined,
         visibility: set.isFavorites ? "favorites" : set.visibility === "restricted" ? "invite only" : set.visibility,
         skills: set.skillCount,
         updated_at: set.updatedAt,
