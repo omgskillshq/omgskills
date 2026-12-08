@@ -253,53 +253,89 @@ final class SetBackgroundUpdates {
         /// Sets found up to date this run: what an earlier note said about kept skills no longer holds there.
         var settled = Set<String>()
         var changed = false
-        for set in followed {
-            if Task.isCancelled || isBlocked() {
-                // Stopped partway: what changed still gets reported; the notes wait for a whole pass.
-                if changed { onChanged() }
-                return
-            }
-            do {
-                let manifest = try await manifests.fetchManifest(route: set.route, credential: credential)
-                guard manifest.group.id == set.record.groupId else { continue }
-                let destination = destination(set.target)
-                guard let diff = try await installer.detectGroupSubscription(
-                    manifest: manifest, route: set.route, destination: destination) else { continue }
-                let note: SetUpdateNote.Kind?
-                switch SetUpdateDecision.decide(diff, manifest: manifest) {
-                case .upToDate:
-                    settled.insert("\(set.target.rawValue):\(set.record.groupId)")
-                    note = nil
-                case .notYet:
-                    note = nil
-                case .blocked(let names):
-                    note = .waitingForUnreadable(names: names)
-                case .keepOnly(let kept):
-                    note = .updated(count: 0, kept: kept)
-                case .waitForEdits(let names):
-                    note = .waitingForEdits(names: names)
-                case .waitForScan(let names):
-                    note = .waitingForScan(names: names)
-                case .apply(let kept):
-                    let activity = coordinator.beginActivity(.skillInstall)
-                    defer { activity.finish() }
-                    let result = try await installer.applyGroupSubscriptionUpdate(
-                        ManagedGroupSnapshotInstallRequest(manifest: manifest, route: set.route,
-                                                           destination: destination, mode: .subscribed,
-                                                           keepingEdits: true),
-                        credential: credential, packageLoader: packageLoader)
-                    let count = result.installedCount + result.updatedCount + result.removedCount
-                    if count > 0 { changed = true }
-                    note = count > 0 || !kept.isEmpty ? .updated(count: count, kept: kept) : nil
+        /// Updates applied so far this run.
+        var applied = 0
+        var pending = followed
+        var lookedAgain = false
+        /// What a Set's first look installed, when it gets a second one: still news after it.
+        var installedBefore: [String: Int] = [:]
+        while !pending.isEmpty {
+            /// Sets that kept copies of the person's, with how many updates had been applied by then.
+            var keptSome: [(set: FollowedSet, applied: Int)] = []
+            for set in pending {
+                if Task.isCancelled || isBlocked() {
+                    // Stopped partway: what changed still gets reported; the notes wait for a whole pass.
+                    if changed { onChanged() }
+                    return
                 }
-                if let note {
-                    next.append(SetUpdateNote(setName: manifest.group.name, target: set.target, route: set.route,
-                                              groupId: set.record.groupId, revision: manifest.group.revision, kind: note))
+                do {
+                    let manifest = try await manifests.fetchManifest(route: set.route, credential: credential)
+                    guard manifest.group.id == set.record.groupId else { continue }
+                    let id = "\(set.target.rawValue):\(set.record.groupId)"
+                    let destination = destination(set.target)
+                    guard let diff = try await installer.detectGroupSubscription(
+                        manifest: manifest, route: set.route, destination: destination) else { continue }
+                    var note: SetUpdateNote.Kind?
+                    switch SetUpdateDecision.decide(diff, manifest: manifest) {
+                    case .upToDate:
+                        settled.insert(id)
+                        note = nil
+                    case .notYet:
+                        note = nil
+                    case .blocked(let names):
+                        note = .waitingForUnreadable(names: names)
+                    case .keepOnly(let kept):
+                        note = .updated(count: 0, kept: kept)
+                        keptSome.append((set, applied))
+                    case .waitForEdits(let names):
+                        note = .waitingForEdits(names: names)
+                    case .waitForScan(let names):
+                        note = .waitingForScan(names: names)
+                    case .apply(let kept):
+                        let activity = coordinator.beginActivity(.skillInstall)
+                        defer { activity.finish() }
+                        let result = try await installer.applyGroupSubscriptionUpdate(
+                            ManagedGroupSnapshotInstallRequest(manifest: manifest, route: set.route,
+                                                               destination: destination, mode: .subscribed,
+                                                               keepingEdits: true),
+                            credential: credential, packageLoader: packageLoader)
+                        let count = result.installedCount + result.updatedCount + result.removedCount
+                        if count > 0 { changed = true; applied += 1 }
+                        note = count > 0 || !kept.isEmpty ? .updated(count: count, kept: kept) : nil
+                        // Only the record caught up and nothing is kept back: an earlier "kept your version" is over.
+                        if note == nil { settled.insert(id) }
+                        if !kept.isEmpty, !lookedAgain {
+                            keptSome.append((set, applied))
+                            installedBefore[id] = count
+                        }
+                    }
+                    // A second look replaces what the first one said, except what the first one installed.
+                    if lookedAgain, let before = installedBefore[id], before > 0 {
+                        switch note {
+                        case nil: note = .updated(count: before, kept: KeptSkills())
+                        case .updated(let count, let kept): note = .updated(count: before + count, kept: kept)
+                        default: break
+                        }
+                    }
+                    let said = note.map {
+                        SetUpdateNote(setName: manifest.group.name, target: set.target, route: set.route,
+                                      groupId: set.record.groupId, revision: manifest.group.revision, kind: $0)
+                    }
+                    if let index = next.firstIndex(where: { $0.id == id }) {
+                        if let said { next[index] = said } else { next.remove(at: index) }
+                    } else if let said {
+                        next.append(said)
+                    }
+                } catch {
+                    // Offline, signed out, or a Set that's gone or renamed: try again next time, say nothing now.
+                    continue
                 }
-            } catch {
-                // Offline, signed out, or a Set that's gone or renamed: try again next time, say nothing now.
-                continue
             }
+            // A kept copy can be a link to another agent's install of the same skill, which an update later in this
+            // run brought to the Set's version: look at those once more, so the note isn't shown for nothing.
+            let again = lookedAgain ? [] : keptSome.filter { $0.applied < applied }.map(\.set)
+            lookedAgain = true
+            pending = again
         }
         // An earlier "updated" note stays until closed; anything waiting reflects this run only. A later check of the
         // same Set version that only finds the kept skills again leaves the earlier note as it is.

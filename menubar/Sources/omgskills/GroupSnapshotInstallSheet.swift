@@ -392,6 +392,7 @@ private struct GroupSubscriptionChangeRow: View {
     }
 
     private var statusLabel: String {
+        if change.isAlreadyCurrentHere { return "Up to date" }
         switch change.packageAction {
         case .install: return "Will install"
         case .update: return "Will update"
@@ -412,6 +413,7 @@ private struct GroupSubscriptionChangeRow: View {
         guard let localState = change.localState, localState != .clean else {
             return change.isMetadataOnly ? "Metadata only" : "Installed package"
         }
+        if change.isAlreadyCurrentHere { return "Your own copy already has this version" }
         return switch localState {
         case .clean: "Installed package"
         case .modified: "Modified on this Mac"

@@ -1728,6 +1728,402 @@ struct SetBackgroundUpdatesTests {
         #expect(pending.allSatisfy { $0.isKeptByUpdate })
     }
 
+    /// The followed skill's next version with these files (the fixture's own files unless given).
+    private func version(_ fixture: GroupTransactionFixture, revision: Int, releaseID: String,
+                         coordinates: SkillPackageCoordinates? = nil) throws -> GroupManifest {
+        var item = fixture.installable(id: "example", name: "example", kind: "catalog",
+                                       source: fixture.catalogSource(), releaseID: releaseID)
+        if let coordinates, var installability = item["installability"] as? [String: Any],
+           var release = installability["release"] as? [String: Any] {
+            release["treeSha"] = coordinates.treeSha
+            release["skillMdSha"] = coordinates.skillMdSha
+            installability["release"] = release
+            item["installability"] = installability
+        }
+        return try fixture.manifest(revision: revision, items: [item])
+    }
+
+    /// A folder of the person's own holding exactly these files.
+    private func writeOwnCopy(_ entries: [SkillPackageEntry], to folder: URL) throws {
+        for entry in entries {
+            let file = folder.appendingPathComponent(entry.path)
+            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try entry.data.write(to: file)
+            try FileManager.default.setAttributes([.posixPermissions: entry.mode == "100755" ? 0o755 : 0o644],
+                                                  ofItemAtPath: file.path)
+        }
+    }
+
+    private let otherFiles = SkillPackageCoordinates(commitSha: GroupSkillPackageTestSupport.commitSha,
+                                                     treeSha: String(repeating: "b", count: 40),
+                                                     skillMdSha: String(repeating: "c", count: 40))
+
+    /// "Make versions match" links one agent's copy to another's, and an owner's own skill is the Set's source: the
+    /// copy here is the person's, and already what the Set's new version holds.
+    @Test(arguments: [false, true])
+    func aCopyOfThePersonsOwnThatAlreadyHoldsTheSetsNewFilesIsNotNews(_ linked: Bool) async throws {
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let installer = fixture.installer()
+        try await followed(fixture, installer: installer)
+        let target = fixture.targetRoot.appendingPathComponent("example", isDirectory: true)
+        try FileManager.default.removeItem(at: target)
+        let own = linked ? fixture.root.appendingPathComponent("other-agent/example", isDirectory: true) : target
+        try writeOwnCopy(fixture.package.entries, to: own)
+        // Finder's file is no part of a skill.
+        try Data("finder".utf8).write(to: own.appendingPathComponent(".DS_Store"))
+        if linked { try FileManager.default.createSymbolicLink(at: target, withDestinationURL: own) }
+        let manifests = SwitchableManifests(manifest: try version(fixture, revision: 8, releaseID: "release-new"))
+        let loader = RecordingGroupPackageLoader(package: fixture.package)
+        let updates = SetBackgroundUpdates(
+            credential: { fixture.credential }, manifests: manifests, installer: installer, packageLoader: loader,
+            coordinator: UpdateInstallCoordinator(), home: fixture.root,
+            destination: { target in
+                target == .claude ? fixture.destination : ManagedGroupSnapshotDestination(
+                    agent: .codex, scope: .userGlobal, rootIdentifier: "codex-user-global",
+                    rootURL: fixture.root.appendingPathComponent("codex-skills", isDirectory: true))
+            },
+            isBlocked: { false })
+        var changed = 0
+        updates.onChanged = { changed += 1 }
+
+        await updates.requestRun(force: true)?.value
+
+        // Nothing to say and nothing installed: the record just catches up, and the folder stays the person's.
+        #expect(updates.notes.isEmpty)
+        #expect(changed == 0)
+        #expect(await loader.loadedNames().isEmpty)
+        let record = try #require(try GroupSubscriptionStore.read(groupId: fixture.groupID, targetRoot: fixture.targetRoot))
+        #expect(record.groupRevision == 8)
+        guard case .installable(_, let releaseId, _, _, _) = try #require(record.items.first).state else {
+            Issue.record("not installable"); return
+        }
+        #expect(releaseId == "release-new")
+        let isLink = try target.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink == true
+        #expect(isLink == linked)
+        if linked { #expect(try FileManager.default.destinationOfSymbolicLink(atPath: target.path) == own.path) }
+        #expect(FileManager.default.fileExists(atPath: own.appendingPathComponent(".DS_Store").path))
+        #expect(!FileManager.default.fileExists(atPath: fixture.trashRoot.path))
+        let route = try fixture.request(try version(fixture, revision: 8, releaseID: "release-new"), mode: .subscribed).route
+        let settledDiff = try #require(try await installer.detectGroupSubscription(
+            manifest: try version(fixture, revision: 8, releaseID: "release-new"), route: route, destination: fixture.destination))
+        #expect(!settledDiff.hasUpstreamChanges)
+
+        // A later version with other files is news again, and their copy is kept.
+        await manifests.set(try version(fixture, revision: 9, releaseID: "release-third", coordinates: otherFiles))
+        await updates.requestRun(force: true)?.value
+        #expect(updates.notes.map(\.kind) == [.updated(count: 0, kept: KeptSkills(changed: ["example"]))])
+        #expect(try String(contentsOf: own.appendingPathComponent("references/info.txt"), encoding: .utf8) == "reference\n")
+    }
+
+    @Test func aKeptNoteGoesOnceTheSetsVersionIsWhatThePersonHas() async throws {
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let installer = fixture.installer()
+        try await followed(fixture, installer: installer)
+        let target = fixture.targetRoot.appendingPathComponent("example", isDirectory: true)
+        try FileManager.default.removeItem(at: target)
+        try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+        try Data("# mine\n".utf8).write(to: target.appendingPathComponent("SKILL.md"))
+        let manifests = SwitchableManifests(manifest: try version(fixture, revision: 8, releaseID: "release-new", coordinates: otherFiles))
+        let updates = SetBackgroundUpdates(
+            credential: { fixture.credential }, manifests: manifests, installer: installer,
+            packageLoader: RecordingGroupPackageLoader(package: fixture.package),
+            coordinator: UpdateInstallCoordinator(), home: fixture.root,
+            destination: { target in
+                target == .claude ? fixture.destination : ManagedGroupSnapshotDestination(
+                    agent: .codex, scope: .userGlobal, rootIdentifier: "codex-user-global",
+                    rootURL: fixture.root.appendingPathComponent("codex-skills", isDirectory: true))
+            },
+            isBlocked: { false })
+        await updates.requestRun(force: true)?.value
+        #expect(updates.notes.map(\.kind) == [.updated(count: 0, kept: KeptSkills(changed: ["example"]))])
+
+        // The Set takes the person's version (their save reached it): nothing is kept back any more.
+        let mine = try CloudSaveFolder.read(directory: target).coordinates
+        await manifests.set(try version(fixture, revision: 9, releaseID: "release-mine", coordinates: mine))
+        await updates.requestRun(force: true)?.value
+
+        #expect(updates.notes.isEmpty)
+        #expect(try GroupSubscriptionStore.read(groupId: fixture.groupID, targetRoot: fixture.targetRoot)?.groupRevision == 9)
+        #expect(try String(contentsOf: target.appendingPathComponent("SKILL.md"), encoding: .utf8) == "# mine\n")
+    }
+
+    @Test func anEditThatIsExactlyTheSetsNewVersionUpdatesLikeACleanCopy() async throws {
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let installer = fixture.installer()
+        try await followed(fixture, installer: installer)
+        let target = fixture.targetRoot.appendingPathComponent("example", isDirectory: true)
+        let localFile = target.appendingPathComponent("references/info.txt")
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: localFile.path)
+        try Data("local edit\n".utf8).write(to: localFile)
+        let before = try fixture.targetDestination("example")
+        // The Set's next version holds the very files the person now has.
+        let edited = try CloudSaveFolder.read(directory: target)
+        let coordinates = SkillPackageCoordinates(commitSha: fixture.package.coordinates.commitSha,
+                                                  treeSha: edited.coordinates.treeSha,
+                                                  skillMdSha: edited.coordinates.skillMdSha)
+        let next = try version(fixture, revision: 8, releaseID: "release-new", coordinates: coordinates)
+        let updates = SetBackgroundUpdates(
+            credential: { fixture.credential }, manifests: FixedManifests(manifest: next), installer: installer,
+            packageLoader: RecordingGroupPackageLoader(package: SkillPackage(coordinates: coordinates, entries: edited.entries)),
+            coordinator: UpdateInstallCoordinator(), home: fixture.root,
+            destination: { target in
+                target == .claude ? fixture.destination : ManagedGroupSnapshotDestination(
+                    agent: .codex, scope: .userGlobal, rootIdentifier: "codex-user-global",
+                    rootURL: fixture.root.appendingPathComponent("codex-skills", isDirectory: true))
+            },
+            isBlocked: { false })
+
+        await updates.requestRun(force: true)?.value
+
+        // It's the Set's install again, at the new version; nothing of the person's was lost or needed keeping.
+        #expect(updates.notes.map(\.kind) == [.updated(count: 1, kept: KeptSkills())])
+        #expect(try fixture.targetDestination("example") != before)
+        #expect(try String(contentsOf: localFile, encoding: .utf8) == "local edit\n")
+        #expect(!FileManager.default.fileExists(atPath: fixture.trashRoot.path))
+        let diff = try #require(try await installer.detectGroupSubscription(
+            manifest: next, route: fixture.request(next, mode: .subscribed).route, destination: fixture.destination))
+        #expect(!diff.hasUpstreamChanges)
+        #expect(!diff.hasLocalChanges)
+    }
+
+    private func codex(_ fixture: GroupTransactionFixture) -> ManagedGroupSnapshotDestination {
+        ManagedGroupSnapshotDestination(agent: .codex, scope: .userGlobal, rootIdentifier: "codex-user-global",
+                                        rootURL: fixture.root.appendingPathComponent("codex-skills", isDirectory: true))
+    }
+
+    private func updates(_ fixture: GroupTransactionFixture, installer: ManagedSkillInstaller,
+                         manifests: any DeviceGroupManifestServing, package: SkillPackage? = nil) -> SetBackgroundUpdates {
+        let other = codex(fixture)
+        return SetBackgroundUpdates(
+            credential: { fixture.credential }, manifests: manifests, installer: installer,
+            packageLoader: RecordingGroupPackageLoader(package: package ?? fixture.package),
+            coordinator: UpdateInstallCoordinator(), home: fixture.root,
+            destination: { $0 == .claude ? fixture.destination : other }, isBlocked: { false })
+    }
+
+    /// The followed skill with one file changed, as the Set's next version.
+    private func changedPackage(_ fixture: GroupTransactionFixture) throws -> SkillPackage {
+        let folder = fixture.root.appendingPathComponent("next-files", isDirectory: true)
+        try writeOwnCopy(fixture.package.entries, to: folder)
+        try Data("newer\n".utf8).write(to: folder.appendingPathComponent("references/info.txt"))
+        let read = try CloudSaveFolder.read(directory: folder)
+        return SkillPackage(
+            coordinates: SkillPackageCoordinates(commitSha: fixture.package.coordinates.commitSha,
+                                                 treeSha: read.coordinates.treeSha, skillMdSha: read.coordinates.skillMdSha),
+            entries: read.entries)
+    }
+
+    /// "Make versions match" can leave one agent's copy a link to the other agent's install of the same Set skill.
+    /// Whichever agent is checked first, the linked copy follows the install without "we kept your version".
+    @Test(arguments: [GroupSnapshotInstallTarget.claude, .codex])
+    func aCopyLinkedToTheOtherAgentsInstallFollowsItWithoutANote(_ linked: GroupSnapshotInstallTarget) async throws {
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let installer = fixture.installer()
+        try await followed(fixture, installer: installer)
+        let baseline = try version(fixture, revision: 7, releaseID: "release-old")
+        _ = try await installer.installGroupSnapshot(
+            ManagedGroupSnapshotInstallRequest(manifest: baseline, route: try fixture.route,
+                                               destination: codex(fixture), mode: .subscribed),
+            credential: fixture.credential, packageLoader: RecordingGroupPackageLoader(package: fixture.package))
+        let claudeCopy = fixture.targetRoot.appendingPathComponent("example", isDirectory: true)
+        let codexCopy = codex(fixture).rootURL.appendingPathComponent("example", isDirectory: true)
+        let (link, install) = linked == .claude ? (claudeCopy, codexCopy) : (codexCopy, claudeCopy)
+        try FileManager.default.removeItem(at: link)
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: install)
+        let next = try changedPackage(fixture)
+        let manifest = try version(fixture, revision: 8, releaseID: "release-new", coordinates: next.coordinates)
+        let updates = updates(fixture, installer: installer, manifests: FixedManifests(manifest: manifest), package: next)
+
+        await updates.requestRun(force: true)?.value
+
+        // One update, in the agent that holds the install; the linked copy is the same files, and still a link.
+        #expect(updates.notes.map(\.target) == [linked == .claude ? .codex : .claude])
+        #expect(updates.notes.map(\.kind) == [.updated(count: 1, kept: KeptSkills())])
+        for root in [fixture.targetRoot, codex(fixture).rootURL] {
+            #expect(try GroupSubscriptionStore.read(groupId: fixture.groupID, targetRoot: root)?.groupRevision == 8)
+        }
+        #expect(try FileManager.default.destinationOfSymbolicLink(atPath: link.path) == install.path)
+        #expect(try String(contentsOf: link.appendingPathComponent("references/info.txt"), encoding: .utf8) == "newer\n")
+        #expect(!FileManager.default.fileExists(atPath: fixture.trashRoot.path))
+
+        // And it stays quiet.
+        await updates.requestRun(force: true)?.value
+        #expect(updates.notes.map(\.kind) == [.updated(count: 1, kept: KeptSkills())])
+    }
+
+    /// The same link in a Set whose other skill really updates: the update is still news, the link is not "kept".
+    @Test func aLinkedCopyInASetThatAlsoUpdatesIsNotReportedAsKept() async throws {
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let installer = fixture.installer()
+        let next = try changedPackage(fixture)
+        func manifest(_ revision: Int, _ release: String, _ coordinates: SkillPackageCoordinates) throws -> GroupManifest {
+            try fixture.manifest(revision: revision, items: [
+                ("example", fixture.catalogSource()),
+                ("second", fixture.catalogSource(id: "source-second", catalogSkillID: "owner/repo:second",
+                                                 normalizedRoot: "skills/second"))
+            ].map { name, source -> [String: Any] in
+                var item = fixture.installable(id: name, name: name, kind: "catalog", source: source,
+                                               releaseID: "\(release)-\(name)")
+                if var installability = item["installability"] as? [String: Any],
+                   var release = installability["release"] as? [String: Any] {
+                    release["treeSha"] = coordinates.treeSha
+                    release["skillMdSha"] = coordinates.skillMdSha
+                    installability["release"] = release
+                    item["installability"] = installability
+                }
+                return item
+            })
+        }
+        for destination in [fixture.destination, codex(fixture)] {
+            _ = try await installer.installGroupSnapshot(
+                ManagedGroupSnapshotInstallRequest(manifest: try manifest(7, "release-old", fixture.package.coordinates),
+                                                   route: try fixture.route, destination: destination, mode: .subscribed),
+                credential: fixture.credential, packageLoader: RecordingGroupPackageLoader(package: fixture.package))
+        }
+        let link = fixture.targetRoot.appendingPathComponent("example", isDirectory: true)
+        let install = codex(fixture).rootURL.appendingPathComponent("example", isDirectory: true)
+        try FileManager.default.removeItem(at: link)
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: install)
+        let updates = updates(fixture, installer: installer,
+                              manifests: FixedManifests(manifest: try manifest(8, "release-new", next.coordinates)), package: next)
+
+        await updates.requestRun(force: true)?.value
+
+        #expect(updates.notes.map(\.target) == [.claude, .codex])
+        #expect(updates.notes.map(\.kind) == [.updated(count: 1, kept: KeptSkills()), .updated(count: 2, kept: KeptSkills())])
+        #expect(try FileManager.default.destinationOfSymbolicLink(atPath: link.path) == install.path)
+    }
+
+    /// One more file, or a file that can now be run, is a change of the person's: their copy is kept.
+    @Test(arguments: [true, false])
+    func aCopyThatIsNearlyTheSetsNewVersionIsStillKept(_ extraFile: Bool) async throws {
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let installer = fixture.installer()
+        try await followed(fixture, installer: installer)
+        let target = fixture.targetRoot.appendingPathComponent("example", isDirectory: true)
+        try FileManager.default.removeItem(at: target)
+        try writeOwnCopy(fixture.package.entries, to: target)
+        if extraFile {
+            try Data("mine\n".utf8).write(to: target.appendingPathComponent("notes.txt"))
+        } else {
+            try FileManager.default.setAttributes([.posixPermissions: 0o755],
+                                                  ofItemAtPath: target.appendingPathComponent("references/info.txt").path)
+        }
+        let updates = updates(fixture, installer: installer,
+                              manifests: FixedManifests(manifest: try version(fixture, revision: 8, releaseID: "release-new")))
+
+        await updates.requestRun(force: true)?.value
+
+        #expect(updates.notes.map(\.kind) == [.updated(count: 0, kept: KeptSkills(changed: ["example"]))])
+        #expect(try GroupSubscriptionStore.read(groupId: fixture.groupID, targetRoot: fixture.targetRoot)?.groupRevision == 7)
+    }
+
+    /// Cloud save never reads the hidden files of a folder it reaches through a link (a project's .env, say), so
+    /// the Set's version of a skill linked in from a project doesn't have them.
+    @Test func hiddenFilesOfALinkedFolderDontMakeItAnotherVersion() async throws {
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let installer = fixture.installer()
+        try await followed(fixture, installer: installer)
+        let target = fixture.targetRoot.appendingPathComponent("example", isDirectory: true)
+        try FileManager.default.removeItem(at: target)
+        let own = fixture.root.appendingPathComponent("project/skills/example", isDirectory: true)
+        try writeOwnCopy(fixture.package.entries, to: own)
+        try Data("KEY=1\n".utf8).write(to: own.appendingPathComponent(".env"))
+        try FileManager.default.createSymbolicLink(at: target, withDestinationURL: own)
+        let updates = updates(fixture, installer: installer,
+                              manifests: FixedManifests(manifest: try version(fixture, revision: 8, releaseID: "release-new")))
+
+        await updates.requestRun(force: true)?.value
+
+        #expect(updates.notes.isEmpty)
+        #expect(try GroupSubscriptionStore.read(groupId: fixture.groupID, targetRoot: fixture.targetRoot)?.groupRevision == 8)
+        #expect(try String(contentsOf: own.appendingPathComponent(".env"), encoding: .utf8) == "KEY=1\n")
+    }
+
+    /// Updating the Set's install replaces its folder, so it only counts as the new version when it holds that
+    /// version's files and nothing more: here Finder's file is one more, and the copy is kept.
+    @Test func anEditedCopyHoldingMoreThanTheSetsNewFilesIsKept() async throws {
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let installer = fixture.installer()
+        try await followed(fixture, installer: installer)
+        let target = fixture.targetRoot.appendingPathComponent("example", isDirectory: true)
+        let localFile = target.appendingPathComponent("references/info.txt")
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: localFile.path)
+        try Data("local edit\n".utf8).write(to: localFile)
+        let content = target.resolvingSymlinksInPath()
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: content.path)
+        let extra = content.appendingPathComponent(".DS_Store")
+        try Data("finder".utf8).write(to: extra)
+        let before = try fixture.targetDestination("example")
+        // The Set's next version holds the files the person now has; a saved version never has Finder's file.
+        let edited = try CloudSaveFolder.read(directory: target)
+        let coordinates = SkillPackageCoordinates(commitSha: fixture.package.coordinates.commitSha,
+                                                  treeSha: edited.coordinates.treeSha,
+                                                  skillMdSha: edited.coordinates.skillMdSha)
+        let next = try version(fixture, revision: 8, releaseID: "release-new", coordinates: coordinates)
+        let updates = updates(fixture, installer: installer, manifests: FixedManifests(manifest: next),
+                              package: SkillPackage(coordinates: coordinates, entries: edited.entries))
+
+        await updates.requestRun(force: true)?.value
+
+        #expect(updates.notes.map(\.kind) == [.updated(count: 0, kept: KeptSkills(changed: ["example"]))])
+        #expect(try fixture.targetDestination("example") == before)
+        #expect(FileManager.default.fileExists(atPath: extra.path))
+    }
+
+    /// One skill of the person's own already at the Set's new version, another that differs: only the second is kept.
+    @Test func aSetWithOneCopyAlreadyCurrentAndOneKeptSaysOnlyWhatIsKept() async throws {
+        let fixture = try GroupTransactionFixture()
+        defer { fixture.remove() }
+        let installer = fixture.installer()
+        func items(_ release: String) -> [[String: Any]] {
+            [fixture.installable(id: "example", name: "example", kind: "catalog",
+                                 source: fixture.catalogSource(), releaseID: release),
+             fixture.installable(id: "second", name: "second", kind: "catalog",
+                                 source: fixture.catalogSource(id: "source-second", catalogSkillID: "owner/repo:second",
+                                                               normalizedRoot: "skills/second"),
+                                 releaseID: "\(release)-second")]
+        }
+        _ = try await installer.installGroupSnapshot(
+            fixture.request(try fixture.manifest(revision: 7, items: items("release-old")), mode: .subscribed),
+            credential: fixture.credential, packageLoader: RecordingGroupPackageLoader(package: fixture.package))
+        for name in ["example", "second"] {
+            try FileManager.default.removeItem(at: fixture.targetRoot.appendingPathComponent(name))
+        }
+        try writeOwnCopy(fixture.package.entries, to: fixture.targetRoot.appendingPathComponent("example", isDirectory: true))
+        let second = fixture.targetRoot.appendingPathComponent("second", isDirectory: true)
+        try FileManager.default.createDirectory(at: second, withIntermediateDirectories: true)
+        try Data("# mine\n".utf8).write(to: second.appendingPathComponent("SKILL.md"))
+        let loader = RecordingGroupPackageLoader(package: fixture.package)
+        let updates = SetBackgroundUpdates(
+            credential: { fixture.credential },
+            manifests: FixedManifests(manifest: try fixture.manifest(revision: 8, items: items("release-new"))),
+            installer: installer, packageLoader: loader, coordinator: UpdateInstallCoordinator(), home: fixture.root,
+            destination: { [codex = codex(fixture)] in $0 == .claude ? fixture.destination : codex }, isBlocked: { false })
+
+        for _ in 0..<2 {
+            await updates.requestRun(force: true)?.value
+
+            #expect(updates.notes.map(\.kind) == [.updated(count: 0, kept: KeptSkills(changed: ["second"]))])
+            #expect(await loader.loadedNames().isEmpty)
+            let record = try #require(try GroupSubscriptionStore.read(groupId: fixture.groupID, targetRoot: fixture.targetRoot))
+            let releases = record.items.map { item -> String in
+                if case .installable(_, let release, _, _, _) = item.state { return release }
+                return "none"
+            }
+            #expect(releases == ["release-new", "release-old-second"])
+            #expect(try String(contentsOf: second.appendingPathComponent("SKILL.md"), encoding: .utf8) == "# mine\n")
+        }
+    }
+
     @Test func aClosedNoteHidesOnlyThatVersionsNews() async throws {
         let fixture = try GroupTransactionFixture()
         defer { fixture.remove() }

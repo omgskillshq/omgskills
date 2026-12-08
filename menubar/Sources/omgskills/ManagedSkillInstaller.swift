@@ -339,6 +339,15 @@ actor ManagedSkillInstaller {
         self.beforeSubscriptionWrite = beforeSubscriptionWrite
     }
 
+    /// The links cloud save follows when it saves a skill folder: the same places the app's own setup gives it
+    /// (older library copies sit next to this app's installs).
+    var savedSkillLinks: CloudSaveFolder.LinkPolicy {
+        CloudSaveFolder.LinkPolicy(
+            home: pathAnchor,
+            libraryRoot: managedRoot.deletingLastPathComponent().appendingPathComponent("repos", isDirectory: true),
+            managedRoot: managedRoot)
+    }
+
     static var defaultManagedRoot: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("omgskills/managed", isDirectory: true)

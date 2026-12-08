@@ -323,6 +323,8 @@ struct GroupSubscriptionChange: Identifiable, Equatable, Sendable {
     let isMetadataOnly: Bool
     let localState: GroupSubscriptionLocalState?
     let packageAction: GroupSubscriptionPackageAction
+    /// The person's own folder here already holds the Set's new version: nothing is installed, the record catches up.
+    let isAlreadyCurrentHere: Bool
 
     init(
         id: String,
@@ -331,7 +333,8 @@ struct GroupSubscriptionChange: Identifiable, Equatable, Sendable {
         wasReordered: Bool,
         isMetadataOnly: Bool,
         localState: GroupSubscriptionLocalState?,
-        packageAction: GroupSubscriptionPackageAction = .none
+        packageAction: GroupSubscriptionPackageAction = .none,
+        isAlreadyCurrentHere: Bool = false
     ) {
         self.id = id
         self.name = name
@@ -340,6 +343,7 @@ struct GroupSubscriptionChange: Identifiable, Equatable, Sendable {
         self.isMetadataOnly = isMetadataOnly
         self.localState = localState
         self.packageAction = packageAction
+        self.isAlreadyCurrentHere = isAlreadyCurrentHere
     }
 
     /// An edit here the person may trade for the Set's version: their copy goes to the Trash, and the Set's files
@@ -427,10 +431,13 @@ struct GroupSubscriptionDiff: Equatable, Sendable {
 }
 
 enum GroupSubscriptionDiffer {
+    /// `alreadyCurrent`: skills whose folder here is the person's own and already holds exactly the files of the
+    /// Set's new version. Nothing is installed for them and nothing is kept back: only the record catches up.
     static func compare(
         baseline: GroupSubscriptionRecord,
         current: GroupSubscriptionRecord,
-        localStates: [String: GroupSubscriptionLocalState]
+        localStates: [String: GroupSubscriptionLocalState],
+        alreadyCurrent: Set<String> = []
     ) throws -> GroupSubscriptionDiff {
         try baseline.validate()
         try current.validate()
@@ -466,7 +473,8 @@ enum GroupSubscriptionDiffer {
                 wasReordered: reordered,
                 isMetadataOnly: item.isMetadataOnly,
                 localState: localStates[item.id],
-                packageAction: packageAction(previous: previous, current: item)
+                packageAction: alreadyCurrent.contains(item.id) ? .none : packageAction(previous: previous, current: item),
+                isAlreadyCurrentHere: alreadyCurrent.contains(item.id)
             )
         }
         changes.append(contentsOf: baseline.items.compactMap { item in
