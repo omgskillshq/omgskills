@@ -8,7 +8,7 @@ import { inspectionRecipe } from './prepare-catalog-candidate.mjs';
 import { assemblePackage } from './prepare-newmac-setup-test.mjs';
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-export const release = Object.freeze({ version: '0.0.55', build: '55' });
+export const release = Object.freeze({ version: '0.0.56', build: '56' });
 export const website = 'https://omgskills.com/app/';
 export const updateFeed = 'https://omgskills.com/updates/connected/appcast.xml';
 
@@ -53,7 +53,7 @@ export function recipe(publicKey) {
       'scripts/prepare-connected-production.test.mjs', 'menubar/Info.plist',
       'menubar/Tests/omgskillsTests/ProductionConnectedConfigurationTests.swift'],
     additionalLimitations: [
-      'Production 0.0.55 (55), Apple silicon, macOS 14+. Unsigned and not distributable.',
+      'Production 0.0.56 (56), Apple silicon, macOS 14+. Unsigned and not distributable.',
       'Preparation preserves the existing production account/inventory activation and turns on Set installs.',
       'Separate opt-in connected update channel; existing public appcast and downloads are unchanged.',
       'Existing production public update key only; no private keys or signing in this stage.',
