@@ -30,6 +30,7 @@ extension ManagedSkillInstaller: GroupSubscriptionDetecting {
 
         let currentByID = Dictionary(uniqueKeysWithValues: current.items.map { ($0.id, $0) })
         var localStates: [String: GroupSubscriptionLocalState] = [:]
+        var packageRoots: [String: URL] = [:]
         var alreadyCurrent = Set<String>()
         for item in baseline.items {
             try Task.checkCancellation()
@@ -63,6 +64,7 @@ extension ManagedSkillInstaller: GroupSubscriptionDetecting {
                 localStates[item.id] = .unreadable
                 continue
             }
+            packageRoots[item.id] = packageRoot
             localStates[item.id] = LocalManagedPackageInspector.inspect(
                 packageRoot: packageRoot,
                 targetName: item.name,
@@ -83,15 +85,19 @@ extension ManagedSkillInstaller: GroupSubscriptionDetecting {
             try Task.checkCancellation()
             guard let state = localStates[item.id], state == .modified || state == .replaced,
                   let next = currentByID[item.id], next.name == item.name, next.state != item.state,
-                  case .installable(_, _, _, let treeSha, let skillMdSha) = next.state,
-                  LocalManagedPackageInspector.holds(
-                      treeSha: treeSha, skillMdSha: skillMdSha,
-                      folder: destination.rootURL.appendingPathComponent(item.name, isDirectory: true))
+                  case .installable(_, _, let commitSha, let treeSha, let skillMdSha) = next.state
             else { continue }
+            let expected = SkillPackageCoordinates(commitSha: commitSha, treeSha: treeSha, skillMdSha: skillMdSha)
             if state == .modified {
-                // Still the Set's install: updating it puts the same files there, so nothing of the person's is lost.
-                localStates[item.id] = .clean
-            } else {
+                // Still the Set's install, and file for file what installing the new version puts there: updating
+                // it loses nothing of the person's.
+                if let packageRoot = packageRoots[item.id],
+                   LocalManagedPackageInspector.isExactly(expected, packageRoot: packageRoot) {
+                    localStates[item.id] = .clean
+                }
+            } else if LocalManagedPackageInspector.holds(
+                expected, folder: destination.rootURL.appendingPathComponent(item.name, isDirectory: true),
+                links: savedSkillLinks) {
                 // The person's own folder: it stays theirs and untouched; only the record catches up.
                 alreadyCurrent.insert(item.id)
             }
@@ -113,12 +119,27 @@ private enum LocalManagedPackageInspector {
         return provenance.groupId != groupId
     }
 
-    /// Whether the folder holds exactly the files of that version. Read as cloud save reads a skill folder (which
-    /// is how a saved version is made), so .DS_Store and .git don't count. False when it can't be read that way.
-    static func holds(treeSha: String, skillMdSha: String, folder: URL) -> Bool {
-        guard let local = try? CloudSaveFolder.read(directory: folder) else { return false }
-        return local.coordinates.treeSha.lowercased() == treeSha.lowercased()
-            && local.coordinates.skillMdSha.lowercased() == skillMdSha.lowercased()
+    /// Whether the person's own folder holds the files of that version, read as cloud save reads a skill folder
+    /// (which is how a saved version is made): .DS_Store and .git don't count. Cloud save reads a folder it reaches
+    /// through a link differently from one it reaches directly (it follows the links it may, and skips hidden
+    /// files), and either reading may be the one that was saved, so either may match. False when it can't be read.
+    static func holds(_ expected: SkillPackageCoordinates, folder: URL, links: CloudSaveFolder.LinkPolicy) -> Bool {
+        // Nearly every copy that differs has a different SKILL.md: settle that before reading the whole folder.
+        let skillMd = folder.resolvingSymlinksInPath().appendingPathComponent("SKILL.md")
+        guard let text = try? Data(contentsOf: skillMd, options: .mappedIfSafe),
+              SkillIdentityResolver.gitBlobSHA(for: text).lowercased() == expected.skillMdSha.lowercased()
+        else { return false }
+        return [nil, links].contains { policy in
+            guard let local = try? CloudSaveFolder.read(directory: folder, links: policy) else { return false }
+            return local.coordinates.treeSha.lowercased() == expected.treeSha.lowercased()
+                && local.coordinates.skillMdSha.lowercased() == expected.skillMdSha.lowercased()
+        }
+    }
+
+    /// Whether the Set's install holds that version file for file, as a fresh install of it would.
+    static func isExactly(_ expected: SkillPackageCoordinates, packageRoot: URL) -> Bool {
+        guard let package = try? loadPackage(at: packageRoot, expected: expected, fileManager: .default) else { return false }
+        return (try? SkillPackageValidator.validate(package, expected: expected)) != nil
     }
 
     static func inspect(

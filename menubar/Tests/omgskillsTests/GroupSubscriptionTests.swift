@@ -53,12 +53,14 @@ struct GroupSubscriptionTests {
         let kept = try GroupSubscriptionDiffer.compare(baseline: baseline, current: current, localStates: ["mine": .replaced])
         #expect(kept.changes.map(\.packageAction) == [.update])
         #expect(kept.keptChanges.map(\.name) == ["mine"])
+        #expect(kept.changes.map(\.isAlreadyCurrentHere) == [false])
 
         let same = try GroupSubscriptionDiffer.compare(baseline: baseline, current: current,
                                                        localStates: ["mine": .replaced], alreadyCurrent: ["mine"])
         // Still the Set's news (the record has to catch up), but nothing to install, keep back or wait for.
         #expect(same.hasUpstreamChanges)
         #expect(same.changes.map(\.packageAction) == [.none])
+        #expect(same.changes.map(\.isAlreadyCurrentHere) == [true])
         #expect(same.keptChanges.isEmpty)
         #expect(!same.hasBlockingLocalConflicts)
         #expect(same.canKeepEdits)
