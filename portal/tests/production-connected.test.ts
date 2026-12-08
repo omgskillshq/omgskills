@@ -127,12 +127,12 @@ test("production install handoff preserves both agents and cannot offer the test
 
 test("production setup references only the exact separately published Mac release", () => {
   assert.equal(productionDistribution.url,
-    "https://github.com/omgskillshq/omgskills/releases/download/connected-v0.0.55/OMGSkills-Connected-0.0.55-55-arm64.zip");
+    "https://github.com/omgskillshq/omgskills/releases/download/connected-v0.0.56/OMGSkills-Connected-0.0.56-56-arm64.zip");
   assert.equal(productionDistribution.checksumURL, productionDistribution.url + ".sha256");
-  assert.equal(productionDistribution.filename, "OMGSkills-Connected-0.0.55-55-arm64.zip");
-  assert.equal(productionDistribution.version, "0.0.55");
-  assert.equal(productionDistribution.build, "55");
-  assert.equal(productionDistribution.sha256, "acf6b43c85c6137f25a6eae64fcbcd04c2a331dda14f72af7301075a7187d362");
+  assert.equal(productionDistribution.filename, "OMGSkills-Connected-0.0.56-56-arm64.zip");
+  assert.equal(productionDistribution.version, "0.0.56");
+  assert.equal(productionDistribution.build, "56");
+  assert.equal(productionDistribution.sha256, "50b44cf0a5fc61d6e4c118a0da8ca0656a5d77b4cfc280689ea3a012920ee492");
   assert.equal(productionFeatures.connectedInventoryReadEnabled, true);
   assert.equal(productionFeatures.connectedInventorySyncEnabled, true);
 });
