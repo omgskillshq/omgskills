@@ -1599,11 +1599,22 @@ test("an agent lists the Sets its person owns or was invited to, and opens only 
     }
 
     const listed = await listSetsFor(pool, memberId);
-    assert.deepEqual(listed.map(row => [row.name, row.role, row.ownerHandle, row.ownerName]),
-      [["Mine", "owner", null, "mcp-member"], ["Builders", "contributor", "mcp-owner", "mcp-owner"],
-        ["Team", "invited", "mcp-owner", "mcp-owner"]],
+    await pool.query("UPDATE users SET display_name = 'Olive Owner' WHERE id = $1", [ownerId]);
+    assert.deepEqual(listed.map(row => [row.name, row.role]),
+      [["Mine", "owner"], ["Builders", "contributor"], ["Team", "invited"]],
       "Own Sets first; a private or taken-down Set isn't listed even with an invite");
     assert.equal(listed[0].id, mine);
+    // Who shared a Set: the owner's name; with no name (an account's name is then its email) the handle they chose;
+    // with neither, the email the people invited already see on the Sets page.
+    const sharedBy = async () => (await listSetsFor(pool, memberId)).find(row => row.id === team)?.sharedBy;
+    assert.equal(await sharedBy(), "Olive Owner");
+    for (const noName of ["email", "'  '", "NULL"]) {
+      await pool.query(`UPDATE users SET display_name = ${noName} WHERE id = $1`, [ownerId]);
+      assert.equal(await sharedBy(), "mcp-owner", `no name (${noName}): the handle`);
+    }
+    await pool.query("UPDATE users SET display_name = email, handle = NULL WHERE id = $1", [ownerId]);
+    assert.equal(await sharedBy(), `${ownerId}@example.com`);
+    await pool.query("UPDATE users SET display_name = 'Olive Owner', handle = 'mcp-owner' WHERE id = $1", [ownerId]);
     assert.deepEqual((await listSetsFor(pool, ownerId)).map(row => row.name).sort(),
       ["Builders", "Secret", "Taken down", "Team"], "The owner sees all of theirs");
     assert.deepEqual(await listSetsFor(pool, outsiderId), []);
