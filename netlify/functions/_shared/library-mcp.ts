@@ -225,8 +225,8 @@ export async function handleLibraryMcp(req: Request, deps: LibraryMcpDependencie
 
   if (blocked) {
     return json({ error: "disconnected", error_description: "omgskills My skills is working, but the user disconnected this "
-      + "agent. Tell the user: to use it again, sign this agent in to omgskills again and choose Allow, or choose Allow again "
-      + `at ${SETTINGS_URL}.`, manage: SETTINGS_URL }, 403);
+      + `agent. Tell the user: to use it again, choose Allow again at ${SETTINGS_URL}, or remove and add the omgskills `
+      + "connector again in this agent's settings, sign in, and choose Allow.", manage: SETTINGS_URL }, 403);
   }
 
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405, { Allow: "POST, OPTIONS" });

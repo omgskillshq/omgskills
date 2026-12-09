@@ -364,6 +364,8 @@ test("a signed-out agent hears that My skills works and what the user does next"
   assert.match(signInGuidance("https://omgskills.com/my/mcp"), /^omgskills My skills is working/);
   const expired = await (await handleLibraryMcp(rpc("tools/list", {}), deps({ expired: true }).value)).json();
   assert.match(expired.error_description, /^This sign-in has expired/);
+  const expiredChallenge = (await handleLibraryMcp(rpc("tools/list", {}), deps({ expired: true }).value)).headers.get("www-authenticate")!;
+  assert.match(expiredChallenge, /^Bearer resource_metadata="[^"]+", scope="profile email", error="invalid_token", error_description="[^",\\]+"$/);
 });
 
 test("a browser opening the address gets the steps as a page, still asking to sign in", async () => {
@@ -385,7 +387,8 @@ test("a browser opening the address gets the steps as a page, still asking to si
 test("a disconnected agent or a person without an account is told what the user does next", async () => {
   const disconnected = await (await handleLibraryMcp(rpc("tools/list", {}), deps({ clientId: "https://blocked.example/client.json" }).value)).json();
   assert.match(disconnected.error_description, /Tell the user/);
-  assert.match(disconnected.error_description, /sign this agent in to omgskills again/);
+  assert.match(disconnected.error_description, /choose Allow again at https:\/\/omgskills\.com\/app\/\?view=mcp/);
+  assert.match(disconnected.error_description, /remove and add the omgskills connector again/);
   assert.equal(disconnected.manage, "https://omgskills.com/app/?view=mcp");
   const stranger = await (await handleLibraryMcp(rpc("tools/list", {}), deps({ subject: "clerk-nobody" }).value)).json();
   assert.equal(stranger.error, "no_account");
