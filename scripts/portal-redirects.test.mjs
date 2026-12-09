@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { appDomainRedirects, myDomainRedirects } from "./portal-redirects.mjs";
+import { appDomainRedirects, myDomainRedirects, myDomainServerPaths } from "./portal-redirects.mjs";
 
 function destination(url, rules = appDomainRedirects) {
   for (const rule of rules) {
@@ -49,10 +49,22 @@ test("combined build uses the tested rules before other redirects", async () => 
 
 test("my.omgskills.com is the My skills server; anything else on it moves to omgskills.com", () => {
   assert.deepEqual(destination("https://my.omgskills.com/", myDomainRedirects), { to: "/my/mcp", status: "200!" });
+  // Forced rules run before functions, so every server path must pass through before the catch-all.
+  for (const path of myDomainServerPaths) {
+    assert.deepEqual(destination(`https://my.omgskills.com${path}`, myDomainRedirects), { to: path, status: "200!" }, path);
+  }
   assert.deepEqual(destination("http://my.omgskills.com/", myDomainRedirects), { to: "https://my.omgskills.com/", status: "301!" });
-  for (const scheme of ["http", "https"]) {
-    assert.deepEqual(destination(`${scheme}://my.omgskills.com/app/`, myDomainRedirects), { to: "https://omgskills.com/app/", status: "301!" });
-    assert.deepEqual(destination(`${scheme}://my.omgskills.com/library/openai/`, myDomainRedirects), { to: "https://omgskills.com/library/openai/", status: "301!" });
+  assert.deepEqual(destination("http://my.omgskills.com/.well-known/oauth-protected-resource", myDomainRedirects),
+    { to: "https://my.omgskills.com/.well-known/oauth-protected-resource", status: "301!" });
+  for (const path of ["/app/", "/library/openai/", "/my/mcpx", "/.well-known/openid-configuration", "/api/portal/me"]) {
+    assert.deepEqual(destination(`https://my.omgskills.com${path}`, myDomainRedirects), { to: `https://omgskills.com${path}`, status: "301!" }, path);
   }
   assert.equal(destination("https://omgskills.com/", myDomainRedirects), null);
+});
+
+test("my.omgskills.com passes through exactly the paths the My skills function serves", async () => {
+  const source = await readFile(new URL("../netlify/functions/library-mcp.mts", import.meta.url), "utf8");
+  const config = source.slice(source.indexOf("export const config"));
+  const paths = [...config.slice(0, config.indexOf("]")).matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual([...myDomainServerPaths].sort(), paths.sort());
 });
