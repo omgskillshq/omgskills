@@ -10,6 +10,12 @@ export const legacyCatalogSkillRedirects = [
   },
 ];
 
+// Skill pages come and go (most are built while a skill is trending or in a creator's top list),
+// so a skill address with no page opens the skill in the app instead of "not found". Hosting only
+// applies it when no page exists there; the app shows the skill, or its creator when the skill is
+// gone. Two path parts at least, so an unknown creator (/library/name/) stays a real 404.
+export const librarySkillFallbackRedirect = "/library/:owner/:repo/*  /app/library/:owner/:repo/:splat  302";
+
 // Same mapping as the app's catalogSkillPath (portal/src/app/unified/model.ts); a portal test
 // keeps the two in step. `owner/repo:skill/path` -> `/library/owner/repo/skill/path/`.
 export const reservedLibraryNames = new Set(["trending", "companies", "creators", "collections", "data", "categories", "me", "library", "search"]);

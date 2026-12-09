@@ -7,6 +7,7 @@ import {
   catalogSkillUrlsFilename,
   legacyCatalogSkillRedirects,
   urlPathToFilePath,
+  librarySkillFallbackRedirect,
 } from "./web-library-skill-urls.mjs";
 import { homepageCollectionPaths } from "./home-preview-content.mjs";
 import { assertIndexStateMatchesSitemap, isNoindexPage } from "./web-library-index-verification.mjs";
@@ -198,6 +199,21 @@ const redirects = [
 
 // Unknown creators must be real 404s, not a redirect back to the same address.
 const notFoundPaths = ["/library/omgskills-missing-creator-check/"];
+
+// A skill address with no page opens in the app; a real page is served as itself.
+const fallbackRedirects = [
+  {
+    path: "/library/omgskills-missing-creator-check/repo/skill/",
+    location: "/app/library/omgskills-missing-creator-check/repo/skill/",
+    status: 302,
+  },
+  // A page asked for without its trailing slash still reaches the page, not the app.
+  {
+    path: "/library/openai/codex/skill-creator",
+    location: "/library/openai/codex/skill-creator/",
+  },
+];
+const servedInPlacePaths = ["/library/openai/codex/skill-creator/"];
 
 function localPathForUrlPath(urlPath) {
   const cleanPath = urlPathToFilePath(urlPath).replace(/^\/+/, "");
@@ -857,6 +873,11 @@ async function verifyLocalGeneratedRedirects() {
     throw new Error(`${filePath}: the /skills/* catch-all must come after every exact /skills/ rule`);
   }
   assertIncludes(contents, "/library/openai  /library/openai/  301", filePath);
+  // Not forced (no "!"), so pages win; last, so every exact rule above wins too.
+  const rules = contents.trim().split("\n").filter((line) => line && !line.startsWith("#"));
+  if (rules.at(-1) !== librarySkillFallbackRedirect) {
+    throw new Error(`${filePath}: the last rule must be the library fallback: ${librarySkillFallbackRedirect}`);
+  }
 }
 
 // The landing page links into the static library through its featured collections.
@@ -1080,13 +1101,22 @@ async function verifyLiveLlmsLinks() {
 async function verifyLiveRedirect(redirect) {
   const url = `${origin}${redirect.path}`;
   const response = await fetchLive(url, { redirect: "manual" });
-  if (response.status !== 301) {
-    throw new Error(`${url} returned ${response.status}, expected 301`);
+  const status = redirect.status ?? 301;
+  if (response.status !== status) {
+    throw new Error(`${url} returned ${response.status}, expected ${status}`);
   }
 
   const location = response.headers.get("location");
   if (location !== redirect.location) {
     throw new Error(`${url} redirected to ${location}, expected ${redirect.location}`);
+  }
+}
+
+async function verifyLiveServedInPlace(urlPath) {
+  const url = `${origin}${urlPath}`;
+  const response = await fetchLive(url, { redirect: "manual" });
+  if (response.status !== 200) {
+    throw new Error(`${url} returned ${response.status} (${response.headers.get("location") || "no redirect"}), expected its page`);
   }
 }
 
@@ -1131,6 +1161,8 @@ async function main() {
     }
     for (const redirect of redirects) await verifyLiveRedirect(redirect);
     for (const urlPath of notFoundPaths) await verifyLiveNotFound(urlPath);
+    for (const redirect of fallbackRedirects) await verifyLiveRedirect(redirect);
+    for (const urlPath of servedInPlacePaths) await verifyLiveServedInPlace(urlPath);
     console.log("Live web library pages verified");
     return;
   }

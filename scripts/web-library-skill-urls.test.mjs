@@ -7,6 +7,7 @@ import {
   catalogSkillUrlEntries,
   legacySkillPathForId,
   legacySkillRedirectLines,
+  librarySkillFallbackRedirect,
   skillPathForId,
   urlPathToFilePath,
 } from "./web-library-skill-urls.mjs";
@@ -117,4 +118,17 @@ test("rejects published URLs containing hidden path segments", () => {
     }),
     /invalid entry/,
   );
+});
+
+test("the library fallback is an unforced app redirect that needs an owner and a repo", () => {
+  const [from, to, status] = librarySkillFallbackRedirect.split(/\s+/);
+  // Not forced: hosting applies it only where no page exists.
+  assert.equal(status, "302");
+  // Owner and repo are both required, so /library/unknown-creator/ stays a 404.
+  assert.equal(from, "/library/:owner/:repo/*");
+  assert.equal(to, "/app/library/:owner/:repo/:splat");
+  // Every skill page lies under it, so a skill whose page went away lands in the app.
+  for (const id of ["stripe/ai:skills/metronome", "MengTo/Skills:agent-skills/web-design/vantajs"]) {
+    assert.match(skillPathForId(id), /^\/library\/[^/]+\/[^/]+\/.+\/$/);
+  }
 });

@@ -20,6 +20,7 @@ import {
   buildLegacySkillUrlMap,
   legacyCatalogSkillRedirects,
   legacySkillRedirectLines,
+  librarySkillFallbackRedirect,
   skillPathForId,
   urlPathToFilePath,
 } from "./web-library-skill-urls.mjs";
@@ -573,6 +574,8 @@ async function writeWebLibraryRedirects(profileCollections, generatedSkillUrlByI
   // changed beyond the prefix (case, dots, old hash suffixes), then the index and a catch-all.
   lines.push(...legacySkillRedirectLines(generatedSkillUrlById, legacySkillUrlById));
   lines.push("/skills  /library/  301", "/skills/  /library/  301", "/skills/*  /library/:splat  301");
+  // Last: a skill address with no page opens in the app (pages and every rule above win).
+  lines.push(librarySkillFallbackRedirect);
   await writeFile(path.join(siteDir, "_web-library-redirects"), `${lines.join("\n")}\n`);
 }
 
