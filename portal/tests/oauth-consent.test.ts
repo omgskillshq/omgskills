@@ -57,33 +57,23 @@ test("the destination never throws, and a non-local one is shown up front", () =
   assert.doesNotMatch(render(null, "not a url"), /Allow returns you|go back to/);
 });
 
-/** A stand-in form: records the fields added and whether it was posted. */
-function fakeForm(events: string[]) {
-  const fields: { name: string; value: string; type: string }[] = [];
-  const form = {
-    fields,
-    ownerDocument: { createElement: () => ({ name: "", value: "", type: "" }) } as unknown as Document,
-    appendChild: (node: Node) => { const field = node as unknown as { name: string; value: string; type: string }; fields.push(field); events.push(`field ${field.name}=${field.value}`); },
-    submit: () => { events.push("submit"); },
-  };
-  return form;
-}
-
-test("Allow lifts an earlier Disconnect, then posts consented=true to Clerk", async () => {
+test("Allow lifts an earlier Disconnect before it posts to Clerk", async () => {
   const events: string[] = [];
-  const form = fakeForm(events);
-  await allowThenSubmit(form, async () => { events.push("allow again"); });
-  assert.deepEqual(events, ["allow again", "field consented=true", "submit"]);
-  assert.equal(form.fields[0].type, "hidden");
+  // The lift finishes only after a few turns, so posting early would come first.
+  await allowThenSubmit(async () => {
+    for (let turn = 0; turn < 5; turn += 1) await Promise.resolve();
+    events.push("allowed again");
+  }, () => events.push("posted"));
+  assert.deepEqual(events, ["allowed again", "posted"]);
 });
 
-test("Allow still signs the agent in when lifting the Disconnect fails or hangs", async () => {
+test("Allow still posts when lifting the Disconnect fails or hangs", async () => {
   const failed: string[] = [];
-  await allowThenSubmit(fakeForm(failed), async () => { throw new Error("offline"); });
-  assert.deepEqual(failed, ["field consented=true", "submit"]);
+  await allowThenSubmit(async () => { await Promise.resolve(); throw new Error("offline"); }, () => failed.push("posted"));
+  assert.deepEqual(failed, ["posted"]);
   const hung: string[] = [];
   const started = Date.now();
-  await allowThenSubmit(fakeForm(hung), () => new Promise(() => undefined), 20);
-  assert.deepEqual(hung, ["field consented=true", "submit"]);
+  await allowThenSubmit(() => new Promise(() => undefined), () => hung.push("posted"), 20);
+  assert.deepEqual(hung, ["posted"]);
   assert.ok(Date.now() - started < 1_000);
 });

@@ -44,26 +44,29 @@ function Shell({ children }: { children: React.ReactNode }) {
 /** How long Allow waits to lift an earlier Disconnect before going on to the agent anyway. */
 export const ALLOW_AGAIN_WAIT_MS = 4_000;
 
-type ConsentForm = { submit: () => void; ownerDocument: Document; appendChild: (node: Node) => unknown };
-
 /**
  * Allow first lifts an earlier Disconnect of this agent (the person is choosing it again), then posts to Clerk.
  * A failure or a slow answer doesn't stop the sign-in; the agent then says to choose Allow again.
  */
-export async function allowThenSubmit(form: ConsentForm, allowAgain: () => Promise<unknown>, waitMs = ALLOW_AGAIN_WAIT_MS) {
+export async function allowThenSubmit(allowAgain: () => Promise<unknown>, post: () => void, waitMs = ALLOW_AGAIN_WAIT_MS) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   await Promise.race([
     allowAgain().catch(() => undefined),
     new Promise(resolve => { timer = setTimeout(resolve, waitMs); }),
   ]);
   clearTimeout(timer);
-  // form.submit() leaves out the clicked button, so its answer goes in as a field.
-  const consented = form.ownerDocument.createElement("input");
+  post();
+}
+
+/** Posts the consent form as Allow would. form.submit() leaves out the clicked button, so its answer goes in as a field. */
+function postAllowed(form: HTMLFormElement) {
+  const consented = document.createElement("input");
   consented.type = "hidden";
   consented.name = "consented";
   consented.value = "true";
-  form.appendChild(consented);
-  form.submit();
+  // Through the prototypes: a forwarded field named "submit" or "appendChild" would hide the form's own.
+  Node.prototype.appendChild.call(form, consented);
+  HTMLFormElement.prototype.submit.call(form);
 }
 
 export type ConsentData = { oauthApplicationName?: string | null; redirectDomain?: string | null;
@@ -100,7 +103,8 @@ export function OAuthConsentContent({ request, view, allowAgain }: { request: Re
       event.preventDefault();
       if (sending) return;
       setSending(true);
-      void allowThenSubmit(event.currentTarget, allowAgain);
+      const form = event.currentTarget;
+      void allowThenSubmit(allowAgain, () => postAllowed(form));
     }}>
       {request.forward.map(([key, value], index) => <input key={`${key}:${index}`} type="hidden" name={key} value={value} />)}
       <div className="actions">
@@ -133,7 +137,8 @@ export function OAuthConsentPage({ search = window.location.search }: { search?:
     const token = await getToken();
     const response = await fetch("/api/portal/library-agents", { method: "PUT",
       headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: JSON.stringify({ clientId: request.clientId, blocked: false }) });
+      // The agent is recorded under its first 500 characters (touchAgent).
+      body: JSON.stringify({ clientId: request.clientId.slice(0, 500), blocked: false }) });
     await response.body?.cancel();
   };
   return <OAuthConsentContent request={request} view={view} allowAgain={allowAgain} />;
