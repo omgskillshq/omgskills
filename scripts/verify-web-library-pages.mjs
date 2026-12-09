@@ -207,6 +207,11 @@ const fallbackRedirects = [
     location: "/app/library/omgskills-missing-creator-check/repo/skill/",
     status: 302,
   },
+  // A page asked for without its trailing slash still reaches the page, not the app.
+  {
+    path: "/library/openai/codex/skill-creator",
+    location: "/library/openai/codex/skill-creator/",
+  },
 ];
 const servedInPlacePaths = ["/library/openai/codex/skill-creator/"];
 

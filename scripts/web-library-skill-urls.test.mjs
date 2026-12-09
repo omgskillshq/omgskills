@@ -120,7 +120,7 @@ test("rejects published URLs containing hidden path segments", () => {
   );
 });
 
-test("a skill address with no page falls back to the app, never over a page or an unknown creator", () => {
+test("the library fallback is an unforced app redirect that needs an owner and a repo", () => {
   const [from, to, status] = librarySkillFallbackRedirect.split(/\s+/);
   // Not forced: hosting applies it only where no page exists.
   assert.equal(status, "302");
