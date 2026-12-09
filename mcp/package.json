@@ -4,7 +4,7 @@
   "engines": {
     "node": ">=20.3.0"
   },
-  "description": "Read-only MCP server for the omgskills open library of agent skills. For your own skills, use the My skills MCP at https://omgskills.com/my/mcp.",
+  "description": "Read-only MCP server for the omgskills open library of agent skills. For your own skills, use the My skills MCP at https://my.omgskills.com.",
   "homepage": "https://omgskills.com/developers/",
   "bugs": "https://github.com/omgskillshq/omgskills/issues",
   "keywords": [

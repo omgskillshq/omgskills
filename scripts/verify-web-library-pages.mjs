@@ -1098,6 +1098,31 @@ async function verifyLiveLlmsLinks() {
   });
 }
 
+// The short My skills MCP address: signed out it asks for sign-in with its own metadata, and other paths move to omgskills.com.
+async function verifyLiveMySkillsAddress() {
+  const address = "https://my.omgskills.com";
+  const metadataUrl = `${address}/.well-known/oauth-protected-resource`;
+  const signedOut = await fetchLive(`${address}/`, {
+    method: "POST",
+    redirect: "manual",
+    headers: { accept: "application/json, text/event-stream", "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+  });
+  const challenge = signedOut.headers.get("www-authenticate") || "";
+  const body = await signedOut.json().catch(() => null);
+  if (signedOut.status !== 401 || !challenge.startsWith(`Bearer resource_metadata="${metadataUrl}"`) || body?.connect !== address) {
+    throw new Error(`${address}/ returned ${signedOut.status} without its own sign-in challenge`);
+  }
+  const metadata = await fetchLive(metadataUrl, { redirect: "manual" });
+  const resource = metadata.status === 200 ? (await metadata.json().catch(() => null))?.resource : null;
+  if (resource !== `${address}/`) throw new Error(`${metadataUrl} returned ${metadata.status} with resource ${resource}`);
+  const other = await fetchLive(`${address}/app/`, { redirect: "manual" });
+  if (other.status !== 301 || other.headers.get("location") !== "https://omgskills.com/app/") {
+    throw new Error(`${address}/app/ returned ${other.status} to ${other.headers.get("location")}, expected 301 to https://omgskills.com/app/`);
+  }
+  await other.body?.cancel();
+}
+
 async function verifyLiveRedirect(redirect) {
   const url = `${origin}${redirect.path}`;
   const response = await fetchLive(url, { redirect: "manual" });
@@ -1147,6 +1172,10 @@ async function main() {
     console.log("[web-library] Checking catalog URL coverage and llms.txt links");
     const generatedUrlById = new Map(await verifyLiveCatalogSkillUrls());
     await verifyLiveLlmsLinks();
+    if (origin === "https://omgskills.com") {
+      console.log("[web-library] Checking the My skills MCP address");
+      await verifyLiveMySkillsAddress();
+    }
     console.log("[web-library] Checking sitemap");
     await verifyLiveSitemap();
     console.log("[web-library] Checking legacy redirects and missing-page response");
