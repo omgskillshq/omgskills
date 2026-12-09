@@ -200,6 +200,9 @@ export default async (req: Request, context?: Pick<Context, "waitUntil">): Promi
 export const config: Config = {
   path: ["/my/mcp", "/api/library/mcp", "/.well-known/oauth-protected-resource",
     "/.well-known/oauth-protected-resource/my/mcp", "/.well-known/oauth-protected-resource/api/library/mcp",
-    "/.well-known/oauth-authorization-server"],
+    "/.well-known/oauth-authorization-server",
+    // my.omgskills.com, rewritten here by hosting (scripts/portal-redirects.mjs)
+    "/my/short-address", "/.well-known/oauth-protected-resource/my/short-address",
+    "/.well-known/oauth-authorization-server/my/short-address"],
   rateLimit: { windowLimit: 120, windowSize: 60, aggregateBy: ["ip", "domain"] },
 };

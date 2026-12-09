@@ -19,11 +19,19 @@ const MCP_PATHS = [LIBRARY_MCP_PATH, LEGACY_LIBRARY_MCP_PATH];
 const METADATA_PREFIX = "/.well-known/oauth-protected-resource";
 export const PROTECTED_RESOURCE_PATH = `${METADATA_PREFIX}${LIBRARY_MCP_PATH}`;
 /**
- * The short address: on this host the whole domain is the MCP server (hosting rewrites its root to /my/mcp, so a
- * request here may show either path). Its tokens name https://my.omgskills.com/.
+ * The short address, https://my.omgskills.com: the whole domain is the server. Hosting rewrites that domain to these
+ * internal paths (a rule may not point at its own path), and a request may show either the domain or the internal
+ * path, so either one means the short address. Its tokens name https://my.omgskills.com/.
  */
 export const MY_HOST = "my.omgskills.com";
-const onMyHost = (req: Request) => new URL(req.url).hostname === MY_HOST;
+const MY_ADDRESS = `https://${MY_HOST}/`;
+export const SHORT_MCP_PATH = "/my/short-address";
+const SHORT_METADATA_PATH = `${METADATA_PREFIX}${SHORT_MCP_PATH}`;
+const AUTH_SERVER_PATH = "/.well-known/oauth-authorization-server";
+const SHORT_AUTH_SERVER_PATH = `${AUTH_SERVER_PATH}${SHORT_MCP_PATH}`;
+const pathOf = (req: Request) => new URL(req.url).pathname.replace(/\/$/, "");
+const isShort = (req: Request) => new URL(req.url).hostname === MY_HOST
+  || [SHORT_MCP_PATH, SHORT_METADATA_PATH, SHORT_AUTH_SERVER_PATH].includes(pathOf(req));
 
 /** Which MCP address a request is for: its own path, or for metadata the address after the prefix. */
 function mcpPathOf(path: string): string | null {
@@ -62,27 +70,26 @@ export type LibraryMcpDependencies = {
 
 /** This MCP address as tokens name it (their audience); each address has its own. */
 export function resourceUrl(req: Request) {
+  if (isShort(req)) return MY_ADDRESS;
   const url = new URL(req.url);
-  if (onMyHost(req)) return `${url.origin}/`;
-  return new URL(mcpPathOf(url.pathname.replace(/\/$/, "")) ?? LIBRARY_MCP_PATH, url.origin).toString();
+  return new URL(mcpPathOf(pathOf(req)) ?? LIBRARY_MCP_PATH, url.origin).toString();
 }
 
 /** The address as people type it: the short one without its trailing slash. */
 export function shownAddress(req: Request) {
-  return resourceUrl(req).replace(/^(https:\/\/[^/]+)\/$/, "$1");
+  return isShort(req) ? MY_ADDRESS.slice(0, -1) : resourceUrl(req);
 }
 
 function metadataUrl(req: Request) {
+  if (isShort(req)) return `${MY_ADDRESS.slice(0, -1)}${METADATA_PREFIX}`;
   const url = new URL(req.url);
-  if (onMyHost(req)) return `${url.origin}${METADATA_PREFIX}`;
-  return new URL(`${METADATA_PREFIX}${mcpPathOf(url.pathname.replace(/\/$/, "")) ?? LIBRARY_MCP_PATH}`, url.origin).toString();
+  return new URL(`${METADATA_PREFIX}${mcpPathOf(pathOf(req)) ?? LIBRARY_MCP_PATH}`, url.origin).toString();
 }
 
-/** Whether a token was issued for this address. On the short host, also the forms a client may have used for it. */
+/** Whether a token was issued for this address. For the short one, also the forms a client may have used for it. */
 function issuedHere(req: Request, aud: string[]) {
-  if (!onMyHost(req)) return aud.includes(resourceUrl(req));
-  const origin = new URL(req.url).origin;
-  return [`${origin}/`, origin, `${origin}${LIBRARY_MCP_PATH}`].some(address => aud.includes(address));
+  if (!isShort(req)) return aud.includes(resourceUrl(req));
+  return [MY_ADDRESS, MY_ADDRESS.slice(0, -1), `https://${MY_HOST}${LIBRARY_MCP_PATH}`].some(address => aud.includes(address));
 }
 
 const cors = {
@@ -188,7 +195,7 @@ export async function handleLibraryMcp(req: Request, deps: LibraryMcpDependencie
   const path = new URL(req.url).pathname.replace(/\/$/, "");
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
 
-  if (path === METADATA_PREFIX || (path.startsWith(`${METADATA_PREFIX}/`) && (mcpPathOf(path) || onMyHost(req)))) {
+  if (path === METADATA_PREFIX || (path.startsWith(`${METADATA_PREFIX}/`) && (mcpPathOf(path) || isShort(req)))) {
     const issuer = deps.issuer();
     if (!issuer) return json({ error: "Sign-in isn't configured" }, 503);
     return json({
@@ -200,7 +207,7 @@ export async function handleLibraryMcp(req: Request, deps: LibraryMcpDependencie
     });
   }
 
-  if (path === "/.well-known/oauth-authorization-server") {
+  if (path === AUTH_SERVER_PATH || path === SHORT_AUTH_SERVER_PATH) {
     // For clients that look here instead of at Clerk; Clerk's own metadata, passed on.
     const issuer = deps.issuer();
     if (!issuer) return json({ error: "Sign-in isn't configured" }, 503);
@@ -217,7 +224,8 @@ export async function handleLibraryMcp(req: Request, deps: LibraryMcpDependencie
     }
   }
 
-  if (!MCP_PATHS.includes(path) && !(onMyHost(req) && path === "")) return json({ error: "Not found" }, 404);
+  const shortServer = path === SHORT_MCP_PATH || (isShort(req) && (path === "" || path === LIBRARY_MCP_PATH));
+  if (!MCP_PATHS.includes(path) && !shortServer) return json({ error: "Not found" }, 404);
 
   const header = req.headers.get("authorization") ?? "";
   const token = /^Bearer\s+(\S+)$/i.exec(header)?.[1];

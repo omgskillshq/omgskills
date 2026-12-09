@@ -21,17 +21,19 @@ export const appDomainRedirects = [
 ];
 
 // my.omgskills.com is the short address of My skills (the MCP server for the user's own agents). Forced rules run
-// before functions on this host, so the server's own paths (its sign-in metadata and its MCP paths, the same list as
-// netlify/functions/library-mcp.mts) pass through first, the bare domain is the server, and anything else moves to
-// omgskills.com.
-export const myDomainServerPaths = [
-  "/my/mcp", "/api/library/mcp", "/.well-known/oauth-protected-resource",
-  "/.well-known/oauth-protected-resource/my/mcp", "/.well-known/oauth-protected-resource/api/library/mcp",
-  "/.well-known/oauth-authorization-server"
-];
+// before functions here, and a rule whose from and to are the same place is ignored, so each server address on this
+// domain is rewritten to its own internal path that the server answers as the short address (the same paths as
+// netlify/functions/library-mcp.mts). Anything else moves to omgskills.com.
+const shortServer = "/my/short-address";
+export const myDomainRewrites = {
+  "/": shortServer,
+  "/my/mcp": shortServer,
+  "/.well-known/oauth-protected-resource": `/.well-known/oauth-protected-resource${shortServer}`,
+  "/.well-known/oauth-protected-resource/my/mcp": `/.well-known/oauth-protected-resource${shortServer}`,
+  "/.well-known/oauth-authorization-server": `/.well-known/oauth-authorization-server${shortServer}`
+};
 export const myDomainRedirects = [
-  ...myDomainServerPaths.map((path) => `https://my.omgskills.com${path}  ${path}  200!`),
-  "https://my.omgskills.com/   /my/mcp                    200!",
+  ...Object.entries(myDomainRewrites).map(([from, to]) => `https://my.omgskills.com${from}  ${to}  200!`),
   "http://my.omgskills.com/*   https://my.omgskills.com/:splat  301!",
   "https://my.omgskills.com/*  https://omgskills.com/:splat  301!"
 ];

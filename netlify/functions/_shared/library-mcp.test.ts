@@ -402,12 +402,24 @@ test("my.omgskills.com: the whole domain is the server, with its own tokens", as
     headers: { "content-type": "application/json", accept: "application/json, text/event-stream", ...(auth ? { authorization: auth } : {}) },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }),
   });
+  // Hosting rewrites the domain to internal paths; the server may see the address as typed or as rewritten.
+  const internal = ["https://my.omgskills.com/my/short-address", `${origin}/my/short-address`];
   // Sign-in metadata at the domain's root names the domain itself.
-  const meta = await (await handleLibraryMcp(new Request("https://my.omgskills.com/.well-known/oauth-protected-resource"), deps().value)).json();
-  assert.equal(meta.resource, short);
-  assert.equal(meta.authorization_servers[0], "https://clerk.omgskills.test");
-  // Signed out, at the root or at the path hosting rewrites it to: the same challenge and address.
-  for (const url of [short, "https://my.omgskills.com/my/mcp"]) {
+  for (const url of ["https://my.omgskills.com/.well-known/oauth-protected-resource",
+    "https://my.omgskills.com/.well-known/oauth-protected-resource/my/short-address",
+    `${origin}/.well-known/oauth-protected-resource/my/short-address`]) {
+    const meta = await (await handleLibraryMcp(new Request(url), deps().value)).json();
+    assert.equal(meta.resource, short, url);
+    assert.equal(meta.authorization_servers[0], "https://clerk.omgskills.test");
+  }
+  for (const url of ["https://my.omgskills.com/.well-known/oauth-authorization-server",
+    `${origin}/.well-known/oauth-authorization-server/my/short-address`]) {
+    const response = await handleLibraryMcp(new Request(url), deps({}, {
+      fetchMetadata: async () => Response.json({ issuer: "https://clerk.omgskills.test" }) }).value);
+    assert.equal(response.status, 200, url);
+  }
+  // Signed out, at the root, at /my/mcp, or at the internal path: the same challenge and address.
+  for (const url of [short, "https://my.omgskills.com/my/mcp", ...internal]) {
     const response = await handleLibraryMcp(post(url, ""), deps().value);
     assert.equal(response.status, 401, url);
     assert.match(response.headers.get("www-authenticate")!,
@@ -420,11 +432,12 @@ test("my.omgskills.com: the whole domain is the server, with its own tokens", as
   assert.match(page, /<code>https:\/\/my\.omgskills\.com<\/code>/);
   // Its tokens, in the forms a client may name it, work at either path; tokens for omgskills.com don't.
   for (const aud of [short, "https://my.omgskills.com", "https://my.omgskills.com/my/mcp"]) {
-    for (const url of [short, "https://my.omgskills.com/my/mcp"]) {
+    for (const url of [short, "https://my.omgskills.com/my/mcp", ...internal]) {
       assert.equal((await handleLibraryMcp(post(url), deps({ aud: [aud] }).value)).status, 200, `${aud} at ${url}`);
     }
   }
   assert.equal((await handleLibraryMcp(post(short), deps({ aud: [`${origin}/my/mcp`] }).value)).status, 401);
+  assert.equal((await handleLibraryMcp(post(internal[1]), deps({ aud: [`${origin}/my/mcp`] }).value)).status, 401);
   assert.equal((await handleLibraryMcp(post(`${origin}/my/mcp`), deps({ aud: [short] }).value)).status, 401,
     "omgskills.com/my/mcp still takes only its own tokens");
   // The root is the server only on the short domain.
