@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { clearVerifyCache, handleLibraryMcp, issuerFromPublishableKey, type LibraryMcpDependencies, type VerifiedToken } from "./library-mcp.js";
+import { clearVerifyCache, handleLibraryMcp, signInGuidance, issuerFromPublishableKey, type LibraryMcpDependencies, type VerifiedToken } from "./library-mcp.js";
 import { buildMySkills } from "./my-skills-library.js";
 import type { SavedFile } from "./library-read.js";
 import type { LibrarySetsDependencies } from "./library-mcp-sets.js";
@@ -347,4 +347,50 @@ test("a Set's library skill at its repository's top level reads its SKILL.md at 
   const file = await call(d, "read_set_skill", { set_id: SET, skill_id: LIBRARY, path: "ref.md" });
   assert.equal(file.isError, true);
   assert.match(file.text, /only its SKILL\.md can be read here/);
+});
+
+test("a signed-out agent hears that My skills works and what the user does next", async () => {
+  const response = await handleLibraryMcp(rpc("tools/list", {}, ""), deps().value);
+  assert.equal(response.status, 401);
+  const body = await response.json();
+  assert.match(body.error_description, /My skills is working/);
+  assert.match(body.error_description, /custom connector/);
+  assert.match(body.error_description, /https:\/\/omgskills\.test\/api\/library\/mcp/);
+  // The header carries a short version for clients that only read the challenge: resource_metadata first, and
+  // nothing a naive comma split or quote match would trip on.
+  const challenge = response.headers.get("www-authenticate")!;
+  assert.match(challenge, /^Bearer resource_metadata="[^"]+", scope="profile email", error_description="[^",\\]+"$/);
+  assert.match(challenge, /My skills is working and needs the user to sign in/);
+  assert.match(signInGuidance("https://omgskills.com/my/mcp"), /^omgskills My skills is working/);
+  const expired = await (await handleLibraryMcp(rpc("tools/list", {}), deps({ expired: true }).value)).json();
+  assert.match(expired.error_description, /^This sign-in has expired/);
+  const expiredChallenge = (await handleLibraryMcp(rpc("tools/list", {}), deps({ expired: true }).value)).headers.get("www-authenticate")!;
+  assert.match(expiredChallenge, /^Bearer resource_metadata="[^"]+", scope="profile email", error="invalid_token", error_description="[^",\\]+"$/);
+});
+
+test("a browser opening the address gets the steps as a page, still asking to sign in", async () => {
+  const page = await handleLibraryMcp(new Request("https://omgskills.test/my/mcp", { headers: { accept: "text/html,application/xhtml+xml" } }),
+    deps().value);
+  assert.equal(page.status, 401);
+  assert.match(page.headers.get("content-type")!, /text\/html/);
+  assert.match(page.headers.get("www-authenticate")!, /resource_metadata=/);
+  const html = await page.text();
+  assert.match(html, /This address is for your agent/);
+  assert.match(html, /<code>https:\/\/omgskills\.test\/my\/mcp<\/code>/);
+  assert.match(html, /view=mcp/);
+  // An MCP client (JSON or an event stream) still gets JSON.
+  const client = await handleLibraryMcp(new Request("https://omgskills.test/my/mcp", { headers: { accept: "text/event-stream" } }),
+    deps().value);
+  assert.match(client.headers.get("content-type")!, /application\/json/);
+});
+
+test("a disconnected agent or a person without an account is told what the user does next", async () => {
+  const disconnected = await (await handleLibraryMcp(rpc("tools/list", {}), deps({ clientId: "https://blocked.example/client.json" }).value)).json();
+  assert.match(disconnected.error_description, /Tell the user/);
+  assert.match(disconnected.error_description, /choose Allow again at https:\/\/omgskills\.com\/app\/\?view=mcp/);
+  assert.match(disconnected.error_description, /remove and add the omgskills connector again/);
+  assert.equal(disconnected.manage, "https://omgskills.com/app/?view=mcp");
+  const stranger = await (await handleLibraryMcp(rpc("tools/list", {}), deps({ subject: "clerk-nobody" }).value)).json();
+  assert.equal(stranger.error, "no_account");
+  assert.match(stranger.error_description, /Tell the user to open omgskills\.com/);
 });

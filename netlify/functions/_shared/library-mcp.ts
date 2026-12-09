@@ -78,11 +78,60 @@ function json(body: unknown, status = 200, headers: Record<string, string> = {})
   });
 }
 
+// Refusals are read by agents, which pass them on to the person: say it works, and what the person does next.
+const SETTINGS_URL = "https://omgskills.com/app/?view=mcp";
+
+/** Why sign-in is needed, and what to tell the person, for an agent that reached this address signed out. */
+export function signInGuidance(address: string, error?: "invalid_token") {
+  return `${error ? "This sign-in has expired or is not for this server. " : ""}omgskills My skills is working: it is the user's own `
+    + "skill library, read only, and it needs their sign-in. Connect this address as an MCP server (a custom connector) and "
+    + "your app opens the omgskills sign-in; the user signs in and chooses Allow. If you cannot connect MCP servers here, tell "
+    + `the user to add ${address} as a custom connector in this agent's settings and sign in to omgskills.`;
+}
+
+const HEADER_GUIDANCE = "omgskills My skills is working and needs the user to sign in. Connect this address as an MCP server "
+  + "to open the omgskills sign-in.";
+
 function unauthorized(req: Request, error?: "invalid_token") {
+  const guidance = signInGuidance(resourceUrl(req), error);
   // The scope hint tells clients what to ask for at sign-in (matches scopes_supported below).
-  const challenge = `Bearer resource_metadata="${metadataUrl(req)}", scope="profile email"${error ? `, error="${error}"` : ""}`;
-  return json({ error: error ?? "unauthorized", error_description: "Sign in to omgskills to read My skills." }, 401,
-    { "WWW-Authenticate": challenge });
+  // The header gets a short version: no commas, quotes or backslashes, so clients that split it naively still
+  // find resource_metadata first and parse it whole.
+  const challenge = `Bearer resource_metadata="${metadataUrl(req)}", scope="profile email"${error ? `, error="${error}"` : ""}`
+    + `, error_description="${HEADER_GUIDANCE}"`;
+  const headers = { "WWW-Authenticate": challenge };
+  // Someone opening the address in a browser gets the steps as a page, not JSON. Still 401, with the same
+  // challenge, so an MCP client that happens to ask for HTML finds the sign-in all the same.
+  if (!error && wantsPage(req)) return connectPage(resourceUrl(req), headers);
+  return json({ error: error ?? "unauthorized", error_description: guidance, connect: resourceUrl(req),
+    manage: SETTINGS_URL }, 401, headers);
+}
+
+/** A browser asking for a page (an MCP client asks for JSON or an event stream). */
+function wantsPage(req: Request) {
+  return req.method === "GET" && /\btext\/html\b/i.test(req.headers.get("accept") ?? "");
+}
+
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => `&#${char.charCodeAt(0)};`);
+
+function connectPage(address: string, headers: Record<string, string>) {
+  const at = escapeHtml(address);
+  const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connect your agent to My skills | omgskills</title><meta name="robots" content="noindex">
+<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#111;max-width:640px;margin:48px auto;padding:0 24px;line-height:1.5}
+code{background:#f3f4f6;padding:2px 6px;border-radius:6px;word-break:break-all}.muted{color:#6b7280}a{color:#007aff}</style></head>
+<body><p>&#128064; omgskills</p>
+<h1>This address is for your agent</h1>
+<p>My skills is working. It is your own skill library, read only, for agents such as Claude, ChatGPT, Cursor, Codex, Grok and Muse.</p>
+<ol><li>In your agent, add a custom connector (MCP server) with this address: <code>${at}</code></li>
+<li>Your agent opens the omgskills sign-in. Sign in and choose Allow.</li>
+<li>Ask your agent about your skills.</li></ol>
+<p class="muted">Agents: you can't sign in for the user. Tell them the steps above.</p>
+<p><a href="${escapeHtml(SETTINGS_URL)}">See or disconnect your agents</a></p>
+</body></html>`;
+  return new Response(html, { status: 401,
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", ...cors, ...headers } });
 }
 
 /** Clerk's Frontend API address, from a publishable key (pk_test_/pk_live_ + base64 of "host$"). */
@@ -164,18 +213,20 @@ export async function handleLibraryMcp(req: Request, deps: LibraryMcpDependencie
   let blocked = false;
   try {
     userId = await deps.userIdFor(verified.subject);
-    // A disconnected agent stays out, even with a fresh sign-in, until the person allows it again.
+    // A disconnected agent stays out until the person allows it again (Allow again, or Allow when signing it in again).
     if (userId) blocked = (await deps.touchAgent(userId, verified.clientId || "unknown")).blocked;
   } catch {
     return json({ error: "My skills is unavailable right now; try again" }, 503);
   }
   if (!userId) {
-    return json({ error: "no_account", error_description: "Sign in once at omgskills.com to set up My skills." }, 403);
+    return json({ error: "no_account", error_description: "omgskills My skills is working, but this person has no omgskills "
+      + "account yet. Tell the user to open omgskills.com and sign in there once (that sets up My skills), then try again." }, 403);
   }
 
   if (blocked) {
-    return json({ error: "disconnected", error_description:
-      "You disconnected this agent from My skills. To use it again, sign it in to omgskills again, or choose Allow again at omgskills.com (account menu, MCP server)." }, 403);
+    return json({ error: "disconnected", error_description: "omgskills My skills is working, but the user disconnected this "
+      + `agent. Tell the user: to use it again, choose Allow again at ${SETTINGS_URL}, or remove and add the omgskills `
+      + "connector again in this agent's settings, sign in, and choose Allow.", manage: SETTINGS_URL }, 403);
   }
 
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405, { Allow: "POST, OPTIONS" });
