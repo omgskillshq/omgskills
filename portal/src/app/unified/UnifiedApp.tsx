@@ -145,6 +145,7 @@ import { descriptionParagraphs, descriptionSummary, whenLead } from "./descripti
 import { Avatar } from "./Avatar";
 import { DataPage } from "./DataPage";
 import { DevelopersPage } from "./DevelopersPage";
+import { MY_SKILLS_MCP_URL } from "./McpPanel";
 import { isMacDevice } from "./install-command";
 import { SiteFooter } from "./SiteFooter";
 import { SourceTrending, sourceTrendingUpdated } from "./SourceTrending";
@@ -1471,7 +1472,7 @@ export function UnifiedApp({
                     <>
                       <Server />
                       <h2>My skills MCP</h2>
-                      <code>https://omgskills.com/my/mcp</code>
+                      <code>{MY_SKILLS_MCP_URL}</code>
                       <p className="ua-muted">
                         Your own skills for your agents, read only. Sign in to omgskills when your agent asks.
                       </p>

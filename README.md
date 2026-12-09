@@ -30,7 +30,7 @@ Bring the skills for a project or team together in a Set:
 ## Share with your agents
 
 - **Mac app:** installs skills and Sets into Claude Code and Codex.
-- **My skills MCP:** add `https://omgskills.com/my/mcp` as a custom connector or MCP server in Claude, ChatGPT, Cursor, Codex, Grok, Muse or any agent that supports MCP, then sign in to omgskills. The agent can search and read your skills. It is read-only, and you can disconnect any agent under **MCP server** in your account menu.
+- **My skills MCP:** add `https://my.omgskills.com` as a custom connector or MCP server in Claude, ChatGPT, Cursor, Codex, Grok, Muse or any agent that supports MCP, then sign in to omgskills. The agent can search and read your skills. It is read-only, and you can disconnect any agent under **MCP server** in your account menu.
 - **Library MCP:** `https://omgskills.com/mcp` lets agents search the public library, read skills, find related skills and get commit-pinned install plans. No sign-in.
 
 To run the Library MCP locally, install the npm package:

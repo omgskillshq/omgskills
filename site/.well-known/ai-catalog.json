@@ -98,7 +98,7 @@
         "name": "omgskills-my-skills",
         "description": "Search and read the signed-in user's own skills in omgskills (My skills) and the Sets they own or were invited to.",
         "version": "0.1.0",
-        "endpoint": "https://omgskills.com/my/mcp",
+        "endpoint": "https://my.omgskills.com",
         "transport": "streamable-http",
         "authentication": "oauth2",
         "access": "read-only",
@@ -155,7 +155,7 @@
       "version": "0.1.0",
       "metadata": {
         "documentationUrl": "https://omgskills.com/developers/",
-        "protectedResourceMetadataUrl": "https://omgskills.com/.well-known/oauth-protected-resource/my/mcp"
+        "protectedResourceMetadataUrl": "https://my.omgskills.com/.well-known/oauth-protected-resource"
       }
     }
   ]

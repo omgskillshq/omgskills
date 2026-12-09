@@ -28,6 +28,8 @@ import {
 const repoRoot = path.resolve(new URL("..", import.meta.url).pathname);
 const siteDir = path.resolve(process.env.SITE_DIR || path.join(repoRoot, "site"));
 const origin = (process.env.PRODUCTION_ORIGIN || "https://omgskills.com").replace(/\/$/, "");
+// The My skills MCP: my.omgskills.com in production; other origins (previews) serve it at /my/mcp.
+const myMcpAddress = origin === "https://omgskills.com" ? "https://my.omgskills.com" : `${origin}/my/mcp`;
 const sharedSocialImageUrl = `${origin}/images/guide/share.png?v=20260822`;
 const maxAuthorSkills = Number.parseInt(process.env.WEB_LIBRARY_AUTHOR_SKILL_LIMIT || "3", 10);
 const sitemapChunkSize = Number.parseInt(process.env.WEB_LIBRARY_SITEMAP_CHUNK_SIZE || "10000", 10);
@@ -44,7 +46,7 @@ const goldBundlePages = [];
 const agentWhenToUse = [
   "Use omgskills to find trusted skills for Claude Code, Codex, and other agents, and to use your own skill library from any agent.",
   "Discover: search the public catalog by task, tool, or creator through the read-only MCP endpoint, Markdown mirrors, or JSON manifests. For supported skills, get_install_plan returns commit-pinned installation instructions for your agent to run locally; the server itself does not write files.",
-  `Your library: connect the My skills MCP (${origin}/my/mcp) to any agent that supports MCP, such as Claude, ChatGPT, Cursor, Codex, Grok, or Muse, and sign in. The agent can then search and read the skills in your omgskills library, so the same skills work in every agent without copying files. Both servers are read-only.`,
+  `Your library: connect the My skills MCP (${myMcpAddress}) to any agent that supports MCP, such as Claude, ChatGPT, Cursor, Codex, Grok, or Muse, and sign in. The agent can then search and read the skills in your omgskills library, so the same skills work in every agent without copying files. Both servers are read-only.`,
 ].join(" ");
 
 function escapeHtml(value) {
@@ -1103,7 +1105,7 @@ function renderDevelopersPage() {
       <div class="eyebrow">My skills MCP</div>
       <h2>Connect your own library</h2>
       <p>Your own skills for your agents, read only. Add this address as a custom connector or MCP server (Claude, ChatGPT, Cursor, Codex, Grok, Muse), then sign in to omgskills. Local-only skills, and skills that contain a key or password, are never shared.</p>
-      <div class="install-box"><pre class="install"><code>${origin}/my/mcp</code></pre></div>
+      <div class="install-box"><pre class="install"><code>${myMcpAddress}</code></pre></div>
       <p>Available tools: <code>search_my_skills</code>, <code>read_my_skill</code>, and <code>read_skill_file</code>; for Sets you own or were invited to, <code>list_my_sets</code>, <code>read_set</code>, and <code>read_set_skill</code>. See and disconnect agents in the app under MCP.</p>
     </div>
 
@@ -1389,7 +1391,7 @@ Available tools: \`search_skills\`, \`get_skill\`, \`get_skills\`, \`list_trendi
 
 ## My skills MCP
 
-- Server URL: ${origin}/my/mcp
+- Server URL: ${myMcpAddress}
 - Authentication: sign in to omgskills (OAuth)
 - Access: read-only, your own skills and the Sets you own or were invited to
 
@@ -1481,7 +1483,7 @@ It is like asking an AI for good dinner ideas versus asking while sharing a reci
 
 Find a skill in the [omgskills web library](${origin}/app/), open its install panel, choose Claude or Codex, and open OMGSkills. Approve the installation on your Mac. If you need the Mac app, follow the setup link in the install panel and return to the skill.
 
-Keep and share your skills: connect the Mac app to your account and your skills sync to My skills, share them in a set, or use them in any MCP agent through the My skills MCP (${origin}/my/mcp). Browsing and individual public skill installs do not require an account.
+Keep and share your skills: connect the Mac app to your account and your skills sync to My skills, share them in a set, or use them in any MCP agent through the My skills MCP (${myMcpAddress}). Browsing and individual public skill installs do not require an account.
 
 Use the skill in a new agent session. Your agent can load it when relevant, or you can use \`/skill-name\` where supported. You can also share a GitHub source link with your agent to install it yourself.
 
@@ -1544,7 +1546,7 @@ ${agentWhenToUse}
 
 - Library MCP endpoint: ${origin}/mcp (no sign-in, read-only)
 - MCP health: ${origin}/mcp/health
-- My skills MCP endpoint: ${origin}/my/mcp (sign in to omgskills, read-only, your own skills)
+- My skills MCP endpoint: ${myMcpAddress} (sign in to omgskills, read-only, your own skills)
 - Developer resources: ${origin}/developers/index.md
 - Markdown library: ${origin}/library/index.md
 - Curated Gold export: ${origin}/llms-gold.txt
@@ -1590,7 +1592,7 @@ function renderLlmsText(profileCollections, topicCollections, exampleSkill, skil
 - OpenAPI specification: ${origin}/openapi.json
 - Library MCP endpoint: ${origin}/mcp
 - MCP health: ${origin}/mcp/health
-- My skills MCP endpoint: ${origin}/my/mcp
+- My skills MCP endpoint: ${myMcpAddress}
 - npm package: https://www.npmjs.com/package/omgskills-mcp
 - Agentic Resource Discovery catalog: ${origin}/.well-known/ai-catalog.json
 - Public catalog manifest: ${origin}/data/crawl4/manifest.json

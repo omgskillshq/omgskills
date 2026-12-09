@@ -160,6 +160,7 @@ test("both developer pages list the public MCP and the My skills MCP", async () 
   assert.match(app, /<CopyField value=\{`\$\{site\}\/mcp`\} \/>/);
   assert.match(app, /<CopyField value=\{MY_SKILLS_MCP_URL\} \/>/);
   const built = readFileSync(new URL("../../scripts/build-web-library.mjs", import.meta.url), "utf8");
-  assert.match(built, /<code>\$\{origin\}\/my\/mcp<\/code>/);
-  assert.match(built, /- Server URL: \$\{origin\}\/my\/mcp/);
+  assert.match(built, /const myMcpAddress = origin === "https:\/\/omgskills\.com" \? "https:\/\/my\.omgskills\.com" : `\$\{origin\}\/my\/mcp`;/);
+  assert.match(built, /<code>\$\{myMcpAddress\}<\/code>/);
+  assert.match(built, /- Server URL: \$\{myMcpAddress\}/);
 });
