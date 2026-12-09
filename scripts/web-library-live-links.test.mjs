@@ -214,7 +214,8 @@ test("OpenAI verification examples remain featured and are not suppressed", asyn
   const featuredPaths = new Set(curations.authorOverrides.openai.featuredSkillIds
     .filter((id) => !suppressedIds.has(id))
     .map(skillPathForId));
-  const examples = [...source.matchAll(/path: "(\/library\/openai\/[^"]+\/[^"]+)"/g)].map((match) => match[1]);
+  // The same skill may appear with and without its trailing slash (the no-slash form checks the redirect to it).
+  const examples = [...new Set([...source.matchAll(/path: "(\/library\/openai\/[^"]+\/[^"]+?)\/?"/g)].map((match) => `${match[1]}/`))];
   assert.equal(examples.length, 2);
   for (const example of examples) {
     assert(featuredPaths.has(example), `${example} must remain an active featured skill, not a removed example`);
