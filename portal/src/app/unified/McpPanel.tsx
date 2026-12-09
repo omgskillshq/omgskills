@@ -104,7 +104,7 @@ export function McpPanel({ api, denied }: { api: PortalApi; denied: () => void }
           : <Action variant="outline" disabled={busy !== null} onClick={() => void change(agent, true)}>Disconnect</Action>}
       </div>)}
       {agents && agents.length > 0 && <p className="rd-muted">Disconnecting cuts the agent off right away. To use it
-        again, choose Allow again.</p>}
+        again, choose Allow again, or sign the agent in again.</p>}
     </div>
 
     <div className="mcp-panel-server">

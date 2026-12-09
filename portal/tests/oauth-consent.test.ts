@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { agentName, consentDestination, consentRequest, OAuthConsentContent } from "../src/oauth-consent/OAuthConsentPage";
+import { agentName, allowThenSubmit, consentDestination, consentRequest, OAuthConsentContent } from "../src/oauth-consent/OAuthConsentPage";
 
 const search = "?client_id=abc&redirect_uri=http%3A%2F%2F127.0.0.1%3A1455%2Fcallback&scope=profile+email+private_metadata&state=s1&consented=true&organization_id=o";
 
@@ -55,4 +55,25 @@ test("the destination never throws, and a non-local one is shown up front", () =
   assert.match(render("claude.ai", "https://claude.ai/cb"), /Allow returns you to <strong>claude\.ai<\/strong>/);
   assert.doesNotMatch(render(null, "http://127.0.0.1:1455/cb"), /Allow returns you/);
   assert.doesNotMatch(render(null, "not a url"), /Allow returns you|go back to/);
+});
+
+test("Allow lifts an earlier Disconnect before it posts to Clerk", async () => {
+  const events: string[] = [];
+  // The lift finishes only after a few turns, so posting early would come first.
+  await allowThenSubmit(async () => {
+    for (let turn = 0; turn < 5; turn += 1) await Promise.resolve();
+    events.push("allowed again");
+  }, () => events.push("posted"));
+  assert.deepEqual(events, ["allowed again", "posted"]);
+});
+
+test("Allow still posts when lifting the Disconnect fails or hangs", async () => {
+  const failed: string[] = [];
+  await allowThenSubmit(async () => { await Promise.resolve(); throw new Error("offline"); }, () => failed.push("posted"));
+  assert.deepEqual(failed, ["posted"]);
+  const hung: string[] = [];
+  const started = Date.now();
+  await allowThenSubmit(() => new Promise(() => undefined), () => hung.push("posted"), 20);
+  assert.deepEqual(hung, ["posted"]);
+  assert.ok(Date.now() - started < 1_000);
 });
