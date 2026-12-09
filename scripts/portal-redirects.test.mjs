@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { appDomainRedirects } from "./portal-redirects.mjs";
+import { appDomainRedirects, myDomainRedirects } from "./portal-redirects.mjs";
 
-function destination(url) {
-  for (const rule of appDomainRedirects) {
+function destination(url, rules = appDomainRedirects) {
+  for (const rule of rules) {
     const [from, to, status] = rule.trim().split(/\s+/);
     const pattern = from.split("*").map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("(.*)");
     const match = url.match(new RegExp(`^${pattern}$`));
@@ -42,6 +42,17 @@ test("exceptions do not forward private APIs, protected health, or other hosts",
 
 test("combined build uses the tested rules before other redirects", async () => {
   const source = await readFile(new URL("./build-netlify-site.mjs", import.meta.url), "utf8");
-  assert.match(source, /import \{ appDomainRedirects \} from "\.\/portal-redirects\.mjs"/);
+  assert.match(source, /import \{ appDomainRedirects, myDomainRedirects \} from "\.\/portal-redirects\.mjs"/);
+  assert.ok(source.indexOf("...myDomainRedirects,") < source.indexOf("webLibraryRedirects.trim()"));
   assert.ok(source.indexOf("...appDomainRedirects,") < source.indexOf("webLibraryRedirects.trim()"));
+});
+
+test("my.omgskills.com is the My skills server; anything else on it moves to omgskills.com", () => {
+  assert.deepEqual(destination("https://my.omgskills.com/", myDomainRedirects), { to: "/my/mcp", status: "200!" });
+  assert.deepEqual(destination("http://my.omgskills.com/", myDomainRedirects), { to: "https://my.omgskills.com/", status: "301!" });
+  for (const scheme of ["http", "https"]) {
+    assert.deepEqual(destination(`${scheme}://my.omgskills.com/app/`, myDomainRedirects), { to: "https://omgskills.com/app/", status: "301!" });
+    assert.deepEqual(destination(`${scheme}://my.omgskills.com/library/openai/`, myDomainRedirects), { to: "https://omgskills.com/library/openai/", status: "301!" });
+  }
+  assert.equal(destination("https://omgskills.com/", myDomainRedirects), null);
 });

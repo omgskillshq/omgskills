@@ -19,3 +19,13 @@ export const appDomainRedirects = [
   "https://app.omgskills.com/*      https://omgskills.com/app/:splat  301!",
   "http://app.omgskills.com/*       https://omgskills.com/app/:splat  301!"
 ];
+
+// my.omgskills.com is the short address of My skills (the MCP server for the user's own agents). Hosting runs a
+// function's own paths before these rules, so its sign-in metadata (/.well-known/...) and /my/mcp answer there
+// already; the bare domain is rewritten to the server, and anything else moves to omgskills.com.
+export const myDomainRedirects = [
+  "https://my.omgskills.com/   /my/mcp                    200!",
+  "http://my.omgskills.com/    https://my.omgskills.com/  301!",
+  "https://my.omgskills.com/*  https://omgskills.com/:splat  301!",
+  "http://my.omgskills.com/*   https://omgskills.com/:splat  301!"
+];

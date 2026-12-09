@@ -13,7 +13,7 @@ import {
   publicReleaseConfig,
 } from "./production-features.mjs";
 import { stageNetlifyDbMigrations } from "./stage-netlify-db-migrations.mjs";
-import { appDomainRedirects } from "./portal-redirects.mjs";
+import { appDomainRedirects, myDomainRedirects } from "./portal-redirects.mjs";
 import { verifyPortalBuildEnv } from "./portal-build-env.mjs";
 import { takeoverAllPagesEnabled, takeoverPilotEnabled, writeTakeover } from "./takeover-pages.mjs";
 import { stagePublicAnimations } from "./stage-public-animations.mjs";
@@ -64,6 +64,9 @@ async function mergeRedirects() {
   const merged = [
     "# app.omgskills.com (retired): moves to omgskills.com/app/",
     ...appDomainRedirects,
+    "",
+    "# my.omgskills.com: the short My skills MCP address",
+    ...myDomainRedirects,
     "",
     "# web-library redirects",
     webLibraryRedirects.trim(),
