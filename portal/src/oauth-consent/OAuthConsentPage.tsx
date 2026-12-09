@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAuth, useClerk, useOAuthConsent } from "@clerk/react";
 import { Button } from "../components/ui/button";
 
@@ -41,12 +41,39 @@ function Shell({ children }: { children: React.ReactNode }) {
   </main>;
 }
 
+/** How long Allow waits to lift an earlier Disconnect before going on to the agent anyway. */
+export const ALLOW_AGAIN_WAIT_MS = 4_000;
+
+type ConsentForm = { submit: () => void; ownerDocument: Document; appendChild: (node: Node) => unknown };
+
+/**
+ * Allow first lifts an earlier Disconnect of this agent (the person is choosing it again), then posts to Clerk.
+ * A failure or a slow answer doesn't stop the sign-in; the agent then says to choose Allow again.
+ */
+export async function allowThenSubmit(form: ConsentForm, allowAgain: () => Promise<unknown>, waitMs = ALLOW_AGAIN_WAIT_MS) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    allowAgain().catch(() => undefined),
+    new Promise(resolve => { timer = setTimeout(resolve, waitMs); }),
+  ]);
+  clearTimeout(timer);
+  // form.submit() leaves out the clicked button, so its answer goes in as a field.
+  const consented = form.ownerDocument.createElement("input");
+  consented.type = "hidden";
+  consented.name = "consented";
+  consented.value = "true";
+  form.appendChild(consented);
+  form.submit();
+}
+
 export type ConsentData = { oauthApplicationName?: string | null; redirectDomain?: string | null;
   scopes: { scope: string; description?: string | null }[] };
 export type ConsentView = { state: "invalid" | "loading" | "error" } | { state: "ready"; data: ConsentData; action: string };
 
 /** The page itself, without Clerk: what an agent asks for, and Allow / Cancel. */
-export function OAuthConsentContent({ request, view }: { request: ReturnType<typeof consentRequest>; view: ConsentView }) {
+export function OAuthConsentContent({ request, view, allowAgain }: { request: ReturnType<typeof consentRequest>; view: ConsentView;
+  allowAgain?: () => Promise<unknown> }) {
+  const [sending, setSending] = useState(false);
   if (view.state !== "ready") {
     return <Shell><h1>Connect agent</h1>{view.state === "loading" ? <p className="status">Loading...</p>
       : <p role="alert" className="connect-error">{view.state === "invalid" ? "This sign-in request is invalid."
@@ -67,11 +94,18 @@ export function OAuthConsentContent({ request, view }: { request: ReturnType<typ
         {data.scopes.map(scope => <li key={scope.scope}>{scope.description || scope.scope}</li>)}
       </ul>
     </details>
-    <form method="POST" action={action}>
+    <form method="POST" action={action} onSubmit={event => {
+      const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+      if (!allowAgain || submitter?.value !== "true") return;
+      event.preventDefault();
+      if (sending) return;
+      setSending(true);
+      void allowThenSubmit(event.currentTarget, allowAgain);
+    }}>
       {request.forward.map(([key, value], index) => <input key={`${key}:${index}`} type="hidden" name={key} value={value} />)}
       <div className="actions">
-        <Button type="submit" name="consented" value="true">Allow</Button>
-        <Button type="submit" name="consented" value="false" variant="outline">Cancel</Button>
+        <Button type="submit" name="consented" value="true" disabled={sending}>Allow</Button>
+        <Button type="submit" name="consented" value="false" variant="outline" disabled={sending}>Cancel</Button>
       </div>
     </form>
   </Shell>;
@@ -82,7 +116,7 @@ export function OAuthConsentContent({ request, view }: { request: ReturnType<typ
  * Signed out: Clerk's sign-in, then back here.
  */
 export function OAuthConsentPage({ search = window.location.search }: { search?: string }) {
-  const { isLoaded, isSignedIn } = useAuth();
+  const { isLoaded, isSignedIn, getToken } = useAuth();
   const clerk = useClerk();
   const request = consentRequest(search);
   useEffect(() => {
@@ -94,5 +128,13 @@ export function OAuthConsentPage({ search = window.location.search }: { search?:
     : !isLoaded || !isSignedIn || isLoading ? { state: "loading" }
     : error || !data ? { state: "error" }
     : { state: "ready", data, action: clerk.oauthApplication.buildConsentActionUrl({ clientId: request.clientId }) };
-  return <OAuthConsentContent request={request} view={view} />;
+  // Signing an agent in again is choosing it again: an earlier Disconnect of it is lifted (no-op if there was none).
+  const allowAgain = async () => {
+    const token = await getToken();
+    const response = await fetch("/api/portal/library-agents", { method: "PUT",
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify({ clientId: request.clientId, blocked: false }) });
+    await response.body?.cancel();
+  };
+  return <OAuthConsentContent request={request} view={view} allowAgain={allowAgain} />;
 }

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { agentName, consentDestination, consentRequest, OAuthConsentContent } from "../src/oauth-consent/OAuthConsentPage";
+import { agentName, allowThenSubmit, consentDestination, consentRequest, OAuthConsentContent } from "../src/oauth-consent/OAuthConsentPage";
 
 const search = "?client_id=abc&redirect_uri=http%3A%2F%2F127.0.0.1%3A1455%2Fcallback&scope=profile+email+private_metadata&state=s1&consented=true&organization_id=o";
 
@@ -55,4 +55,35 @@ test("the destination never throws, and a non-local one is shown up front", () =
   assert.match(render("claude.ai", "https://claude.ai/cb"), /Allow returns you to <strong>claude\.ai<\/strong>/);
   assert.doesNotMatch(render(null, "http://127.0.0.1:1455/cb"), /Allow returns you/);
   assert.doesNotMatch(render(null, "not a url"), /Allow returns you|go back to/);
+});
+
+/** A stand-in form: records the fields added and whether it was posted. */
+function fakeForm(events: string[]) {
+  const fields: { name: string; value: string; type: string }[] = [];
+  const form = {
+    fields,
+    ownerDocument: { createElement: () => ({ name: "", value: "", type: "" }) } as unknown as Document,
+    appendChild: (node: Node) => { const field = node as unknown as { name: string; value: string; type: string }; fields.push(field); events.push(`field ${field.name}=${field.value}`); },
+    submit: () => { events.push("submit"); },
+  };
+  return form;
+}
+
+test("Allow lifts an earlier Disconnect, then posts consented=true to Clerk", async () => {
+  const events: string[] = [];
+  const form = fakeForm(events);
+  await allowThenSubmit(form, async () => { events.push("allow again"); });
+  assert.deepEqual(events, ["allow again", "field consented=true", "submit"]);
+  assert.equal(form.fields[0].type, "hidden");
+});
+
+test("Allow still signs the agent in when lifting the Disconnect fails or hangs", async () => {
+  const failed: string[] = [];
+  await allowThenSubmit(fakeForm(failed), async () => { throw new Error("offline"); });
+  assert.deepEqual(failed, ["field consented=true", "submit"]);
+  const hung: string[] = [];
+  const started = Date.now();
+  await allowThenSubmit(fakeForm(hung), () => new Promise(() => undefined), 20);
+  assert.deepEqual(hung, ["field consented=true", "submit"]);
+  assert.ok(Date.now() - started < 1_000);
 });
