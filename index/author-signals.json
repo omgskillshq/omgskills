@@ -2745,13 +2745,13 @@
     "isOfficialVendor": false,
     "skillCount": 36,
     "totalStars": 2966786,
-    "totalInstalls": 206810,
+    "totalInstalls": 0,
     "topSkillIds": [
       "addyosmani/agent-skills:accessibility-engineering",
       "addyosmani/agent-skills:skills/api-and-interface-design",
       "addyosmani/agent-skills:code-review-and-quality",
-      "addyosmani/agent-skills:security-and-hardening",
-      "addyosmani/agent-skills:context-engineering"
+      "addyosmani/agent-skills:context-engineering",
+      "addyosmani/agent-skills:debugging-and-error-recovery"
     ]
   },
   {
@@ -8996,7 +8996,7 @@
     "isOfficialVendor": true,
     "skillCount": 364,
     "totalStars": 13675098,
-    "totalInstalls": 1358033,
+    "totalInstalls": 1359381,
     "topSkillIds": [
       "anthropics/skills:pptx",
       "anthropics/skills:pdf",
@@ -9020,7 +9020,7 @@
     "isOfficialVendor": false,
     "skillCount": 3,
     "totalStars": 555,
-    "totalInstalls": 513521,
+    "totalInstalls": 514762,
     "topSkillIds": [
       "antibrow/anti-detect-browser-skills:anti-detect-browser",
       "antibrow/anti-detect-browser-skills:multi-account-isolation",
@@ -12271,7 +12271,7 @@
     "isOfficialVendor": false,
     "skillCount": 6,
     "totalStars": 955,
-    "totalInstalls": 945335,
+    "totalInstalls": 947812,
     "topSkillIds": [
       "autonnel/autonnel-skills:landing-page-conversion-audit",
       "autonnel/autonnel-skills:sales-funnel-blueprint",
@@ -13252,7 +13252,7 @@
     "isOfficialVendor": false,
     "skillCount": 54,
     "totalStars": 150585,
-    "totalInstalls": 20245,
+    "totalInstalls": 20429,
     "topSkillIds": [
       "backnotprop/plannotator:plannotator-visual-explainer",
       "backnotprop/plannotator:plannotator-compound",
@@ -16324,7 +16324,7 @@
     "isOfficialVendor": false,
     "skillCount": 35,
     "totalStars": 1908825,
-    "totalInstalls": 648422,
+    "totalInstalls": 652867,
     "topSkillIds": [
       "bmad-code-org/BMAD-METHOD:bmad-agent-po",
       "bmad-code-org/BMAD-METHOD:bmad-facilitate",
@@ -22866,7 +22866,7 @@
     "isOfficialVendor": false,
     "skillCount": 10,
     "totalStars": 38070,
-    "totalInstalls": 344576,
+    "totalInstalls": 346427,
     "topSkillIds": [
       "cloudai-x/threejs-skills:threejs-animation",
       "cloudai-x/threejs-skills:threejs-fundamentals",
@@ -22878,15 +22878,15 @@
   {
     "authorHandle": "CloudAI-X",
     "isOfficialVendor": false,
-    "skillCount": 12,
-    "totalStars": 12077,
+    "skillCount": 13,
+    "totalStars": 17192,
     "totalInstalls": 0,
     "topSkillIds": [
+      "CloudAI-X/threejs-skills:threejs-performance",
       "CloudAI-X/claude-workflow-v2:skills/convex-backend",
       "CloudAI-X/claude-workflow-v2:skills/database-design",
       "CloudAI-X/claude-workflow-v2:skills/designing-apis",
-      "CloudAI-X/claude-workflow-v2:skills/designing-tests",
-      "CloudAI-X/claude-workflow-v2:skills/devops-infrastructure"
+      "CloudAI-X/claude-workflow-v2:skills/designing-tests"
     ]
   },
   {
@@ -22916,7 +22916,7 @@
     "isOfficialVendor": true,
     "skillCount": 61,
     "totalStars": 437078,
-    "totalInstalls": 2296574,
+    "totalInstalls": 2302661,
     "topSkillIds": [
       "cloudflare/security-audit-skill:security-audit-skill",
       "cloudflare/computer:.agents/skills/cloudflare",
@@ -24560,7 +24560,7 @@
     "isOfficialVendor": false,
     "skillCount": 74,
     "totalStars": 3024558,
-    "totalInstalls": 1249642,
+    "totalInstalls": 1251714,
     "topSkillIds": [
       "coreyhaines31/marketingskills:link-building",
       "coreyhaines31/marketingskills:reverse-engineer-marketing",
@@ -28106,12 +28106,12 @@
     "isOfficialVendor": false,
     "skillCount": 4,
     "totalStars": 4,
-    "totalInstalls": 0,
+    "totalInstalls": 21369,
     "topSkillIds": [
-      "dboeckli/ai-agent-skills:camel-matrix",
       "dboeckli/ai-agent-skills:cc-best-practices",
-      "dboeckli/ai-agent-skills:cron-schedule-planner",
-      "dboeckli/ai-agent-skills:skill-best-practices"
+      "dboeckli/ai-agent-skills:skill-best-practices",
+      "dboeckli/ai-agent-skills:camel-matrix",
+      "dboeckli/ai-agent-skills:cron-schedule-planner"
     ]
   },
   {
@@ -29749,7 +29749,7 @@
     "isOfficialVendor": false,
     "skillCount": 6,
     "totalStars": 1041011,
-    "totalInstalls": 547505,
+    "totalInstalls": 549053,
     "topSkillIds": [
       "dietrichgebert/ponytail:ponytail",
       "dietrichgebert/ponytail:ponytail-review",
@@ -33715,7 +33715,7 @@
     "isOfficialVendor": false,
     "skillCount": 22,
     "totalStars": 1079260,
-    "totalInstalls": 4728399,
+    "totalInstalls": 4740047,
     "topSkillIds": [
       "emilkowalski/skills:interrupt-ui",
       "emilkowalski/skills:fix-layout-shift",
@@ -41383,7 +41383,7 @@
     "isOfficialVendor": false,
     "skillCount": 170,
     "totalStars": 3057545,
-    "totalInstalls": 4376040,
+    "totalInstalls": 4380200,
     "topSkillIds": [
       "google/skills:google-cloud-solution-agentic-ai-bidirectional-streaming",
       "google/skills:agent-platform-alert-configuration",
@@ -41411,7 +41411,7 @@
     "isOfficialVendor": true,
     "skillCount": 48,
     "totalStars": 2278438,
-    "totalInstalls": 827,
+    "totalInstalls": 0,
     "topSkillIds": [
       "google-gemini/gemini-cli:docs-writer",
       "google-gemini/gemini-cli:pr-creator",
@@ -41439,7 +41439,7 @@
     "isOfficialVendor": false,
     "skillCount": 2,
     "totalStars": 32044,
-    "totalInstalls": 111155,
+    "totalInstalls": 111388,
     "topSkillIds": [
       "googlechrome/modern-web-guidance:modern-web-guidance",
       "googlechrome/modern-web-guidance:chrome-extensions"
@@ -44514,7 +44514,7 @@
     "isOfficialVendor": true,
     "skillCount": 40,
     "totalStars": 1942620,
-    "totalInstalls": 7407922,
+    "totalInstalls": 7423359,
     "topSkillIds": [
       "heygen-com/hyperframes:reverse-any-video",
       "heygen-com/hyperframes:style-sampling",
@@ -44782,7 +44782,7 @@
     "isOfficialVendor": false,
     "skillCount": 9,
     "totalStars": 16106,
-    "totalInstalls": 1906026,
+    "totalInstalls": 1909049,
     "topSkillIds": [
       "higgsfield-ai/skills:higgsfield-faceless-video",
       "higgsfield-ai/skills:higgsfield-generate",
@@ -47145,11 +47145,15 @@
   {
     "authorHandle": "iannuttall",
     "isOfficialVendor": false,
-    "skillCount": 1,
+    "skillCount": 6,
     "totalStars": 601,
-    "totalInstalls": 61111,
+    "totalInstalls": 61503,
     "topSkillIds": [
-      "iannuttall/seo:seo"
+      "iannuttall/seo:seo",
+      "iannuttall/seo-skills:ai-search-visibility",
+      "iannuttall/seo-skills:internal-links",
+      "iannuttall/seo-skills:keyword-research",
+      "iannuttall/seo-skills:search-console"
     ]
   },
   {
@@ -48643,7 +48647,7 @@
     "isOfficialVendor": false,
     "skillCount": 29,
     "totalStars": 5776,
-    "totalInstalls": 121397,
+    "totalInstalls": 121833,
     "topSkillIds": [
       "intellectronica/agent-skills:plugins/monologue-notes-api/skills",
       "intellectronica/agent-skills:plugins/upstash-redis-kv/skills",
@@ -54828,7 +54832,7 @@
     "isOfficialVendor": false,
     "skillCount": 33,
     "totalStars": 2522715,
-    "totalInstalls": 4944820,
+    "totalInstalls": 4949980,
     "topSkillIds": [
       "juliusbrussee/caveman:cavecrew",
       "juliusbrussee/caveman:caveman",
@@ -59850,7 +59854,7 @@
     "isOfficialVendor": true,
     "skillCount": 32,
     "totalStars": 478919,
-    "totalInstalls": 11597512,
+    "totalInstalls": 11609166,
     "topSkillIds": [
       "larksuite/cli:lark-apps",
       "larksuite/cli:lark-doc",
@@ -61345,7 +61349,7 @@
     "isOfficialVendor": false,
     "skillCount": 4,
     "totalStars": 20,
-    "totalInstalls": 616806,
+    "totalInstalls": 618317,
     "topSkillIds": [
       "liarjsdev/liarjs-skills:browser-fingerprint-audit",
       "liarjsdev/liarjs-skills:playwright-stealth-verify",
@@ -66631,7 +66635,7 @@
     "isOfficialVendor": false,
     "skillCount": 14,
     "totalStars": 319278,
-    "totalInstalls": 124336,
+    "totalInstalls": 124435,
     "topSkillIds": [
       "mastra-ai/mastra:builder-smoke-test",
       "mastra-ai/mastra:debugging-difficult-bugs",
@@ -67078,7 +67082,7 @@
     "isOfficialVendor": false,
     "skillCount": 62,
     "totalStars": 13146949,
-    "totalInstalls": 13956141,
+    "totalInstalls": 13970760,
     "topSkillIds": [
       "mattpocock/skills:perfect-docs",
       "mattpocock/skills:software-factory",
@@ -69102,7 +69106,7 @@
     "isOfficialVendor": true,
     "skillCount": 682,
     "totalStars": 13227216,
-    "totalInstalls": 19456997,
+    "totalInstalls": 19525735,
     "topSkillIds": [
       "microsoft/vscode:.github/skills/customizations-in-the-agent-host",
       "microsoft/vscode:.github/skills/design-philosophy",
@@ -73926,7 +73930,7 @@
     "isOfficialVendor": true,
     "skillCount": 23,
     "totalStars": 2858,
-    "totalInstalls": 332842,
+    "totalInstalls": 333015,
     "topSkillIds": [
       "neondatabase/mcp-server-neon:claimable-postgres",
       "neondatabase/mcp-server-neon:logging-best-practices",
@@ -74362,7 +74366,7 @@
     "isOfficialVendor": false,
     "skillCount": 7,
     "totalStars": 961071,
-    "totalInstalls": 196901,
+    "totalInstalls": 197475,
     "topSkillIds": [
       "nextlevelbuilder/ui-ux-pro-max-skill:ui-ux-pro-max-skill",
       "nextlevelbuilder/ui-ux-pro-max-skill:design",
@@ -76188,7 +76192,7 @@
     "isOfficialVendor": false,
     "skillCount": 3,
     "totalStars": 29773,
-    "totalInstalls": 114536,
+    "totalInstalls": 114618,
     "topSkillIds": [
       "nrwl/nx:.claude/skills/run-nx-generator",
       "NeverSight/skills_feed:data/skills-md/nrwl/nx/ci-monitor",
@@ -76352,7 +76356,7 @@
     "isOfficialVendor": false,
     "skillCount": 1,
     "totalStars": 53110,
-    "totalInstalls": 151794,
+    "totalInstalls": 152183,
     "topSkillIds": [
       "nutlope/hallmark:hallmark"
     ]
@@ -76733,7 +76737,7 @@
     "isOfficialVendor": false,
     "skillCount": 59,
     "totalStars": 4578188,
-    "totalInstalls": 4352555,
+    "totalInstalls": 4360258,
     "topSkillIds": [
       "obra/superpowers:systematic-debugging",
       "obra/superpowers:executing-plans",
@@ -80025,7 +80029,7 @@
     "isOfficialVendor": false,
     "skillCount": 7,
     "totalStars": 197353,
-    "totalInstalls": 476919,
+    "totalInstalls": 477635,
     "topSkillIds": [
       "pbakaus/impeccable:audit",
       "pbakaus/impeccable:impeccable",
@@ -82497,7 +82501,7 @@
     "isOfficialVendor": false,
     "skillCount": 37,
     "totalStars": 11537,
-    "totalInstalls": 4378823,
+    "totalInstalls": 4382287,
     "topSkillIds": [
       "prisma/prisma-next:prisma-next",
       "prisma/prisma-next:prisma-next-build",
@@ -85327,7 +85331,7 @@
     "isOfficialVendor": false,
     "skillCount": 44,
     "totalStars": 1157261,
-    "totalInstalls": 6860548,
+    "totalInstalls": 6887409,
     "topSkillIds": [
       "remotion-dev/remotion:.claude/skills/pr",
       "remotion-dev/remotion:pr-name",
@@ -90909,7 +90913,7 @@
     "isOfficialVendor": false,
     "skillCount": 2,
     "totalStars": 256280,
-    "totalInstalls": 181122,
+    "totalInstalls": 181515,
     "topSkillIds": [
       "shadcn-ui/ui:migrate-radix-to-base",
       "shadcn-ui/ui:shadcn"
@@ -94672,7 +94676,7 @@
     "isOfficialVendor": false,
     "skillCount": 1,
     "totalStars": 177,
-    "totalInstalls": 120246,
+    "totalInstalls": 120336,
     "topSkillIds": [
       "spillwavesolutions/design-doc-mermaid:design-doc-mermaid"
     ]
@@ -96632,7 +96636,7 @@
     "isOfficialVendor": true,
     "skillCount": 22,
     "totalStars": 2155054,
-    "totalInstalls": 387962,
+    "totalInstalls": 388165,
     "topSkillIds": [
       "supabase/supabase:.claude/skills/react-hook-form",
       "supabase/supabase:.claude/skills/studio-mock-api-tests",
@@ -96666,7 +96670,7 @@
     "isOfficialVendor": false,
     "skillCount": 3,
     "totalStars": 234,
-    "totalInstalls": 43307,
+    "totalInstalls": 44598,
     "topSkillIds": [
       "superagent-ai/skills:skill-security",
       "superagent-ai/skills:ci-cd-security",
@@ -105237,7 +105241,7 @@
     "isOfficialVendor": true,
     "skillCount": 130,
     "totalStars": 1548148,
-    "totalInstalls": 6742487,
+    "totalInstalls": 6752406,
     "topSkillIds": [
       "vercel-labs/agent-browser:agent-browser",
       "vercel-labs/agent-browser:core",
@@ -108667,7 +108671,7 @@
     "isOfficialVendor": false,
     "skillCount": 3,
     "totalStars": 414,
-    "totalInstalls": 279428,
+    "totalInstalls": 280062,
     "topSkillIds": [
       "wind-alice/alicemarket:wind-mcp-skill",
       "wind-alice/alicemarket:wind-alice",

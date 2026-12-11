@@ -40,19 +40,19 @@
     },
     {
       "sourceId": "amplitude/mcp-marketplace:add-analytics-instrumentation",
-      "checkedAt": "2026-12-03T15:01:06.250Z",
+      "checkedAt": "2026-12-11T05:48:59.575Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
     {
       "sourceId": "amplitude/mcp-marketplace:diff-intake",
-      "checkedAt": "2026-12-03T15:01:06.250Z",
+      "checkedAt": "2026-12-11T05:48:59.575Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
     {
       "sourceId": "amplitude/mcp-marketplace:discover-analytics-patterns",
-      "checkedAt": "2026-12-03T15:01:06.250Z",
+      "checkedAt": "2026-12-11T05:48:59.575Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -255,8 +255,14 @@
       "reason": "verified-trending"
     },
     {
+      "sourceId": "cloudai-x/threejs-skills:threejs-performance",
+      "checkedAt": "2026-12-11T05:48:59.575Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
       "sourceId": "cloudflare/security-audit-skill:security-audit",
-      "checkedAt": "2026-12-03T15:01:06.250Z",
+      "checkedAt": "2026-12-11T05:48:59.575Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -465,8 +471,14 @@
       "reason": "catalog-identity-or-path"
     },
     {
+      "sourceId": "greensock/gsap-skills:gsap-frameworks",
+      "checkedAt": "2026-12-11T05:48:59.575Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
       "sourceId": "greensock/gsap-skills:gsap-performance",
-      "checkedAt": "2026-11-27T21:09:02.583Z",
+      "checkedAt": "2026-12-11T05:48:59.575Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -495,6 +507,12 @@
       "reason": "catalog-identity-or-path"
     },
     {
+      "sourceId": "greensock/gsap-skills:gsap-utils",
+      "checkedAt": "2026-12-11T05:48:59.575Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
       "sourceId": "heygen-com/hyperframes:media-use",
       "checkedAt": "2026-12-08T01:53:51.948Z",
       "outcome": "existing",
@@ -509,6 +527,36 @@
     {
       "sourceId": "hustcer/pptx-nova:pptx-nova",
       "checkedAt": "2026-11-23T23:49:20.889Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "iannuttall/seo-skills:ai-search-visibility",
+      "checkedAt": "2026-12-11T05:48:59.575Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "iannuttall/seo-skills:internal-links",
+      "checkedAt": "2026-12-11T05:48:59.575Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "iannuttall/seo-skills:keyword-research",
+      "checkedAt": "2026-12-11T05:48:59.575Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "iannuttall/seo-skills:search-console",
+      "checkedAt": "2026-12-11T05:48:59.575Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "iannuttall/seo-skills:site-audit",
+      "checkedAt": "2026-12-11T05:48:59.575Z",
       "outcome": "added",
       "reason": "verified-trending"
     },
@@ -700,13 +748,13 @@
     },
     {
       "sourceId": "mattpocock/skills:writing-beats",
-      "checkedAt": "2026-12-02T10:46:41.039Z",
+      "checkedAt": "2026-12-11T05:48:59.575Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
     {
       "sourceId": "mattpocock/skills:writing-fragments",
-      "checkedAt": "2026-12-02T10:46:41.039Z",
+      "checkedAt": "2026-12-11T05:48:59.575Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -718,7 +766,7 @@
     },
     {
       "sourceId": "mcollina/skills:fastify-best-practices",
-      "checkedAt": "2026-12-08T23:30:42.404Z",
+      "checkedAt": "2026-12-11T05:48:59.575Z",
       "outcome": "unresolved",
       "reason": "path-unresolved"
     },
@@ -760,7 +808,7 @@
     },
     {
       "sourceId": "nextlevelbuilder/ui-ux-pro-max-skill:ui-ux-pro-max",
-      "checkedAt": "2026-12-03T15:01:06.250Z",
+      "checkedAt": "2026-12-11T05:48:59.575Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -844,7 +892,7 @@
     },
     {
       "sourceId": "sentry/dev:sentry-cli",
-      "checkedAt": "2026-12-06T20:24:43.588Z",
+      "checkedAt": "2026-12-11T05:48:59.575Z",
       "outcome": "unresolved",
       "reason": "source-not-found"
     },
@@ -970,7 +1018,7 @@
     },
     {
       "sourceId": "vercel-labs/agent-skills:vercel-composition-patterns",
-      "checkedAt": "2026-12-03T15:01:06.250Z",
+      "checkedAt": "2026-12-11T05:48:59.575Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -1012,7 +1060,7 @@
     },
     {
       "sourceId": "whytryharder/superpowers:agent-browser",
-      "checkedAt": "2026-11-29T20:26:45.057Z",
+      "checkedAt": "2026-12-11T05:48:59.575Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
