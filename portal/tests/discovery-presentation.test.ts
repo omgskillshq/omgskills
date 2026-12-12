@@ -107,7 +107,7 @@ test("legacy category groups return to Discover while exact categories remain se
 test("Discover shows Today while search titles and other page titles stay independent", () => {
   assert.ok(source.includes('const showCollectionPager = nav.view === "discover" && !nav.query;'));
   // Today shows; the heading also says what the page is, for screen readers and search engines.
-  assert.ok(source.includes('<h1>{showCollectionPager ? <><span className="ua-visually-hidden">Agent skills for Claude &amp; Codex: </span>Today</> : title}</h1>'));
+  assert.ok(source.includes('<BannerTitle>{showCollectionPager ? <><span className="ua-visually-hidden">Agent skills for Claude &amp; Codex: </span>Today</> : title}</BannerTitle>'));
   assert.ok(/const title = nav.query\s*\? submittedQuery === nav.query \? .* : "Search results"\s*: titles\[nav.view\];/.test(source));
   assert.equal(source.includes("DiscoverClock"), false);
 });

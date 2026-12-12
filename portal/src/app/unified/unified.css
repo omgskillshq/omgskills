@@ -500,7 +500,7 @@
   align-items: center;
   gap: 14px;
 }
-.ua-page-heading h1 {
+.ua-page-heading :is(h1, h2) {
   font-family: var(--ua-display);
   font-size: 30px;
   line-height: 1;
@@ -535,7 +535,7 @@
 .ua-heading-search > :first-child {
   display: contents;
 }
-.ua-heading-search h1 {
+.ua-heading-search :is(h1, h2) {
   grid-column: 1;
   grid-row: 1;
 }
@@ -1980,7 +1980,7 @@
   position: relative;
   z-index: 1;
 }
-.ua-detail-heading .ua-detail-heading-copy > h2 {
+.ua-detail-heading .ua-detail-heading-copy > :is(h1, h2) {
   padding-right: 72px;
 }
 .ua-detail-heading .ua-detail-meta {
@@ -2978,7 +2978,7 @@
     align-items: flex-start;
     flex-wrap: wrap;
   }
-  .ua-page-heading h1 {
+  .ua-page-heading :is(h1, h2) {
     font-size: 30px;
   }
   .ua-sort-filter {
@@ -3098,7 +3098,7 @@
   .ua-detail-heading-copy { display: contents; }
   /* Keep avatar height from adding space between the title and metadata. */
   .ua-detail-heading > .ua-avatar { position: absolute; grid-column: 1 / 2; grid-row: 1 / 2; }
-  .ua-detail-heading h2 { grid-column: 2; grid-row: 1; }
+  .ua-detail-heading :is(h1, h2) { grid-column: 2; grid-row: 1; }
   .ua-detail-heading .ua-detail-meta { grid-column: 2; grid-row: 2; }
   .ua-detail-top .ua-icon { width: 44px; height: 44px; }
   .ua-detail-top .ua-icon svg { width: 24px; height: 24px; }

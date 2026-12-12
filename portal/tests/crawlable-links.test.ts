@@ -94,4 +94,9 @@ test("the live app passes real addresses, and the skill name is the page's main 
   assert.match(session, /const linkHref = \(next: Navigation\) => publicPageHref\(next\)/);
   const app = readFileSync(new URL("../src/app/unified/UnifiedApp.tsx", import.meta.url), "utf8");
   assert.match(app, /const BannerTitle = nav\.selected \? "h2" : "h1";/);
+  // On phones the skill title sits beside the avatar and clear of the close buttons, as an h1 too.
+  const styles = readFileSync(new URL("../src/app/unified/unified.css", import.meta.url), "utf8");
+  assert.ok(styles.includes(".ua-detail-heading .ua-detail-heading-copy > :is(h1, h2) {"));
+  assert.ok(styles.includes(".ua-detail-heading :is(h1, h2) { grid-column: 2; grid-row: 1; }"));
+  assert.doesNotMatch(styles, /\.ua-detail-heading[^{]*\bh2\s*\{/);
 });

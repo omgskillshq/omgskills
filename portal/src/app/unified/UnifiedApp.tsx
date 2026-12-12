@@ -1836,7 +1836,7 @@ export function UnifiedApp({
       </div>
     );
   }
-  // With a skill open, the skill's name is the page's h1; the creator or collection steps down.
+  // With a skill open, the skill's name is the page's h1; the page or banner heading steps down.
   const BannerTitle = nav.selected ? "h2" : "h1";
   const top = catalog.trendingIds.flatMap(
     (id) => library.find((s) => s.catalogId === id) || [],
@@ -2216,7 +2216,7 @@ export function UnifiedApp({
                 <ManagedSetHeader set={activeSet} skills={setRows} choices={allMine} contributorChoices={contributorChoices} management={management} theme={theme} headingActions={headingActions}
                   open={skill => navigate(openSkillNavigation(nav, skill))} /> : dataPage ? null : <div className={`ua-page-heading${headingActions ? " ua-heading-filter" : ""}${showCollectionPager ? " ua-heading-collections" : ""}${trendingHeader ? " ua-heading-trending" : ""}${nav.query ? " ua-heading-search" : ""}`}>
                 <div>
-                  <h1>{showCollectionPager ? <><span className="ua-visually-hidden">Agent skills for Claude &amp; Codex: </span>Today</> : title}</h1>
+                  <BannerTitle>{showCollectionPager ? <><span className="ua-visually-hidden">Agent skills for Claude &amp; Codex: </span>Today</> : title}</BannerTitle>
                   {meta && (nav.query ? <p className="ua-search-meta"><span>{meta}</span>{catalogCount}{catalogNote && <span role="status">{catalogNote}</span>}</p> : trendingHeader ? <p className="ua-search-meta"><span>{meta}</span>{catalogCount}</p> : <p>{meta}</p>)}
                 </div>
                 {headingActions}
