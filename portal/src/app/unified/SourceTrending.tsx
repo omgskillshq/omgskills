@@ -3,12 +3,15 @@ import { ArrowUpRight, ChevronRight, Download } from "lucide-react";
 import { risingSourceTrending, type SourceTrendingEntry, type SourceTrendingFeed } from "../../../../scripts/source-trending-format.mjs";
 import { loadSourceTrending, sourceTrendingDestination, sourceTrendingIsStale } from "./source-trending";
 import { Avatar } from "./Avatar";
+import { AppLink } from "./AppLink";
+
+type EntryHref = (entry: SourceTrendingEntry) => string | null;
 
 const compactCount = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
 
 // Today's three-column grid, built like the compact catalog rows it replaced:
 // rank, avatar, name, "@owner · installs", and a round open button (link-out arrow when not reviewed).
-function SourceTrendingGrid({ entries, onOpen }: { entries: SourceTrendingEntry[]; onOpen: (entry: SourceTrendingEntry) => void }) {
+function SourceTrendingGrid({ entries, onOpen, entryHref }: { entries: SourceTrendingEntry[]; onOpen: (entry: SourceTrendingEntry) => void; entryHref?: EntryHref }) {
   return <div className="ua-trending">{entries.map((entry, index) => {
     const github = entry.source.includes("/");
     const owner = github ? entry.source.split("/")[0] : entry.source;
@@ -32,18 +35,18 @@ function SourceTrendingGrid({ entries, onOpen }: { entries: SourceTrendingEntry[
     return <div className="ua-row ua-row-compact" key={`${entry.source}:${entry.skillId}`}>
       <span className="ua-rank">{index + 1}</span>
       {entry.catalogId
-        ? <button type="button" className="ua-row-main" onClick={() => onOpen(entry)} aria-label={label}>{content}</button>
+        ? <AppLink href={entryHref?.(entry) ?? null} className="ua-row-main" onActivate={() => onOpen(entry)} aria-label={label}>{content}</AppLink>
         : <a className="ua-row-main" href={destination.href} target="_blank" rel="noopener noreferrer" aria-label={label}>{content}</a>}
       <span className="ua-row-stars" />
       {entry.catalogId
-        ? <button type="button" className="ua-pill ua-link ua-row-open" aria-label={`${label} details`} title={`${label} details`} onClick={() => onOpen(entry)}><ChevronRight aria-hidden="true" /></button>
+        ? <AppLink href={entryHref?.(entry) ?? null} className="ua-pill ua-link ua-row-open" aria-label={`${label} details`} title={`${label} details`} onActivate={() => onOpen(entry)}><ChevronRight aria-hidden="true" /></AppLink>
         : <a className="ua-pill ua-link ua-row-open" href={destination.href} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true"><ArrowUpRight aria-hidden="true" /></a>}
     </div>;
   })}</div>;
 }
 
 // Ranks count 1, 2, 3 in our list; skills we hide (copies, blocked) leave no gaps.
-export function SourceTrendingRows({ entries, onOpen }: { entries: SourceTrendingEntry[]; onOpen: (entry: SourceTrendingEntry) => void }) {
+export function SourceTrendingRows({ entries, onOpen, entryHref }: { entries: SourceTrendingEntry[]; onOpen: (entry: SourceTrendingEntry) => void; entryHref?: EntryHref }) {
   return <div className="ua-source-trending-rows">{entries.map((entry, index) => {
     const github = entry.source.includes("/");
     const destination = sourceTrendingDestination(entry);
@@ -55,7 +58,7 @@ export function SourceTrendingRows({ entries, onOpen }: { entries: SourceTrendin
     </>;
     return <div className="ua-row ua-source-trending-row" key={`${entry.source}:${entry.skillId}`}>
       <span className="ua-rank">{index + 1}</span>
-      {entry.catalogId ? <button type="button" className="ua-row-main" onClick={() => onOpen(entry)} aria-label={`Open ${entry.name}`}>{content}</button>
+      {entry.catalogId ? <AppLink href={entryHref?.(entry) ?? null} className="ua-row-main" onActivate={() => onOpen(entry)} aria-label={`Open ${entry.name}`}>{content}</AppLink>
         : <a className="ua-row-main" href={destination.href} target="_blank" rel="noopener noreferrer" aria-label={`View ${entry.name} on ${destination.label}, not reviewed`}>{content}</a>}
       <span className="ua-source-trending-installs" aria-label={`${entry.installs24h.toLocaleString("en-US")} installs in 24 hours`}>
         {new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(entry.installs24h)}
@@ -83,8 +86,10 @@ export function sourceTrendingList(feed: SourceTrendingFeed, list: "rising" | "p
   return [...rising, ...feed.entries.filter(entry => !shown.has(entry))].slice(0, limit);
 }
 
-export function SourceTrending({ limit, onOpen, onLoad, grid = false, tabs = false }: {
+export function SourceTrending({ limit, onOpen, entryHref, onLoad, grid = false, tabs = false }: {
   limit?: number; onOpen: (entry: SourceTrendingEntry) => void; onLoad?: (feed: SourceTrendingFeed) => void; grid?: boolean;
+  /** The page a reviewed entry links to, so the list is real links. */
+  entryHref?: EntryHref;
   /** Show the Rising / Popular switch (the Trending page). */
   tabs?: boolean;
 }) {
@@ -111,8 +116,8 @@ export function SourceTrending({ limit, onOpen, onLoad, grid = false, tabs = fal
     </div> : null}
     {error && <p className="ua-muted" role="status">{error}{feed && " Showing the previous snapshot."}{" "}
       <button type="button" className="ua-pill" aria-label="Retry trending skills" onClick={() => setRevision(value => value + 1)}>Retry</button></p>}
-    {feed && (grid ? <SourceTrendingGrid entries={entries} onOpen={onOpen} />
-      : <SourceTrendingRows entries={entries} onOpen={onOpen} />)}
+    {feed && (grid ? <SourceTrendingGrid entries={entries} onOpen={onOpen} entryHref={entryHref} />
+      : <SourceTrendingRows entries={entries} onOpen={onOpen} entryHref={entryHref} />)}
     {feed && !entries.length && <p className="ua-muted">No Trending entries available.</p>}
   </div>;
 }

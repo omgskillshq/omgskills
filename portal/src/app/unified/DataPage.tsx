@@ -1,10 +1,18 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createLucideIcon, ChevronRight, ChevronUp, Star, Users } from "lucide-react";
+import { AppLink } from "./AppLink";
 import { Avatar } from "./Avatar";
 import { starCount, type CreatorDisplay } from "./model";
 import { leaderboardRows, loadLeaderboards, type Leaderboards, type LeaderboardSkill } from "./leaderboards";
 
-type Props = { creators: CreatorDisplay[]; onCreator: (handle: string) => void; onSkill: (skill: LeaderboardSkill) => void };
+type Props = {
+  creators: CreatorDisplay[];
+  onCreator: (handle: string) => void;
+  onSkill: (skill: LeaderboardSkill) => void;
+  /** Pages the rows link to, so the leaderboards are real links. */
+  creatorHref?: (handle: string) => string | null;
+  skillHref?: (skill: LeaderboardSkill) => string | null;
+};
 export function StarText({ text }: { text: string }) {
   return <>{text.split(/(\u2b50|\bstars\b)/gi).map((part, index) => /^(?:\u2b50|stars)$/i.test(part)
     ? <span className="ua-data-star-unit" role="img" aria-label="stars" key={index}><Star aria-hidden="true" /></span>
@@ -45,7 +53,7 @@ function DataHeading({ generatedAt, includeCompanies = false, onToggle }: {
   </header>;
 }
 
-export function LeaderboardSections({ data, creators, onCreator, onSkill }: Props & { data: Leaderboards }) {
+export function LeaderboardSections({ data, creators, onCreator, onSkill, creatorHref, skillHref }: Props & { data: Leaderboards }) {
   const [includeCompanies, setIncludeCompanies] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const profiles = new Map(creators.map(creator => [creator.handle.toLowerCase(), creator]));
@@ -66,18 +74,18 @@ export function LeaderboardSections({ data, creators, onCreator, onSkill }: Prop
   }
   function creatorRow(handle: string, rank: number, value: ReactNode, detail: ReactNode) {
     const creator = profiles.get(handle.toLowerCase());
-    return <button type="button" className="ua-creator ua-data-row" key={handle} onClick={() => onCreator(handle)}>
+    return <AppLink href={creatorHref?.(handle) ?? null} className="ua-creator ua-data-row" key={handle} onActivate={() => onCreator(handle)}>
       <span className="ua-rank">{rank}</span>
       <Avatar name={creator?.name || handle} src={creator?.avatar || `https://github.com/${encodeURIComponent(handle)}.png?size=80`} size="medium" />
       <span className="ua-data-copy"><strong>{creator?.name || `@${handle}`}</strong><span className="ua-data-value">{value}</span><small>{detail}</small></span>
       <ChevronRight aria-hidden="true" />
-    </button>;
+    </AppLink>;
   }
   return <div className="ua-data">
     <DataHeading generatedAt={data.generatedAt} includeCompanies={includeCompanies}
       onToggle={() => { setIncludeCompanies(value => !value); setExpanded({}); }} />
-    {section("top", "Top Skills this Week", "Most Installed This Week", data.topSkills, skill => <button
-      type="button" className="ua-creator ua-data-row ua-data-skill" key={skill.id} onClick={() => onSkill(skill)}>
+    {section("top", "Top Skills this Week", "Most Installed This Week", data.topSkills, skill => <AppLink
+      href={skillHref?.(skill) ?? null} className="ua-creator ua-data-row ua-data-skill" key={skill.id} onActivate={() => onSkill(skill)}>
       <span className="ua-rank">{skill.rank}</span>
       <Avatar name={skill.authorHandle} src={`https://github.com/${encodeURIComponent(skill.authorHandle)}.png?size=80`} size="medium" />
       <span className="ua-data-copy"><span className="ua-data-skill-heading"><strong>{skill.name}</strong>
@@ -85,7 +93,7 @@ export function LeaderboardSections({ data, creators, onCreator, onSkill }: Prop
       </span><small>@{skill.authorHandle}</small>
         <span className="ua-data-value">{starCount(skill.installs)} installs <span className="ua-data-stars" aria-label={`${starCount(skill.stars)} stars`}><Star aria-hidden="true" />{starCount(skill.stars)}</span></span>
       </span><span className="ua-pill ua-link ua-row-open" aria-hidden="true"><ChevronRight /></span>
-    </button>)}
+    </AppLink>)}
     {data.creatorCategories.map(category => section(category.id, category.title, category.subtitle,
       leaderboardRows(category.rows, includeCompanies), (row, rank) => creatorRow(row.authorHandle, rank,
         <StarText text={row.value} />, category.id === "peak" ? row.detail : <StarText text={row.detail} />)))}

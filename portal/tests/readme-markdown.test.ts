@@ -9,7 +9,9 @@ const render = (markdown: string) => renderToStaticMarkup(createElement(ReadmeMa
 
 test("README rendering supports headings, lists, code and GitHub tables", () => {
   const html = render("# README\n\nParagraph.\n\n- Item\n\n```sh\nnpm test\n```\n\n| Name | Value |\n| --- | --- |\n| A | B |");
-  for (const tag of ["<h1>", "<p>", "<ul>", "<pre>", "<table>"]) assert.ok(html.includes(tag), tag);
+  // README headings step down one level: the skill's name is the page's only h1.
+  for (const tag of ["<h2>", "<p>", "<ul>", "<pre>", "<table>"]) assert.ok(html.includes(tag), tag);
+  assert.equal(html.includes("<h1>"), false);
   assert.match(html, /ua-readme-table/);
 });
 

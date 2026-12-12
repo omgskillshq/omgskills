@@ -106,7 +106,8 @@ test("legacy category groups return to Discover while exact categories remain se
 
 test("Discover shows Today while search titles and other page titles stay independent", () => {
   assert.ok(source.includes('const showCollectionPager = nav.view === "discover" && !nav.query;'));
-  assert.ok(source.includes('<h1>{showCollectionPager ? "Today" : title}</h1>'));
+  // Today shows; the heading also says what the page is, for screen readers and search engines.
+  assert.ok(source.includes('<h1>{showCollectionPager ? <><span className="ua-visually-hidden">Agent skills for Claude &amp; Codex: </span>Today</> : title}</h1>'));
   assert.ok(/const title = nav.query\s*\? submittedQuery === nav.query \? .* : "Search results"\s*: titles\[nav.view\];/.test(source));
   assert.equal(source.includes("DiscoverClock"), false);
 });
@@ -119,7 +120,7 @@ test("Discover previews nine of each group and keeps direct category search butt
   assert.ok(source.includes('query: item, selected: "", source: "all"'));
   assert.equal(source.includes('navItem(\n                      "category"'), false);
   assert.ok(source.includes('placeholder="Search skills"'));
-  assert.ok(source.includes('showCollectionPager ? "Today" : title'));
+  assert.ok(source.includes('Codex: </span>Today</> : title'));
 });
 
 test("app focus removes hard outlines without recoloring controls", () => {
