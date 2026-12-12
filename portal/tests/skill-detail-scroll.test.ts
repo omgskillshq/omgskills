@@ -10,7 +10,7 @@ test("skill identity and actions stay in the header above the scroll region", ()
   const body = source.indexOf('<div className="ua-detail-body"', start);
   const header = source.slice(start, body);
   assert.ok(start > 0 && body > start);
-  assert.match(header, /<Dialog\.Title>\{detail\.name\}<\/Dialog\.Title>/);
+  assert.match(header, /<Dialog\.Title asChild><h1>\{detail\.name\}<\/h1><\/Dialog\.Title>/);
   assert.match(header, /label="Close skill details"/);
   assert.match(header, /className="ua-detail-actions"/);
   assert.match(header, /label="Share skill"/);

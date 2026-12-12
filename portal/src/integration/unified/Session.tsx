@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps 
 import { useAuth, useClerk, useUser } from "@clerk/react";
 import { RefreshCw } from "lucide-react";
 import { UnifiedApp } from "../../app/unified/UnifiedApp";
-import { initialNavigation, isDiscovery, navigationLocation, navigationSearch, skillDisplays, liveMine, type Navigation } from "../../app/unified/model";
+import { initialNavigation, isDiscovery, navigationLocation, navigationSearch, publicPageHref, skillDisplays, liveMine, type Navigation } from "../../app/unified/model";
 import { PublicCatalogClient } from "../../app/unified/public-catalog";
 import { usePublicCatalog, usePublicCatalogPreload } from "../../app/unified/use-public-catalog";
 import { usePortalApi, type PortalApi } from "../../portal-api";
@@ -254,6 +254,10 @@ function AccountView({ identity, signedIn, accountKey, base, local, connectedInv
     history[replace ? "replaceState" : "pushState"]({ nav: safe }, "", href);
     setRequested(safe);
   };
+  // Public places are real links: to the site's own page when there is one (what search engines
+  // index), otherwise to the app's address for that view. Searches, sorted lists and private views stay buttons.
+  const linkHref = (next: Navigation) => publicPageHref(next)
+    ?? (isDiscovery(next.view) && !next.query && !next.sort && next.source === "all" ? address(navigation(next, available)) : null);
   const current = address(nav);
   useEffect(() => {
     if (!(available || isDiscovery(requested.view))) return;
@@ -369,7 +373,7 @@ function AccountView({ identity, signedIn, accountKey, base, local, connectedInv
   return <UnifiedApp
     key={available ? accountKey : "public"}
     data={data} catalog={catalog} publicStatus={publicData.status}
-    nav={nav} navigate={navigate} signedIn={available}
+    nav={nav} navigate={navigate} linkHref={linkHref} signedIn={available}
     publicInstallAction={composition?.publicInstallAction ?? (installClient && installStore ? (skill, detailReady) => <PublicInstallSetup
       key={skill.key} skill={skill} detailReady={detailReady} client={installClient} store={installStore}
       returnRoute={`/app/?view=discover&skill=${encodeURIComponent(skill.key)}`}

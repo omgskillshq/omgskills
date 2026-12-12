@@ -88,10 +88,10 @@ test("creator banners stay scoped to profiles, use existing identity data and re
   assert.ok(source.includes('!collectionHeader && !creatorHeader &&'));
   const banner = source.slice(source.indexOf('<header className="ua-creator-banner">'));
   const markup = banner.slice(0, banner.indexOf('</header>'));
-  assert.match(markup, /onClick=\{\(\) => go\("discover"\)\}/);
+  assert.match(markup, /onActivate=\{\(\) => go\("discover"\)\}/);
   assert.ok(markup.includes('name={title}'));
   assert.ok(markup.includes('src={creator?.avatar || library.find((skill) => skill.author === nav.id)?.avatar}'));
-  assert.ok(markup.includes('<h1>{title}</h1>'));
+  assert.ok(markup.includes('<BannerTitle>{title}</BannerTitle>'));
   assert.ok(markup.includes('<p className="ua-creator-tagline">{meta && <span>{meta}</span>}<CreatorSocialLinks handle={nav.id} /></p>'));
   assert.equal(markup.includes('CollectionCover'), false);
 });

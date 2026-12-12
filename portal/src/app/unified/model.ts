@@ -411,6 +411,37 @@ export function parsePublicNavigationPath(relative: string, search: string): Nav
   return nav;
 }
 
+// The site's own page for a public place, the address search engines index: the same forms
+// scripts/build-web-library.mjs writes (skillPathForId, profilePath, collectionPath). Null when
+// the place has none (searches, sorted lists, sections that only the app shows).
+function siteSlug(value: string) {
+  const slug = value.trim().toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "");
+  return slug || null;
+}
+export function publicPageHref(nav: Navigation): string | null {
+  if (!isDiscovery(nav.view)) return null;
+  // A library skill's page is the same whichever public list (a search, a sorted list) opened it.
+  if (nav.selected) {
+    if (!nav.selected.startsWith("catalog:")) return null;
+    // Lower case, and "@", ":" and the like as they are: the form hosting serves without a redirect.
+    const path = catalogSkillPath(nav.selected.slice("catalog:".length).toLowerCase());
+    return path && `/${path.replace(/%(40|3A|24|26|2B|2C|3B|3D)/g, (_, hex: string) => String.fromCharCode(Number.parseInt(hex, 16)))}`;
+  }
+  if (nav.source !== "all" || nav.query || nav.sort) return null;
+  if (nav.id && (nav.view === "discover" || nav.view === "developers")) return null;
+  if (nav.view === "discover") return "/library/";
+  if (nav.view === "developers") return "/developers/";
+  if (nav.view === "creator") {
+    const slug = ownerSegment(nav.id) && siteSlug(nav.id);
+    return slug ? `/library/${slug}/` : null;
+  }
+  if (nav.view === "collection") {
+    const slug = siteSlug(nav.id);
+    return slug ? `/collections/${slug}/` : null;
+  }
+  return null;
+}
+
 /** The address after the app base: a clean public path when enabled and possible, otherwise `?view=`. */
 export function navigationLocation(nav: Navigation, cleanPaths: boolean) {
   return (cleanPaths && publicNavigationPath(nav)) || navigationSearch(nav);

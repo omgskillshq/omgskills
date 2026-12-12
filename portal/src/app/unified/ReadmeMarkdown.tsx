@@ -14,6 +14,12 @@ export default function ReadmeMarkdown({ markdown, sourceUrl }: { markdown: stri
       img: () => null,
       a: ({ href, children }) => href ? <a href={href} target="_blank" rel="noopener noreferrer">{children}</a> : <span>{children}</span>,
       table: ({ children }) => <div className="ua-readme-table"><table>{children}</table></div>,
+      // One level down: the skill's name is the page's only h1. (All README headings look the same.)
+      h1: ({ children }) => <h2>{children}</h2>,
+      h2: ({ children }) => <h3>{children}</h3>,
+      h3: ({ children }) => <h4>{children}</h4>,
+      h4: ({ children }) => <h5>{children}</h5>,
+      h5: ({ children }) => <h6>{children}</h6>,
     }}>{markdown}</Markdown>
   </div>;
 }

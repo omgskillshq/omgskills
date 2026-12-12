@@ -7,6 +7,8 @@ import {
   type ReactNode,
 } from "react";
 import { Dialog, DropdownMenu } from "radix-ui";
+import { AppLink } from "./AppLink";
+import type { LeaderboardSkill } from "./leaderboards";
 import {
   createLucideIcon,
   ArrowLeft,
@@ -191,6 +193,9 @@ type Props = {
   catalog: CatalogDisplay;
   nav: Navigation;
   navigate: (next: Navigation, replace?: boolean) => void;
+  /** The address a public place links to (its own site page when it has one), or null to keep a
+   * button. Hosts without real addresses leave it out. */
+  linkHref?: (next: Navigation) => string | null;
   signedIn: boolean;
   onSession: (signedIn: boolean) => void;
   onFavorite: (skill: SkillDisplay) => void;
@@ -714,6 +719,7 @@ export function UnifiedApp({
   catalog,
   nav,
   navigate,
+  linkHref,
   signedIn,
   onSession,
   onFavorite,
@@ -1180,16 +1186,39 @@ export function UnifiedApp({
     if (drawerOpen) { drawerNavigating.current = true; setDrawerOpen(false); }
     navigate({ view, id, query: "", selected: "", source: "all" });
   }
+  // Addresses for real links (crawlable, open in a new tab); null keeps a button.
+  function viewHref(view: View, id = "") {
+    return linkHref && supportsView(view) ? linkHref({ view, id, query: "", selected: "", source: "all" }) : null;
+  }
+  function skillHref(skill: SkillDisplay) {
+    return linkHref ? linkHref(openSkillNavigation(nav, skill)) : null;
+  }
+  // Only creators with their own page get a link to it; anyone else stays a button.
+  function creatorHref(handle: string) {
+    return catalog.creators.some(item => item.handle.toLowerCase() === handle.toLowerCase()) ? viewHref("creator", handle) : null;
+  }
   function open(skill: SkillDisplay) {
     const trigger = document.activeElement as HTMLElement | null;
     if (!trigger?.closest(".ua-detail")) detailTrigger.current = trigger;
     if (skill.key.startsWith("catalog:")) trackEvent("App Skill Open");
     navigate(openSkillNavigation(nav, skill));
   }
+  function trendingSkill(entry: SourceTrendingEntry): SkillDisplay | null {
+    return entry.catalogId ? { key: `catalog:${entry.catalogId}`, catalogId: entry.catalogId, name: entry.name,
+      author: entry.source.split("/")[0], description: "", githubUrl: null, tags: [] } : null;
+  }
   function openTrending(entry: SourceTrendingEntry) {
-    if (!entry.catalogId) return;
-    open({ key: `catalog:${entry.catalogId}`, catalogId: entry.catalogId, name: entry.name,
-      author: entry.source.split("/")[0], description: "", githubUrl: null, tags: [] });
+    const skill = trendingSkill(entry);
+    if (skill) open(skill);
+  }
+  function trendingHref(entry: SourceTrendingEntry) {
+    const skill = trendingSkill(entry);
+    return skill ? skillHref(skill) : null;
+  }
+  function leaderboardSkill(skill: LeaderboardSkill): SkillDisplay {
+    return { key: `catalog:${skill.id}`, catalogId: skill.id, name: skill.name, author: skill.authorHandle,
+      avatar: `https://github.com/${encodeURIComponent(skill.authorHandle)}.png?size=80`,
+      description: "", githubUrl: skill.githubUrl, stars: skill.stars, tags: [] };
   }
   // Synced copies are deleted for good (every version, and from Sets); say so before it happens.
   function removeWarning(skills: SkillDisplay[]) {
@@ -1322,19 +1351,19 @@ export function UnifiedApp({
       ? (nav.view === "creators" && nav.id === id) || (nav.view === "creator" && isCompany(nav.id, creator?.isCompany) === (id === "companies"))
       : nav.view === view && (view === "all" ? nav.id === id : !id || nav.id === id));
     return (
-      <button
-        type="button"
+      <AppLink
         key={`${view}:${id}`}
+        href={viewHref(view, id)}
         className="ua-nav-item"
         title={rail ? label : undefined}
         aria-label={label}
         aria-current={active ? "page" : undefined}
-        onClick={() => go(view, id)}
+        onActivate={() => go(view, id)}
       >
         <Icon />
         <span>{label}</span>
         {count !== undefined && <small>{count}</small>}
-      </button>
+      </AppLink>
     );
   }
   const themeToggle = <IconButton
@@ -1521,10 +1550,10 @@ export function UnifiedApp({
           />
         )}
         {rank && <span className="ua-rank">{rank}</span>}
-        <button
-          type="button"
+        <AppLink
+          href={canSelect ? null : skillHref(skill)}
           className="ua-row-main"
-          onClick={event =>
+          onActivate={event =>
             canSelect
               ? setPicked((old) =>
                   old.includes(skill.key)
@@ -1577,7 +1606,7 @@ export function UnifiedApp({
               From Set: {fromSets.join(", ")}
             </span>}
           </span>
-        </button>
+        </AppLink>
         {!canSelect &&
           (discovery || nav.query || compact ? (
             <>
@@ -1589,15 +1618,15 @@ export function UnifiedApp({
                   </>
                 )}
               </span>
-              <button
-                type="button"
+              <AppLink
+                href={skillHref(skill)}
                 className="ua-pill ua-link ua-row-open"
                 aria-label={`Open ${skill.name} details`}
                 title={`Open ${skill.name} details`}
-                onClick={event => { if (event.detail < 2) open(skill); }}
+                onActivate={event => { if (event.detail < 2) open(skill); }}
               >
                 <ChevronRight aria-hidden="true" />
-              </button>
+              </AppLink>
             </>
           ) : (
             <Menu
@@ -1683,17 +1712,19 @@ export function UnifiedApp({
   function SectionHeading({
     title,
     action,
+    href = null,
   }: {
     title: string;
     action?: () => void;
+    href?: string | null;
   }) {
     return (
       <div className="ua-section-heading">
         <h2>{title}</h2>
         {action && (
-          <button type="button" className="ua-link" onClick={action}>
+          <AppLink href={href} className="ua-link" onActivate={action}>
             See all <ChevronRight />
-          </button>
+          </AppLink>
         )}
       </div>
     );
@@ -1704,11 +1735,11 @@ export function UnifiedApp({
     return (
       <div className={`ua-collections${swipe ? " ua-collections-swipe" : ""}`}>
         {items.map((item) => (
-          <button
-            type="button"
+          <AppLink
             className="ua-collection"
             key={item.id}
-            onClick={() => go("collection", item.id)}
+            href={viewHref("collection", item.id)}
+            onActivate={() => go("collection", item.id)}
           >
             {item.imageUrl && <CollectionCover key={item.imageUrl} src={item.imageUrl} />}
             <span className="ua-avatar-stack">
@@ -1736,7 +1767,7 @@ export function UnifiedApp({
               <strong>{item.name}</strong>
               <span>{item.description}</span>
             </span>
-          </button>
+          </AppLink>
         ))}
       </div>
     );
@@ -1761,11 +1792,11 @@ export function UnifiedApp({
     return (
       <div className="ua-creators">
         {shown.map((item) => (
-          <button
-            type="button"
+          <AppLink
             className="ua-creator"
             key={item.handle}
-            onClick={() => go("creator", item.handle)}
+            href={viewHref("creator", item.handle)}
+            onActivate={() => go("creator", item.handle)}
           >
             <Avatar src={item.avatar} name={item.name} size="medium" />
             <span>
@@ -1773,7 +1804,7 @@ export function UnifiedApp({
               <small>{item.tagline}</small>
             </span>
             <ChevronRight />
-          </button>
+          </AppLink>
         ))}
       </div>
     );
@@ -1805,6 +1836,8 @@ export function UnifiedApp({
       </div>
     );
   }
+  // With a skill open, the skill's name is the page's h1; the page or banner heading steps down.
+  const BannerTitle = nav.selected ? "h2" : "h1";
   const top = catalog.trendingIds.flatMap(
     (id) => library.find((s) => s.catalogId === id) || [],
   );
@@ -1959,10 +1992,10 @@ export function UnifiedApp({
       >
         <aside className="ua-sidebar" aria-label="Main navigation">
           {/* The logo is home: My skills when signed in, Discover otherwise. */}
-          <button type="button" className="ua-brand" aria-label={signedIn ? "Go to My skills" : "Go to Discover"} onClick={() => go(signedIn ? "all" : "discover")}>
+          <AppLink href={viewHref(signedIn ? "all" : "discover")} className="ua-brand" aria-label={signedIn ? "Go to My skills" : "Go to Discover"} onActivate={() => go(signedIn ? "all" : "discover")}>
             <span aria-hidden="true">👀</span>
             <strong>omgskills</strong>
-          </button>
+          </AppLink>
           {signedIn && (
             <div className="ua-modes" role="group" aria-label="App mode">
               <button
@@ -2067,8 +2100,8 @@ export function UnifiedApp({
         </aside>
         <div className="ua-content-column">
           <header className="ua-mobile-header">
-            <button type="button" className="ua-mobile-logo" aria-label={signedIn ? "Go to My skills" : "Go to Discover"}
-              onClick={() => go(signedIn ? "all" : "discover")}>👀</button>
+            <AppLink href={viewHref(signedIn ? "all" : "discover")} className="ua-mobile-logo" aria-label={signedIn ? "Go to My skills" : "Go to Discover"}
+              onActivate={() => go(signedIn ? "all" : "discover")}>👀</AppLink>
             {search(true)}
             {signedIn ? <Dialog.Root open={drawerOpen} onOpenChange={open => {
               if (open) drawerNavigating.current = false;
@@ -2130,41 +2163,41 @@ export function UnifiedApp({
             <div className="ua-content">
               {!collectionHeader && !creatorHeader && ((["creator", "collection", "category"].includes(nav.view) && !nav.query) ||
                 (!signedIn && (nav.view !== "discover" || !!nav.query))) && (
-                  <button
-                    type="button"
+                  <AppLink
+                    href={viewHref("discover")}
                     className="ua-link ua-back"
-                    onClick={() => go("discover")}
+                    onActivate={() => go("discover")}
                   >
                     <ArrowLeft />
                     Discover
-                  </button>
+                  </AppLink>
                 )}
               {collectionHeader ? (
                 <header className="ua-collection-banner">
                   {collectionHeader.imageUrl && <CollectionCover key={collectionHeader.imageUrl} src={collectionHeader.imageUrl} />}
-                  <button
-                    type="button"
+                  <AppLink
+                    href={viewHref("discover")}
                     className="ua-link ua-back"
-                    onClick={() => go("discover")}
+                    onActivate={() => go("discover")}
                   >
                     <ArrowLeft />
                     Discover
-                  </button>
+                  </AppLink>
                   <div className="ua-collection-banner-copy">
-                    <h1>{title}</h1>
+                    <BannerTitle>{title}</BannerTitle>
                     {meta && <p>{meta}</p>}
                   </div>
                 </header>
               ) : creatorHeader ? (
                 <header className="ua-creator-banner">
-                  <button
-                    type="button"
+                  <AppLink
+                    href={viewHref("discover")}
                     className="ua-link ua-back"
-                    onClick={() => go("discover")}
+                    onActivate={() => go("discover")}
                   >
                     <ArrowLeft />
                     Discover
-                  </button>
+                  </AppLink>
                   <div className="ua-creator-banner-identity">
                     <Avatar
                       key={nav.id}
@@ -2173,7 +2206,7 @@ export function UnifiedApp({
                       size="large"
                     />
                     <div>
-                      <h1>{title}</h1>
+                      <BannerTitle>{title}</BannerTitle>
                       <p className="ua-creator-tagline">{meta && <span>{meta}</span>}<CreatorSocialLinks handle={nav.id} /></p>
                     </div>
                   </div>
@@ -2183,7 +2216,7 @@ export function UnifiedApp({
                 <ManagedSetHeader set={activeSet} skills={setRows} choices={allMine} contributorChoices={contributorChoices} management={management} theme={theme} headingActions={headingActions}
                   open={skill => navigate(openSkillNavigation(nav, skill))} /> : dataPage ? null : <div className={`ua-page-heading${headingActions ? " ua-heading-filter" : ""}${showCollectionPager ? " ua-heading-collections" : ""}${trendingHeader ? " ua-heading-trending" : ""}${nav.query ? " ua-heading-search" : ""}`}>
                 <div>
-                  <h1>{showCollectionPager ? "Today" : title}</h1>
+                  <BannerTitle>{showCollectionPager ? <><span className="ua-visually-hidden">Agent skills for Claude &amp; Codex: </span>Today</> : title}</BannerTitle>
                   {meta && (nav.query ? <p className="ua-search-meta"><span>{meta}</span>{catalogCount}{catalogNote && <span role="status">{catalogNote}</span>}</p> : trendingHeader ? <p className="ua-search-meta"><span>{meta}</span>{catalogCount}</p> : <p>{meta}</p>)}
                 </div>
                 {headingActions}
@@ -2330,15 +2363,12 @@ export function UnifiedApp({
                   </section>
                 </div>
               ) : sourceTrendingPage ? (
-                <SourceTrending tabs onOpen={openTrending} onLoad={feed => setTrendingUpdated(sourceTrendingUpdated(feed))} />
+                <SourceTrending tabs onOpen={openTrending} entryHref={trendingHref} onLoad={feed => setTrendingUpdated(sourceTrendingUpdated(feed))} />
               ) : developersPage ? (
                 <DevelopersPage />
               ) : dataPage ? (
-                <DataPage creators={catalog.creators} onCreator={handle => go("creator", handle)} onSkill={skill => open({
-                  key: `catalog:${skill.id}`, catalogId: skill.id, name: skill.name, author: skill.authorHandle,
-                  avatar: `https://github.com/${encodeURIComponent(skill.authorHandle)}.png?size=80`,
-                  description: "", githubUrl: skill.githubUrl, stars: skill.stars, tags: [],
-                })} />
+                <DataPage creators={catalog.creators} onCreator={handle => go("creator", handle)} onSkill={skill => open(leaderboardSkill(skill))}
+                  creatorHref={creatorHref} skillHref={skill => skillHref(leaderboardSkill(skill))} />
               ) : nav.view === "discover" ? (
                 <>
                   <div id="ua-discover-collections">
@@ -2348,8 +2378,9 @@ export function UnifiedApp({
                     <SectionHeading
                       title={publicStatus ? "Trending" : "Top this week"}
                       action={() => go("top")}
+                      href={viewHref("top")}
                     />
-                    {publicStatus ? <SourceTrending limit={9} grid onOpen={openTrending} /> : publicSection("list", "trending skills", <div className="ua-trending">
+                    {publicStatus ? <SourceTrending limit={9} grid onOpen={openTrending} entryHref={trendingHref} /> : publicSection("list", "trending skills", <div className="ua-trending">
                       {top
                         .slice(0, 9)
                         .map((skill, i) => renderRow(skill, i + 1, true))}
@@ -2359,6 +2390,7 @@ export function UnifiedApp({
                     <SectionHeading
                       title="Companies"
                       action={() => go("creators", "companies")}
+                      href={viewHref("creators", "companies")}
                     />
                     {publicSection("metadata", "companies", CreatorList({ items: creatorGroups.companies, limit: 9 }))}
                   </section>
@@ -2366,6 +2398,7 @@ export function UnifiedApp({
                     <SectionHeading
                       title="Creators"
                       action={() => go("creators")}
+                      href={viewHref("creators")}
                     />
                     {publicSection("metadata", "creators", CreatorList({ items: creatorGroups.creators, limit: 9 }))}
                   </section>
@@ -2591,16 +2624,17 @@ export function UnifiedApp({
                         size="large"
                       />
                       <div className="ua-detail-heading-copy">
-                        <Dialog.Title>{detail.name}</Dialog.Title>
+                        {/* The page's main heading: on a skill's own page this is what the page is about. */}
+                        <Dialog.Title asChild><h1>{detail.name}</h1></Dialog.Title>
                         <div className="ua-detail-meta">
                           {detail.author ? (
-                            <button
-                              type="button"
+                            <AppLink
+                              href={creatorHref(detail.author)}
                               className="ua-link"
-                              onClick={() => go("creator", detail.author)}
+                              onActivate={() => go("creator", detail.author)}
                             >
                               @{detail.author}
-                            </button>
+                            </AppLink>
                           ) : detailOwn ? (
                             // Their own skill: their name, in blue like a creator.
                             <span className="ua-detail-own">{data.profile.handle ? `@${data.profile.handle}` : data.profile.name}</span>
@@ -2885,9 +2919,9 @@ export function UnifiedApp({
                     <summary>In collections</summary>
                     <div className="ua-set-chips">
                       {detailCollections.map((item) => (
-                        <button type="button" className="ua-pill" key={item.id} onClick={() => go("collection", item.id)}>
+                        <AppLink href={viewHref("collection", item.id)} className="ua-pill" key={item.id} onActivate={() => go("collection", item.id)}>
                           <Folder />{item.name}
-                        </button>
+                        </AppLink>
                       ))}
                     </div>
                   </details>
@@ -2897,14 +2931,14 @@ export function UnifiedApp({
                     <summary>Related skills</summary>
                     <section className="ua-more">
                       {otherCreatorSkills.map((skill) => (
-                        <button type="button" key={skill.key} onClick={() => open(skill)}>
+                        <AppLink href={skillHref(skill)} key={skill.key} onActivate={() => open(skill)}>
                           <Avatar src={skill.avatar} name={skill.author || skill.name} size="small" />
                           <span className="ua-more-copy">
                             <strong>{skill.name}</strong>
                             <small>{skill.description}</small>
                           </span>
                           <ChevronRight />
-                        </button>
+                        </AppLink>
                       ))}
                     </section>
                   </details>
@@ -2913,10 +2947,10 @@ export function UnifiedApp({
                   <section className="ua-more">
                     <h3>More from @{detail.author}</h3>
                     {relatedSkills.map((skill) => (
-                        <button
-                          type="button"
+                        <AppLink
+                          href={skillHref(skill)}
                           key={skill.key}
-                          onClick={() => open(skill)}
+                          onActivate={() => open(skill)}
                         >
                           <Avatar src={skill.avatar} name={skill.author || skill.name} size="small" />
                           <span className="ua-more-copy">
@@ -2924,7 +2958,7 @@ export function UnifiedApp({
                             <small>{skill.description}</small>
                           </span>
                           <ChevronRight />
-                        </button>
+                        </AppLink>
                       ))}
                   </section>
                 )}
