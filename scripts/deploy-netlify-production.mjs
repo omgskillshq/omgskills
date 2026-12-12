@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { verifyHelperReleaseAssets } from "./helper-release-assets.mjs";
 import { stageNetlifyDbMigrations } from "./stage-netlify-db-migrations.mjs";
+import { indexNowNotifier } from "./indexnow.mjs";
 
 // Preserve the existing circuit-breaker issue title so older open incidents still block deploys.
 export const ROLLBACK_ISSUE_TITLE = "Production deploy rollback";
@@ -366,6 +367,7 @@ export async function deployProduction({
   writeReceipt = writeReceiptFile,
   verifyHelperAssets = () => verifyHelperReleaseAssets(path.resolve("dist/netlify-site")),
   stageMigrations = stageNetlifyDbMigrations,
+  searchNotifier = indexNowNotifier(),
 } = {}) {
   const siteId = requireEnv(env, "NETLIFY_SITE_ID");
   const netlifyToken = requireEnv(env, "NETLIFY_AUTH_TOKEN");
@@ -539,6 +541,8 @@ export async function deployProduction({
     throw new Error(`Draft verification failed; production was not changed: ${error.message}`);
   }
 
+  // The live sitemap before this deploy, so only new and changed pages are sent to IndexNow.
+  const sitemapBefore = await searchNotifier.snapshot().catch(() => null);
   receipt.status = "deploying";
   await save();
 
@@ -572,6 +576,7 @@ export async function deployProduction({
     await sleep(stabilizationDelayMs);
   }
 
+  let verified = false;
   try {
     await verifyWithRetries({
       run,
@@ -590,9 +595,20 @@ export async function deployProduction({
     receipt.status = "verified";
     receipt.completedAt = now();
     await save();
-    return receipt;
+    verified = true;
   } catch (error) {
     receipt.verificationError = error.message;
+  }
+
+  if (verified) {
+    // Outside the verification try: nothing here can turn a verified deploy into a failed one.
+    try {
+      receipt.indexNow = await searchNotifier.submit(sitemapBefore);
+      await save();
+    } catch (error) {
+      receipt.indexNow = { status: "failed", error: String(error?.message || error).slice(0, 200) };
+    }
+    return receipt;
   }
 
   const liveDeployId = await currentDeployId({ fetchImpl, siteId, netlifyToken });

@@ -6,6 +6,15 @@ import {
   runCommand,
   ROLLBACK_ISSUE_TITLE,
 } from "./deploy-netlify-production.mjs";
+import { readFileSync } from "node:fs";
+import {
+  INDEXNOW_ENDPOINT,
+  INDEXNOW_KEY,
+  changedUrls,
+  indexNowNotifier,
+  sitemapEntries,
+  sitemapIndexLocations,
+} from "./indexnow.mjs";
 
 test("verification failures retain the last ten progress lines and network errors", async () => {
   const code = 'for(let i=0;i<15;i++) console.log("links " + i); console.error("ETIMEDOUT draft.example"); process.exitCode=1;';
@@ -227,6 +236,16 @@ function createHarness({
     sleep: async (milliseconds) => {
       calls.push({ type: "sleep", milliseconds });
     },
+    searchNotifier: {
+      snapshot: async () => {
+        calls.push({ type: "search-snapshot" });
+        return new Map([["https://omgskills.com/", ""]]);
+      },
+      submit: async (before) => {
+        calls.push({ type: "search-submit", before });
+        return { status: "submitted", submitted: 3 };
+      },
+    },
   };
 }
 
@@ -301,6 +320,36 @@ test("accepts the workflow's pushed commit and records a verified receipt", asyn
       .map((call) => call.key).length,
     6,
   );
+  // IndexNow: the sitemap is read before production changes and new pages are sent after it is verified.
+  const snapshotIndex = harness.calls.findIndex((call) => call.type === "search-snapshot");
+  const submitIndex = harness.calls.findIndex((call) => call.type === "search-submit");
+  assert.ok(snapshotIndex > harness.calls.indexOf(deployCalls[0]));
+  assert.ok(snapshotIndex < harness.calls.indexOf(deployCalls[1]));
+  assert.ok(submitIndex > harness.calls.indexOf(productionCheck));
+  assert.equal(harness.calls[submitIndex].before.has("https://omgskills.com/"), true);
+  assert.deepEqual(receipt.indexNow, { status: "submitted", submitted: 3 });
+});
+
+test("a failing search notification never fails a verified deploy", async () => {
+  const harness = createHarness();
+  harness.searchNotifier = {
+    snapshot: async () => { throw new Error("sitemap down"); },
+    submit: async () => { throw new Error("indexnow down"); },
+  };
+  const receipt = await deployProduction({ env, ...harness });
+  assert.equal(receipt.status, "verified");
+  assert.equal(receipt.indexNow.status, "failed");
+
+  // Even a receipt write failing during the IndexNow step leaves the deploy verified, with no rollback issue.
+  const saving = createHarness();
+  const writeReceipt = saving.writeReceipt;
+  saving.writeReceipt = async (receiptPath, value) => {
+    if (value.indexNow) throw new Error("disk full");
+    return writeReceipt(receiptPath, value);
+  };
+  const saved = await deployProduction({ env, ...saving });
+  assert.equal(saved.status, "verified");
+  assert.equal(saving.calls.some((call) => call.type === "fetch" && call.method === "POST"), false);
 });
 
 test("already-migrated previews and production need no newly applied migrations", async () => {
@@ -350,6 +399,7 @@ test("draft verification failure stops before production changes", async () => {
     /Draft verification failed; production was not changed/,
   );
   assert.equal(harness.receipts.at(-1).status, "preview-verification-failed");
+  assert.equal(harness.calls.some((call) => call.type === "search-submit"), false);
   const deployCalls = harness.calls.filter((call) => call.key?.includes("netlify-cli deploy"));
   assert.equal(deployCalls.length, 1);
   assert.equal(deployCalls[0].key.includes("--prod"), false);
@@ -406,6 +456,7 @@ test("stops without restoring the previous deploy and opens the circuit-breaker 
   const receipt = harness.receipts.at(-1);
   assert.equal(receipt.status, "verification-failed");
   assert.equal(receipt.manualRestoreCommand, undefined);
+  assert.equal(harness.calls.some((call) => call.type === "search-submit"), false);
   assert.equal(
     harness.calls.filter((call) => call.path?.endsWith("/restore")).length,
     0,
@@ -461,4 +512,108 @@ test("an open rollback issue blocks later deploys", async () => {
     harness.calls.some((call) => call.key?.includes("netlify-cli deploy")),
     false,
   );
+});
+
+// IndexNow (scripts/indexnow.mjs)
+const origin = "https://omgskills.com";
+const sitemap = (entries) => `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${entries.map(([loc, lastmod]) => `  <url><loc>${loc}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}</url>`).join("\n")}
+</urlset>`;
+
+test("the site serves the IndexNow key at /<key>.txt", () => {
+  const served = readFileSync(new URL(`../site/${INDEXNOW_KEY}.txt`, import.meta.url), "utf8");
+  assert.equal(served.trim(), INDEXNOW_KEY);
+});
+
+test("sitemap entries keep each page and its lastmod", () => {
+  const entries = sitemapEntries(sitemap([[`${origin}/a/`, "2026-12-01"], [`${origin}/b/?x=1&amp;y=2`, ""]]));
+  assert.deepEqual([...entries], [[`${origin}/a/`, "2026-12-01"], [`${origin}/b/?x=1&y=2`, ""]]);
+});
+
+test("only new pages and pages whose lastmod moved are sent", () => {
+  const before = new Map([[`${origin}/same/`, "2026-12-01"], [`${origin}/updated/`, "2026-12-01"], [`${origin}/gone/`, ""]]);
+  const after = new Map([
+    [`${origin}/same/`, "2026-12-01"],
+    [`${origin}/updated/`, "2026-12-10"],
+    [`${origin}/new/`, ""],
+    ["https://elsewhere.example/page/", ""],
+  ]);
+  assert.deepEqual(changedUrls(before, after, origin), [`${origin}/updated/`, `${origin}/new/`]);
+});
+
+function fakeFetch({ sitemaps, indexNowStatus = 202 }) {
+  const posts = [];
+  const fetchImpl = async (url, options = {}) => {
+    if (url === INDEXNOW_ENDPOINT) {
+      posts.push(JSON.parse(options.body));
+      return new Response(null, { status: indexNowStatus });
+    }
+    const body = sitemaps.shift()?.[new URL(url).pathname];
+    return body === undefined ? new Response("missing", { status: 404 }) : new Response(body);
+  };
+  return { fetchImpl, posts };
+}
+
+test("after a deploy the changed pages go to IndexNow with the public key", async () => {
+  const { fetchImpl, posts } = fakeFetch({
+    sitemaps: [
+      { "/sitemap.xml": sitemap([[`${origin}/old/`, "2026-12-01"]]) },
+      { "/sitemap.xml": sitemap([[`${origin}/old/`, "2026-12-01"], [`${origin}/new/`, ""]]) },
+    ],
+  });
+  const notifier = indexNowNotifier({ fetchImpl, origin });
+  const before = await notifier.snapshot();
+  assert.deepEqual(await notifier.submit(before), { status: "submitted", submitted: 1 });
+  assert.deepEqual(posts, [{
+    host: "omgskills.com",
+    key: INDEXNOW_KEY,
+    keyLocation: `${origin}/${INDEXNOW_KEY}.txt`,
+    urlList: [`${origin}/new/`],
+  }]);
+});
+
+test("search notification reports problems instead of throwing", async () => {
+  const notifier = indexNowNotifier({ fetchImpl: fakeFetch({ sitemaps: [] }).fetchImpl, origin });
+  assert.equal(await notifier.snapshot(), null);
+  assert.equal((await notifier.submit(null)).status, "skipped");
+
+  const refused = fakeFetch({ sitemaps: [{ "/sitemap.xml": sitemap([[`${origin}/new/`, ""]]) }], indexNowStatus: 403 });
+  const result = await indexNowNotifier({ fetchImpl: refused.fetchImpl, origin }).submit(new Map());
+  assert.deepEqual(result, { status: "failed", error: "IndexNow answered 403" });
+
+  const unchanged = fakeFetch({ sitemaps: [{ "/sitemap.xml": sitemap([[`${origin}/a/`, ""]]) }] });
+  const same = await indexNowNotifier({ fetchImpl: unchanged.fetchImpl, origin }).submit(new Map([[`${origin}/a/`, ""]]));
+  assert.deepEqual(same, { status: "nothing-changed", submitted: 0 });
+  assert.equal(unchanged.posts.length, 0);
+});
+
+test("a split sitemap is read through its index, and a partial read sends nothing", async () => {
+  const index = `<?xml version="1.0"?><sitemapindex><sitemap><loc>${origin}/sitemap-1.xml</loc></sitemap><sitemap><loc>${origin}/sitemap-2.xml</loc></sitemap><sitemap><loc>https://elsewhere.example/s.xml</loc></sitemap></sitemapindex>`;
+  assert.deepEqual(sitemapIndexLocations(index, origin), [`${origin}/sitemap-1.xml`, `${origin}/sitemap-2.xml`]);
+
+  const pages = {
+    "/sitemap.xml": index,
+    "/sitemap-1.xml": sitemap([[`${origin}/a/`, ""]]),
+    "/sitemap-2.xml": sitemap([[`${origin}/b/`, ""]]),
+  };
+  const whole = await indexNowNotifier({ fetchImpl: async (url) => new Response(pages[new URL(url).pathname]), origin }).snapshot();
+  assert.deepEqual([...whole.keys()], [`${origin}/a/`, `${origin}/b/`]);
+
+  const partialFetch = async (url) => {
+    const pathname = new URL(url).pathname;
+    return pathname === "/sitemap-2.xml" ? new Response("down", { status: 503 }) : new Response(pages[pathname]);
+  };
+  assert.equal(await indexNowNotifier({ fetchImpl: partialFetch, origin }).snapshot(), null);
+});
+
+test("sitemap and IndexNow requests carry a timeout", async () => {
+  const signals = [];
+  const fetchImpl = async (url, options = {}) => {
+    signals.push(options.signal);
+    return url === INDEXNOW_ENDPOINT ? new Response(null, { status: 200 }) : new Response(sitemap([[`${origin}/new/`, ""]]));
+  };
+  await indexNowNotifier({ fetchImpl, origin }).submit(new Map());
+  assert.equal(signals.length, 2);
+  for (const signal of signals) assert.ok(signal instanceof AbortSignal);
 });
