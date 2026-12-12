@@ -668,7 +668,7 @@ function capitalizeFirst(value) {
 // The creator's own name ("PlanetScale"), from their creator page; the handle when there is none.
 function skillCreatorName(skill, creatorNameByHandle) {
   const handle = skillAuthor(skill);
-  const name = creatorNameByHandle?.get(String(handle).toLowerCase()) || handle;
+  const name = creatorNameByHandle?.get(normalizedCreatorHandle(handle)) || handle;
   return shortCreatorName(name) || handle;
 }
 
@@ -678,15 +678,14 @@ function skillDisplayName(skill, creatorNameByHandle) {
   const creatorName = skillCreatorName(skill, creatorNameByHandle);
   const creatorKeys = [compactName(skillAuthor(skill)), compactName(creatorName)].filter(Boolean);
   const raw = String(skill.name || "").trim();
-  if (!raw || /[A-Z\s]/.test(raw)) {
-    const creatorFirst = creatorKeys.some((key) => compactName(raw).startsWith(key));
-    return { creatorName, name: raw || creatorName, creatorFirst };
-  }
-  const words = raw.split(/[-_.]+/).filter(Boolean);
+  const written = !raw || /[A-Z\s]/.test(raw);
+  const words = raw.split(written ? /[\s\-_.]+/ : /[-_.]+/).filter(Boolean);
+  // Whole leading words only: "Planet tools" by "planetscale" does not name the creator.
   let prefix = 0;
   for (let count = 1; count <= words.length && count <= 4; count += 1) {
     if (creatorKeys.includes(compactName(words.slice(0, count).join("")))) prefix = count;
   }
+  if (written) return { creatorName, name: raw || creatorName, creatorFirst: prefix > 0 };
   const rest = words.slice(prefix).map((word) => skillTitleWordCase.get(word.toLowerCase()) || word).join(" ");
   if (prefix) return { creatorName, name: [creatorName, rest].filter(Boolean).join(" "), creatorFirst: true };
   return { creatorName, name: capitalizeFirst(rest), creatorFirst: false };
@@ -701,7 +700,8 @@ function skillTitle(skill, creatorNameByHandle) {
 
 function skillMetaDescription(skill, creatorNameByHandle) {
   const display = skillDisplayName(skill, creatorNameByHandle);
-  const base = normalizeText(descriptionForSkill(skill));
+  // Only the skill's own text; with none, the readable name (descriptionForSkill's fallback is the slug).
+  const base = normalizeText(rawDescriptionForSkill(skill));
   const summary = base ? shortText(base, 95) : `Install and use ${display.name} with Claude Code or Codex.`;
   return shortText(`${summary} Install ${display.name}, a Claude Code and Codex skill by ${display.creatorName}, from the omgskills library.`, 155);
 }
@@ -1786,8 +1786,12 @@ async function main() {
     profilePages,
     loadCreatorHandleOwners(),
   );
+  // Every handle that reaches a creator page (aliases included) gets that page's name.
+  const creatorNameByPath = new Map(profilePages.map(({ urlPath, collection }) => [urlPath, collection.title]));
   const creatorNameByHandle = new Map(
-    profilePages.map(({ authorHandle, collection }) => [authorHandle.toLowerCase(), collection.title]),
+    [...profilePathByCreatorHandle]
+      .map(([handle, urlPath]) => [handle, creatorNameByPath.get(urlPath)])
+      .filter(([, name]) => name),
   );
 
   const skillById = new Map(skills.map((skill) => [skill.id, skill]));

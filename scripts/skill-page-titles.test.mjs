@@ -9,13 +9,15 @@ const end = source.indexOf("function profileMetaDescription(");
 assert.ok(start > 0 && end > start, "skill title helpers not found");
 const helpers = new Function(
   "normalizeText",
-  "descriptionForSkill",
+  "rawDescriptionForSkill",
   "shortText",
+  "normalizedCreatorHandle",
   `${source.slice(start, end)}; return { skillTitle, skillMetaDescription };`,
 )(
   (value) => String(value || "").replace(/\s+/g, " ").trim(),
   (skill) => skill.description || "",
   (value, length) => (value.length > length ? `${value.slice(0, length - 3)}...` : value),
+  (value) => String(value || "").trim().toLowerCase(),
 );
 
 const creators = new Map([
@@ -46,9 +48,14 @@ test("a skill named after its creator, or with a written name, is not repeated",
   assert.equal(title("chakra-ui", "chakra-ui"), "Chakra UI skill for Claude Code & Codex | omgskills");
   assert.equal(title("PlanetScale CLI", "planetscale"), "PlanetScale CLI skill for Claude Code & Codex | omgskills");
   assert.equal(title("Release Notes", "someone"), "Release Notes: someone skill for Claude Code & Codex | omgskills");
+  // Whole words only: a written name that merely starts with the same letters still names the creator.
+  assert.equal(title("Planet tools", "planetscale"), "Planet tools: PlanetScale skill for Claude Code & Codex | omgskills");
 });
 
 test("the meta description uses the readable name and creator", () => {
   const description = helpers.skillMetaDescription({ name: "planetscale-pscale-cli-automation", author_handle: "planetscale", description: "Use the pscale CLI." }, creators);
   assert.equal(description, "Use the pscale CLI. Install PlanetScale pscale CLI automation, a Claude Code and Codex skill by PlanetScale, from the omgskills library.");
+  const bare = helpers.skillMetaDescription({ name: "postgres-best-practices", author_handle: "neondatabase" }, creators);
+  assert.doesNotMatch(bare, /postgres-best-practices/);
+  assert.match(bare, /^Install and use Postgres best practices with Claude Code or Codex\./);
 });
