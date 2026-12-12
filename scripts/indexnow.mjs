@@ -5,8 +5,12 @@
 
 export const INDEXNOW_KEY = "5fd383a2ae3221367101fb49b6c0e5ef";
 export const INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow";
-const SITEMAP_PATHS = ["/sitemap.xml", "/sitemap-groups.xml"];
+// The library sitemap only. It changes only with a deploy, so before/after shows what this deploy
+// added. (Set pages come from the database between deploys, so a deploy diff would miss them.)
+const SITEMAP_PATH = "/sitemap.xml";
 const MAX_URLS_PER_REQUEST = 10_000;
+const MAX_CHILD_SITEMAPS = 50;
+const REQUEST_TIMEOUT_MS = 15_000;
 
 function decodeXml(value) {
   return value
@@ -46,21 +50,48 @@ export function changedUrls(before, after, origin) {
   return urls;
 }
 
-// The live sitemaps as one map. A sitemap that fails to load is left out; if none load, null.
-export async function fetchSitemaps({ fetchImpl, origin }) {
-  const entries = new Map();
-  let loaded = 0;
-  for (const sitemapPath of SITEMAP_PATHS) {
+// Child sitemaps on this site, when the sitemap is an index (the build splits past 10,000 pages).
+export function sitemapIndexLocations(xml, origin) {
+  const host = new URL(origin).host;
+  const locations = [];
+  for (const match of String(xml || "").matchAll(/<sitemap>([\s\S]*?)<\/sitemap>/g)) {
+    const loc = match[1].match(/<loc>([\s\S]*?)<\/loc>/)?.[1];
+    if (!loc) continue;
     try {
-      const response = await fetchImpl(`${origin}${sitemapPath}`, { headers: { "Cache-Control": "no-cache" } });
-      if (!response.ok) continue;
-      for (const [url, lastmod] of sitemapEntries(await response.text())) entries.set(url, lastmod);
-      loaded += 1;
+      const url = new URL(decodeXml(loc.trim()));
+      if (url.host === host) locations.push(url.href);
     } catch {
-      // Left out; the other sitemap may still load.
+      // Not a URL; skipped.
     }
   }
-  return loaded ? entries : null;
+  return locations.slice(0, MAX_CHILD_SITEMAPS);
+}
+
+async function fetchText(fetchImpl, url) {
+  const response = await fetchImpl(url, {
+    headers: { "Cache-Control": "no-cache" },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+  if (!response.ok) throw new Error(`${url} answered ${response.status}`);
+  return response.text();
+}
+
+// The live library sitemap as one map, or null unless every part of it loaded: a partial read
+// would make the rest look new and resend thousands of pages.
+export async function fetchSitemaps({ fetchImpl, origin }) {
+  try {
+    const xml = await fetchText(fetchImpl, `${origin}${SITEMAP_PATH}`);
+    const children = /<sitemapindex[\s>]/.test(xml) ? sitemapIndexLocations(xml, origin) : null;
+    const parts = children ? [] : [xml];
+    for (const child of children || []) parts.push(await fetchText(fetchImpl, child));
+    const entries = new Map();
+    for (const part of parts) {
+      for (const [url, lastmod] of sitemapEntries(part)) entries.set(url, lastmod);
+    }
+    return entries.size ? entries : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function submitUrls({ fetchImpl, origin, urls }) {
@@ -72,6 +103,7 @@ export async function submitUrls({ fetchImpl, origin, urls }) {
       method: "POST",
       headers: { "Content-Type": "application/json; charset=utf-8" },
       body: JSON.stringify({ host, key: INDEXNOW_KEY, keyLocation: `${origin}/${INDEXNOW_KEY}.txt`, urlList }),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     // 200 and 202 both mean accepted.
     if (response.status !== 200 && response.status !== 202) {

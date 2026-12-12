@@ -576,6 +576,7 @@ export async function deployProduction({
     await sleep(stabilizationDelayMs);
   }
 
+  let verified = false;
   try {
     await verifyWithRetries({
       run,
@@ -594,14 +595,20 @@ export async function deployProduction({
     receipt.status = "verified";
     receipt.completedAt = now();
     await save();
-    receipt.indexNow = await searchNotifier.submit(sitemapBefore).catch((error) => ({
-      status: "failed",
-      error: String(error?.message || error).slice(0, 200),
-    }));
-    await save();
-    return receipt;
+    verified = true;
   } catch (error) {
     receipt.verificationError = error.message;
+  }
+
+  if (verified) {
+    // Outside the verification try: nothing here can turn a verified deploy into a failed one.
+    try {
+      receipt.indexNow = await searchNotifier.submit(sitemapBefore);
+      await save();
+    } catch (error) {
+      receipt.indexNow = { status: "failed", error: String(error?.message || error).slice(0, 200) };
+    }
+    return receipt;
   }
 
   const liveDeployId = await currentDeployId({ fetchImpl, siteId, netlifyToken });
