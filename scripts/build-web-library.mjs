@@ -638,15 +638,72 @@ function skillAuthor(skill) {
   return skill.author_handle || skill.publisher_handle || String(skill.id || "").split("/")[0] || "omgskills";
 }
 
-function skillTitle(skill) {
-  return `${skill.name} \u2014 agent skill by ${skillAuthor(skill)} | omgskills`;
+// Search titles read as words, not slugs: "planetscale-pscale-cli-automation" by PlanetScale becomes
+// "PlanetScale pscale CLI automation skill for Claude Code & Codex". Pages ranked on page 1 got no
+// clicks with the raw slug as the title (Search Console, Dec 2026).
+const skillTitleWordCase = new Map(Object.entries({
+  ai: "AI", api: "API", apis: "APIs", aws: "AWS", cli: "CLI", css: "CSS", db: "DB", dns: "DNS",
+  gcp: "GCP", github: "GitHub", graphql: "GraphQL", html: "HTML", http: "HTTP", ios: "iOS",
+  json: "JSON", jwt: "JWT", llm: "LLM", llms: "LLMs", macos: "macOS", mcp: "MCP", oauth: "OAuth",
+  pdf: "PDF", pr: "PR", prs: "PRs", rest: "REST", sdk: "SDK", seo: "SEO", sql: "SQL", ui: "UI",
+  url: "URL", ux: "UX", yaml: "YAML",
+}));
+
+// "StackHawk, Inc." -> "StackHawk"; "Olostep Dev - web scraping API" -> "Olostep Dev".
+function shortCreatorName(value) {
+  return String(value || "")
+    .split(/\s+[-\u2013\u2014|:]\s+/)[0]
+    .replace(/,?\s+(?:inc|llc|ltd|pte\.?\s+ltd|gmbh|corp|corporation|co)\.?$/i, "")
+    .trim();
 }
 
-function skillMetaDescription(skill) {
-  const author = skillAuthor(skill);
+function compactName(value) {
+  return shortCreatorName(value).toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function capitalizeFirst(value) {
+  return value ? value[0].toUpperCase() + value.slice(1) : value;
+}
+
+// The creator's own name ("PlanetScale"), from their creator page; the handle when there is none.
+function skillCreatorName(skill, creatorNameByHandle) {
+  const handle = skillAuthor(skill);
+  const name = creatorNameByHandle?.get(String(handle).toLowerCase()) || handle;
+  return shortCreatorName(name) || handle;
+}
+
+// The skill name as words. A name the author already wrote with spaces or capitals stays as written.
+// A leading creator name ("planetscale-…", "bright-data-…") is said once, in the creator's own spelling.
+function skillDisplayName(skill, creatorNameByHandle) {
+  const creatorName = skillCreatorName(skill, creatorNameByHandle);
+  const creatorKeys = [compactName(skillAuthor(skill)), compactName(creatorName)].filter(Boolean);
+  const raw = String(skill.name || "").trim();
+  if (!raw || /[A-Z\s]/.test(raw)) {
+    const creatorFirst = creatorKeys.some((key) => compactName(raw).startsWith(key));
+    return { creatorName, name: raw || creatorName, creatorFirst };
+  }
+  const words = raw.split(/[-_.]+/).filter(Boolean);
+  let prefix = 0;
+  for (let count = 1; count <= words.length && count <= 4; count += 1) {
+    if (creatorKeys.includes(compactName(words.slice(0, count).join("")))) prefix = count;
+  }
+  const rest = words.slice(prefix).map((word) => skillTitleWordCase.get(word.toLowerCase()) || word).join(" ");
+  if (prefix) return { creatorName, name: [creatorName, rest].filter(Boolean).join(" "), creatorFirst: true };
+  return { creatorName, name: capitalizeFirst(rest), creatorFirst: false };
+}
+
+function skillTitle(skill, creatorNameByHandle) {
+  const display = skillDisplayName(skill, creatorNameByHandle);
+  return display.creatorFirst
+    ? `${display.name} skill for Claude Code & Codex | omgskills`
+    : `${display.name}: ${display.creatorName} skill for Claude Code & Codex | omgskills`;
+}
+
+function skillMetaDescription(skill, creatorNameByHandle) {
+  const display = skillDisplayName(skill, creatorNameByHandle);
   const base = normalizeText(descriptionForSkill(skill));
-  const summary = base ? shortText(base, 95) : `Install and use ${skill.name} with Claude Code or Codex.`;
-  return shortText(`${summary} Install ${skill.name}, a Claude and Codex skill by ${author}, from the omgskills library.`, 155);
+  const summary = base ? shortText(base, 95) : `Install and use ${display.name} with Claude Code or Codex.`;
+  return shortText(`${summary} Install ${display.name}, a Claude Code and Codex skill by ${display.creatorName}, from the omgskills library.`, 155);
 }
 
 // Creator pages lead with "agent skills", so they answer searches for a company's skills, not
@@ -906,10 +963,10 @@ function renderSkillPage(
   skillUrlById,
   profilePathByCreatorHandle,
   indexDecision,
-  { relatedSkills = [], skillCollections = [] } = {},
+  { relatedSkills = [], skillCollections = [], creatorNameByHandle = null } = {},
 ) {
   const urlPath = skillUrlById.get(skill.id) || skillPathForId(skill.id) || "/library/";
-  const description = skillMetaDescription(skill);
+  const description = skillMetaDescription(skill, creatorNameByHandle);
   const visibleDescription = visibleDescriptionForSkill(skill);
   const readmeSnippet = readmeSnippetForSkill(skill);
   const installId = `install-${createHash("sha256").update(skill.id).digest("hex").slice(0, 10)}`;
@@ -953,7 +1010,7 @@ function renderSkillPage(
     ${skillCollections.length ? `<div class="section">${pageHeading("In collections")}<p>${skillCollections.map((collection) => `<a href="${escapeHtml(collectionPath(collection.id))}">${escapeHtml(collection.name || collection.title || collection.id)}</a>`).join(" · ")}</p></div>` : ""}
     </div>`;
   return pageShell({
-    title: skillTitle(skill),
+    title: skillTitle(skill, creatorNameByHandle),
     description,
     path: urlPath,
     body,
@@ -1729,6 +1786,9 @@ async function main() {
     profilePages,
     loadCreatorHandleOwners(),
   );
+  const creatorNameByHandle = new Map(
+    profilePages.map(({ authorHandle, collection }) => [authorHandle.toLowerCase(), collection.title]),
+  );
 
   const skillById = new Map(skills.map((skill) => [skill.id, skill]));
   const trendingById = new Map(trending.map((entry) => [entry.id, entry]));
@@ -1879,7 +1939,7 @@ async function main() {
         skillUrlById,
         profilePathByCreatorHandle,
         indexDecision,
-        { relatedSkills, skillCollections },
+        { relatedSkills, skillCollections, creatorNameByHandle },
       ),
       markdown: renderSkillMarkdown(
         skill,
