@@ -419,13 +419,15 @@ function siteSlug(value: string) {
   return slug || null;
 }
 export function publicPageHref(nav: Navigation): string | null {
-  if (!isDiscovery(nav.view) || nav.source !== "all" || nav.query || nav.sort) return null;
+  if (!isDiscovery(nav.view)) return null;
+  // A library skill's page is the same whichever public list (a search, a sorted list) opened it.
   if (nav.selected) {
     if (!nav.selected.startsWith("catalog:")) return null;
     // Lower case, and "@", ":" and the like as they are: the form hosting serves without a redirect.
     const path = catalogSkillPath(nav.selected.slice("catalog:".length).toLowerCase());
     return path && `/${path.replace(/%(40|3A|24|26|2B|2C|3B|3D)/g, (_, hex: string) => String.fromCharCode(Number.parseInt(hex, 16)))}`;
   }
+  if (nav.source !== "all" || nav.query || nav.sort) return null;
   if (nav.id && (nav.view === "discover" || nav.view === "developers")) return null;
   if (nav.view === "discover") return "/library/";
   if (nav.view === "developers") return "/developers/";

@@ -20,6 +20,9 @@ test("public places link to the site's own pages, in the form the site writes th
   for (const id of ["AgriciDaniel/claude-seo:seo-audit", "owner/.claude:skills/x", "@scope/repo:a:b", "anthropics/skills:skill-creator"]) {
     assert.equal(publicPageHref(nav({ selected: `catalog:${id}` })), skillPathForId(id), id);
   }
+  // A skill opened from a search or a sorted list still links to the skill's own page.
+  assert.equal(publicPageHref(nav({ query: "seo", sort: "stars", selected: "catalog:AgriciDaniel/claude-seo:seo-audit" })),
+    "/library/agricidaniel/claude-seo/seo-audit/");
   // A skill opened from a creator page still links to the skill's own page.
   assert.equal(publicPageHref(nav({ view: "creator", id: "figma", selected: "catalog:figma/mcp:figma-use" })), "/library/figma/mcp/figma-use/");
 });

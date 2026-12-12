@@ -255,9 +255,9 @@ function AccountView({ identity, signedIn, accountKey, base, local, connectedInv
     setRequested(safe);
   };
   // Public places are real links: to the site's own page when there is one (what search engines
-  // index), otherwise to the app's address for that view. Searches and private views stay buttons.
+  // index), otherwise to the app's address for that view. Searches, sorted lists and private views stay buttons.
   const linkHref = (next: Navigation) => publicPageHref(next)
-    ?? (isDiscovery(next.view) && !next.query ? address(navigation(next, available)) : null);
+    ?? (isDiscovery(next.view) && !next.query && !next.sort && next.source === "all" ? address(navigation(next, available)) : null);
   const current = address(nav);
   useEffect(() => {
     if (!(available || isDiscovery(requested.view))) return;
