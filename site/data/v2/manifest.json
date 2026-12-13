@@ -1,25 +1,25 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-12T22:20:55Z",
+  "generatedAt": "2026-12-13T04:20:34.122Z",
   "skills": {
     "path": "skills-c61537d0bca7.json",
     "sha256": "c61537d0bca7e9b19a764f654209aa14f9db28c2db80b0f1c5017c1f3423318b",
     "bytes": 86414339
   },
   "trending": {
-    "path": "trending-ed0558b78e14.json",
-    "sha256": "ed0558b78e1453a0c1e9bd34c51a95b8574a86fc963c106b863641ca910c2c3f",
-    "bytes": 56123
+    "path": "trending-0a186d87d5b8.json",
+    "sha256": "0a186d87d5b8726304e45179d0292cf0e2a15ca61114483a7f5b22e917392062",
+    "bytes": 55417
   },
   "trendingLeaderboard": {
-    "path": "trending-leaderboard-01560e5fb40f.json",
-    "sha256": "01560e5fb40f759ded35d1b8fd0a7c9c0884b02323851d4b4bc3a12af4727f35",
-    "bytes": 185523
+    "path": "trending-leaderboard-e7cf0664155a.json",
+    "sha256": "e7cf0664155a531c291c7f13a7a662763e0709446940f07bc66c534db40c867a",
+    "bytes": 186319
   },
   "leaderboardViewData": {
-    "path": "leaderboard-view-data-0d03a3ab7249.json",
-    "sha256": "0d03a3ab7249215cadd390d5529a5a29668aa48eac60c9bff964e845691a8fe2",
-    "bytes": 44009
+    "path": "leaderboard-view-data-344fdd2d5ad0.json",
+    "sha256": "344fdd2d5ad07639d2045a96289ac53e2e9feb9412b29362e5cb22cc4176c255",
+    "bytes": 44204
   },
   "xTrending": {
     "path": "x-trending-c2ec558d316a.json",
@@ -27,19 +27,19 @@
     "bytes": 82126
   },
   "skillSignals": {
-    "path": "skill-signals-79374769fd6b.json",
-    "sha256": "79374769fd6b3f0d9359d14787568e27f1898d5a4a1684b200c55e964bdde009",
-    "bytes": 7138915
+    "path": "skill-signals-9084f43f8089.json",
+    "sha256": "9084f43f808904ee447e3a77b275384a15fdd17256e508950aa3d22cab466434",
+    "bytes": 7138843
   },
   "authorSignals": {
-    "path": "author-signals-ca9ff068d39a.json",
-    "sha256": "ca9ff068d39ab5d1f2b1f02c93bf9b0c32d1e262cdd17114337632960b536ee8",
-    "bytes": 2890597
+    "path": "author-signals-a78cdc0bbcb3.json",
+    "sha256": "a78cdc0bbcb31754c9f20db7e266c20b8b9db90f8bf59a3196266e9611966915",
+    "bytes": 2890565
   },
   "authorLeaderboards": {
-    "path": "author-leaderboards-dda0ee5258c7.json",
-    "sha256": "dda0ee5258c7e4f86f9c72525db0098d076921ae8dbb97fac54d07a93f3432c4",
-    "bytes": 6553023
+    "path": "author-leaderboards-413d74faeb7e.json",
+    "sha256": "413d74faeb7e3d8780ea4f80da47775d596197c22b92eaaf456ad0c755f63354",
+    "bytes": 6553156
   },
   "collections": {
     "path": "collections-04091f15c788.json",
@@ -57,9 +57,9 @@
     "bytes": 18837
   },
   "sourceTrending": {
-    "path": "source-trending-fff48ba43147.json",
-    "sha256": "fff48ba43147d5441c0191963ee808f293255ae9a286136542494a91ebca3ea0",
-    "bytes": 134315
+    "path": "source-trending-7123a36c9871.json",
+    "sha256": "7123a36c987100feb24ab810f614c71991b54e4f376e95c038357ea31b8e550e",
+    "bytes": 133033
   },
   "descriptionHistory": {
     "path": "description-history-13da6f2d02df.json",
