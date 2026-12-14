@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-14T03:45:59.430Z",
+  "generatedAt": "2026-12-14T07:52:55.230Z",
   "skills": {
-    "path": "skills-15353c3e9380.json",
-    "sha256": "15353c3e9380f90f5b346d68bdc61e64e7c662a9302b1feeaa5cfa00b22ab60b",
-    "bytes": 87664983
+    "path": "skills-490cda097a68.json",
+    "sha256": "490cda097a6825df9d820ce9c172063dcf660cbb27c78f18af99e1936ad2e070",
+    "bytes": 87593655
   },
   "trending": {
-    "path": "trending-2c253d2befdd.json",
-    "sha256": "2c253d2befdd55871828e2ea5ac0533f8c2fc43e60432bc2dd694efcebe82a16",
-    "bytes": 63017
+    "path": "trending-c19f0a3447fc.json",
+    "sha256": "c19f0a3447fc2c34b4b31bd0f5620f74b9f01c5a1dda36e9e246c3196daea8f3",
+    "bytes": 64913
   },
   "xTrending": {
     "path": "x-trending-c2ec558d316a.json",
@@ -22,9 +22,9 @@
     "bytes": 393175
   },
   "shaHistory": {
-    "path": "sha-history-4fd6a4665629.json",
-    "sha256": "4fd6a46656296b0e173d53bed108da11c85e45f64680bfc259d2e8bfb0bd9aac",
-    "bytes": 9576770
+    "path": "sha-history-fe9b447ab650.json",
+    "sha256": "fe9b447ab6506dbdada83edefee134bb267193a22a9df316c3c7709e89e012d4",
+    "bytes": 9577821
   },
   "skillEquivalence": {
     "path": "skill-equivalence-82d96da53728.json",
@@ -32,18 +32,18 @@
     "bytes": 18837
   },
   "searchCatalog": {
-    "path": "search-catalog-1116caaf6ac9.json",
-    "sha256": "1116caaf6ac9f3d035c1061c32a61d4701cc9dc624e7b611cece063e1d91e996",
+    "path": "search-catalog-d849462acde1.json",
+    "sha256": "d849462acde18decb4806db4eb9096b0327ac9a4b5e3ec35ca1a21324edf5f47",
     "bytes": 812
   },
   "sourceTrending": {
-    "path": "source-trending-defead63dcec.json",
-    "sha256": "defead63dcec84f55f6cc96b370f2f6f7f8d690e3b817bb3e1e5058390628c69",
-    "bytes": 136789
+    "path": "source-trending-e815c6de88e4.json",
+    "sha256": "e815c6de88e42bf0b44a9952a3d21dc6e3d25affd1035997e836a0c34ef1c392",
+    "bytes": 136056
   },
   "descriptionHistory": {
-    "path": "description-history-3c69fa778573.json",
-    "sha256": "3c69fa778573a3dcd0a9747ddfbc37bd63c1055c9343b805df22060ed2361e8e",
-    "bytes": 663920
+    "path": "description-history-e9647f780f48.json",
+    "sha256": "e9647f780f4824d75c8258b2e00bdfa8b9e32708ca4f82a87d861bbbb239fc94",
+    "bytes": 663990
   }
 }
