@@ -169,6 +169,20 @@
     Cache-Control = "public, max-age=300, must-revalidate"
 
 [[headers]]
+  for = "/all-skills/index.md"
+  [headers.values]
+    Content-Type = "text/markdown; charset=utf-8"
+    X-Robots-Tag = "noindex, follow"
+    Cache-Control = "public, max-age=300, must-revalidate"
+
+[[headers]]
+  for = "/all-skills/*/index.md"
+  [headers.values]
+    Content-Type = "text/markdown; charset=utf-8"
+    X-Robots-Tag = "noindex, follow"
+    Cache-Control = "public, max-age=300, must-revalidate"
+
+[[headers]]
   for = "/developers/index.md"
   [headers.values]
     Content-Type = "text/markdown; charset=utf-8"

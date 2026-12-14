@@ -41,7 +41,15 @@ if (!Number.isSafeInteger(llmsGoldMaxBytes) || llmsGoldMaxBytes <= 0) {
   throw new Error("WEB_LIBRARY_LLMS_GOLD_MAX_BYTES must be a positive integer");
 }
 
-const generatedDirs = ["skills", "profiles", "creators", "library", "collections", "developers"];
+const generatedDirs = ["skills", "profiles", "creators", "library", "collections", "developers", "all-skills"];
+// Googlebot reads only the first 2 MB of a page's HTML. /library/ listed every skill (3.5 MB, ~1,600
+// links past the cutoff), so it lists the first ones and links to the full list, split into static pages.
+// They live outside /library/ so the app never takes them over: crawlers always get the plain links.
+const libraryIndexSkillLimit = 300;
+const allSkillsPageSize = 500;
+function allSkillsPath(page) {
+  return page <= 1 ? "/all-skills/" : `/all-skills/${page}/`;
+}
 const goldBundlePages = [];
 const agentWhenToUse = [
   "Use omgskills to find trusted skills for Claude Code, Codex, and other agents, and to use your own skill library from any agent.",
@@ -1110,17 +1118,24 @@ function renderCollectionPage(collection, featuredSkills, allSkills, skillUrlByI
   });
 }
 
+function allSkillsLink(total) {
+  return `<p class="all-skills-link"><a href="${allSkillsPath(1)}">See all ${escapeHtml(total.toLocaleString("en-US"))} skills</a></p>`;
+}
+
 function renderSkillsIndexPage({ profileCollections, topicCollections, skills }, skillUrlById) {
+  const listed = skills.slice(0, libraryIndexSkillLimit);
   const body = `    <h1>Agent skills for Claude &amp; Codex</h1>
     <p>The best &amp; latest skills from the most trusted sources</p>
     <div class="section"><div class="eyebrow">Featured</div><div class="grid">${profileCollections.map((collection) => directoryCard(collection)).join("")}</div></div>
     <div class="section"><div class="eyebrow">Collections</div><div class="grid">${topicCollections.map((collection) => directoryCard(collection)).join("")}</div></div>
-    ${skillSection("Skills", skills, skillUrlById, { eyebrow: true })}`;
+    ${skillSection("Skills", listed, skillUrlById, { eyebrow: true })}
+    ${skills.length > listed.length ? allSkillsLink(skills.length) : ""}`;
 
   return pageShell({
     // Search Console, 2026-10-24: this page had three quarters of all impressions but a 0.3%
-    // click rate under the generic "Skills - omgskills" title.
-    title: "Claude & Codex agent skills: browse and install | omgskills",
+    // click rate under the generic "Skills - omgskills" title. 2026-12-14: "directory", the word
+    // the catalogs ranking for "claude skills directory" use.
+    title: "Claude & Codex agent skills directory: browse and install | omgskills",
     description: "Agent skills for Claude Code and Codex from Anthropic, OpenAI, Vercel and more. Browse curated collections and trending skills, and install them with omgskills.",
     path: "/library/",
     ogImage: sharedSocialImageUrl,
@@ -1137,6 +1152,72 @@ function renderSkillsIndexPage({ profileCollections, topicCollections, skills },
       url: `${origin}/library/`,
     },
   });
+}
+
+function allSkillsPager(page, pageCount) {
+  if (pageCount <= 1) return "";
+  const links = [];
+  if (page > 1) links.push(`<a rel="prev" href="${allSkillsPath(page - 1)}">Previous</a>`);
+  for (let number = 1; number <= pageCount; number += 1) {
+    links.push(number === page
+      ? `<span aria-current="page">${number}</span>`
+      : `<a href="${allSkillsPath(number)}">${number}</a>`);
+  }
+  if (page < pageCount) links.push(`<a rel="next" href="${allSkillsPath(page + 1)}">Next</a>`);
+  return `<nav class="meta all-skills-pager" aria-label="All skills pages">${links.join("")}</nav>`;
+}
+
+function allSkillsTitle(page, pageCount) {
+  return page <= 1
+    ? "All agent skills for Claude & Codex | omgskills"
+    : `All agent skills for Claude & Codex, page ${page} of ${pageCount} | omgskills`;
+}
+
+function renderAllSkillsPage({ skills, page, pageCount, total }, skillUrlById) {
+  const urlPath = allSkillsPath(page);
+  const first = (page - 1) * allSkillsPageSize + 1;
+  const last = first + skills.length - 1;
+  const description = `Every agent skill for Claude Code and Codex in the omgskills library: ${total.toLocaleString("en-US")} skills${pageCount > 1 ? `, page ${page} of ${pageCount}` : ""}.`;
+  const body = `    <p><a href="/library/">Library</a></p>
+    <h1>All agent skills</h1>
+    <p>Skills ${first.toLocaleString("en-US")}\u2013${last.toLocaleString("en-US")} of ${total.toLocaleString("en-US")}. Browse by creator and collection in the <a href="/library/">library</a>.</p>
+    ${allSkillsPager(page, pageCount)}
+    ${skillSection(page > 1 ? `Skills, page ${page}` : "Skills", skills, skillUrlById, { eyebrow: true })}
+    ${allSkillsPager(page, pageCount)}`;
+  return pageShell({
+    title: allSkillsTitle(page, pageCount),
+    description,
+    path: urlPath,
+    body,
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: page > 1 ? `All agent skills, page ${page}` : "All agent skills",
+      description,
+      url: `${origin}${urlPath}`,
+    },
+  });
+}
+
+function renderAllSkillsMarkdown({ skills, page, pageCount, total }, skillUrlById, profilePathByCreatorHandle) {
+  const pages = Array.from({ length: pageCount }, (_, index) => `- ${markdownLink(`Page ${index + 1}`, markdownMirrorUrl(allSkillsPath(index + 1)))}`).join("\n");
+  return `# All agent skills${pageCount > 1 ? `, page ${page} of ${pageCount}` : ""}
+
+> ${total.toLocaleString("en-US")} agent skills for Claude Code and Codex in the omgskills library.
+
+## Skills
+
+${renderMarkdownSkillList(skills, skillUrlById, profilePathByCreatorHandle)}
+
+## Pages
+
+${pages}
+
+## Links
+
+- HTML page: ${origin}${allSkillsPath(page)}
+- Library: ${origin}/library/
+`;
 }
 
 function renderDevelopersPage() {
@@ -2044,6 +2125,24 @@ async function main() {
     markdown: renderSkillsIndexMarkdown(skillsIndexData, skillUrlById, profilePathByCreatorHandle),
     includeInGoldBundle: true,
   });
+  const allSkillsPageCount = Math.max(1, Math.ceil(includedSkills.length / allSkillsPageSize));
+  for (let page = 1; page <= allSkillsPageCount; page += 1) {
+    const urlPath = allSkillsPath(page);
+    registerUrl(allUrls, urlPath, "all skills");
+    allUrls.set(urlPath, { source: "all skills", indexTier: "indexable" });
+    sitemapUrls.set(urlPath, { source: "all skills" });
+    indexableCount += 1;
+    const pageData = {
+      skills: includedSkills.slice((page - 1) * allSkillsPageSize, page * allSkillsPageSize),
+      page,
+      pageCount: allSkillsPageCount,
+      total: includedSkills.length,
+    };
+    await writeGeneratedPage(urlPath, {
+      html: renderAllSkillsPage(pageData, skillUrlById),
+      markdown: renderAllSkillsMarkdown(pageData, skillUrlById, profilePathByCreatorHandle),
+    });
+  }
   registerUrl(allUrls, "/developers/", "developer resources");
   allUrls.set("/developers/", { source: "developer resources", indexTier: "indexable" });
   sitemapUrls.set("/developers/", { source: "developer resources" });

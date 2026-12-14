@@ -14,6 +14,8 @@ const requiredWebLibraryArtifacts = [
   "collections/starter-pack/index.md",
   "library/index.html",
   "library/index.md",
+  "all-skills/index.html",
+  "all-skills/index.md",
   "sitemap.xml",
   "robots.txt",
   "agents.md",

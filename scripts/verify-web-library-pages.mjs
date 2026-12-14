@@ -119,6 +119,10 @@ const pages = [
     path: "/library/",
     canonical: "https://omgskills.com/library/",
     text: "The best &amp; latest skills from the most trusted sources",
+    titleText: "agent skills directory: browse and install",
+    // Googlebot reads only the first 2 MB of HTML; the full list lives on /all-skills/.
+    maxBytes: 2_000_000,
+    linksTo: ["/all-skills/"],
     directoryImages: true,
     skillLayout: true,
     socialImage: {
@@ -126,6 +130,16 @@ const pages = [
       alt: "omgskills skills library social preview",
     },
     markdownText: "# omgskills web library",
+  },
+  {
+    path: "/all-skills/",
+    canonical: "https://omgskills.com/all-skills/",
+    text: "All agent skills",
+    titleText: "All agent skills for Claude &amp; Codex | omgskills",
+    skillLayout: true,
+    maxBytes: 2_000_000,
+    linksTo: ["/library/", "/all-skills/2/"],
+    markdownText: "# All agent skills",
   },
   {
     path: "/developers/",
@@ -437,7 +451,7 @@ async function verifyAllLocalReferences() {
 
 async function verifyLocalMarkdownParity() {
   const failures = [];
-  const roots = ["library", "collections", "developers", "guide"].map((directory) => path.join(siteDir, directory));
+  const roots = ["library", "collections", "developers", "guide", "all-skills"].map((directory) => path.join(siteDir, directory));
   for (const root of roots) {
     const [htmlFiles, markdownFiles] = await Promise.all([
       collectFiles(root, ".html"),
@@ -481,6 +495,10 @@ function verifyMetadata(html, page, label) {
   if (page.titleText) assertIncludes(html, page.titleText, label);
   if (page.descriptionText) assertIncludes(html, page.descriptionText, label);
   if (page.visibleText) assertIncludes(html, page.visibleText, label);
+  if (page.maxBytes && Buffer.byteLength(html) > page.maxBytes) {
+    throw new Error(`${label}: ${Buffer.byteLength(html)} bytes of HTML; Googlebot reads only the first ${page.maxBytes}`);
+  }
+  for (const href of page.linksTo || []) assertIncludes(html, `href="${href}"`, label);
   if (page.noindex) {
     assertIncludes(html, '<meta name="robots" content="noindex,follow">', label);
   } else if (!page.allowNoindex) {
