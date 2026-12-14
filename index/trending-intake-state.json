@@ -82,13 +82,31 @@
     },
     {
       "sourceId": "anthropics/skills:skill-creator",
-      "checkedAt": "2026-12-06T20:24:43.588Z",
+      "checkedAt": "2026-12-14T03:45:08.625Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
     {
+      "sourceId": "backnotprop/pstack:create-formal-verification-skill",
+      "checkedAt": "2026-12-14T03:45:08.625Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "backnotprop/pstack:in-your-own-words",
+      "checkedAt": "2026-12-14T03:45:08.625Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "backnotprop/pstack:sharpen",
+      "checkedAt": "2026-12-14T03:45:08.625Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
       "sourceId": "bankai-skills/superpowers:ai-avatar-video",
-      "checkedAt": "2026-12-03T15:01:06.250Z",
+      "checkedAt": "2026-12-14T03:45:08.625Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
     },
@@ -100,13 +118,13 @@
     },
     {
       "sourceId": "bankai-skills/superpowers:ai-video-generation",
-      "checkedAt": "2026-12-03T15:01:06.250Z",
+      "checkedAt": "2026-12-14T03:45:08.625Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
     },
     {
       "sourceId": "bankai-skills/superpowers:twitter-automation",
-      "checkedAt": "2026-12-03T15:01:06.250Z",
+      "checkedAt": "2026-12-14T03:45:08.625Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
     },
@@ -255,8 +273,20 @@
       "reason": "verified-trending"
     },
     {
+      "sourceId": "cloudai-x/threejs-skills:threejs-asset-pipeline",
+      "checkedAt": "2026-12-14T03:45:08.625Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
       "sourceId": "cloudai-x/threejs-skills:threejs-performance",
       "checkedAt": "2026-12-11T05:48:59.575Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "cloudai-x/threejs-skills:threejs-react-three-fiber",
+      "checkedAt": "2026-12-14T03:45:08.625Z",
       "outcome": "added",
       "reason": "verified-trending"
     },
@@ -292,7 +322,7 @@
     },
     {
       "sourceId": "coreyhaines31/marketingskills:ai-seo",
-      "checkedAt": "2026-12-06T20:24:43.588Z",
+      "checkedAt": "2026-12-14T03:45:08.625Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -346,13 +376,13 @@
     },
     {
       "sourceId": "coreyhaines31/marketingskills:seo-audit",
-      "checkedAt": "2026-12-06T20:24:43.588Z",
+      "checkedAt": "2026-12-14T03:45:08.625Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
     {
       "sourceId": "coreyhaines31/marketingskills:social",
-      "checkedAt": "2026-12-06T20:24:43.588Z",
+      "checkedAt": "2026-12-14T03:45:08.625Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -385,6 +415,12 @@
       "checkedAt": "2026-12-08T01:53:51.948Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
+    },
+    {
+      "sourceId": "dietrichgebert/ponytail:ponytail-task-to-pr",
+      "checkedAt": "2026-12-14T03:45:08.625Z",
+      "outcome": "unresolved",
+      "reason": "path-unresolved"
     },
     {
       "sourceId": "emilkowalski/skills:fix-layout-shift",
@@ -466,7 +502,7 @@
     },
     {
       "sourceId": "greensock/gsap-skills:gsap-core",
-      "checkedAt": "2026-12-06T20:24:43.588Z",
+      "checkedAt": "2026-12-14T03:45:08.625Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -496,13 +532,13 @@
     },
     {
       "sourceId": "greensock/gsap-skills:gsap-scrolltrigger",
-      "checkedAt": "2026-12-06T20:24:43.588Z",
+      "checkedAt": "2026-12-14T03:45:08.625Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
     {
       "sourceId": "greensock/gsap-skills:gsap-timeline",
-      "checkedAt": "2026-12-06T20:24:43.588Z",
+      "checkedAt": "2026-12-14T03:45:08.625Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -802,7 +838,25 @@
     },
     {
       "sourceId": "neondatabase/agent-skills:neon",
-      "checkedAt": "2026-12-06T20:24:43.588Z",
+      "checkedAt": "2026-12-14T03:45:08.625Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "nextlevelbuilder/ui-ux-pro-max-skill:banner-design",
+      "checkedAt": "2026-12-14T03:45:08.625Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "nextlevelbuilder/ui-ux-pro-max-skill:design-system",
+      "checkedAt": "2026-12-14T03:45:08.625Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "nextlevelbuilder/ui-ux-pro-max-skill:ui-styling",
+      "checkedAt": "2026-12-14T03:45:08.625Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
