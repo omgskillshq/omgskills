@@ -422,7 +422,7 @@ async function verifyAllLocalReferences() {
     dynamicLocalPaths.add(urlPath);
   }
   const failures = new Set();
-  const htmlRoots = ["library", "collections", "developers"].map((directory) => path.join(siteDir, directory));
+  const htmlRoots = ["library", "collections", "developers", "all-skills"].map((directory) => path.join(siteDir, directory));
   const generatedFiles = (await Promise.all(htmlRoots.flatMap((directory) => [
     collectFiles(directory, ".html"),
     collectFiles(directory, ".md"),
