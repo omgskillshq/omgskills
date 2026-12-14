@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { readFileSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import path from "node:path";
@@ -715,13 +716,28 @@ function skillMetaDescription(skill, creatorNameByHandle) {
   return shortText(`${summary} Install ${display.name}, a Claude Code and Codex skill by ${display.creatorName}, from the omgskills library.`, 155);
 }
 
+// A creator's name as people search it: no legal suffix or trailing "skills"
+// ("StackHawk, Inc." -> "StackHawk", "Hugging Face skills" -> "Hugging Face").
+function profileDisplayName(collection) {
+  return shortCreatorName(collection.title).replace(/\s+skills?$/i, "").trim() || collection.authorHandle;
+}
+
+// Companies' skills are their own advice for agents, so their titles also answer "<company> best
+// practices" (Hugging Face's page showed 3,800 times for that with no clicks, Dec 2026).
+function profileTitle(collection) {
+  const name = profileDisplayName(collection);
+  return profileSchemaType(collection) === "Organization"
+    ? `${name} agent skills and best practices for Claude Code & Codex | omgskills`
+    : `${name} agent skills for Claude Code & Codex | omgskills`;
+}
+
 // Creator pages lead with "agent skills", so they answer searches for a company's skills, not
 // every search about the company ("planetscale certification" went to /library/planetscale/).
 function profileMetaDescription(collection, skillCount) {
   const handle = collection.authorHandle;
   const description = collection.description || collection.subtitle || "";
   const count = skillCount === 1 ? "1 agent skill" : `${compactNumber(skillCount)} agent skills`;
-  return shortText(`${collection.title} (@${handle}): ${count} for Claude Code and Codex, free to install with omgskills. ${description}`.trim(), 155);
+  return shortText(`${profileDisplayName(collection)} (@${handle}): ${count} for Claude Code and Codex, free to install with omgskills. ${description}`.trim(), 155);
 }
 
 function collectionMetaDescription(collection, skillCount) {
@@ -775,8 +791,9 @@ function directoryCard(collection, { recommendation = false } = {}) {
   const imageUrl = isProfile
     ? collection.imageUrl || githubAvatarUrl(collection.authorHandle)
     : collection.imageUrl;
-  const imageAlt = `${collection.title} ${isProfile ? "profile" : "collection"} image`;
-  const subtitle = collection.subtitle || (isProfile ? `Skills by ${collection.title}` : "Editorial collection");
+  const title = isProfile ? profileDisplayName(collection) : collection.title;
+  const imageAlt = `${title} ${isProfile ? "profile" : "collection"} image`;
+  const subtitle = collection.subtitle || (isProfile ? `Skills by ${title}` : "Editorial collection");
   const description = collection.description && collection.description !== collection.subtitle
     ? `<p class="directory-card-description">${escapeHtml(collection.description)}</p>`
     : "";
@@ -785,7 +802,7 @@ function directoryCard(collection, { recommendation = false } = {}) {
     : `<div class="meta"><span>${(collection.skillIds || collection.featuredSkillIds || []).length} skills</span></div>`;
 
   return `<a class="card directory-card"${recommendation ? " data-recommendation-card" : ""} href="${escapeHtml(href)}">
-      ${directoryCardHeading({ title: collection.title, imageUrl, imageAlt })}
+      ${directoryCardHeading({ title, imageUrl, imageAlt })}
       <p class="directory-card-subtitle">${escapeHtml(subtitle)}</p>
       ${description}
       ${skillCount}
@@ -891,12 +908,18 @@ function skillAuthorReference(skill, profilePathByCreatorHandle) {
   };
 }
 
+// Creators the catalog does not classify yet; the app's Companies list uses the same file.
+const companyHandles = new Set(
+  JSON.parse(readFileSync(new URL("../portal/src/app/unified/company-handles.json", import.meta.url), "utf8"))
+    .map((handle) => handle.toLowerCase()),
+);
+
 function profileSchemaType(collection) {
   if (collection.schemaType === "Organization" || collection.entityType === "organization") return "Organization";
+  if (typeof collection.isCompany === "boolean") return collection.isCompany ? "Organization" : "Person";
   const handle = String(collection.authorHandle || "");
   const title = String(collection.title || "");
-  const knownOrganizations = new Set(["openai", "anthropic", "anthropics", "cursor"]);
-  if (knownOrganizations.has(handle.toLowerCase())) return "Organization";
+  if (companyHandles.has(handle.toLowerCase())) return "Organization";
   if (title === title.toUpperCase() && title.length > 1) return "Organization";
   return "Person";
 }
@@ -1058,22 +1081,22 @@ function renderProfilePage(collection, skills, skillUrlById, authorStats, recomm
   const avatarUrl = collection.imageUrl || githubAvatarUrl(handle);
   const githubUrl = collection.githubUrl || githubProfileUrl(handle);
   const socialLinks = [
-    { href: githubUrl, label: `${collection.title} on GitHub`, icon: "github" },
-    collection.xUrl ? { href: collection.xUrl, label: `${collection.title} on X`, icon: "x" } : null,
+    { href: githubUrl, label: `${profileDisplayName(collection)} on GitHub`, icon: "github" },
+    collection.xUrl ? { href: collection.xUrl, label: `${profileDisplayName(collection)} on X`, icon: "x" } : null,
   ].filter(Boolean);
   const body = `    ${entityHero({
-    title: /\bskills?$/i.test(collection.title) ? collection.title : `${collection.title} skills`,
+    title: `${profileDisplayName(collection)} skills`,
     subtitle: collection.subtitle,
     description: collection.description || `Skills by @${handle}.`,
     imageUrl: avatarUrl,
-    imageAlt: `${collection.title} profile image`,
+    imageAlt: `${profileDisplayName(collection)} profile image`,
     links: socialLinks,
   })}
     ${profileStats(authorStats)}
     ${skillSection("Featured skills", skills, skillUrlById)}
     ${recommendationSection(recommendations)}`;
   return pageShell({
-    title: `${collection.title.replace(/\s+skills?$/i, "")} agent skills for Claude Code & Codex | omgskills`,
+    title: profileTitle(collection),
     description,
     path: urlPath,
     body,
@@ -1436,7 +1459,7 @@ function renderProfileMarkdown(
     `- GitHub: ${githubUrl}`,
     collection.xUrl ? `- X: ${collection.xUrl}` : "",
   ].filter(Boolean).join("\n");
-  return `# ${escapeMarkdownText(collection.title)}
+  return `# ${escapeMarkdownText(profileDisplayName(collection))}
 
 ${collection.subtitle ? `> ${escapeMarkdownText(collection.subtitle)}\n\n` : ""}${escapeMarkdownText(collection.description || `Skills by @${collection.authorHandle}.`)}
 
@@ -1481,8 +1504,8 @@ function renderSkillsIndexMarkdown(
   profilePathByCreatorHandle,
 ) {
   const profiles = profileCollections.map((collection) => {
-    const detail = collection.description || collection.subtitle || `Skills by ${collection.title}`;
-    return `- ${markdownLink(collection.title, markdownMirrorUrl(profilePath(collection.authorHandle)))} — ${escapeMarkdownText(detail)}`;
+    const detail = collection.description || collection.subtitle || `Skills by ${profileDisplayName(collection)}`;
+    return `- ${markdownLink(profileDisplayName(collection), markdownMirrorUrl(profilePath(collection.authorHandle)))} — ${escapeMarkdownText(detail)}`;
   }).join("\n");
   const collections = topicCollections.map((collection) => {
     const detail = collection.description || collection.subtitle || "Editorial skill collection";
@@ -1704,7 +1727,7 @@ Both MCP servers are read only. The Library MCP reads only public catalog data. 
 
 function renderLlmsText(profileCollections, topicCollections, exampleSkill, skillUrlById) {
   const profileLinks = profileCollections.slice(0, 5)
-    .map((collection) => `- ${markdownLink(collection.title, markdownMirrorUrl(profilePath(collection.authorHandle)))}`)
+    .map((collection) => `- ${markdownLink(profileDisplayName(collection), markdownMirrorUrl(profilePath(collection.authorHandle)))}`)
     .join("\n");
   const collectionLinks = topicCollections.slice(0, 5)
     .map((collection) => `- ${markdownLink(collection.title, markdownMirrorUrl(collectionPath(collection.id)))}`)
