@@ -121,6 +121,15 @@
     "source_count": 3
   },
   {
+    "repo": "vercel-labs/skills",
+    "sources": [
+      "awesome-agent-skills-heilcheng",
+      "developers-digest-best-skills",
+      "firecrawl-best-skills"
+    ],
+    "source_count": 3
+  },
+  {
     "repo": "VoltAgent/awesome-agent-skills",
     "sources": [
       "awesome-agent-skills-voltagent",
@@ -206,6 +215,14 @@
     "source_count": 2
   },
   {
+    "repo": "anthropics/claude-plugins-official",
+    "sources": [
+      "developers-digest-best-skills",
+      "firecrawl-best-skills"
+    ],
+    "source_count": 2
+  },
+  {
     "repo": "antonbabenko/terraform-skill",
     "sources": [
       "awesome-agent-skills-voltagent",
@@ -250,6 +267,14 @@
     "sources": [
       "awesome-agent-skills-voltagent",
       "awesome-agent-skills-heilcheng"
+    ],
+    "source_count": 2
+  },
+  {
+    "repo": "blader/humanizer",
+    "sources": [
+      "awesome-agent-skills-voltagent",
+      "firecrawl-best-skills"
     ],
     "source_count": 2
   },
@@ -382,6 +407,14 @@
     "source_count": 2
   },
   {
+    "repo": "firecrawl/skills",
+    "sources": [
+      "awesome-agent-skills-heilcheng",
+      "firecrawl-best-skills"
+    ],
+    "source_count": 2
+  },
+  {
     "repo": "frmoretto/clarity-gate",
     "sources": [
       "awesome-agent-skills-voltagent",
@@ -450,6 +483,14 @@
     "sources": [
       "awesome-agent-skills-heilcheng",
       "antigravity-sources"
+    ],
+    "source_count": 2
+  },
+  {
+    "repo": "humanpen/humanpen-skill",
+    "sources": [
+      "awesome-agent-skills-voltagent",
+      "awesome-agent-skills-heilcheng"
     ],
     "source_count": 2
   },
@@ -790,14 +831,6 @@
     "source_count": 2
   },
   {
-    "repo": "remotion-dev/skills",
-    "sources": [
-      "awesome-agent-skills-heilcheng",
-      "firecrawl-best-skills"
-    ],
-    "source_count": 2
-  },
-  {
     "repo": "resend/resend-skills",
     "sources": [
       "awesome-agent-skills-voltagent",
@@ -998,14 +1031,6 @@
     "source_count": 2
   },
   {
-    "repo": "vercel-labs/skills",
-    "sources": [
-      "awesome-agent-skills-heilcheng",
-      "developers-digest-best-skills"
-    ],
-    "source_count": 2
-  },
-  {
     "repo": "video-db/skills",
     "sources": [
       "awesome-agent-skills-voltagent",
@@ -1122,7 +1147,28 @@
     "source_count": 1
   },
   {
+    "repo": "441777523/gemini-local-master-hub",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "57blocks/ai-security-audit",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "9929y/mesh-gradient-generation",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "A7s-AI/a7s",
     "sources": [
       "awesome-agent-skills-voltagent"
     ],
@@ -1227,6 +1273,13 @@
     "source_count": 1
   },
   {
+    "repo": "ai-driven-dev/framework",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "AIDevGTM/gtm-cofounder",
     "sources": [
       "awesome-agent-skills-voltagent"
@@ -1255,6 +1308,20 @@
     "source_count": 1
   },
   {
+    "repo": "akseolabs-seo/cinematic-ui",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "akseolabs-seo/seo-coach",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "alexgreensh/eval-genius",
     "sources": [
       "awesome-agent-skills-heilcheng"
@@ -1269,6 +1336,13 @@
     "source_count": 1
   },
   {
+    "repo": "alirezarezvani/claude-skills",
+    "sources": [
+      "firecrawl-best-skills"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "allxsmith/bestax",
     "sources": [
       "awesome-agent-skills-voltagent"
@@ -1279,6 +1353,20 @@
     "repo": "alonw0/web-asset-generator",
     "sources": [
       "awesome-claude-skills"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "AlphaMao1/AlphaMao_Skills",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "AlphaMao1/AlphaMao-technology-mapping",
+    "sources": [
+      "awesome-agent-skills-voltagent"
     ],
     "source_count": 1
   },
@@ -1326,13 +1414,6 @@
   },
   {
     "repo": "anthropics/claude-plugins-community",
-    "sources": [
-      "developers-digest-best-skills"
-    ],
-    "source_count": 1
-  },
-  {
-    "repo": "anthropics/claude-plugins-official",
     "sources": [
       "developers-digest-best-skills"
     ],
@@ -1423,6 +1504,13 @@
     "source_count": 1
   },
   {
+    "repo": "AThevon/genjutsu",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "Atomic-Mail/atomic-mail-agentic",
     "sources": [
       "awesome-agent-skills-voltagent"
@@ -1451,6 +1539,20 @@
     "source_count": 1
   },
   {
+    "repo": "avalonreset/cto-legends",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "awesome-aeco/Awesome-AECO",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "awrshift/agent-memory-kit",
     "sources": [
       "awesome-agent-skills-voltagent"
@@ -1468,6 +1570,13 @@
     "repo": "ayghri/i-have-adhd",
     "sources": [
       "antigravity-sources"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "Azhi-ss/academic-figure-skills",
+    "sources": [
+      "awesome-agent-skills-voltagent"
     ],
     "source_count": 1
   },
@@ -1549,14 +1658,14 @@
     "source_count": 1
   },
   {
-    "repo": "blader/humanizer",
+    "repo": "bloom-directory/bloom",
     "sources": [
       "awesome-agent-skills-voltagent"
     ],
     "source_count": 1
   },
   {
-    "repo": "bloom-directory/bloom",
+    "repo": "bmz404/ReelCue",
     "sources": [
       "awesome-agent-skills-voltagent"
     ],
@@ -1598,6 +1707,13 @@
     "source_count": 1
   },
   {
+    "repo": "c2g-dev/city2graph",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "c5huracan/meyhem",
     "sources": [
       "awesome-agent-skills-heilcheng"
@@ -1620,6 +1736,13 @@
   },
   {
     "repo": "Cap-go/capgo-skills",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "caru-ini/stack-diagram",
     "sources": [
       "awesome-agent-skills-voltagent"
     ],
@@ -1745,6 +1868,13 @@
     "source_count": 1
   },
   {
+    "repo": "cocoindex-io/cocoindex-code",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "coffeefuelbump/csv-data-summarizer-claude-skill",
     "sources": [
       "awesome-agent-skills-heilcheng"
@@ -1783,6 +1913,13 @@
     "repo": "composio-community/skills",
     "sources": [
       "awesome-agent-skills-heilcheng"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "ComposioHQ/awesome-claude-skills",
+    "sources": [
+      "firecrawl-best-skills"
     ],
     "source_count": 1
   },
@@ -1892,6 +2029,13 @@
     "source_count": 1
   },
   {
+    "repo": "danfeistar/house-skills-kit",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "danjdewhurst/story-skills",
     "sources": [
       "awesome-agent-skills-heilcheng"
@@ -1965,6 +2109,13 @@
     "repo": "developersdigest/developers-digest-site",
     "sources": [
       "developers-digest-best-skills"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "DietrichGebert/ponytail",
+    "sources": [
+      "awesome-agent-skills-voltagent"
     ],
     "source_count": 1
   },
@@ -2067,6 +2218,13 @@
     "source_count": 1
   },
   {
+    "repo": "educlopez/ui-craft",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "efremidze/swift-patterns-skill",
     "sources": [
       "awesome-agent-skills-voltagent"
@@ -2103,6 +2261,20 @@
   },
   {
     "repo": "emotixco/claude-skills-founder",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "emrekgn/tailored-resume-skill",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "eph5xx/tweakidea",
     "sources": [
       "awesome-agent-skills-voltagent"
     ],
@@ -2207,6 +2379,13 @@
     "source_count": 1
   },
   {
+    "repo": "felipealvarenga/fintech-skills",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "felipebasurto/unslop-ui",
     "sources": [
       "awesome-agent-skills-heilcheng"
@@ -2256,13 +2435,6 @@
     "source_count": 1
   },
   {
-    "repo": "firecrawl/skills",
-    "sources": [
-      "awesome-agent-skills-heilcheng"
-    ],
-    "source_count": 1
-  },
-  {
     "repo": "first-fluke/oh-my-agent",
     "sources": [
       "awesome-agent-skills-voltagent"
@@ -2271,6 +2443,13 @@
   },
   {
     "repo": "fishzjp/qa-skills",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "flaviomartil/herdr-jev",
     "sources": [
       "awesome-agent-skills-voltagent"
     ],
@@ -2327,6 +2506,13 @@
   },
   {
     "repo": "fullselfbrowsing/FSB",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "funboy322/avoid-ai-design",
     "sources": [
       "awesome-agent-skills-voltagent"
     ],
@@ -2425,6 +2611,13 @@
   },
   {
     "repo": "gongdear/cline-pilot",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "goodnight000/api-anything",
     "sources": [
       "awesome-agent-skills-voltagent"
     ],
@@ -2620,9 +2813,23 @@
     "source_count": 1
   },
   {
+    "repo": "Heyvhuang/copybook-skills",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "HeyVincent-ai/agent-skills",
     "sources": [
       "awesome-agent-skills-heilcheng"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "Hithink-Tech-Org/ThsFund-Skill",
+    "sources": [
+      "awesome-agent-skills-voltagent"
     ],
     "source_count": 1
   },
@@ -2665,13 +2872,6 @@
     "repo": "huifer/WellAlly-health",
     "sources": [
       "awesome-agent-skills-voltagent"
-    ],
-    "source_count": 1
-  },
-  {
-    "repo": "humanpen/humanpen-skill",
-    "sources": [
-      "awesome-agent-skills-heilcheng"
     ],
     "source_count": 1
   },
@@ -2746,6 +2946,13 @@
     "source_count": 1
   },
   {
+    "repo": "initMAX/zabbix-ai-skills",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "Ivlad003/plugins",
     "sources": [
       "awesome-agent-skills-heilcheng"
@@ -2802,9 +3009,23 @@
     "source_count": 1
   },
   {
+    "repo": "JasperLin2333/yuanxing",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "javimosch/supercli",
     "sources": [
       "awesome-agent-skills-heilcheng"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "JerryLiu369/agent-web-search",
+    "sources": [
+      "awesome-agent-skills-voltagent"
     ],
     "source_count": 1
   },
@@ -2830,6 +3051,13 @@
     "source_count": 1
   },
   {
+    "repo": "jordan-gibbs/prosode",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "jthack/threat-hunting-with-sigma-rules-skill",
     "sources": [
       "awesome-agent-skills-heilcheng"
@@ -2840,6 +3068,13 @@
     "repo": "JuliusBrussee/caveman",
     "sources": [
       "firecrawl-best-skills"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "JunLin615/os-optics-kit",
+    "sources": [
+      "awesome-agent-skills-voltagent"
     ],
     "source_count": 1
   },
@@ -2900,6 +3135,13 @@
     "source_count": 1
   },
   {
+    "repo": "khasky/awesome-agent-skills",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "KhazP/vibe-coding-prompt-template",
     "sources": [
       "awesome-agent-skills-voltagent"
@@ -2942,6 +3184,20 @@
     "source_count": 1
   },
   {
+    "repo": "komako-workshop/digital-oracle",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "komako-workshop/stringers",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "komal-SkyNET/claude-skill-homeassistant",
     "sources": [
       "awesome-agent-skills-voltagent"
@@ -2952,6 +3208,13 @@
     "repo": "kranz-org/kranz",
     "sources": [
       "awesome-agent-skills-heilcheng"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "Krocean/PPHTML-BD",
+    "sources": [
+      "awesome-agent-skills-voltagent"
     ],
     "source_count": 1
   },
@@ -3012,6 +3275,13 @@
     "source_count": 1
   },
   {
+    "repo": "LambdaTest/kane-cli",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "langchain-ai/langgraph",
     "sources": [
       "antigravity-sources"
@@ -3019,7 +3289,7 @@
     "source_count": 1
   },
   {
-    "repo": "laulauraluo/ai-code-review-triage",
+    "repo": "laulauraluo/looks-good-to-ai",
     "sources": [
       "awesome-agent-skills-voltagent"
     ],
@@ -3043,6 +3313,13 @@
     "repo": "LeadMagic/gtm-skills",
     "sources": [
       "awesome-agent-skills-heilcheng"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "LeoStehlik/no-slop-ui",
+    "sources": [
+      "awesome-agent-skills-voltagent"
     ],
     "source_count": 1
   },
@@ -3089,9 +3366,23 @@
     "source_count": 1
   },
   {
+    "repo": "LumioGames/LGUI",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "luoyuctl/agenttrace",
     "sources": [
       "awesome-agent-skills-heilcheng"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "lusor-ai/lusor",
+    "sources": [
+      "awesome-agent-skills-voltagent"
     ],
     "source_count": 1
   },
@@ -3145,6 +3436,13 @@
     "source_count": 1
   },
   {
+    "repo": "Makson179/Bello",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "MartinDelophy/ai-video-editor",
     "sources": [
       "awesome-agent-skills-voltagent"
@@ -3169,6 +3467,27 @@
     "repo": "mdrbx/nerv-ui",
     "sources": [
       "awesome-agent-skills-heilcheng"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "mearlhq/mearl",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "Melvynx/video-agent-skills",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "Memories-ai-labs/Luci-skills",
+    "sources": [
+      "awesome-agent-skills-voltagent"
     ],
     "source_count": 1
   },
@@ -3215,6 +3534,20 @@
     "source_count": 1
   },
   {
+    "repo": "midasmatterhorn/artcraft-skills",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "mikaozhao-dot/hardfence",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "mims-harvard/ToolUniverse",
     "sources": [
       "awesome-agent-skills-voltagent"
@@ -3225,6 +3558,13 @@
     "repo": "MiniMax-AI/skills",
     "sources": [
       "awesome-agent-skills-heilcheng"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "mintdotgg/mint-threejs-skills",
+    "sources": [
+      "awesome-agent-skills-voltagent"
     ],
     "source_count": 1
   },
@@ -3278,6 +3618,13 @@
     "source_count": 1
   },
   {
+    "repo": "mostafasudo/worktree-compose",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "moxno/privacyscrubber-mcp",
     "sources": [
       "awesome-agent-skills-voltagent"
@@ -3306,6 +3653,20 @@
     "source_count": 1
   },
   {
+    "repo": "muqsitnawaz/mq",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "mvanhorn/cli-printing-press",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "nagameTW/formosa-humanizer",
     "sources": [
       "awesome-agent-skills-voltagent"
@@ -3321,6 +3682,13 @@
   },
   {
     "repo": "Nanako0129/sepia",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "NB-Corp/gpt-with-taste",
     "sources": [
       "awesome-agent-skills-voltagent"
     ],
@@ -3390,7 +3758,35 @@
     "source_count": 1
   },
   {
+    "repo": "nia-teams/agent-bridge",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "Nimbleway/webrouter",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "nodemaven/skills",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "nospicyplease/amazon-ppc-advanced-skills",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "NovaCode37/claude-security-skills",
     "sources": [
       "awesome-agent-skills-voltagent"
     ],
@@ -3530,6 +3926,13 @@
     "source_count": 1
   },
   {
+    "repo": "openqodex/openqodex",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "Optim-Agent/optim-agent",
     "sources": [
       "awesome-agent-skills-voltagent"
@@ -3566,6 +3969,13 @@
   },
   {
     "repo": "orziz/odai",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "ouxxyy/ouba-classmate",
     "sources": [
       "awesome-agent-skills-voltagent"
     ],
@@ -3628,6 +4038,13 @@
     "source_count": 1
   },
   {
+    "repo": "pihu26112005/claude-editing-skills",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "plasma-ai/fractal",
     "sources": [
       "awesome-agent-skills-voltagent"
@@ -3642,7 +4059,21 @@
     "source_count": 1
   },
   {
+    "repo": "PopostAI/popost",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "posteyai/skills",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "postgres-ai/postgresai",
     "sources": [
       "awesome-agent-skills-voltagent"
     ],
@@ -3754,6 +4185,13 @@
     "source_count": 1
   },
   {
+    "repo": "redhat-et/ripwire",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "redis/agent-skills",
     "sources": [
       "awesome-agent-skills-voltagent"
@@ -3764,6 +4202,13 @@
     "repo": "reliefeai/browser-relay",
     "sources": [
       "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "remotion-dev/skills",
+    "sources": [
+      "awesome-agent-skills-heilcheng"
     ],
     "source_count": 1
   },
@@ -3831,7 +4276,21 @@
     "source_count": 1
   },
   {
+    "repo": "romene-dev/echo",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "rootlyhq/rootly-mcp-server",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "rootsiemen/loophole",
     "sources": [
       "awesome-agent-skills-voltagent"
     ],
@@ -3915,6 +4374,13 @@
     "source_count": 1
   },
   {
+    "repo": "samvallad33/vestige",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "sandbaseai/sandbase-skills",
     "sources": [
       "awesome-agent-skills-voltagent"
@@ -3971,6 +4437,13 @@
     "source_count": 1
   },
   {
+    "repo": "ScrapeAtlas/social-media-agent-skills",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "ScrapeCreators/social-media-research-skills",
     "sources": [
       "awesome-agent-skills-voltagent"
@@ -3979,6 +4452,13 @@
   },
   {
     "repo": "selfishprimate/seekter",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "sendbird/sendbird-client-plugin",
     "sources": [
       "awesome-agent-skills-voltagent"
     ],
@@ -4030,6 +4510,13 @@
     "repo": "Shpigford/skills",
     "sources": [
       "antigravity-sources"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "signerlabs/shipswift-skills",
+    "sources": [
+      "awesome-agent-skills-voltagent"
     ],
     "source_count": 1
   },
@@ -4167,6 +4654,13 @@
     "source_count": 1
   },
   {
+    "repo": "suzhe-ai/suzhe-ui",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "swarmclawai/andrej-karpathy-skills",
     "sources": [
       "awesome-agent-skills-heilcheng"
@@ -4216,6 +4710,20 @@
     "source_count": 1
   },
   {
+    "repo": "taskade/mcp",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "tasteray/skills",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "teableio/agent-skills",
     "sources": [
       "awesome-agent-skills-voltagent"
@@ -4230,9 +4738,30 @@
     "source_count": 1
   },
   {
+    "repo": "TencentEdgeOne/edgeone-makers-tools",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "TerminallyLazy/Tree-Ring-Memory",
     "sources": [
       "awesome-agent-skills-heilcheng"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "testland/qa",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "TestSprite/testsprite-cli",
+    "sources": [
+      "awesome-agent-skills-voltagent"
     ],
     "source_count": 1
   },
@@ -4279,6 +4808,27 @@
     "source_count": 1
   },
   {
+    "repo": "topics/claude-code-skills",
+    "sources": [
+      "firecrawl-best-skills"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "topics/claude-skill",
+    "sources": [
+      "firecrawl-best-skills"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "TranNhatPhi/ptechstack",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "tronghieu/agent-skills",
     "sources": [
       "awesome-agent-skills-voltagent"
@@ -4287,6 +4837,13 @@
   },
   {
     "repo": "truongduy2611/app-store-preflight-skills",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "trustabl/agent-reliability-analyzer",
     "sources": [
       "awesome-agent-skills-voltagent"
     ],
@@ -4405,6 +4962,13 @@
     "source_count": 1
   },
   {
+    "repo": "Virlo-AI/openshortform",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "vmware-skills/VMware-AIops",
     "sources": [
       "awesome-agent-skills-voltagent"
@@ -4436,6 +5000,13 @@
     "repo": "VoltAgent/awesome-openclaw-skills",
     "sources": [
       "awesome-agent-skills-heilcheng"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "VoltAgent/claude-code-skills",
+    "sources": [
+      "firecrawl-best-skills"
     ],
     "source_count": 1
   },
@@ -4475,9 +5046,30 @@
     "source_count": 1
   },
   {
+    "repo": "wasp-lang/wasp-agent-plugins",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "watchingyourback1/ai-video-pricing-index",
+    "sources": [
+      "awesome-agent-skills-voltagent"
+    ],
+    "source_count": 1
+  },
+  {
     "repo": "weaviate/agent-skills",
     "sources": [
       "antigravity-sources"
+    ],
+    "source_count": 1
+  },
+  {
+    "repo": "wedsamuel1230/embedded-engineering-skills",
+    "sources": [
+      "awesome-agent-skills-voltagent"
     ],
     "source_count": 1
   },
