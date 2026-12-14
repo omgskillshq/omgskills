@@ -10,7 +10,7 @@ import {
   urlPathToFilePath,
   librarySkillFallbackRedirect,
 } from "./web-library-skill-urls.mjs";
-import { homepageCollectionPaths } from "./home-preview-content.mjs";
+import { creatorOrder, homepageCollectionPaths, homepageCreatorPaths } from "./home-preview-content.mjs";
 import { assertIndexStateMatchesSitemap, isNoindexPage } from "./web-library-index-verification.mjs";
 import { defaultDownloadURL } from "./verify-production-deploy.mjs";
 import { createLiveLinkVerifier } from "./web-library-live-links.mjs";
@@ -935,6 +935,13 @@ function verifyHomepageCollections(html, label) {
   return paths;
 }
 
+// It also links to the creator pages that are close to Google's first page.
+function verifyHomepageCreators(html, label) {
+  const paths = homepageCreatorPaths(html);
+  if (paths.length !== creatorOrder.length) throw new Error(`${label} must link to its ${creatorOrder.length} popular creators; found ${paths.length}`);
+  return paths;
+}
+
 async function verifyLocalHomepage() {
   const filePath = path.join(siteDir, "index.html");
   if (!(await fileExists(filePath))) {
@@ -942,6 +949,7 @@ async function verifyLocalHomepage() {
   }
   const html = await readFile(filePath, "utf8");
   const collectionPaths = verifyHomepageCollections(html, filePath);
+  const creatorPaths = verifyHomepageCreators(html, filePath);
   verifyHomepageTrustMetadata(html, filePath);
   assertIncludes(html, '<a href="/developers/">Developer resources</a>', filePath);
   for (const requiredPath of ["/about/", "/banner.webp", "/images/guide/share.png"]) {
@@ -957,6 +965,11 @@ async function verifyLocalHomepage() {
   for (const urlPath of collectionPaths) {
     if (!(await localUrlExists(urlPath))) {
       throw new Error(`${filePath} linked to a missing collection page: ${urlPath}`);
+    }
+  }
+  for (const urlPath of creatorPaths) {
+    if (!(await localUrlExists(urlPath))) {
+      throw new Error(`${filePath} linked to a missing creator page: ${urlPath}`);
     }
   }
 }
@@ -1003,6 +1016,7 @@ async function verifyLiveHomepage() {
   }
   const html = await response.text();
   verifyHomepageCollections(html, url);
+  verifyHomepageCreators(html, url);
   verifyHomepageTrustMetadata(html, url);
   assertIncludes(html, '<a href="/developers/">Developer resources</a>', url);
   await verifyLiveInternalLinks(html, url);
