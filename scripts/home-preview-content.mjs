@@ -9,6 +9,8 @@ const compact = value => new Intl.NumberFormat('en-US', {notation: 'compact', ma
 const avatar = (handle, size = 72) => `https://github.com/${encodeURIComponent(handle)}.png?size=${size}`;
 const img = handle => `<img class="avatar" src="${avatar(handle)}" alt="" width="36" height="36" loading="lazy" decoding="async">`;
 const topicOrder = ['the-goat-list', 'elite-ui-design', 'build-ios-apps', 'starter-pack', 'design-essentials', 'video-motion-graphics'];
+// Creator pages close to Google's first page (Search Console, Dec 2026). A homepage link helps them rank.
+export const creatorOrder = ['figma', 'android', 'mattpocock', 'mobbin', 'huggingface', 'vercel-labs', 'canva-sdks', 'addyosmani'];
 
 // A skill's static library page when one is published (crawlable), otherwise its app view.
 export function skillLink(id, publicPaths = {}) {
@@ -22,6 +24,8 @@ export function renderHomeContent(collections, data, publicPaths = {}) {
       !Number.isFinite(Date.parse(data.generatedAt))) throw new Error('Missing home preview content');
   const topics = topicOrder.map(id => collections.find(row => row.type === 'topic' && row.id === id));
   if (topics.some(topic => !topic)) throw new Error('Missing featured home preview collection');
+  const creators = creatorOrder.map(handle => collections.find(row => row.type === 'author' && String(row.authorHandle).toLowerCase() === handle));
+  if (creators.some(creator => !creator || typeof creator.title !== 'string' || !creator.title)) throw new Error('Missing popular home preview creator');
   const rows = data.topSkills.slice(0, 10);
   for (const row of rows) {
     if (typeof row.id !== 'string' || !row.id || typeof row.name !== 'string' || !row.name ||
@@ -47,7 +51,8 @@ export function renderHomeContent(collections, data, publicPaths = {}) {
     }
   }
   const tracks = [suggestions.slice(0, 8), suggestions.slice(8)].map(links => `<div class="suggestion-track"><div class="suggestion-set">${links.join('')}</div><div class="suggestion-set" aria-hidden="true" inert>${links.join('')}</div></div>`).join('\n');
-  return {rankings, collections: collectionCards, suggestions: tracks};
+  const creatorLinks = creators.map((creator, index) => `<a class="creator-chip" href="/library/${encodeURIComponent(creatorOrder[index])}/">${img(creatorOrder[index])}<span>${escapeHtml(creator.title)}</span></a>`).join('\n');
+  return {rankings, collections: collectionCards, creators: creatorLinks, suggestions: tracks};
 }
 
 export function replaceHomeContent(html, sections) {
@@ -97,7 +102,14 @@ export function homepageCollectionPaths(html) {
   return [...html.slice(from, to).matchAll(/<a\b[^>]*\bhref="(\/collections\/[^"#?]+\/)"/g)].map(match => match[1]);
 }
 
+/** Creator pages the homepage's popular creators row links to. */
+export function homepageCreatorPaths(html) {
+  const from = html.indexOf('<!-- home:creators:start -->'), to = html.indexOf('<!-- home:creators:end -->');
+  if (from < 0 || to <= from) throw new Error('Homepage is missing its popular creators');
+  return [...html.slice(from, to).matchAll(/<a\b[^>]*\bhref="(\/library\/[^"#?/]+\/)"/g)].map(match => match[1]);
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   await refreshHomePreview({siteDir: path.resolve(process.argv[2] || 'site')});
-  console.log('Refreshed the homepage with 6 collections and up to 10 ranked skills.');
+  console.log(`Refreshed the homepage with 6 collections, ${creatorOrder.length} creators and up to 10 ranked skills.`);
 }

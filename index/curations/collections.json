@@ -781,7 +781,7 @@
     "android": {
       "title": "Android",
       "subtitle": "Android development and security",
-      "description": "First-party Android skills for adaptive layouts, platform tooling, application security, and device features.",
+      "description": "Official Android skills: adaptive and edge-to-edge layouts, moving XML views to Jetpack Compose, Navigation 3, intent security, R8 and Play Billing upgrades, and test setup. Install one with omgskills, then ask your agent to apply it to your Android app.",
       "isCompany": true,
       "featuredSkillIds": [
         "android/skills:adaptive",
@@ -1005,7 +1005,7 @@
         "mattpocock/skills:setup-matt-pocock-skills",
         "mattpocock/skills:triage"
       ],
-      "description": "Practical skills for diagnosis, prototyping, TDD, planning, and interface design.",
+      "description": "Grill a plan against your docs, build a throwaway prototype, design an interface, work test-first, and triage issues. Install them with omgskills, then ask your agent to use one by name.",
       "xUrl": "https://x.com/mattpocockuk"
     },
     "leonxlnx": {
@@ -3903,7 +3903,7 @@
     "figma": {
       "title": "Figma",
       "subtitle": "Design and development workflows",
-      "description": "Skills for Figma design generation, diagrams, code connections, specifications, and implementation workflows.",
+      "description": "Official Figma skills: turn an app page into a Figma design, draw FigJam diagrams, map components to code with Code Connect, and build a Figma design in your codebase. Install one with omgskills, connect the Figma MCP server, then ask your agent to work in Figma.",
       "isCompany": true,
       "featuredSkillIds": [
         "figma/dev-mode-mcp-server-guide:figma-code-connect",
@@ -4211,7 +4211,7 @@
     "mobbin": {
       "title": "Mobbin",
       "subtitle": "Interface research and redesign",
-      "description": "Skills for Mobbin design research, interface redesign, and clear product writing.",
+      "description": "Official Mobbin skills: search real app screens and flows on Mobbin, and redesign a screen from patterns shipped apps use. Install them with omgskills, connect the Mobbin MCP server, then share a screenshot or your code and ask for a redesign.",
       "isCompany": true,
       "featuredSkillIds": [
         "mobbin/skills:skills/plain-writing",
@@ -6386,7 +6386,7 @@
         "wshobson/agents:mobile-ios-design",
         "github/awesome-copilot:apple-appstore-reviewer"
       ],
-      "description": "Best iOS Skills to follow apples best practices when shipping native iOS apps."
+      "description": "Agent skills for building native iOS apps with Claude Code and Codex: SwiftUI, Swift concurrency, Swift Testing and SwiftData from Paul Hudson, plus SwiftUI performance audits, iOS design, App Store review checks and App Store optimization. Install them with omgskills, then ask your agent to build or review your app."
     },
     {
       "id": "elite-ui-design",

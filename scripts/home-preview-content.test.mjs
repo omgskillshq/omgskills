@@ -4,12 +4,15 @@ import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { runInNewContext } from 'node:vm';
-import { homepageCollectionPaths, renderHomeContent, replaceHomeContent, refreshHomePreview, skillLink } from './home-preview-content.mjs';
+import { creatorOrder, homepageCollectionPaths, homepageCreatorPaths, renderHomeContent, replaceHomeContent, refreshHomePreview, skillLink } from './home-preview-content.mjs';
 
 const ids = ['the-goat-list', 'elite-ui-design', 'build-ios-apps', 'starter-pack', 'design-essentials', 'video-motion-graphics'];
-const collections = ids.map(id => ({id, type: 'topic', title: id, subtitle: 'Useful skills', featuredSkillIds: ['author/repo:skill']}));
+const collections = [
+  ...ids.map(id => ({id, type: 'topic', title: id, subtitle: 'Useful skills', featuredSkillIds: ['author/repo:skill']})),
+  ...creatorOrder.map(handle => ({id: `author-${handle}`, type: 'author', authorHandle: handle, title: `Creator ${handle}`})),
+];
 const data = {generatedAt: '2026-10-08T13:00:00Z', topSkills: Array.from({length: 12}, (_, i) => ({id: `author/repo:skill-${i}`, name: `Skill ${i}`, authorHandle: 'author', installs: i * 1000}))};
-const template = ['suggestions', 'collections', 'rankings'].map(name => `<!-- home:${name}:start -->old<!-- home:${name}:end -->`).join('\n');
+const template = ['suggestions', 'collections', 'creators', 'rankings'].map(name => `<!-- home:${name}:start -->old<!-- home:${name}:end -->`).join('\n');
 
 test('download continues when conversion pixels are unavailable or throw', async () => {
   const js = await readFile(new URL('../site/home/home.js', import.meta.url), 'utf8');
@@ -63,6 +66,8 @@ test('renders six real collection destinations and at most ten ranked skills', (
   assert.match(sections.rankings, /2026-10-08/);
   assert.match(sections.rankings, /1000 reported installs/);
   assert.match(sections.collections, /\/collections\/build-ios-apps\//);
+  assert.equal((sections.creators.match(/class="creator-chip"/g) || []).length, creatorOrder.length);
+  assert.match(sections.creators, /<a class="creator-chip" href="\/library\/figma\/">[^]*<span>Creator figma<\/span><\/a>/);
   assert.match(sections.suggestions, /aria-hidden="true" inert/);
   assert.equal(skillLink('author/repo:path/skill'), '/app/?view=discover&skill=catalog%3Aauthor%2Frepo%3Apath%2Fskill');
   // Published static skill pages are preferred, so the homepage's links are crawlable.
@@ -81,6 +86,10 @@ test('escapes source copy and rejects invalid ranking data', () => {
   altered.topSkills[0].installs = 'bad';
   assert.throws(() => renderHomeContent(collections, altered));
   assert.throws(() => renderHomeContent([], data));
+  // A popular creator missing from the published collections stops the build.
+  assert.throws(() => renderHomeContent(collections.filter(row => row.authorHandle !== 'figma'), data), /popular home preview creator/);
+  const escaped = renderHomeContent(collections.map(row => row.authorHandle === 'figma' ? {...row, title: '<b>Figma</b>'} : row), data);
+  assert.match(escaped.creators, /&lt;b&gt;Figma&lt;\/b&gt;/);
 });
 
 test('marker refresh is repeatable and refuses missing or duplicate markers', () => {
@@ -105,6 +114,7 @@ test('resolves the manifest and fills the homepage', async () => {
     const html = await readFile(path.join(dir, 'index.html'), 'utf8');
     assert.match(html, /class="rank-row" href="\/skills\/author\/repo\/skill-0\/"/);
     assert.equal(homepageCollectionPaths(html).length, 6);
+    assert.deepEqual(homepageCreatorPaths(html), creatorOrder.map(handle => `/library/${handle}/`));
     manifest.leaderboardViewData.path = '../private.json';
     await writeFile(path.join(dir, 'data/v2/manifest.json'), JSON.stringify(manifest));
     await assert.rejects(refreshHomePreview({siteDir: dir}), /Invalid leaderboard/);
@@ -146,7 +156,7 @@ test('data refresh preserves the handoff layout and static feature artwork', asy
   const html = await readFile(new URL('../site/index.html', import.meta.url), 'utf8');
   const refreshed = replaceHomeContent(html, renderHomeContent(collections, data));
   const withoutGeneratedContent = value => value.replace(
-    /(<!-- home:(suggestions|collections|rankings):start -->)[\s\S]*?(<!-- home:\2:end -->)/g,
+    /(<!-- home:(suggestions|collections|creators|rankings):start -->)[\s\S]*?(<!-- home:\2:end -->)/g,
     '$1$3',
   );
   assert.equal(withoutGeneratedContent(refreshed), withoutGeneratedContent(html));
