@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-14T08:10:28Z",
+  "generatedAt": "2026-12-14T21:09:31.979Z",
   "skills": {
     "path": "skills-49e638a362ce.json",
     "sha256": "49e638a362ce0b4b6d8ce30ca7a12394880e7b99bfa23d099236e050576f9f9c",
@@ -42,9 +42,9 @@
     "bytes": 6546241
   },
   "collections": {
-    "path": "collections-04091f15c788.json",
-    "sha256": "04091f15c788eb8e81ccd450c92d88a580d8efae30c045a4baed6061b5e4d38d",
-    "bytes": 393175
+    "path": "collections-4d0410cd5c44.json",
+    "sha256": "4d0410cd5c444a957b65921f96d5dbf6dad5cb9f54be1ab714df837a805d3663",
+    "bytes": 393981
   },
   "shaHistory": {
     "path": "sha-history-fe9b447ab650.json",
