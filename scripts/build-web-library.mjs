@@ -235,6 +235,7 @@ const siteFooterHtml = `  <footer class="site-footer">
         <h2>Library</h2>
         <a href="/app/">Discover</a>
         <a href="/library/">Skills</a>
+        <a href="/all-skills/">All skills</a>
         <a href="/guide/">Skills guide</a>
         <a href="/data/">Data</a>
       </div>
