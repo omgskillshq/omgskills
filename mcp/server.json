@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.omgskillshq/omgskills",
+  "title": "omgskills",
+  "description": "Search open agent skills for Claude Code and Codex and get commit-pinned, verified install steps.",
+  "version": "0.2.6",
+  "websiteUrl": "https://omgskills.com/developers/",
+  "repository": {
+    "url": "https://github.com/omgskillshq/omgskills",
+    "source": "github",
+    "subfolder": "mcp"
+  },
+  "icons": [
+    {
+      "src": "https://omgskills.com/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://omgskills.com/mcp"
+    }
+  ]
+}
