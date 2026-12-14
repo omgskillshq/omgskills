@@ -4,7 +4,7 @@ const site = "https://omgskills.com";
 
 export const siteFooterColumns = [
   { title: "Library", links: [
-    ["Skills", "/library/"], ["Skills guide", "/guide/"], ["Data", "/data/"],
+    ["Skills", "/library/"], ["All skills", "/all-skills/"], ["Skills guide", "/guide/"], ["Data", "/data/"],
   ] },
   { title: "Developers", links: [
     ["Developer resources", "/developers/"], ["API spec (OpenAPI)", "/openapi.json"],
