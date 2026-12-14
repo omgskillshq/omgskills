@@ -1,14 +1,9 @@
+import companyHandleList from "./company-handles.json";
 import type { CreatorDisplay } from "./model";
 
 // Legacy manifests omit isCompany. Keep their fallback aligned with the Mac app.
-const companyHandles = new Set([
-  "anthropics", "automattic", "browser-use", "clickhouse", "cloudflare", "cursor",
-  "everyinc", "expo", "facebook", "firebase", "firecrawl", "flutter", "getsentry",
-  "github", "google-gemini", "google-labs-code", "googleworkspace", "heygen-com",
-  "higgsfield-ai", "huggingface", "langchain-ai", "lobehub", "microsoft", "n8n-io",
-  "nousresearch", "openai", "paperclipai", "posthog", "pytorch", "react", "shadcn",
-  "stripe", "supabase", "trailofbits", "vercel", "vercel-labs", "warpdotdev",
-]);
+// The static site build (scripts/build-web-library.mjs) reads the same list.
+const companyHandles = new Set<string>(companyHandleList);
 
 export function isCompany(handle: string, classification?: boolean) {
   return classification ?? companyHandles.has(handle.toLowerCase());

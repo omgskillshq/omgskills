@@ -13,7 +13,7 @@
       "data": {
         "name": "omgskills",
         "description": "Search the omgskills open library of agent skills.",
-        "version": "0.2.2",
+        "version": "0.2.6",
         "endpoint": "https://omgskills.com/mcp",
         "transport": "streamable-http",
         "authentication": "none",
@@ -83,7 +83,7 @@
         "list curated skills from trusted sources",
         "find skills published by Anthropic"
       ],
-      "version": "0.2.2",
+      "version": "0.2.6",
       "metadata": {
         "documentationUrl": "https://omgskills.com/developers/",
         "healthUrl": "https://omgskills.com/mcp/health",

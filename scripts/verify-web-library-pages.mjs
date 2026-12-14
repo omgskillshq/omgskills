@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { readFileSync } from "node:fs";
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import {
@@ -49,7 +50,7 @@ const pages = [
     path: "/library/openai/",
     canonical: "https://omgskills.com/library/openai/",
     text: "OpenAI",
-    titleText: "<title>OpenAI agent skills for Claude Code &amp; Codex | omgskills</title>",
+    titleText: "<title>OpenAI agent skills and best practices for Claude Code &amp; Codex | omgskills</title>",
     visibleText: "<h1>OpenAI skills</h1>",
     descriptionText: "OpenAI (@openai): ",
     profileMetadata: true,
@@ -61,11 +62,21 @@ const pages = [
     path: "/library/mattpocock/",
     canonical: "https://omgskills.com/library/mattpocock/",
     text: "Matt Pocock",
+    titleText: "<title>Matt Pocock agent skills for Claude Code &amp; Codex | omgskills</title>",
     profileSocialLinks: {
       github: "https://github.com/mattpocock",
       x: "https://x.com/mattpocockuk",
     },
     markdownText: "# Matt Pocock",
+  },
+  {
+    path: "/library/stackhawk/",
+    canonical: "https://omgskills.com/library/stackhawk/",
+    text: "StackHawk",
+    titleText: "<title>StackHawk agent skills and best practices for Claude Code &amp; Codex | omgskills</title>",
+    visibleText: "<h1>StackHawk skills</h1>",
+    descriptionText: "StackHawk (@stackhawk): ",
+    markdownText: "# StackHawk\n",
   },
   {
     path: "/collections/starter-pack/",
@@ -303,6 +314,25 @@ function verifyAiCatalog(catalog, label) {
   }
   if (!Array.isArray(entry.representativeQueries) || entry.representativeQueries.length < 2) {
     throw new Error(`${label} must provide representative queries for discovery`);
+  }
+  verifyAiCatalogVersions(catalog, label);
+}
+
+// Each MCP card states the version its server reports, read from the server's source.
+const aiCatalogServerVersions = [
+  { identifier: "urn:air:omgskills.com:mcp:catalog", source: "mcp/src/server.ts", pattern: /export const serverVersion = "([^"]+)"/ },
+  { identifier: "urn:air:omgskills.com:mcp:my-skills", source: "netlify/functions/_shared/library-mcp.ts", pattern: /name: "omgskills-my-skills", version: "([^"]+)"/ },
+];
+
+function verifyAiCatalogVersions(catalog, label, readSource = (file) => readFileSync(path.join(repoRoot, file), "utf8")) {
+  for (const { identifier, source, pattern } of aiCatalogServerVersions) {
+    const expected = readSource(source).match(pattern)?.[1];
+    if (!expected) throw new Error(`${label}: could not read the server version from ${source}`);
+    const entry = catalog?.entries?.find((candidate) => candidate.identifier === identifier);
+    if (!entry) throw new Error(`${label} is missing ${identifier}`);
+    if (entry.version !== expected || entry.data?.version !== expected) {
+      throw new Error(`${label}: ${identifier} says version ${entry.version}/${entry.data?.version}, but ${source} reports ${expected}`);
+    }
   }
 }
 
