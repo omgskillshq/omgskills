@@ -54,7 +54,9 @@ VARIABLES="$(gh variable list --repo "$REPO" --json name --jq '.[].name')"
 if grep -qx DB_BACKUP_AGE_RECIPIENT <<<"$VARIABLES"; then
   echo "  Already set up; keeping it, so one key opens every backup."
 else
-  KEY="$(age-keygen 2>/dev/null | grep '^AGE-SECRET-KEY-')"
+  # The classic key type: every version of age can use it. Older versions make only that one and
+  # don't know the option.
+  KEY="$({ age-keygen -pq=false 2>/dev/null || age-keygen 2>/dev/null; } | grep '^AGE-SECRET-KEY-1')"
   RECIPIENT="$(age-keygen -y - <<<"$KEY")"
   echo "  Nobody else has this key, and without it the backups can't be opened."
   while true; do
