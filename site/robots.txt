@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
+# The safety badge's answer: not page content, and about a fifth of Google's crawl went to it
+# (one call per rendered skill page), crawl that new skill pages need.
+Disallow: /api/skill-review
 
 Sitemap: https://omgskills.com/sitemap.xml
 Sitemap: https://omgskills.com/sitemap-groups.xml
