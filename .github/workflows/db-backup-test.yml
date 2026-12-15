@@ -16,17 +16,6 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    services:
-      # Empty throwaway database server.
-      postgres:
-        image: postgres:18
-        env:
-          POSTGRES_HOST_AUTH_METHOD: trust
-        ports:
-          - 127.0.0.1:5432:5432
-        options: >-
-          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -36,8 +25,8 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Install Postgres tools and age
-        run: ./scripts/install-db-backup-tools.sh
+      - name: Prepare Postgres, age and a throwaway database
+        run: ./scripts/prepare-db-backup-runner.sh
 
       - name: Test the backup end to end
         env:

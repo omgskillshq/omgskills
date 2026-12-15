@@ -32,7 +32,7 @@ const newAppDatabase = () => {
 const id = (n) => `00000000-0000-4000-8000-00000000000${n}`;
 const MADE_UP_ROWS = `
   INSERT INTO users (id, clerk_user_id, email, display_name) VALUES
-    ('${id(1)}', 'made-up-1', 'one@example.invalid', E'made-up\\n\\\\.\\n\\ttext'),
+    ('${id(1)}', 'made-up-1', 'one@example.invalid', E'made-up\\n\\\\.\\n\\ttext\\u2028more'),
     ('${id(2)}', 'made-up-2', 'two@example.invalid', NULL);
   INSERT INTO skill_groups (owner_user_id, name, slug) VALUES ('${id(1)}', 'made-up', 'made-up');
   INSERT INTO skill_sources (id, kind, normalized_root, owner_user_id) VALUES ('${id(3)}', 'cloud', 'made-up', '${id(1)}');

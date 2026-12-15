@@ -35,11 +35,11 @@ test("still alerts on missing success, overdue crawls and an explicit tighter th
     ["shadow crawl is stale (36.0h)"]);
 });
 
-test("alerts when the database backup is missing or two days old", () => {
+test("alerts when the database backup is missing or too old", () => {
   const now = Date.parse("2026-12-18T12:00:00Z");
   const startedHoursAgo = (hours) => ({ run_started_at: new Date(now - hours * 36e5).toISOString() });
-  assert.deepEqual(databaseBackupIssues(startedHoursAgo(31), now), []);
-  assert.deepEqual(databaseBackupIssues(startedHoursAgo(49.5), now), ["the last successful backup is 49h old"]);
+  assert.deepEqual(databaseBackupIssues(startedHoursAgo(55), now), []);
+  assert.deepEqual(databaseBackupIssues(startedHoursAgo(57.5), now), ["the last successful backup is 57h old"]);
   assert.deepEqual(databaseBackupIssues(undefined, now), ["no successful database backup found"]);
 });
 

@@ -46,21 +46,23 @@ elif [ -n "$ACCESS_KEY_ID$SECRET_ACCESS_KEY" ]; then
 fi
 
 echo; echo "3 of 3: the key that opens the backups"
-if gh variable list --repo "$REPO" --json name --jq '.[].name' | grep -qx DB_BACKUP_AGE_RECIPIENT; then
+# Read first, so a failed lookup stops here instead of looking like "no key yet".
+VARIABLES="$(gh variable list --repo "$REPO" --json name --jq '.[].name')"
+if grep -qx DB_BACKUP_AGE_RECIPIENT <<<"$VARIABLES"; then
   echo "  Already set up; keeping it, so one key opens every backup."
 else
   KEY="$(age-keygen 2>/dev/null | grep '^AGE-SECRET-KEY-')"
   RECIPIENT="$(age-keygen -y - <<<"$KEY")"
-  printf '%s' "$KEY" | pbcopy
-  echo "  A new key is on your clipboard. Nobody else has it, and without it the backups can't be opened."
-  echo "  In Apple Passwords, add an entry called 'omgskills database backup key' and paste it as the password."
-  read -rp "  Press Enter when it's saved. "
-  printf '' | pbcopy
+  echo "  Nobody else has this key, and without it the backups can't be opened."
   while true; do
-    read -rsp "  Now copy it back from Apple Passwords and paste it here (hidden): " CHECK; echo
-    [ "$(printf '%s' "$CHECK" | tr -d '[:space:]')" != "$KEY" ] || break
     printf '%s' "$KEY" | pbcopy
-    echo "  That isn't the same key. It's on your clipboard again: save it once more, then copy it back."
+    echo "  It's on your clipboard now. In Apple Passwords, save it as the password of an entry"
+    echo "  called 'omgskills database backup key'."
+    read -rp "  Press Enter when it's saved. "
+    printf '' | pbcopy # so only the saved copy can pass the check below
+    read -rsp "  Now copy it from Apple Passwords and paste it here (hidden): " CHECK; echo
+    if [ "$(printf '%s' "$CHECK" | tr -d '[:space:]')" = "$KEY" ]; then break; fi
+    echo "  That isn't the same key. Let's save it again."
   done
   printf '' | pbcopy
   gh variable set DB_BACKUP_AGE_RECIPIENT --repo "$REPO" --body "$RECIPIENT" >/dev/null

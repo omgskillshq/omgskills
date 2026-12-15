@@ -9,7 +9,7 @@ Netlify can't take the only copy. Netlify's own daily backups live inside Netlif
 4. The job restores the same dump into an empty throwaway database and compares every table's row count.
 
 The bucket's own rules keep each copy: a lock blocks deleting or replacing it for 30 days, then it
-expires. The job never deletes anything. `pipeline-health` reports it when no backup succeeded for two days.
+expires. The job never deletes anything. `pipeline-health` reports it when no backup succeeded for more than two days.
 
 Not covered: users' skill files (bucket for saved skills) and the public catalog (git).
 
@@ -21,7 +21,7 @@ Needs the bucket, an R2 key limited to it (Object Read & Write), and `brew insta
 ./scripts/setup-db-backup.sh
 ```
 
-It tests each value before saving it. Run it again if the database password changes.
+It tests each value before saving it, and leaves a small test file in the bucket. Run it again if the database password changes.
 
 | Where | Name | What |
 | --- | --- | --- |
@@ -32,6 +32,8 @@ It tests each value before saving it. Run it again if the database password chan
 | Apple Passwords | omgskills database backup key | The only thing that opens them |
 
 ## Restore
+
+Needs `age` and the Postgres 18 (or newer) tools on your machine.
 
 Download the newest `db/…dump.age` from the bucket in the Cloudflare dashboard. Copy the backup key from
 Apple Passwords, then check that the file opens. This lists its tables and writes nothing to disk:

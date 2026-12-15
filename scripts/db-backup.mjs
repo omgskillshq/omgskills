@@ -4,7 +4,7 @@
 //
 //   run           dump, encrypt, upload, then prove the dump restores (the nightly job)
 //   check-db      the connection string can read the whole database (setup)
-//   check-bucket  the storage key can reach the backup bucket (setup)
+//   check-bucket  the storage key can write to the backup bucket (setup)
 //
 // The repo and its job logs are public: never print rows, counts, hosts or tool output.
 
@@ -12,7 +12,6 @@ import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
 import { createR2Client } from "./data-store.mjs";
@@ -29,7 +28,9 @@ export function pgEnv(connectionString) {
     throw new Error("The database connection string must look like postgresql://user:password@host/database");
   }
   return {
-    PGHOST: url.hostname,
+    // Neon's pooled address shares sessions with the live app, which pg_dump must not touch. The
+    // direct address is the same without "-pooler".
+    PGHOST: url.hostname.replace(/^([^.]+)-pooler\./, "$1."),
     PGPORT: url.port || "5432",
     PGUSER: decodeURIComponent(url.username),
     PGPASSWORD: decodeURIComponent(url.password),
@@ -40,6 +41,18 @@ export function pgEnv(connectionString) {
 }
 
 export const backupKey = (now = new Date()) => `db/${now.toISOString().slice(0, 19).replaceAll(":", "-")}Z.dump.age`;
+
+/** Lines split on \n alone; readline would also split on characters people paste into text. */
+export async function* splitLines(stream) {
+  stream.setEncoding("utf8");
+  let rest = "";
+  for await (const chunk of stream) {
+    const lines = (rest + chunk).split("\n");
+    rest = lines.pop();
+    yield* lines;
+  }
+  if (rest) yield rest;
+}
 
 /** Rows per table in a plain-text dump. COPY escapes line breaks, so one line is one row. */
 export async function countDumpRows(lines) {
@@ -108,7 +121,7 @@ export async function verifyRestore(file, connectionString) {
   // may not exist in the throwaway server; the row comparison below is what decides.
   const restore = await run("pg_restore", ["--no-owner", "--no-acl", "--dbname", env.PGDATABASE, file], env);
   const data = start("pg_restore", ["--data-only", "--file", "-", file]);
-  const dumped = await countDumpRows(createInterface({ input: data.stdout, crlfDelay: Infinity }));
+  const dumped = await countDumpRows(splitLines(data.stdout));
   if ((await data.done).code !== 0) throw new Error("The dump cannot be read back");
   const restored = new Map();
   for (const table of dumped.keys()) {
@@ -145,7 +158,8 @@ export async function backup(env = process.env, { client, log = console.log, now
     log(`Saved ${key}`);
     // After the upload: a copy with a problem is still better than no copy.
     const { cleanRestore } = await verifyRestore(plain, checkUrl);
-    log(`Test restore passed: every table matches${cleanRestore ? "" : ", with some restore warnings"}`);
+    log("Test restore passed: every table matches");
+    if (!cleanRestore) log("::warning::Something other than rows (an extension, index or link between tables) did not restore cleanly");
     return key;
   } finally {
     rmSync(folder, { recursive: true, force: true });
@@ -158,7 +172,10 @@ async function main(command) {
     await checkDatabase(required(process.env, "DB_BACKUP_DATABASE_URL"));
     console.log("Database: OK");
   } else if (command === "check-bucket") {
-    await createR2Client({ ...process.env, R2_BUCKET: BACKUP_BUCKET }).listKeys("db/");
+    const store = createR2Client({ ...process.env, R2_BUCKET: BACKUP_BUCKET });
+    const key = `setup/${new Date().toISOString()}.txt`; // a new name each time: the bucket blocks replacing files
+    await store.put(key, Buffer.from("setup check\n"));
+    if (!(await store.listKeys("setup/")).has(key)) throw new Error("The test file is not in the backup bucket");
     console.log("Backup bucket: OK");
   } else throw new Error("Usage: node scripts/db-backup.mjs run | check-db | check-bucket");
 }

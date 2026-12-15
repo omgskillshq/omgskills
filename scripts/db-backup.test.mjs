@@ -1,14 +1,16 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { Readable } from "node:stream";
 import test from "node:test";
 
-import { backupKey, countDumpRows, dumpFailure, pgEnv, verifyCounts } from "./db-backup.mjs";
+import { backupKey, countDumpRows, dumpFailure, pgEnv, splitLines, verifyCounts } from "./db-backup.mjs";
 
 test("reads a connection string into libpq settings", () => {
   const env = pgEnv("postgresql://a%40b:p%2Fw@db.example.invalid/main?sslmode=verify-full");
   assert.deepEqual([env.PGHOST, env.PGPORT, env.PGUSER, env.PGPASSWORD, env.PGDATABASE, env.PGSSLMODE],
     ["db.example.invalid", "5432", "a@b", "p/w", "main", "verify-full"]);
   assert.equal(pgEnv("postgres://u:p@h/d").PGSSLMODE, "require");
+  assert.equal(pgEnv("postgres://u:p@ep-a-1-pooler.c-2.example.invalid/d").PGHOST, "ep-a-1.c-2.example.invalid");
 });
 
 test("a bad connection string fails without repeating it", () => {
@@ -24,6 +26,12 @@ test("counts rows per table", async () => {
   ]);
   assert.deepEqual([...counts], [["public.users", 2], ["public.\"Odd name\"", 0]]);
   await assert.rejects(countDumpRows(["COPY public.users (id) FROM stdin;", "1"]), /middle of a table/);
+});
+
+test("odd line characters inside a row do not count as rows", async () => {
+  const text = "COPY public.users (id) FROM stdin;\none\u2028two\u2029three\rfour\u0085\n\\.\n";
+  const chunks = [...Buffer.from(text)].map((byte) => Buffer.from([byte])); // splits characters too
+  assert.deepEqual([...await countDumpRows(splitLines(Readable.from(chunks, { objectMode: false })))], [["public.users", 1]]);
 });
 
 test("fails on an empty core table, a missing table or missing rows", () => {
@@ -47,6 +55,6 @@ test("backups sort by time", () => {
 
 test("the jobs keep the public repo free of backup data and secrets", () => {
   const read = (name) => readFileSync(new URL(`../.github/workflows/${name}`, import.meta.url), "utf8");
-  assert.doesNotMatch(read("db-backup.yml"), /upload-artifact|actions\/cache|pull_request|contents: write/);
+  assert.doesNotMatch(read("db-backup.yml"), /upload-artifact|actions\/cache|pull_request|contents: write|services:/);
   assert.doesNotMatch(read("db-backup-test.yml"), /secrets\.|upload-artifact|contents: write/);
 });

@@ -30,8 +30,8 @@ export function shadowCrawlFreshnessIssues(completedAt, nowMs = Date.now(), maxA
   return ageHours > maxAgeHours ? [`shadow crawl is stale (${ageHours.toFixed(1)}h)`] : [];
 }
 
-/** The nightly database backup may start hours late, so one missed night plus a margin. */
-export function databaseBackupIssues(latestSuccess, nowMs = Date.now(), maxAgeHours = 48) {
+/** The nightly database backup may start hours late, so allow one missed night plus a late start. */
+export function databaseBackupIssues(latestSuccess, nowMs = Date.now(), maxAgeHours = 56) {
   if (!latestSuccess) return ["no successful database backup found"];
   const ageHours = (nowMs - new Date(latestSuccess.run_started_at).getTime()) / 36e5;
   return ageHours > maxAgeHours ? [`the last successful backup is ${Math.floor(ageHours)}h old`] : [];
