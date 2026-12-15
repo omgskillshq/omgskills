@@ -35,12 +35,14 @@ test("still alerts on missing success, overdue crawls and an explicit tighter th
     ["shadow crawl is stale (36.0h)"]);
 });
 
-test("alerts when the database backup is missing or too old", () => {
+test("alerts when no database backup succeeded for too long", () => {
   const now = Date.parse("2026-12-18T12:00:00Z");
-  const startedHoursAgo = (hours) => ({ run_started_at: new Date(now - hours * 36e5).toISOString() });
-  assert.deepEqual(databaseBackupIssues(startedHoursAgo(55), now), []);
-  assert.deepEqual(databaseBackupIssues(startedHoursAgo(57.5), now), ["the last successful backup is 57h old"]);
-  assert.deepEqual(databaseBackupIssues(undefined, now), ["no successful database backup found"]);
+  const hoursAgo = (hours) => new Date(now - hours * 36e5).toISOString();
+  assert.deepEqual(databaseBackupIssues(hoursAgo(55), hoursAgo(900), now), []);
+  assert.deepEqual(databaseBackupIssues(hoursAgo(57.5), hoursAgo(900), now), ["no successful database backup for 57h"]);
+  // Just added: the first nightly run is still to come.
+  assert.deepEqual(databaseBackupIssues(undefined, hoursAgo(3), now), []);
+  assert.deepEqual(databaseBackupIssues(undefined, hoursAgo(60), now), ["no successful database backup for 60h"]);
 });
 
 test("keeps health ok while the latest shadow run is waiting for its guarded deploy", () => {

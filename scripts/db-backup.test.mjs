@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { Readable } from "node:stream";
 import test from "node:test";
 
-import { backupKey, countDumpRows, dumpFailure, pgEnv, splitLines, verifyCounts } from "./db-backup.mjs";
+import { backupKey, countDumpRows, dumpFailure, pgEnv, save, splitLines, verifyCounts } from "./db-backup.mjs";
 
 test("reads a connection string into libpq settings", () => {
   const env = pgEnv("postgresql://a%40b:p%2Fw@db.example.invalid/main?sslmode=verify-full");
@@ -47,6 +47,12 @@ test("a failed dump never shows the server, account or password", () => {
   const message = dumpFailure('pg_dump: error: connection to server at "db.example.invalid" (10.1.2.3), port 5432 failed: FATAL:  password authentication failed for user "owner"\nmore', env);
   assert.equal(message, 'pg_dump: error: connection to server at "***" (***), port 5432 failed: FATAL:  password authentication failed for user "***"');
   assert.equal(dumpFailure("odd output hunter2", env), "pg_dump failed");
+});
+
+test("a retried upload counts as saved only when the file is there", async () => {
+  const store = (keys) => ({ put: async () => { throw new Error("R2 upload failed: 409"); }, listKeys: async () => new Set(keys) });
+  await save(store(["db/a"]), "db/a", "x");
+  await assert.rejects(save(store(["db/a2"]), "db/a", "x"), /409/);
 });
 
 test("backups sort by time", () => {

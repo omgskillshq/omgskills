@@ -31,10 +31,10 @@ export function shadowCrawlFreshnessIssues(completedAt, nowMs = Date.now(), maxA
 }
 
 /** The nightly database backup may start hours late, so allow one missed night plus a late start. */
-export function databaseBackupIssues(latestSuccess, nowMs = Date.now(), maxAgeHours = 56) {
-  if (!latestSuccess) return ["no successful database backup found"];
-  const ageHours = (nowMs - new Date(latestSuccess.run_started_at).getTime()) / 36e5;
-  return ageHours > maxAgeHours ? [`the last successful backup is ${Math.floor(ageHours)}h old`] : [];
+export function databaseBackupIssues(latestSuccessAt, addedAt, nowMs = Date.now(), maxAgeHours = 56) {
+  // Before the first success, count from when the job was added.
+  const hours = (nowMs - new Date(latestSuccessAt ?? addedAt).getTime()) / 36e5;
+  return hours > maxAgeHours ? [`no successful database backup for ${Math.floor(hours)}h`] : [];
 }
 
 function section(status, details = {}, issues = []) {
@@ -175,10 +175,11 @@ async function main() {
   const additionalDeployWorkflows = VERIFIED_DEPLOY_WORKFLOWS.filter(
     (filename) => filename !== workflows.shadowCrawler && filename !== workflows.pipelineHealth,
   );
-  const [shadowRuns, pipelineHealthRuns, inProgressRuns, databaseBackups, ...additionalDeployRuns] = await Promise.all([
+  const [shadowRuns, pipelineHealthRuns, inProgressRuns, databaseBackup, databaseBackups, ...additionalDeployRuns] = await Promise.all([
     workflowRuns(workflows.shadowCrawler),
     workflowRuns(workflows.pipelineHealth),
     github(`/repos/${repo}/actions/runs?status=in_progress&per_page=100`),
+    github(`/repos/${repo}/actions/workflows/${workflows.databaseBackup}`),
     github(`/repos/${repo}/actions/workflows/${workflows.databaseBackup}/runs?status=success&branch=main&per_page=1`),
     ...additionalDeployWorkflows.map((filename) => workflowRuns(filename)),
   ]);
@@ -227,7 +228,8 @@ async function main() {
       });
   issues.push(...shadowIssues.map((issue) => `shadowCutover: ${issue}`));
 
-  issues.push(...databaseBackupIssues(databaseBackups.workflow_runs?.[0]).map((issue) => `databaseBackup: ${issue}`));
+  issues.push(...databaseBackupIssues(databaseBackups.workflow_runs?.[0]?.run_started_at, databaseBackup.created_at)
+    .map((issue) => `databaseBackup: ${issue}`));
 
   const status = issues.length === 0 ? "ok" : "degraded";
   const message = issues.length === 0 ? "All pipeline checks passed" : issues.join("; ");

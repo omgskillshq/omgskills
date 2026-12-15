@@ -9,6 +9,9 @@ REPO="omgskillshq/omgskills"
 for tool in gh node pg_dump age; do
   command -v "$tool" >/dev/null || { echo "Missing: $tool. Install it first (age: brew install age)."; exit 1; }
 done
+if [ "$(pg_dump --version | grep -oE '[0-9]+' | head -1)" -lt 18 ]; then
+  echo "pg_dump is too old for the server. Update it first: brew install libpq"; exit 1
+fi
 SAVED="$(gh secret list --repo "$REPO" --json name --jq '.[].name')"
 
 # Sets ANSWER, or leaves it empty when the saved value is kept.

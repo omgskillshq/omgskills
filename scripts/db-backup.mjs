@@ -137,6 +137,13 @@ async function encrypt(source, target, recipient) {
   if (code !== 0) throw new Error("age could not encrypt the dump; check DB_BACKUP_AGE_RECIPIENT");
 }
 
+/** The bucket refuses to replace a file, so a retry fails when the first try did arrive. */
+export async function save(store, key, body) {
+  try { await store.put(key, body); } catch (error) {
+    if (!(await store.listKeys(key)).has(key)) throw error;
+  }
+}
+
 function required(env, name) {
   const value = env[name]?.trim();
   if (!value) throw new Error(`${name} is not set`);
@@ -154,7 +161,7 @@ export async function backup(env = process.env, { client, log = console.log, now
     await dump(source, ["--format", "custom", "--file", plain]);
     await encrypt(plain, `${plain}.age`, recipient);
     const key = backupKey(now);
-    await store.put(key, readFileSync(`${plain}.age`));
+    await save(store, key, readFileSync(`${plain}.age`));
     log(`Saved ${key}`);
     // After the upload: a copy with a problem is still better than no copy.
     const { cleanRestore } = await verifyRestore(plain, checkUrl);
@@ -174,7 +181,7 @@ async function main(command) {
   } else if (command === "check-bucket") {
     const store = createR2Client({ ...process.env, R2_BUCKET: BACKUP_BUCKET });
     const key = `setup/${new Date().toISOString()}.txt`; // a new name each time: the bucket blocks replacing files
-    await store.put(key, Buffer.from("setup check\n"));
+    await save(store, key, Buffer.from("setup check\n"));
     if (!(await store.listKeys("setup/")).has(key)) throw new Error("The test file is not in the backup bucket");
     console.log("Backup bucket: OK");
   } else throw new Error("Usage: node scripts/db-backup.mjs run | check-db | check-bucket");
