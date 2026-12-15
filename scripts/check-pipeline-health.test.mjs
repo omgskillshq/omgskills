@@ -4,6 +4,7 @@ import test from "node:test";
 
 import {
   buildShadowCutoverState,
+  databaseBackupIssues,
   DEFAULT_SHADOW_MAX_AGE_HOURS,
   latestStageSuccess,
   newestRunsFirst,
@@ -32,6 +33,14 @@ test("still alerts on missing success, overdue crawls and an explicit tighter th
   assert.deepEqual(shadowCrawlFreshnessIssues(completedAt, now, 18), ["shadow crawl is stale (19.0h)"]);
   assert.deepEqual(shadowCrawlFreshnessIssues(new Date(now - 36 * 36e5).toISOString(), now),
     ["shadow crawl is stale (36.0h)"]);
+});
+
+test("alerts when the database backup is missing or two days old", () => {
+  const now = Date.parse("2026-12-18T12:00:00Z");
+  const startedHoursAgo = (hours) => ({ run_started_at: new Date(now - hours * 36e5).toISOString() });
+  assert.deepEqual(databaseBackupIssues(startedHoursAgo(31), now), []);
+  assert.deepEqual(databaseBackupIssues(startedHoursAgo(49.5), now), ["the last successful backup is 49h old"]);
+  assert.deepEqual(databaseBackupIssues(undefined, now), ["no successful database backup found"]);
 });
 
 test("keeps health ok while the latest shadow run is waiting for its guarded deploy", () => {
