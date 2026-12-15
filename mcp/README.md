@@ -4,6 +4,8 @@ Read-only MCP server for the omgskills open library of agent skills.
 
 Requires Node.js 20.3 or newer.
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-omgskillshq-omgskills-d911a633/badge.svg)](https://www.tensorblock.co/mcp/servers/github-omgskillshq-omgskills-d911a633)
+
 [![omgskills-mcp MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/omgskillshq/omgskills/badges/score.svg)](https://glama.ai/mcp/servers/omgskillshq/omgskills)
 
 ## Try it on Glama
