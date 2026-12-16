@@ -3,7 +3,7 @@
 // restore: scripts/db-backup.md.
 //
 //   run           dump, encrypt, upload, then prove the dump restores (the nightly job)
-//   check-db      the connection string can read the whole database (setup)
+//   check-db      the connection string can read everything we back up (setup)
 //   check-bucket  the storage key can write to the backup bucket (setup)
 //
 // The repo and its job logs are public: never print rows, counts, hosts or tool output.
@@ -19,6 +19,10 @@ import { createR2Client } from "./data-store.mjs";
 export const BACKUP_BUCKET = "omgskills-db-backups";
 // A backup without these is not our database, whatever else is in it.
 export const CORE_TABLES = ["public.users", "public.skill_groups", "public.cloud_saved_skills"];
+
+// Netlify's record of which migrations ran. The read-only login may not see it, and a login that
+// can also change the database is too much to keep in GitHub for a list that git can rebuild.
+const SKIPPED_SCHEMA = "netlify";
 
 /** libpq settings for a connection string, so the password never appears in a process list. */
 export function pgEnv(connectionString) {
@@ -103,7 +107,7 @@ export function dumpFailure(errors, env) {
 }
 
 async function dump(env, args) {
-  const result = await run("pg_dump", ["--no-owner", "--no-acl", ...args], env);
+  const result = await run("pg_dump", ["--no-owner", "--no-acl", `--exclude-schema=${SKIPPED_SCHEMA}`, ...args], env);
   if (result.code !== 0) throw new Error(dumpFailure(result.errors, env));
   return result.output;
 }

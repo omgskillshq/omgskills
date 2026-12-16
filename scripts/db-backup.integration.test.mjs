@@ -29,6 +29,19 @@ const newAppDatabase = () => {
   return url;
 };
 
+/** The same database as Netlify's read-only login sees it: our tables, but not Netlify's own schema. */
+const asReadOnly = (url) => {
+  const role = `backup_reader_${process.pid}_${Date.now()}`;
+  psql(url, "-c", `CREATE SCHEMA netlify; CREATE TABLE netlify.migrations (name text);
+    CREATE ROLE ${role} LOGIN PASSWORD 'made-up';
+    GRANT USAGE ON SCHEMA public TO ${role};
+    GRANT SELECT ON ALL TABLES IN SCHEMA public TO ${role};`);
+  const readOnly = new URL(url);
+  readOnly.username = role;
+  readOnly.password = "made-up";
+  return readOnly.href;
+};
+
 const id = (n) => `00000000-0000-4000-8000-00000000000${n}`;
 const MADE_UP_ROWS = `
   INSERT INTO users (id, clerk_user_id, email, display_name) VALUES
@@ -45,7 +58,8 @@ test("a backup of our real schema encrypts, uploads, decrypts and restores", asy
   const folder = mkdtempSync(join(tmpdir(), "backup-test-"));
   t.after(() => rmSync(folder, { recursive: true, force: true }));
   const source = newAppDatabase();
-  await checkDatabase(source);
+  const readOnly = asReadOnly(source);
+  await checkDatabase(readOnly);
   psql(source, "-c", MADE_UP_ROWS);
 
   const identity = join(folder, "key.txt");
@@ -54,7 +68,7 @@ test("a backup of our real schema encrypts, uploads, decrypts and restores", asy
   const uploads = new Map();
   const lines = [];
   const options = { client: { put: async (key, body) => uploads.set(key, body) }, log: (line) => lines.push(line) };
-  const key = await backup({ DB_BACKUP_DATABASE_URL: source, DB_BACKUP_AGE_RECIPIENT: recipient, DB_BACKUP_CHECK_URL: newDatabase() }, options);
+  const key = await backup({ DB_BACKUP_DATABASE_URL: readOnly, DB_BACKUP_AGE_RECIPIENT: recipient, DB_BACKUP_CHECK_URL: newDatabase() }, options);
 
   assert.deepEqual(lines, [`Saved ${key}`, "Test restore passed: every table matches"]);
   const encrypted = uploads.get(key);
