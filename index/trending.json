@@ -1,7 +1,7 @@
 [
   {
     "id": "vercel-labs/agent-browser:agent-browser",
-    "installs": 2075714,
+    "installs": 2078670,
     "source_rank": 5,
     "trending_rank": 1,
     "trending_source": "skills.sh",
@@ -9,7 +9,7 @@
   },
   {
     "id": "vercel-labs/skills:find-skills",
-    "installs": 4829843,
+    "installs": 4831691,
     "source_rank": 7,
     "trending_rank": 2,
     "trending_source": "skills.sh",
@@ -17,7 +17,7 @@
   },
   {
     "id": "heygen-com/hyperframes:hyperframes",
-    "installs": 1926747,
+    "installs": 1928259,
     "source_rank": 8,
     "trending_rank": 3,
     "trending_source": "skills.sh",
@@ -25,7 +25,7 @@
   },
   {
     "id": "heygen-com/hyperframes:hyperframes-cli",
-    "installs": 1952506,
+    "installs": 1953959,
     "source_rank": 9,
     "trending_rank": 4,
     "trending_source": "skills.sh",
@@ -33,31 +33,31 @@
   },
   {
     "id": "remotion-dev/skills:remotion-best-practices",
-    "installs": 1095377,
+    "installs": 1096498,
     "source_rank": 14,
     "trending_rank": 5,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "remotion-dev/skills:remotion-render",
-    "installs": 597966,
-    "source_rank": 15,
+    "id": "remotion-dev/skills:remotion-captions",
+    "installs": 595058,
+    "source_rank": 16,
     "trending_rank": 6,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "microsoft/azure-skills:microsoft-foundry",
-    "installs": 911275,
+    "installs": 912322,
     "source_rank": 29,
     "trending_rank": 7,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "microsoft/azure-skills:azure-diagnostics",
-    "installs": 901802,
+    "id": "microsoft/azure-skills:azure-resource-visualizer",
+    "installs": 898952,
     "source_rank": 30,
     "trending_rank": 8,
     "trending_source": "skills.sh",
@@ -65,7 +65,7 @@
   },
   {
     "id": "mattpocock/skills:grill-with-docs",
-    "installs": 1461259,
+    "installs": 1461909,
     "source_rank": 62,
     "trending_rank": 9,
     "trending_source": "skills.sh",
@@ -73,7 +73,7 @@
   },
   {
     "id": "mattpocock/skills:tdd",
-    "installs": 1363776,
+    "installs": 1364383,
     "source_rank": 64,
     "trending_rank": 10,
     "trending_source": "skills.sh",
@@ -81,47 +81,47 @@
   },
   {
     "id": "google/agents-cli:google-agents-cli-deploy",
-    "installs": 640083,
-    "source_rank": 80,
+    "installs": 640424,
+    "source_rank": 79,
     "trending_rank": 11,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "google/agents-cli:google-agents-cli-adk-code",
-    "installs": 641106,
-    "source_rank": 81,
+    "installs": 641450,
+    "source_rank": 80,
     "trending_rank": 12,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "pbakaus/impeccable:impeccable",
-    "installs": 490402,
-    "source_rank": 109,
+    "id": "superagent-ai/skills:skill-security",
+    "installs": 32850,
+    "source_rank": 108,
     "trending_rank": 13,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "emilkowalski/skills:emil-design-eng",
-    "installs": 540675,
-    "source_rank": 110,
+    "id": "superagent-ai/skills:ci-cd-security",
+    "installs": 32689,
+    "source_rank": 109,
     "trending_rank": 14,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "superagent-ai/skills:skill-security",
-    "installs": 32571,
+    "id": "emilkowalski/skills:emil-design-eng",
+    "installs": 541016,
     "source_rank": 111,
     "trending_rank": 15,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "superagent-ai/skills:ci-cd-security",
-    "installs": 32409,
+    "id": "pbakaus/impeccable:impeccable",
+    "installs": 490712,
     "source_rank": 112,
     "trending_rank": 16,
     "trending_source": "skills.sh",
@@ -129,127 +129,127 @@
   },
   {
     "id": "emilkowalski/skills:apple-design",
-    "installs": 382617,
+    "installs": 382931,
     "source_rank": 113,
     "trending_rank": 17,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "nutlope/hallmark:hallmark",
-    "installs": 160651,
-    "source_rank": 131,
+    "id": "prisma/skills:prisma-client-api",
+    "installs": 484219,
+    "source_rank": 135,
     "trending_rank": 18,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "prisma/skills:prisma-client-api",
-    "installs": 483952,
-    "source_rank": 138,
+    "id": "prisma/skills:prisma-cli",
+    "installs": 480692,
+    "source_rank": 136,
     "trending_rank": 19,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "prisma/skills:prisma-cli",
-    "installs": 480425,
-    "source_rank": 141,
+    "id": "nutlope/hallmark:hallmark",
+    "installs": 160834,
+    "source_rank": 137,
     "trending_rank": 20,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "juliusbrussee/caveman:caveman",
-    "installs": 682232,
+    "installs": 682440,
     "source_rank": 159,
     "trending_rank": 21,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "dietrichgebert/ponytail:ponytail",
-    "installs": 172208,
-    "source_rank": 164,
+    "id": "higgsfield-ai/skills:higgsfield-generate",
+    "installs": 298893,
+    "source_rank": 174,
     "trending_rank": 22,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "higgsfield-ai/skills:higgsfield-generate",
-    "installs": 298698,
+    "id": "higgsfield-ai/skills:higgsfield-product-photoshoot",
+    "installs": 274657,
     "source_rank": 175,
     "trending_rank": 23,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "higgsfield-ai/skills:higgsfield-product-photoshoot",
-    "installs": 274476,
-    "source_rank": 176,
+    "id": "dietrichgebert/ponytail:ponytail",
+    "installs": 172373,
+    "source_rank": 177,
     "trending_rank": 24,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "obra/superpowers:systematic-debugging",
-    "installs": 378556,
-    "source_rank": 184,
+    "installs": 378748,
+    "source_rank": 187,
     "trending_rank": 25,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "shadcn-ui/ui:shadcn",
-    "installs": 187945,
-    "source_rank": 187,
+    "installs": 188097,
+    "source_rank": 188,
     "trending_rank": 26,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "iannuttall/seo:seo",
-    "installs": 67992,
+    "installs": 68111,
     "source_rank": 190,
     "trending_rank": 27,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "obra/superpowers:verification-before-completion",
-    "installs": 318204,
-    "source_rank": 192,
+    "id": "antibrow/anti-detect-browser-skills:multi-account-isolation",
+    "installs": 167620,
+    "source_rank": 193,
     "trending_rank": 28,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "antibrow/anti-detect-browser-skills:multi-account-isolation",
-    "installs": 167415,
+    "id": "antibrow/anti-detect-browser-skills:anti-detect-browser",
+    "installs": 198158,
     "source_rank": 194,
     "trending_rank": 29,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "antibrow/anti-detect-browser-skills:anti-detect-browser",
-    "installs": 197958,
-    "source_rank": 195,
+    "id": "obra/superpowers:verification-before-completion",
+    "installs": 318368,
+    "source_rank": 197,
     "trending_rank": 30,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "anthropics/skills:webapp-testing",
-    "installs": 234652,
+    "id": "liarjsdev/liarjs-skills:fingerprint-ci-gate",
+    "installs": 160212,
     "source_rank": 198,
     "trending_rank": 31,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "liarjsdev/liarjs-skills:fingerprint-ci-gate",
-    "installs": 160020,
+    "id": "cloudflare/skills:workers-best-practices",
+    "installs": 176466,
     "source_rank": 199,
     "trending_rank": 32,
     "trending_source": "skills.sh",
@@ -257,48 +257,48 @@
   },
   {
     "id": "liarjsdev/liarjs-skills:playwright-stealth-verify",
-    "installs": 160096,
+    "installs": 160284,
     "source_rank": 200,
     "trending_rank": 33,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "cloudflare/skills:workers-best-practices",
-    "installs": 176297,
+    "id": "cloudflare/skills:cloudflare",
+    "installs": 189194,
     "source_rank": 201,
     "trending_rank": 34,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "cloudflare/skills:cloudflare",
-    "installs": 189020,
-    "source_rank": 202,
+    "id": "anthropics/skills:webapp-testing",
+    "installs": 234805,
+    "source_rank": 205,
     "trending_rank": 35,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "cloudai-x/threejs-skills:threejs-animation",
-    "installs": 46545,
-    "source_rank": 212,
+    "id": "juliusbrussee/caveman:caveman-commit",
+    "installs": 468021,
+    "source_rank": 215,
     "trending_rank": 36,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "cloudai-x/threejs-skills:threejs-fundamentals",
-    "installs": 43103,
-    "source_rank": 213,
+    "installs": 43232,
+    "source_rank": 220,
     "trending_rank": 37,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "juliusbrussee/caveman:caveman-commit",
-    "installs": 467879,
-    "source_rank": 216,
+    "id": "cloudai-x/threejs-skills:threejs-animation",
+    "installs": 46677,
+    "source_rank": 222,
     "trending_rank": 38,
     "trending_source": "skills.sh",
     "board": "trending"
@@ -306,7 +306,7 @@
   {
     "id": "iannuttall/seo-skills:ai-search-visibility",
     "installs": 1061,
-    "source_rank": 233,
+    "source_rank": 239,
     "trending_rank": 39,
     "trending_source": "skills.sh",
     "board": "trending"
@@ -314,158 +314,158 @@
   {
     "id": "iannuttall/seo-skills:search-console",
     "installs": 1059,
-    "source_rank": 235,
+    "source_rank": 242,
     "trending_rank": 40,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "googlechrome/modern-web-guidance:modern-web-guidance",
-    "installs": 115826,
-    "source_rank": 254,
+    "id": "bmad-code-org/bmad-method:bmad",
+    "installs": 36165,
+    "source_rank": 271,
     "trending_rank": 41,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "bmad-code-org/bmad-method:bmad",
-    "installs": 36052,
-    "source_rank": 283,
+    "id": "googlechrome/modern-web-guidance:modern-web-guidance",
+    "installs": 115936,
+    "source_rank": 272,
     "trending_rank": 42,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "larksuite/cli:lark-shared",
-    "installs": 518180,
-    "source_rank": 284,
+    "id": "bmad-code-org/bmad-method:bmod-core-tools",
+    "installs": 33008,
+    "source_rank": 274,
     "trending_rank": 43,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "larksuite/cli:lark-doc",
-    "installs": 521797,
-    "source_rank": 285,
+    "id": "larksuite/cli:lark-shared",
+    "installs": 518378,
+    "source_rank": 307,
     "trending_rank": 44,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "bmad-code-org/bmad-method:bmod-core-tools",
-    "installs": 32894,
-    "source_rank": 286,
+    "id": "larksuite/cli:lark-doc",
+    "installs": 521994,
+    "source_rank": 308,
     "trending_rank": 45,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "wind-alice/alicemarket:wind-mcp-skill",
-    "installs": 284394,
-    "source_rank": 288,
+    "id": "backnotprop/pstack:unslop",
+    "installs": 24281,
+    "source_rank": 329,
     "trending_rank": 46,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:unslop",
-    "installs": 24131,
+    "id": "mastra-ai/skills:mastra",
+    "installs": 127048,
     "source_rank": 344,
     "trending_rank": 47,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "nextlevelbuilder/ui-ux-pro-max-skill:brand",
-    "installs": 69190,
-    "source_rank": 345,
+    "id": "backnotprop/pstack:sharpen",
+    "installs": 18098,
+    "source_rank": 346,
     "trending_rank": 48,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "nextlevelbuilder/ui-ux-pro-max-skill:design",
-    "installs": 71020,
+    "id": "nextlevelbuilder/ui-ux-pro-max-skill:brand",
+    "installs": 69291,
     "source_rank": 349,
     "trending_rank": 49,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:sharpen",
-    "installs": 17953,
-    "source_rank": 355,
+    "id": "nextlevelbuilder/ui-ux-pro-max-skill:design",
+    "installs": 71122,
+    "source_rank": 352,
     "trending_rank": 50,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "mastra-ai/skills:mastra",
-    "installs": 127003,
-    "source_rank": 356,
+    "id": "neondatabase/agent-skills:neon-postgres",
+    "installs": 336720,
+    "source_rank": 364,
     "trending_rank": 51,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "anthropics/skills:pptx",
-    "installs": 279875,
-    "source_rank": 357,
+    "id": "microsoft/playwright-cli:playwright-cli",
+    "installs": 245227,
+    "source_rank": 369,
     "trending_rank": 52,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "dietrichgebert/ponytail:ponytail-review",
-    "installs": 95244,
-    "source_rank": 366,
+    "id": "spillwavesolutions/design-doc-mermaid:design-doc-mermaid",
+    "installs": 122777,
+    "source_rank": 419,
     "trending_rank": 53,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "neondatabase/agent-skills:neon-postgres",
-    "installs": 336615,
-    "source_rank": 372,
+    "id": "wind-alice/alicemarket:wind-mcp-skill",
+    "installs": 284492,
+    "source_rank": 423,
     "trending_rank": 54,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "microsoft/playwright-cli:playwright-cli",
-    "installs": 245137,
-    "source_rank": 373,
+    "id": "anthropics/skills:pptx",
+    "installs": 279959,
+    "source_rank": 424,
     "trending_rank": 55,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "spillwavesolutions/design-doc-mermaid:design-doc-mermaid",
-    "installs": 122737,
-    "source_rank": 424,
+    "id": "dietrichgebert/ponytail:ponytail-review",
+    "installs": 95333,
+    "source_rank": 426,
     "trending_rank": 56,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "nrwl/nx-ai-agents-config:nx-workspace",
-    "installs": 116958,
-    "source_rank": 428,
+    "installs": 116992,
+    "source_rank": 429,
     "trending_rank": 57,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "autonnel/autonnel-skills:landing-page-conversion-audit",
-    "installs": 165396,
-    "source_rank": 438,
+    "id": "autonnel/autonnel-skills:server-side-conversion-tracking",
+    "installs": 162721,
+    "source_rank": 440,
     "trending_rank": 58,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "autonnel/autonnel-skills:server-side-conversion-tracking",
-    "installs": 162594,
+    "id": "autonnel/autonnel-skills:self-hosted-funnel-launch",
+    "installs": 162525,
     "source_rank": 441,
     "trending_rank": 59,
     "trending_source": "skills.sh",
@@ -473,7 +473,7 @@
   },
   {
     "id": "heygen-com/hyperframes:hyperframes-registry",
-    "installs": 1690219,
+    "installs": 1691592,
     "source_rank": 11,
     "trending_rank": 60,
     "trending_source": "skills.sh",
@@ -481,7 +481,7 @@
   },
   {
     "id": "heygen-com/hyperframes:reverse-any-video",
-    "installs": 454334,
+    "installs": 455660,
     "source_rank": 12,
     "trending_rank": 61,
     "trending_source": "skills.sh",
@@ -489,31 +489,31 @@
   },
   {
     "id": "heygen-com/hyperframes:style-sampling",
-    "installs": 448228,
+    "installs": 449551,
     "source_rank": 13,
     "trending_rank": 62,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "remotion-dev/skills:remotion-captions",
-    "installs": 594021,
-    "source_rank": 16,
+    "id": "remotion-dev/skills:remotion-render",
+    "installs": 598996,
+    "source_rank": 17,
     "trending_rank": 63,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "remotion-dev/skills:remotion-create",
-    "installs": 594377,
-    "source_rank": 17,
+    "installs": 595409,
+    "source_rank": 18,
     "trending_rank": 64,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "remotion-dev/skills:remotion-markup",
-    "installs": 585011,
+    "installs": 586034,
     "source_rank": 19,
     "trending_rank": 65,
     "trending_source": "skills.sh",
@@ -521,7 +521,7 @@
   },
   {
     "id": "remotion-dev/skills:remotion-studio",
-    "installs": 554037,
+    "installs": 555050,
     "source_rank": 20,
     "trending_rank": 66,
     "trending_source": "skills.sh",
@@ -529,7 +529,7 @@
   },
   {
     "id": "remotion-dev/skills:remotion-multimedia",
-    "installs": 562028,
+    "installs": 563048,
     "source_rank": 21,
     "trending_rank": 67,
     "trending_source": "skills.sh",
@@ -537,7 +537,7 @@
   },
   {
     "id": "remotion-dev/skills:remotion-elements",
-    "installs": 172498,
+    "installs": 173501,
     "source_rank": 22,
     "trending_rank": 68,
     "trending_source": "skills.sh",
@@ -545,7 +545,7 @@
   },
   {
     "id": "remotion-dev/skills:remotion-maps",
-    "installs": 557480,
+    "installs": 558489,
     "source_rank": 24,
     "trending_rank": 69,
     "trending_source": "skills.sh",
@@ -553,7 +553,7 @@
   },
   {
     "id": "remotion-dev/skills:remotion-upgrade",
-    "installs": 564183,
+    "installs": 565189,
     "source_rank": 25,
     "trending_rank": 70,
     "trending_source": "skills.sh",
@@ -561,7 +561,7 @@
   },
   {
     "id": "remotion-dev/skills:remotion-interactivity",
-    "installs": 575468,
+    "installs": 576480,
     "source_rank": 26,
     "trending_rank": 71,
     "trending_source": "skills.sh",
@@ -569,7 +569,7 @@
   },
   {
     "id": "remotion-dev/skills:remotion-saas",
-    "installs": 572021,
+    "installs": 573028,
     "source_rank": 27,
     "trending_rank": 72,
     "trending_source": "skills.sh",
@@ -577,15 +577,15 @@
   },
   {
     "id": "remotion-dev/skills:remotion-license",
-    "installs": 331153,
+    "installs": 332155,
     "source_rank": 28,
     "trending_rank": 73,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "microsoft/azure-skills:azure-resource-visualizer",
-    "installs": 897907,
+    "id": "microsoft/azure-skills:azure-diagnostics",
+    "installs": 902847,
     "source_rank": 31,
     "trending_rank": 74,
     "trending_source": "skills.sh",
@@ -593,7 +593,7 @@
   },
   {
     "id": "microsoft/azure-skills:azure-ai",
-    "installs": 900260,
+    "installs": 901305,
     "source_rank": 32,
     "trending_rank": 75,
     "trending_source": "skills.sh",
@@ -601,39 +601,39 @@
   },
   {
     "id": "microsoft/azure-skills:azure-compliance",
-    "installs": 898253,
+    "installs": 899298,
     "source_rank": 33,
     "trending_rank": 76,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "microsoft/azure-skills:azure-prepare",
-    "installs": 900871,
+    "id": "microsoft/azure-skills:azure-deploy",
+    "installs": 900864,
     "source_rank": 34,
     "trending_rank": 77,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "microsoft/azure-skills:azure-deploy",
-    "installs": 899818,
+    "id": "microsoft/azure-skills:azure-validate",
+    "installs": 900562,
     "source_rank": 35,
     "trending_rank": 78,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "microsoft/azure-skills:azure-enterprise-infra-planner",
-    "installs": 772027,
+    "id": "microsoft/azure-skills:azure-prepare",
+    "installs": 901916,
     "source_rank": 36,
     "trending_rank": 79,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "microsoft/azure-skills:azure-validate",
-    "installs": 899517,
+    "id": "microsoft/azure-skills:azure-enterprise-infra-planner",
+    "installs": 773072,
     "source_rank": 37,
     "trending_rank": 80,
     "trending_source": "skills.sh",
@@ -641,15 +641,15 @@
   },
   {
     "id": "microsoft/azure-skills:entra-app-registration",
-    "installs": 897926,
+    "installs": 898971,
     "source_rank": 38,
     "trending_rank": 81,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "microsoft/azure-skills:azure-kubernetes",
-    "installs": 766397,
+    "id": "microsoft/azure-skills:azure-messaging",
+    "installs": 889896,
     "source_rank": 39,
     "trending_rank": 82,
     "trending_source": "skills.sh",
@@ -657,47 +657,47 @@
   },
   {
     "id": "microsoft/azure-skills:azure-resource-lookup",
-    "installs": 897958,
+    "installs": 899004,
     "source_rank": 40,
     "trending_rank": 83,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "microsoft/azure-skills:azure-aigateway",
-    "installs": 897193,
+    "id": "microsoft/azure-skills:azure-kubernetes",
+    "installs": 767442,
     "source_rank": 41,
     "trending_rank": 84,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "microsoft/azure-skills:azure-kusto",
-    "installs": 897593,
+    "id": "microsoft/azure-skills:azure-storage",
+    "installs": 899686,
     "source_rank": 42,
     "trending_rank": 85,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "microsoft/azure-skills:azure-compute",
-    "installs": 853684,
+    "id": "microsoft/azure-skills:azure-aigateway",
+    "installs": 898238,
     "source_rank": 43,
     "trending_rank": 86,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "microsoft/azure-skills:azure-messaging",
-    "installs": 888851,
+    "id": "microsoft/azure-skills:azure-compute",
+    "installs": 854729,
     "source_rank": 44,
     "trending_rank": 87,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "microsoft/azure-skills:azure-storage",
-    "installs": 898641,
+    "id": "microsoft/azure-skills:azure-kusto",
+    "installs": 898638,
     "source_rank": 45,
     "trending_rank": 88,
     "trending_source": "skills.sh",
@@ -705,55 +705,55 @@
   },
   {
     "id": "microsoft/azure-skills:appinsights-instrumentation",
-    "installs": 897992,
+    "installs": 899037,
     "source_rank": 46,
     "trending_rank": 89,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "microsoft/azure-skills:azure-quotas",
-    "installs": 802230,
-    "source_rank": 47,
+    "id": "microsoft/azure-skills:entra-agent-id",
+    "installs": 668685,
+    "source_rank": 48,
     "trending_rank": 90,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "microsoft/azure-skills:airunway-aks-setup",
-    "installs": 691530,
+    "id": "microsoft/azure-skills:azure-upgrade",
+    "installs": 796414,
     "source_rank": 49,
     "trending_rank": 91,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "microsoft/azure-skills:azure-upgrade",
-    "installs": 795369,
+    "id": "microsoft/azure-skills:airunway-aks-setup",
+    "installs": 692575,
     "source_rank": 50,
     "trending_rank": 92,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "microsoft/azure-skills:entra-agent-id",
-    "installs": 667640,
-    "source_rank": 51,
+    "id": "microsoft/azure-skills:azure-cloud-migrate",
+    "installs": 847494,
+    "source_rank": 52,
     "trending_rank": 93,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "microsoft/azure-skills:azure-cloud-migrate",
-    "installs": 846449,
+    "id": "microsoft/azure-skills:discover-azure-skills",
+    "installs": 377996,
     "source_rank": 53,
     "trending_rank": 94,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "microsoft/azure-skills:discover-azure-skills",
-    "installs": 376951,
+    "id": "microsoft/azure-skills:azure-quotas",
+    "installs": 803275,
     "source_rank": 55,
     "trending_rank": 95,
     "trending_source": "skills.sh",
@@ -761,7 +761,7 @@
   },
   {
     "id": "microsoft/azure-skills:azure-appservice-deploy",
-    "installs": 72982,
+    "installs": 74026,
     "source_rank": 56,
     "trending_rank": 96,
     "trending_source": "skills.sh",
@@ -769,7 +769,7 @@
   },
   {
     "id": "heygen-com/hyperframes:slideshow",
-    "installs": 668775,
+    "installs": 669302,
     "source_rank": 67,
     "trending_rank": 97,
     "trending_source": "skills.sh",
@@ -777,7 +777,7 @@
   },
   {
     "id": "mattpocock/skills:improve-codebase-architecture",
-    "installs": 1387111,
+    "installs": 1387682,
     "source_rank": 70,
     "trending_rank": 98,
     "trending_source": "skills.sh",
@@ -785,7 +785,7 @@
   },
   {
     "id": "heygen-com/hyperframes:figma",
-    "installs": 577232,
+    "installs": 577741,
     "source_rank": 72,
     "trending_rank": 99,
     "trending_source": "skills.sh",
@@ -793,7 +793,7 @@
   },
   {
     "id": "mattpocock/skills:prototype",
-    "installs": 1196204,
+    "installs": 1196766,
     "source_rank": 73,
     "trending_rank": 100,
     "trending_source": "skills.sh",
@@ -801,7 +801,7 @@
   },
   {
     "id": "mattpocock/skills:writing-for-agents",
-    "installs": 672114,
+    "installs": 672683,
     "source_rank": 76,
     "trending_rank": 101,
     "trending_source": "skills.sh",
@@ -809,71 +809,71 @@
   },
   {
     "id": "mattpocock/skills:setup-matt-pocock-skills",
-    "installs": 1261378,
-    "source_rank": 77,
+    "installs": 1261946,
+    "source_rank": 78,
     "trending_rank": 102,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "google/agents-cli:google-agents-cli-publish",
-    "installs": 639894,
-    "source_rank": 82,
+    "installs": 640238,
+    "source_rank": 81,
     "trending_rank": 103,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "google/agents-cli:google-agents-cli-eval",
-    "installs": 638071,
-    "source_rank": 84,
+    "id": "google/agents-cli:google-agents-cli-scaffold",
+    "installs": 638263,
+    "source_rank": 83,
     "trending_rank": 104,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "google/agents-cli:google-agents-cli-workflow",
-    "installs": 638094,
-    "source_rank": 85,
+    "installs": 638435,
+    "source_rank": 84,
     "trending_rank": 105,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "google/agents-cli:google-agents-cli-scaffold",
-    "installs": 637922,
-    "source_rank": 86,
+    "id": "google/agents-cli:google-agents-cli-eval",
+    "installs": 638412,
+    "source_rank": 85,
     "trending_rank": 106,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "google/agents-cli:google-agents-cli-observability",
-    "installs": 637886,
-    "source_rank": 87,
+    "installs": 638227,
+    "source_rank": 86,
     "trending_rank": 107,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "mattpocock/skills:triage",
-    "installs": 1180176,
-    "source_rank": 90,
+    "installs": 1180674,
+    "source_rank": 89,
     "trending_rank": 108,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "mattpocock/skills:retro",
-    "installs": 465352,
-    "source_rank": 92,
+    "installs": 465881,
+    "source_rank": 90,
     "trending_rank": 109,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "mattpocock/skills:pr",
-    "installs": 350513,
+    "installs": 351023,
     "source_rank": 94,
     "trending_rank": 110,
     "trending_source": "skills.sh",
@@ -881,7 +881,7 @@
   },
   {
     "id": "mattpocock/skills:wait-what",
-    "installs": 628973,
+    "installs": 629460,
     "source_rank": 101,
     "trending_rank": 111,
     "trending_source": "skills.sh",
@@ -889,7 +889,7 @@
   },
   {
     "id": "mattpocock/skills:implement-spec",
-    "installs": 463811,
+    "installs": 464299,
     "source_rank": 103,
     "trending_rank": 112,
     "trending_source": "skills.sh",
@@ -898,62 +898,62 @@
   {
     "id": "heygen-com/hyperframes:agent-wrapped",
     "installs": 3089,
-    "source_rank": 108,
+    "source_rank": 110,
     "trending_rank": 113,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "emilkowalski/skills:review-animations",
-    "installs": 386304,
-    "source_rank": 115,
+    "id": "mattpocock/skills:git-guardrails-claude-code",
+    "installs": 631236,
+    "source_rank": 114,
     "trending_rank": 114,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "emilkowalski/skills:animate",
-    "installs": 301495,
-    "source_rank": 116,
+    "id": "mattpocock/skills:scaffold-exercises",
+    "installs": 609419,
+    "source_rank": 117,
     "trending_rank": 115,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "mattpocock/skills:git-guardrails-claude-code",
-    "installs": 630869,
-    "source_rank": 117,
+    "id": "emilkowalski/skills:review-animations",
+    "installs": 386572,
+    "source_rank": 118,
     "trending_rank": 116,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "mattpocock/skills:scaffold-exercises",
-    "installs": 609052,
+    "id": "mattpocock/skills:migrate-to-shoehorn",
+    "installs": 605068,
     "source_rank": 119,
     "trending_rank": 117,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "mattpocock/skills:migrate-to-shoehorn",
-    "installs": 604702,
-    "source_rank": 120,
+    "id": "mattpocock/skills:claude-handoff",
+    "installs": 552303,
+    "source_rank": 123,
     "trending_rank": 118,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "mattpocock/skills:claude-handoff",
-    "installs": 551947,
-    "source_rank": 122,
+    "id": "emilkowalski/skills:animate",
+    "installs": 301765,
+    "source_rank": 124,
     "trending_rank": 119,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "mattpocock/skills:setup-ts-deep-modules",
-    "installs": 496430,
+    "installs": 496789,
     "source_rank": 125,
     "trending_rank": 120,
     "trending_source": "skills.sh",
@@ -961,7 +961,7 @@
   },
   {
     "id": "mattpocock/skills:perfect-docs",
-    "installs": 32386,
+    "installs": 32677,
     "source_rank": 126,
     "trending_rank": 121,
     "trending_source": "skills.sh",
@@ -969,7 +969,7 @@
   },
   {
     "id": "mattpocock/skills:software-factory",
-    "installs": 57033,
+    "installs": 57319,
     "source_rank": 127,
     "trending_rank": 122,
     "trending_source": "skills.sh",
@@ -977,183 +977,183 @@
   },
   {
     "id": "emilkowalski/skills:improve-animations",
-    "installs": 347654,
-    "source_rank": 129,
+    "installs": 347917,
+    "source_rank": 128,
     "trending_rank": 123,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "emilkowalski/skills:animation-performance",
-    "installs": 156020,
+    "installs": 156272,
     "source_rank": 130,
     "trending_rank": 124,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "emilkowalski/skills:break-ui",
-    "installs": 182928,
-    "source_rank": 132,
+    "id": "emilkowalski/skills:choreograph",
+    "installs": 94047,
+    "source_rank": 131,
     "trending_rank": 125,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "emilkowalski/skills:choreograph",
-    "installs": 93800,
-    "source_rank": 133,
+    "id": "emilkowalski/skills:break-ui",
+    "installs": 183171,
+    "source_rank": 132,
     "trending_rank": 126,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "emilkowalski/skills:animation-vocabulary",
-    "installs": 356423,
-    "source_rank": 134,
+    "id": "emilkowalski/skills:find-animation-opportunities",
+    "installs": 327333,
+    "source_rank": 133,
     "trending_rank": 127,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "emilkowalski/skills:find-animation-opportunities",
-    "installs": 327088,
-    "source_rank": 135,
+    "id": "emilkowalski/skills:animation-vocabulary",
+    "installs": 356665,
+    "source_rank": 134,
     "trending_rank": 128,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "emilkowalski/skills:mobile-native",
-    "installs": 202861,
-    "source_rank": 136,
+    "id": "prisma/skills:prisma-orm-setup",
+    "installs": 159345,
+    "source_rank": 138,
     "trending_rank": 129,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "emilkowalski/skills:animate-expo",
-    "installs": 246347,
-    "source_rank": 137,
+    "id": "emilkowalski/skills:mobile-native",
+    "installs": 203101,
+    "source_rank": 139,
     "trending_rank": 130,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "emilkowalski/skills:fix-layout-shift",
-    "installs": 28407,
-    "source_rank": 139,
+    "id": "emilkowalski/skills:animate-expo",
+    "installs": 246586,
+    "source_rank": 140,
     "trending_rank": 131,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "emilkowalski/skills:gestures",
-    "installs": 82873,
-    "source_rank": 140,
+    "id": "prisma/skills:prisma-database-setup",
+    "installs": 481367,
+    "source_rank": 141,
     "trending_rank": 132,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "prisma/skills:prisma-orm-setup",
-    "installs": 159081,
+    "id": "prisma/skills:prisma-postgres",
+    "installs": 472811,
     "source_rank": 142,
     "trending_rank": 133,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "emilkowalski/skills:learn-taste",
-    "installs": 72456,
+    "id": "prisma/skills:prisma-postgres-setup",
+    "installs": 467507,
     "source_rank": 143,
     "trending_rank": 134,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "emilkowalski/skills:prototype",
-    "installs": 286426,
+    "id": "prisma/skills:prisma-driver-adapter-implementation",
+    "installs": 467348,
     "source_rank": 144,
     "trending_rank": 135,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "emilkowalski/skills:pick-ui-library",
-    "installs": 298781,
+    "id": "prisma/skills:prisma-upgrade-v7",
+    "installs": 467147,
     "source_rank": 145,
     "trending_rank": 136,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "prisma/skills:prisma-database-setup",
-    "installs": 481103,
+    "id": "prisma/skills:prisma-postgres-upgrade",
+    "installs": 63766,
     "source_rank": 146,
     "trending_rank": 137,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "prisma/skills:prisma-postgres",
-    "installs": 472547,
+    "id": "prisma/skills:prisma-compute",
+    "installs": 462208,
     "source_rank": 147,
     "trending_rank": 138,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "emilkowalski/skills:remove-animations",
-    "installs": 104991,
+    "id": "prisma/skills:prisma-mongodb-upgrade",
+    "installs": 460519,
     "source_rank": 148,
     "trending_rank": 139,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "prisma/skills:prisma-upgrade-v7",
-    "installs": 466884,
+    "id": "emilkowalski/skills:fix-layout-shift",
+    "installs": 28644,
     "source_rank": 149,
     "trending_rank": 140,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "prisma/skills:prisma-postgres-setup",
-    "installs": 467244,
+    "id": "emilkowalski/skills:gestures",
+    "installs": 83113,
     "source_rank": 150,
     "trending_rank": 141,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "prisma/skills:prisma-driver-adapter-implementation",
-    "installs": 467085,
+    "id": "emilkowalski/skills:learn-taste",
+    "installs": 72687,
     "source_rank": 151,
     "trending_rank": 142,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "prisma/skills:prisma-postgres-upgrade",
-    "installs": 63503,
+    "id": "emilkowalski/skills:prototype",
+    "installs": 286655,
     "source_rank": 152,
     "trending_rank": 143,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "prisma/skills:prisma-compute",
-    "installs": 461945,
+    "id": "emilkowalski/skills:pick-ui-library",
+    "installs": 299017,
     "source_rank": 153,
     "trending_rank": 144,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "prisma/skills:prisma-mongodb-upgrade",
-    "installs": 460256,
+    "id": "emilkowalski/skills:remove-animations",
+    "installs": 105223,
     "source_rank": 154,
     "trending_rank": 145,
     "trending_source": "skills.sh",
@@ -1161,23 +1161,23 @@
   },
   {
     "id": "emilkowalski/skills:interrupt-ui",
-    "installs": 13708,
+    "installs": 13931,
     "source_rank": 155,
     "trending_rank": 146,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "emilkowalski/skills:ask-sonner",
-    "installs": 247826,
+    "id": "emilkowalski/skills:ask-emil",
+    "installs": 62842,
     "source_rank": 156,
     "trending_rank": 147,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "emilkowalski/skills:ask-emil",
-    "installs": 62620,
+    "id": "emilkowalski/skills:ask-sonner",
+    "installs": 248048,
     "source_rank": 157,
     "trending_rank": 148,
     "trending_source": "skills.sh",
@@ -1185,7 +1185,7 @@
   },
   {
     "id": "emilkowalski/skills:write-swift",
-    "installs": 224507,
+    "installs": 224724,
     "source_rank": 158,
     "trending_rank": 149,
     "trending_source": "skills.sh",
@@ -1193,23 +1193,23 @@
   },
   {
     "id": "higgsfield-ai/skills:higgsfield-youtube-thumbnail",
-    "installs": 180060,
-    "source_rank": 177,
+    "installs": 180244,
+    "source_rank": 176,
     "trending_rank": 150,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "higgsfield-ai/skills:higgsfield-faceless-video",
-    "installs": 75679,
+    "id": "higgsfield-ai/skills:higgsfield-websites",
+    "installs": 212690,
     "source_rank": 178,
     "trending_rank": 151,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "higgsfield-ai/skills:higgsfield-websites",
-    "installs": 212509,
+    "id": "higgsfield-ai/skills:higgsfield-faceless-video",
+    "installs": 75861,
     "source_rank": 179,
     "trending_rank": 152,
     "trending_source": "skills.sh",
@@ -1217,23 +1217,23 @@
   },
   {
     "id": "higgsfield-ai/skills:higgsfield-video-explainer",
-    "installs": 201041,
+    "installs": 201223,
     "source_rank": 180,
     "trending_rank": 153,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "higgsfield-ai/skills:higgsfield-brandkit",
-    "installs": 179136,
+    "id": "higgsfield-ai/skills:higgsfield-soul-id",
+    "installs": 273359,
     "source_rank": 181,
     "trending_rank": 154,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "higgsfield-ai/skills:higgsfield-soul-id",
-    "installs": 273176,
+    "id": "higgsfield-ai/skills:higgsfield-brandkit",
+    "installs": 179317,
     "source_rank": 182,
     "trending_rank": 155,
     "trending_source": "skills.sh",
@@ -1241,7 +1241,7 @@
   },
   {
     "id": "higgsfield-ai/skills:higgsfield-marketplace-cards",
-    "installs": 270582,
+    "installs": 270763,
     "source_rank": 183,
     "trending_rank": 156,
     "trending_source": "skills.sh",
@@ -1249,1393 +1249,1361 @@
   },
   {
     "id": "antibrow/anti-detect-browser-skills:browser-mcp-agent",
-    "installs": 167367,
-    "source_rank": 196,
+    "installs": 167574,
+    "source_rank": 195,
     "trending_rank": 157,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "liarjsdev/liarjs-skills:browser-fingerprint-audit",
-    "installs": 160169,
-    "source_rank": 203,
+    "installs": 160362,
+    "source_rank": 202,
     "trending_rank": 158,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "liarjsdev/liarjs-skills:fingerprint-failure-triage",
-    "installs": 159983,
-    "source_rank": 204,
+    "id": "cloudflare/skills:wrangler",
+    "installs": 179104,
+    "source_rank": 203,
     "trending_rank": 159,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "cloudflare/skills:wrangler",
-    "installs": 178940,
-    "source_rank": 205,
+    "id": "liarjsdev/liarjs-skills:fingerprint-failure-triage",
+    "installs": 160173,
+    "source_rank": 204,
     "trending_rank": 160,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "obra/superpowers:brainstorming",
-    "installs": 469357,
-    "source_rank": 206,
+    "installs": 469519,
+    "source_rank": 207,
     "trending_rank": 161,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "cloudflare/skills:web-perf",
-    "installs": 157339,
-    "source_rank": 209,
+    "installs": 157495,
+    "source_rank": 208,
     "trending_rank": 162,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "cloudflare/skills:cf-cli",
-    "installs": 55835,
-    "source_rank": 210,
+    "installs": 55997,
+    "source_rank": 209,
     "trending_rank": 163,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "obra/superpowers:test-driven-development",
-    "installs": 316418,
-    "source_rank": 214,
+    "id": "cloudflare/skills:workers-development",
+    "installs": 34749,
+    "source_rank": 211,
     "trending_rank": 164,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "cloudflare/skills:workers-development",
-    "installs": 34599,
-    "source_rank": 215,
+    "id": "cloudflare/skills:durable-objects",
+    "installs": 157225,
+    "source_rank": 212,
     "trending_rank": 165,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "obra/superpowers:writing-plans",
-    "installs": 340173,
-    "source_rank": 217,
+    "id": "cloudflare/skills:cloudflare-one",
+    "installs": 138375,
+    "source_rank": 213,
     "trending_rank": 166,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "cloudflare/skills:durable-objects",
-    "installs": 157063,
-    "source_rank": 218,
+    "id": "cloudflare/skills:agents-sdk",
+    "installs": 152277,
+    "source_rank": 214,
     "trending_rank": 167,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "cloudflare/skills:cloudflare-one",
-    "installs": 138226,
-    "source_rank": 219,
+    "id": "cloudflare/skills:turnstile-spin",
+    "installs": 137488,
+    "source_rank": 217,
     "trending_rank": 168,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "cloudai-x/threejs-skills:threejs-lighting",
-    "installs": 37616,
-    "source_rank": 220,
+    "id": "cloudflare/skills:nextjs-on-cloudflare",
+    "installs": 86807,
+    "source_rank": 218,
     "trending_rank": 169,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "cloudai-x/threejs-skills:threejs-materials",
-    "installs": 39737,
+    "id": "cloudflare/skills:cloudflare-email-service",
+    "installs": 146799,
     "source_rank": 221,
     "trending_rank": 170,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "juliusbrussee/caveman:caveman-review",
-    "installs": 463848,
-    "source_rank": 222,
+    "id": "cloudflare/skills:frameworks-on-cloudflare",
+    "installs": 34408,
+    "source_rank": 223,
     "trending_rank": 171,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "cloudflare/skills:agents-sdk",
-    "installs": 152116,
+    "id": "cloudflare/skills:sandbox-next",
+    "installs": 111370,
     "source_rank": 224,
     "trending_rank": 172,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "juliusbrussee/caveman:caveman-stats",
-    "installs": 414809,
+    "id": "cloudflare/skills:sandbox-stable",
+    "installs": 112269,
     "source_rank": 225,
     "trending_rank": 173,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "cloudai-x/threejs-skills:threejs-shaders",
-    "installs": 40414,
+    "id": "juliusbrussee/caveman:caveman-review",
+    "installs": 463986,
     "source_rank": 226,
     "trending_rank": 174,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "juliusbrussee/caveman:ultracave",
-    "installs": 76823,
+    "id": "cloudflare/skills:cloudflare-one-migrations",
+    "installs": 133425,
     "source_rank": 227,
     "trending_rank": 175,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "mattpocock/skills:chief-of-staff",
-    "installs": 202359,
+    "id": "cloudflare/skills:workers-profiling",
+    "installs": 56128,
     "source_rank": 228,
     "trending_rank": 176,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "cloudflare/skills:turnstile-spin",
-    "installs": 137339,
+    "id": "cloudflare/skills:sandbox-migrate-to-next",
+    "installs": 111249,
     "source_rank": 229,
     "trending_rank": 177,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "cloudflare/skills:nextjs-on-cloudflare",
-    "installs": 86657,
+    "id": "cloudflare/skills:cloudflare-app-bootstrap",
+    "installs": 33969,
     "source_rank": 230,
     "trending_rank": 178,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "cloudflare/skills:cloudflare-email-service",
-    "installs": 146649,
+    "id": "juliusbrussee/caveman:caveman-stats",
+    "installs": 414947,
     "source_rank": 231,
     "trending_rank": 179,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "cloudflare/skills:frameworks-on-cloudflare",
-    "installs": 34260,
-    "source_rank": 234,
+    "id": "juliusbrussee/caveman:ultracave",
+    "installs": 76961,
+    "source_rank": 232,
     "trending_rank": 180,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "cloudflare/skills:k2",
+    "installs": 63838,
+    "source_rank": 233,
+    "trending_rank": 181,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "cloudflare/skills:basin",
+    "installs": 63745,
+    "source_rank": 234,
+    "trending_rank": 182,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "obra/superpowers:writing-plans",
+    "installs": 340325,
+    "source_rank": 235,
+    "trending_rank": 183,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "cloudflare/skills:gateway-workers",
+    "installs": 51283,
+    "source_rank": 236,
+    "trending_rank": 184,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "cloudai-x/threejs-skills:threejs-lighting",
+    "installs": 37744,
+    "source_rank": 237,
+    "trending_rank": 185,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "obra/superpowers:test-driven-development",
+    "installs": 316567,
+    "source_rank": 238,
+    "trending_rank": 186,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "cloudflare/skills:flagship",
+    "installs": 18834,
+    "source_rank": 240,
+    "trending_rank": 187,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "cloudflare/skills:artifacts",
+    "installs": 18849,
+    "source_rank": 241,
+    "trending_rank": 188,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "iannuttall/seo-skills:keyword-research",
     "installs": 1055,
-    "source_rank": 236,
-    "trending_rank": 181,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "cloudflare/skills:sandbox-stable",
-    "installs": 112120,
-    "source_rank": 237,
-    "trending_rank": 182,
+    "source_rank": 243,
+    "trending_rank": 189,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "iannuttall/seo-skills:internal-links",
     "installs": 1055,
-    "source_rank": 238,
-    "trending_rank": 183,
+    "source_rank": 244,
+    "trending_rank": 190,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "iannuttall/seo-skills:site-audit",
     "installs": 1055,
-    "source_rank": 239,
-    "trending_rank": 184,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "cloudflare/skills:sandbox-next",
-    "installs": 111221,
-    "source_rank": 240,
-    "trending_rank": 185,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "cloudflare/skills:sandbox-migrate-to-next",
-    "installs": 111100,
-    "source_rank": 241,
-    "trending_rank": 186,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "cloudflare/skills:cloudflare-one-migrations",
-    "installs": 133276,
-    "source_rank": 242,
-    "trending_rank": 187,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "juliusbrussee/caveman:safe-refactor",
-    "installs": 155546,
-    "source_rank": 243,
-    "trending_rank": 188,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "cloudflare/skills:workers-profiling",
-    "installs": 55980,
     "source_rank": 245,
-    "trending_rank": 189,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "cloudai-x/threejs-skills:threejs-geometry",
-    "installs": 38089,
-    "source_rank": 246,
-    "trending_rank": 190,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "cloudai-x/threejs-skills:threejs-postprocessing",
-    "installs": 37483,
-    "source_rank": 247,
     "trending_rank": 191,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "juliusbrussee/caveman:caveman-help",
-    "installs": 453242,
-    "source_rank": 248,
-    "trending_rank": 192,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "cloudflare/skills:cloudflare-app-bootstrap",
-    "installs": 33820,
-    "source_rank": 249,
-    "trending_rank": 193,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "cloudflare/skills:k2",
-    "installs": 63689,
-    "source_rank": 251,
-    "trending_rank": 194,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "juliusbrussee/caveman:cavecrew",
-    "installs": 408603,
-    "source_rank": 252,
-    "trending_rank": 195,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "cloudflare/skills:gateway-workers",
-    "installs": 51135,
-    "source_rank": 253,
-    "trending_rank": 196,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "cloudflare/skills:basin",
-    "installs": 63596,
-    "source_rank": 256,
-    "trending_rank": 197,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "juliusbrussee/caveman:caveman-explore",
-    "installs": 156730,
-    "source_rank": 257,
-    "trending_rank": 198,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "cloudflare/skills:flagship",
-    "installs": 18687,
-    "source_rank": 258,
-    "trending_rank": 199,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "cloudflare/skills:artifacts",
-    "installs": 18702,
-    "source_rank": 259,
-    "trending_rank": 200,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "juliusbrussee/caveman:investigate-first",
-    "installs": 154327,
-    "source_rank": 260,
-    "trending_rank": 201,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "cloudflare/skills:programmable-flow-protection",
     "installs": 1019,
-    "source_rank": 261,
-    "trending_rank": 202,
+    "source_rank": 246,
+    "trending_rank": 192,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "cloudai-x/threejs-skills:threejs-materials",
+    "installs": 39871,
+    "source_rank": 247,
+    "trending_rank": 193,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "cloudai-x/threejs-skills:threejs-shaders",
+    "installs": 40547,
+    "source_rank": 248,
+    "trending_rank": 194,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "juliusbrussee/caveman:caveman-help",
+    "installs": 453377,
+    "source_rank": 249,
+    "trending_rank": 195,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "juliusbrussee/caveman:safe-refactor",
+    "installs": 155682,
+    "source_rank": 251,
+    "trending_rank": 196,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "juliusbrussee/caveman:cavecrew",
+    "installs": 408737,
+    "source_rank": 252,
+    "trending_rank": 197,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "juliusbrussee/caveman:caveman-explore",
+    "installs": 156864,
+    "source_rank": 253,
+    "trending_rank": 198,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "juliusbrussee/caveman:megacave",
-    "installs": 74403,
-    "source_rank": 262,
-    "trending_rank": 203,
+    "installs": 74537,
+    "source_rank": 255,
+    "trending_rank": 199,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "juliusbrussee/caveman:investigate-first",
+    "installs": 154461,
+    "source_rank": 256,
+    "trending_rank": 200,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "cloudai-x/threejs-skills:threejs-postprocessing",
+    "installs": 37606,
+    "source_rank": 257,
+    "trending_rank": 201,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "juliusbrussee/caveman:lean-build",
-    "installs": 153118,
-    "source_rank": 263,
-    "trending_rank": 204,
+    "installs": 153251,
+    "source_rank": 258,
+    "trending_rank": 202,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "juliusbrussee/caveman:surgical-patch",
-    "installs": 153619,
-    "source_rank": 264,
-    "trending_rank": 205,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "juliusbrussee/caveman:verify-and-stop",
-    "installs": 153683,
-    "source_rank": 265,
-    "trending_rank": 206,
+    "installs": 153751,
+    "source_rank": 259,
+    "trending_rank": 203,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "juliusbrussee/caveman:caveman-learn",
-    "installs": 155375,
-    "source_rank": 266,
-    "trending_rank": 207,
+    "installs": 155509,
+    "source_rank": 260,
+    "trending_rank": 204,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "juliusbrussee/caveman:verify-and-stop",
+    "installs": 153816,
+    "source_rank": 261,
+    "trending_rank": 205,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "juliusbrussee/caveman:caveman-optimize",
-    "installs": 154425,
-    "source_rank": 267,
-    "trending_rank": 208,
+    "installs": 154558,
+    "source_rank": 262,
+    "trending_rank": 206,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "cloudai-x/threejs-skills:threejs-geometry",
+    "installs": 38217,
+    "source_rank": 263,
+    "trending_rank": 207,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "juliusbrussee/caveman:caveman-evidence-review",
-    "installs": 152754,
-    "source_rank": 270,
-    "trending_rank": 209,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "cloudai-x/threejs-skills:threejs-interaction",
-    "installs": 37060,
-    "source_rank": 271,
-    "trending_rank": 210,
+    "installs": 152887,
+    "source_rank": 264,
+    "trending_rank": 208,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "juliusbrussee/caveman:migration",
-    "installs": 152127,
-    "source_rank": 273,
-    "trending_rank": 211,
+    "installs": 152259,
+    "source_rank": 266,
+    "trending_rank": 209,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "juliusbrussee/caveman:caveman-manage",
-    "installs": 152353,
-    "source_rank": 274,
-    "trending_rank": 212,
+    "installs": 152486,
+    "source_rank": 267,
+    "trending_rank": 210,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "juliusbrussee/caveman:caveman-setup",
-    "installs": 151569,
-    "source_rank": 275,
-    "trending_rank": 213,
+    "installs": 151703,
+    "source_rank": 268,
+    "trending_rank": 211,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "juliusbrussee/caveman:caveman-discover",
-    "installs": 152582,
-    "source_rank": 276,
-    "trending_rank": 214,
+    "installs": 152715,
+    "source_rank": 270,
+    "trending_rank": 212,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "cloudai-x/threejs-skills:threejs-interaction",
+    "installs": 37178,
+    "source_rank": 273,
+    "trending_rank": 213,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "cloudai-x/threejs-skills:threejs-loaders",
-    "installs": 35186,
-    "source_rank": 277,
-    "trending_rank": 215,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "obra/superpowers:executing-plans",
-    "installs": 295224,
+    "installs": 35302,
     "source_rank": 278,
-    "trending_rank": 216,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "cloudai-x/threejs-skills:threejs-textures",
-    "installs": 34694,
-    "source_rank": 279,
-    "trending_rank": 217,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "obra/superpowers:requesting-code-review",
-    "installs": 315227,
-    "source_rank": 280,
-    "trending_rank": 218,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "larksuite/cli:lark-sheets",
-    "installs": 514578,
-    "source_rank": 289,
-    "trending_rank": 219,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "larksuite/cli:lark-wiki",
-    "installs": 514241,
-    "source_rank": 290,
-    "trending_rank": 220,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "larksuite/cli:lark-base",
-    "installs": 518537,
-    "source_rank": 291,
-    "trending_rank": 221,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "larksuite/cli:lark-drive",
-    "installs": 515512,
-    "source_rank": 292,
-    "trending_rank": 222,
+    "trending_rank": 214,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "bmad-code-org/bmad-method:bmad-customize",
-    "installs": 32803,
-    "source_rank": 293,
-    "trending_rank": 223,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "larksuite/cli:lark-whiteboard",
-    "installs": 512227,
-    "source_rank": 294,
-    "trending_rank": 224,
+    "installs": 32915,
+    "source_rank": 279,
+    "trending_rank": 215,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "bmad-code-org/bmad-method:bmad-brainstorming",
-    "installs": 33683,
-    "source_rank": 295,
-    "trending_rank": 225,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "larksuite/cli:lark-im",
-    "installs": 515291,
-    "source_rank": 296,
-    "trending_rank": 226,
+    "installs": 33795,
+    "source_rank": 280,
+    "trending_rank": 216,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "bmad-code-org/bmad-method:bmad-review",
-    "installs": 33080,
-    "source_rank": 298,
-    "trending_rank": 227,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "bmad-code-org/bmad-method:bmad-advanced-elicitation",
-    "installs": 33038,
-    "source_rank": 299,
-    "trending_rank": 228,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "larksuite/cli:lark-meeting",
-    "installs": 95592,
-    "source_rank": 300,
-    "trending_rank": 229,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "bmad-code-org/bmad-method:bmad-deep-recon",
-    "installs": 32816,
-    "source_rank": 301,
-    "trending_rank": 230,
+    "installs": 33192,
+    "source_rank": 281,
+    "trending_rank": 217,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "bmad-code-org/bmad-method:bmad-party-mode",
-    "installs": 32936,
-    "source_rank": 302,
-    "trending_rank": 231,
+    "installs": 33048,
+    "source_rank": 282,
+    "trending_rank": 218,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "larksuite/cli:lark-contact",
-    "installs": 508496,
-    "source_rank": 303,
-    "trending_rank": 232,
+    "id": "bmad-code-org/bmad-method:bmad-deep-recon",
+    "installs": 32928,
+    "source_rank": 284,
+    "trending_rank": 219,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "bmad-code-org/bmad-method:bmad-advanced-elicitation",
+    "installs": 33150,
+    "source_rank": 285,
+    "trending_rank": 220,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "bmad-code-org/bmad-method:bmad-forge-idea",
-    "installs": 32720,
-    "source_rank": 304,
-    "trending_rank": 233,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "larksuite/cli:lark-task",
-    "installs": 512088,
-    "source_rank": 305,
-    "trending_rank": 234,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "larksuite/cli:lark-event",
-    "installs": 508725,
-    "source_rank": 306,
-    "trending_rank": 235,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "larksuite/cli:lark-note",
-    "installs": 283975,
-    "source_rank": 308,
-    "trending_rank": 236,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "larksuite/cli:lark-okr",
-    "installs": 445921,
-    "source_rank": 309,
-    "trending_rank": 237,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "larksuite/cli:lark-openapi-explorer",
-    "installs": 506622,
-    "source_rank": 311,
-    "trending_rank": 238,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "larksuite/cli:lark-calendar",
-    "installs": 511040,
-    "source_rank": 312,
-    "trending_rank": 239,
+    "installs": 32832,
+    "source_rank": 286,
+    "trending_rank": 221,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "bmad-code-org/bmad-method:bmod-method",
-    "installs": 32265,
-    "source_rank": 313,
-    "trending_rank": 240,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "larksuite/cli:lark-mail",
-    "installs": 509371,
-    "source_rank": 314,
-    "trending_rank": 241,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "larksuite/cli:lark-workflow-meeting-summary",
-    "installs": 507597,
-    "source_rank": 315,
-    "trending_rank": 242,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "larksuite/cli:lark-workflow-standup-report",
-    "installs": 506749,
-    "source_rank": 316,
-    "trending_rank": 243,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "larksuite/cli:lark-markdown",
-    "installs": 427651,
-    "source_rank": 317,
-    "trending_rank": 244,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "larksuite/cli:lark-approval",
-    "installs": 482205,
-    "source_rank": 318,
-    "trending_rank": 245,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "larksuite/cli:lark-slides",
-    "installs": 462871,
-    "source_rank": 319,
-    "trending_rank": 246,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "larksuite/cli:lark-skill-maker",
-    "installs": 506216,
-    "source_rank": 320,
-    "trending_rank": 247,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "larksuite/cli:lark-apps",
-    "installs": 357874,
-    "source_rank": 321,
-    "trending_rank": 248,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "larksuite/cli:lark-attendance",
-    "installs": 459731,
-    "source_rank": 322,
-    "trending_rank": 249,
+    "installs": 32379,
+    "source_rank": 287,
+    "trending_rank": 222,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "bmad-code-org/bmad-method:bmad-code-review",
-    "installs": 33811,
-    "source_rank": 323,
-    "trending_rank": 250,
+    "installs": 33924,
+    "source_rank": 290,
+    "trending_rank": 223,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "bmad-code-org/bmad-method:bmad-agent-architect",
-    "installs": 33427,
+    "installs": 33540,
+    "source_rank": 292,
+    "trending_rank": 224,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "bmad-code-org/bmad-method:bmad-agent-ux-designer",
+    "installs": 33284,
+    "source_rank": 293,
+    "trending_rank": 225,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "bmad-code-org/bmad-method:bmad-build",
+    "installs": 34419,
+    "source_rank": 294,
+    "trending_rank": 226,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "bmad-code-org/bmad-method:bmad-build-auto",
+    "installs": 32938,
+    "source_rank": 295,
+    "trending_rank": 227,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "bmad-code-org/bmad-method:bmad-walkthrough",
+    "installs": 32675,
+    "source_rank": 296,
+    "trending_rank": 228,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "bmad-code-org/bmad-method:bmad-agent-analyst",
+    "installs": 33421,
+    "source_rank": 297,
+    "trending_rank": 229,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "bmad-code-org/bmad-method:bmad-retrospective",
+    "installs": 30120,
+    "source_rank": 298,
+    "trending_rank": 230,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "bmad-code-org/bmad-method:bmad-agent-dev",
+    "installs": 33337,
+    "source_rank": 299,
+    "trending_rank": 231,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "bmad-code-org/bmad-method:bmad-agent-pm",
+    "installs": 33559,
+    "source_rank": 300,
+    "trending_rank": 232,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "cloudai-x/threejs-skills:threejs-textures",
+    "installs": 34810,
+    "source_rank": 301,
+    "trending_rank": 233,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "bmad-code-org/bmad-method:bmad-project-context",
+    "installs": 32820,
+    "source_rank": 302,
+    "trending_rank": 234,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "obra/superpowers:executing-plans",
+    "installs": 295355,
+    "source_rank": 304,
+    "trending_rank": 235,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "obra/superpowers:requesting-code-review",
+    "installs": 315356,
+    "source_rank": 306,
+    "trending_rank": 236,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "bmad-code-org/bmad-method:bmad-qa-generate-e2e-tests",
+    "installs": 32801,
+    "source_rank": 310,
+    "trending_rank": 237,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "larksuite/cli:lark-wiki",
+    "installs": 514436,
+    "source_rank": 312,
+    "trending_rank": 238,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "larksuite/cli:lark-base",
+    "installs": 518732,
+    "source_rank": 314,
+    "trending_rank": 239,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "larksuite/cli:lark-sheets",
+    "installs": 514772,
+    "source_rank": 315,
+    "trending_rank": 240,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "larksuite/cli:lark-drive",
+    "installs": 515706,
+    "source_rank": 316,
+    "trending_rank": 241,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "larksuite/cli:lark-whiteboard",
+    "installs": 512421,
+    "source_rank": 317,
+    "trending_rank": 242,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "larksuite/cli:lark-im",
+    "installs": 515485,
+    "source_rank": 318,
+    "trending_rank": 243,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "larksuite/cli:lark-calendar",
+    "installs": 511235,
+    "source_rank": 319,
+    "trending_rank": 244,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "larksuite/cli:lark-markdown",
+    "installs": 427846,
+    "source_rank": 320,
+    "trending_rank": 245,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "larksuite/cli:lark-task",
+    "installs": 512282,
+    "source_rank": 321,
+    "trending_rank": 246,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "larksuite/cli:lark-apps",
+    "installs": 358069,
+    "source_rank": 322,
+    "trending_rank": 247,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "larksuite/cli:lark-meeting",
+    "installs": 95784,
+    "source_rank": 323,
+    "trending_rank": 248,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "larksuite/cli:lark-contact",
+    "installs": 508689,
+    "source_rank": 324,
+    "trending_rank": 249,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "larksuite/cli:lark-event",
+    "installs": 508918,
+    "source_rank": 325,
+    "trending_rank": 250,
+    "trending_source": "skills.sh",
+    "board": "trending"
+  },
+  {
+    "id": "larksuite/cli:lark-okr",
+    "installs": 446114,
     "source_rank": 326,
     "trending_rank": 251,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "bmad-code-org/bmad-method:bmad-agent-ux-designer",
-    "installs": 33171,
+    "id": "larksuite/cli:lark-mail",
+    "installs": 509564,
     "source_rank": 327,
     "trending_rank": 252,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "bmad-code-org/bmad-method:bmad-build",
-    "installs": 34306,
+    "id": "larksuite/cli:lark-slides",
+    "installs": 463065,
     "source_rank": 328,
     "trending_rank": 253,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "bmad-code-org/bmad-method:bmad-build-auto",
-    "installs": 32825,
-    "source_rank": 329,
+    "id": "larksuite/cli:lark-openapi-explorer",
+    "installs": 506815,
+    "source_rank": 330,
     "trending_rank": 254,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "bmad-code-org/bmad-method:bmad-agent-analyst",
-    "installs": 33308,
-    "source_rank": 330,
+    "id": "larksuite/cli:lark-approval",
+    "installs": 482398,
+    "source_rank": 331,
     "trending_rank": 255,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "bmad-code-org/bmad-method:bmad-walkthrough",
-    "installs": 32562,
-    "source_rank": 331,
+    "id": "larksuite/cli:lark-skill-maker",
+    "installs": 506409,
+    "source_rank": 332,
     "trending_rank": 256,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "bmad-code-org/bmad-method:bmad-agent-dev",
-    "installs": 33224,
-    "source_rank": 332,
+    "id": "larksuite/cli:lark-attendance",
+    "installs": 459924,
+    "source_rank": 333,
     "trending_rank": 257,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "bmad-code-org/bmad-method:bmad-retrospective",
-    "installs": 30007,
-    "source_rank": 333,
+    "id": "larksuite/cli:lark-note",
+    "installs": 284168,
+    "source_rank": 334,
     "trending_rank": 258,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "bmad-code-org/bmad-method:bmad-agent-pm",
-    "installs": 33445,
-    "source_rank": 334,
+    "id": "larksuite/cli:lark-workflow-standup-report",
+    "installs": 506942,
+    "source_rank": 335,
     "trending_rank": 259,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "bmad-code-org/bmad-method:bmad-project-context",
-    "installs": 32707,
-    "source_rank": 335,
+    "id": "larksuite/cli:lark-workflow-meeting-summary",
+    "installs": 507790,
+    "source_rank": 336,
     "trending_rank": 260,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "obra/superpowers:using-superpowers",
-    "installs": 319447,
-    "source_rank": 337,
+    "installs": 319576,
+    "source_rank": 339,
     "trending_rank": 261,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "obra/superpowers:subagent-driven-development",
-    "installs": 288702,
-    "source_rank": 339,
+    "installs": 288827,
+    "source_rank": 343,
     "trending_rank": 262,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "obra/superpowers:receiving-code-review",
-    "installs": 272086,
-    "source_rank": 340,
+    "installs": 272211,
+    "source_rank": 345,
     "trending_rank": 263,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "obra/superpowers:writing-skills",
-    "installs": 266551,
-    "source_rank": 342,
+    "installs": 266675,
+    "source_rank": 347,
     "trending_rank": 264,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "obra/superpowers:finishing-a-development-branch",
-    "installs": 263316,
-    "source_rank": 343,
+    "installs": 263441,
+    "source_rank": 348,
     "trending_rank": 265,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "bmad-code-org/bmad-method:bmad-qa-generate-e2e-tests",
-    "installs": 32689,
-    "source_rank": 347,
+    "id": "backnotprop/pstack:how",
+    "installs": 21998,
+    "source_rank": 350,
     "trending_rank": 266,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "obra/superpowers:dispatching-parallel-agents",
-    "installs": 267178,
-    "source_rank": 351,
+    "id": "backnotprop/pstack:in-your-own-words",
+    "installs": 18344,
+    "source_rank": 353,
     "trending_rank": 267,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "nextlevelbuilder/ui-ux-pro-max-skill:slides",
-    "installs": 68016,
-    "source_rank": 352,
+    "id": "backnotprop/pstack:why",
+    "installs": 21814,
+    "source_rank": 354,
     "trending_rank": 268,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "obra/superpowers:using-git-worktrees",
-    "installs": 266248,
-    "source_rank": 353,
+    "id": "backnotprop/pstack:interrogate",
+    "installs": 21533,
+    "source_rank": 355,
     "trending_rank": 269,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:how",
-    "installs": 21852,
-    "source_rank": 358,
+    "id": "obra/superpowers:using-git-worktrees",
+    "installs": 266371,
+    "source_rank": 356,
     "trending_rank": 270,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:in-your-own-words",
-    "installs": 18197,
-    "source_rank": 359,
+    "id": "backnotprop/pstack:arena",
+    "installs": 21675,
+    "source_rank": 357,
     "trending_rank": 271,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:why",
-    "installs": 21669,
-    "source_rank": 360,
+    "id": "backnotprop/pstack:technical-writing",
+    "installs": 21438,
+    "source_rank": 358,
     "trending_rank": 272,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:correct",
-    "installs": 19936,
-    "source_rank": 361,
+    "id": "obra/superpowers:dispatching-parallel-agents",
+    "installs": 267303,
+    "source_rank": 359,
     "trending_rank": 273,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:interrogate",
-    "installs": 21387,
-    "source_rank": 362,
+    "id": "backnotprop/pstack:blast-radius",
+    "installs": 21352,
+    "source_rank": 360,
     "trending_rank": 274,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:arena",
-    "installs": 21529,
-    "source_rank": 363,
+    "id": "nextlevelbuilder/ui-ux-pro-max-skill:slides",
+    "installs": 68114,
+    "source_rank": 361,
     "trending_rank": 275,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:technical-writing",
-    "installs": 21294,
-    "source_rank": 364,
+    "id": "backnotprop/pstack:architect",
+    "installs": 21434,
+    "source_rank": 362,
     "trending_rank": 276,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:bro",
-    "installs": 20886,
-    "source_rank": 365,
+    "id": "backnotprop/pstack:poteto-mode",
+    "installs": 21514,
+    "source_rank": 363,
     "trending_rank": 277,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:blast-radius",
-    "installs": 21208,
-    "source_rank": 367,
+    "id": "backnotprop/pstack:correct",
+    "installs": 20079,
+    "source_rank": 365,
     "trending_rank": 278,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:create-verification-skill",
-    "installs": 21046,
-    "source_rank": 368,
+    "id": "backnotprop/pstack:bro",
+    "installs": 21031,
+    "source_rank": 366,
     "trending_rank": 279,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:architect",
-    "installs": 21290,
-    "source_rank": 369,
+    "id": "backnotprop/pstack:typescript-best-practices",
+    "installs": 21101,
+    "source_rank": 367,
     "trending_rank": 280,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:poteto-mode",
-    "installs": 21368,
-    "source_rank": 370,
+    "id": "backnotprop/pstack:create-verification-skill",
+    "installs": 21190,
+    "source_rank": 368,
     "trending_rank": 281,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:typescript-best-practices",
-    "installs": 20956,
-    "source_rank": 371,
+    "id": "backnotprop/pstack:show-me-your-work",
+    "installs": 20952,
+    "source_rank": 370,
     "trending_rank": 282,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:show-me-your-work",
-    "installs": 20810,
-    "source_rank": 374,
+    "id": "backnotprop/pstack:benchmark-checklist",
+    "installs": 19719,
+    "source_rank": 371,
     "trending_rank": 283,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:benchmark-checklist",
-    "installs": 19576,
-    "source_rank": 375,
+    "id": "backnotprop/pstack:principle-fix-root-causes",
+    "installs": 21498,
+    "source_rank": 372,
     "trending_rank": 284,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:no-comments",
-    "installs": 20859,
-    "source_rank": 377,
+    "id": "backnotprop/pstack:maintain-verification-skill",
+    "installs": 20907,
+    "source_rank": 373,
     "trending_rank": 285,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:maintain-verification-skill",
-    "installs": 20764,
-    "source_rank": 378,
+    "id": "backnotprop/pstack:principle-prove-it-works",
+    "installs": 20906,
+    "source_rank": 374,
     "trending_rank": 286,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:principle-prove-it-works",
-    "installs": 20761,
-    "source_rank": 380,
+    "id": "mattpocock/skills:chief-of-staff",
+    "installs": 202430,
+    "source_rank": 375,
     "trending_rank": 287,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:principle-fix-root-causes",
-    "installs": 21352,
-    "source_rank": 381,
+    "id": "backnotprop/pstack:no-comments",
+    "installs": 21003,
+    "source_rank": 376,
     "trending_rank": 288,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:principle-boundary-discipline",
-    "installs": 20593,
-    "source_rank": 382,
+    "id": "backnotprop/pstack:principle-encode-lessons-in-structure",
+    "installs": 20778,
+    "source_rank": 377,
     "trending_rank": 289,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:principle-experience-first",
-    "installs": 20489,
-    "source_rank": 383,
+    "id": "backnotprop/pstack:principle-model-the-domain",
+    "installs": 20752,
+    "source_rank": 378,
     "trending_rank": 290,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:principle-attack-the-premise",
-    "installs": 20547,
-    "source_rank": 384,
+    "id": "backnotprop/pstack:principle-explain-the-number",
+    "installs": 19792,
+    "source_rank": 379,
     "trending_rank": 291,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:principle-explain-the-number",
-    "installs": 19647,
-    "source_rank": 385,
+    "id": "backnotprop/pstack:principle-boundary-discipline",
+    "installs": 20738,
+    "source_rank": 380,
     "trending_rank": 292,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:principle-build-the-lever",
-    "installs": 20600,
-    "source_rank": 386,
+    "id": "backnotprop/pstack:principle-exhaust-the-design-space",
+    "installs": 20703,
+    "source_rank": 381,
     "trending_rank": 293,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:teach",
-    "installs": 20381,
-    "source_rank": 387,
+    "id": "backnotprop/pstack:principle-make-operations-idempotent",
+    "installs": 20761,
+    "source_rank": 382,
     "trending_rank": 294,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:principle-model-the-domain",
-    "installs": 20607,
-    "source_rank": 388,
+    "id": "backnotprop/pstack:principle-build-the-lever",
+    "installs": 20745,
+    "source_rank": 383,
     "trending_rank": 295,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:principle-exhaust-the-design-space",
-    "installs": 20558,
-    "source_rank": 389,
+    "id": "backnotprop/pstack:figure-it-out",
+    "installs": 20877,
+    "source_rank": 384,
     "trending_rank": 296,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:principle-make-operations-idempotent",
-    "installs": 20616,
-    "source_rank": 390,
+    "id": "backnotprop/pstack:principle-experience-first",
+    "installs": 20634,
+    "source_rank": 385,
     "trending_rank": 297,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:principle-encode-lessons-in-structure",
-    "installs": 20632,
-    "source_rank": 391,
+    "id": "backnotprop/pstack:principle-attack-the-premise",
+    "installs": 20692,
+    "source_rank": 386,
     "trending_rank": 298,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:automate-me",
-    "installs": 20520,
-    "source_rank": 393,
+    "id": "backnotprop/pstack:principle-test-behavior-not-implementation",
+    "installs": 20760,
+    "source_rank": 387,
     "trending_rank": 299,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:principle-test-behavior-not-implementation",
-    "installs": 20615,
-    "source_rank": 394,
+    "id": "backnotprop/pstack:principle-foundational-thinking",
+    "installs": 20679,
+    "source_rank": 388,
     "trending_rank": 300,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:reflect",
-    "installs": 20811,
-    "source_rank": 395,
+    "id": "backnotprop/pstack:principle-guard-the-context-window",
+    "installs": 20745,
+    "source_rank": 389,
     "trending_rank": 301,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:setup-pstack",
-    "installs": 20800,
-    "source_rank": 396,
+    "id": "backnotprop/pstack:principle-sequence-verifiable-units",
+    "installs": 20680,
+    "source_rank": 390,
     "trending_rank": 302,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:create-formal-verification-skill",
-    "installs": 16645,
-    "source_rank": 397,
+    "id": "backnotprop/pstack:swarm",
+    "installs": 20894,
+    "source_rank": 391,
     "trending_rank": 303,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:recall",
-    "installs": 20490,
-    "source_rank": 398,
+    "id": "backnotprop/pstack:principle-subtract-before-you-add",
+    "installs": 20771,
+    "source_rank": 392,
     "trending_rank": 304,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:principle-sequence-verifiable-units",
-    "installs": 20535,
-    "source_rank": 399,
+    "id": "backnotprop/pstack:setup-pstack",
+    "installs": 20942,
+    "source_rank": 393,
     "trending_rank": 305,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:principle-foundational-thinking",
-    "installs": 20534,
-    "source_rank": 400,
+    "id": "backnotprop/pstack:automate-me",
+    "installs": 20662,
+    "source_rank": 394,
     "trending_rank": 306,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:principle-guard-the-context-window",
-    "installs": 20600,
-    "source_rank": 401,
+    "id": "backnotprop/pstack:principle-laziness-protocol",
+    "installs": 20797,
+    "source_rank": 395,
     "trending_rank": 307,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:figure-it-out",
-    "installs": 20734,
-    "source_rank": 402,
+    "id": "backnotprop/pstack:principle-minimize-reader-load",
+    "installs": 20744,
+    "source_rank": 396,
     "trending_rank": 308,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:principle-subtract-before-you-add",
-    "installs": 20626,
-    "source_rank": 403,
+    "id": "backnotprop/pstack:principle-migrate-callers-then-delete-legacy-apis",
+    "installs": 20734,
+    "source_rank": 397,
     "trending_rank": 309,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:principle-minimize-reader-load",
-    "installs": 20599,
-    "source_rank": 404,
+    "id": "backnotprop/pstack:principle-type-system-discipline",
+    "installs": 20901,
+    "source_rank": 398,
     "trending_rank": 310,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:principle-redesign-from-first-principles",
-    "installs": 20598,
-    "source_rank": 405,
+    "id": "backnotprop/pstack:principle-separate-before-serializing-shared-state",
+    "installs": 20650,
+    "source_rank": 399,
     "trending_rank": 311,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:principle-type-system-discipline",
-    "installs": 20756,
-    "source_rank": 406,
+    "id": "backnotprop/pstack:principle-outcome-oriented-execution",
+    "installs": 20650,
+    "source_rank": 400,
     "trending_rank": 312,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:poteto-help",
-    "installs": 19214,
-    "source_rank": 408,
+    "id": "backnotprop/pstack:principle-redesign-from-first-principles",
+    "installs": 20743,
+    "source_rank": 401,
     "trending_rank": 313,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:principle-separate-before-serializing-shared-state",
-    "installs": 20505,
-    "source_rank": 409,
+    "id": "backnotprop/pstack:poteto-help",
+    "installs": 19358,
+    "source_rank": 404,
     "trending_rank": 314,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:principle-laziness-protocol",
-    "installs": 20652,
-    "source_rank": 410,
+    "id": "backnotprop/pstack:teach",
+    "installs": 20523,
+    "source_rank": 405,
     "trending_rank": 315,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:principle-migrate-callers-then-delete-legacy-apis",
-    "installs": 20589,
-    "source_rank": 411,
+    "id": "backnotprop/pstack:create-formal-verification-skill",
+    "installs": 16787,
+    "source_rank": 406,
     "trending_rank": 316,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:principle-outcome-oriented-execution",
-    "installs": 20505,
-    "source_rank": 412,
+    "id": "backnotprop/pstack:recall",
+    "installs": 20633,
+    "source_rank": 407,
     "trending_rank": 317,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:swarm",
-    "installs": 20749,
-    "source_rank": 420,
+    "id": "backnotprop/pstack:reflect",
+    "installs": 20953,
+    "source_rank": 408,
     "trending_rank": 318,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:tdd",
-    "installs": 20371,
-    "source_rank": 421,
+    "id": "backnotprop/pstack:principle-never-block-on-the-human",
+    "installs": 20689,
+    "source_rank": 409,
     "trending_rank": 319,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "backnotprop/pstack:principle-never-block-on-the-human",
-    "installs": 20544,
-    "source_rank": 423,
+    "id": "backnotprop/pstack:tdd",
+    "installs": 20516,
+    "source_rank": 418,
     "trending_rank": 320,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
     "id": "backnotprop/pstack:make-bot-ui",
-    "installs": 19970,
-    "source_rank": 427,
+    "installs": 20112,
+    "source_rank": 420,
     "trending_rank": 321,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "anthropics/skills:docx",
-    "installs": 240292,
-    "source_rank": 440,
+    "id": "autonnel/autonnel-skills:landing-page-conversion-audit",
+    "installs": 165526,
+    "source_rank": 442,
     "trending_rank": 322,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "obra/superpowers:diagnosing-superpowers",
-    "installs": 63000,
-    "source_rank": 442,
+    "id": "autonnel/autonnel-skills:post-purchase-upsell-flow",
+    "installs": 162678,
+    "source_rank": 444,
     "trending_rank": 323,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "autonnel/autonnel-skills:self-hosted-funnel-launch",
-    "installs": 162398,
-    "source_rank": 444,
+    "id": "autonnel/autonnel-skills:funnel-platform-picker",
+    "installs": 162681,
+    "source_rank": 446,
     "trending_rank": 324,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "autonnel/autonnel-skills:funnel-platform-picker",
-    "installs": 162556,
-    "source_rank": 445,
+    "id": "autonnel/autonnel-skills:sales-funnel-blueprint",
+    "installs": 163163,
+    "source_rank": 450,
     "trending_rank": 325,
     "trending_source": "skills.sh",
     "board": "trending"
   },
   {
-    "id": "autonnel/autonnel-skills:post-purchase-upsell-flow",
-    "installs": 162553,
-    "source_rank": 446,
-    "trending_rank": 326,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "autonnel/autonnel-skills:sales-funnel-blueprint",
-    "installs": 163044,
-    "source_rank": 447,
-    "trending_rank": 327,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "anthropics/skills:xlsx",
-    "installs": 219723,
-    "source_rank": 458,
-    "trending_rank": 328,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "anthropics/skills:canvas-design",
-    "installs": 154765,
+    "id": "obra/superpowers:diagnosing-superpowers",
+    "installs": 63114,
     "source_rank": 461,
-    "trending_rank": 329,
-    "trending_source": "skills.sh",
-    "board": "trending"
-  },
-  {
-    "id": "anthropics/skills:pdf",
-    "installs": 252485,
-    "source_rank": 466,
-    "trending_rank": 330,
+    "trending_rank": 326,
     "trending_source": "skills.sh",
     "board": "trending"
   }
