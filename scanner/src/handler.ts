@@ -157,6 +157,17 @@ async function readContainerJson<T>(response: Response): Promise<T> {
   return (await response.json()) as T;
 }
 
+/**
+ * The container's results. Right after a deploy the old container can still answer; its results would be
+ * stored under the old version and the same skill scanned again and again, so the caller retries later.
+ */
+async function containerScan(files: Uint8Array, deps: ScanDependencies): Promise<ScannerResult[]> {
+  const { results } = await readContainerJson<{ results: ScannerResult[] }>(await deps.container("/scan", { method: "POST", body: files }));
+  const names = (list: ScannerInfo[]) => list.map(({ scanner, version }) => `${scanner} ${version}`).join();
+  if (names(results) !== names(deps.scanners)) throw new RequestError(502, "scanner_updating");
+  return results;
+}
+
 /** Every scanner, partial: the skill was too big to read whole, so nothing about it counts as clean. */
 function tooBig(request: ScanRequest, deps: ScanDependencies): ScannerResult[] {
   const now = new Date(deps.now?.() ?? Date.now()).toISOString();
@@ -223,9 +234,7 @@ export async function handle(request: Request, deps: ScanDependencies): Promise<
       return json(200, { treeSha: scanRequest.treeSha, results: [result] } satisfies ScanResponse);
     }
     const files = await loadFiles(scanRequest, deps);
-    const results = files
-      ? (await readContainerJson<{ results: ScannerResult[] }>(await deps.container("/scan", { method: "POST", body: files }))).results
-      : tooBig(scanRequest, deps);
+    const results = files ? await containerScan(files, deps) : tooBig(scanRequest, deps);
     const response: ScanResponse = { treeSha: scanRequest.treeSha, results };
     return json(200, response);
   } catch (error) {

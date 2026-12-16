@@ -71,14 +71,24 @@ export function createScannerServer(list: Scanner[]) {
   });
 }
 
+/** As long as the longest scan call waits; past it nobody wants the answer. */
+const STOP_GRACE_MS = 30_000;
+
 /**
- * Finishes the scans in progress, then exits. Cloudflare asks with SIGTERM when the container has been
+ * Finishes the scans in progress, then exits, at the latest after the grace time (a stalled connection
+ * would otherwise hold it open, refusing new scans). Cloudflare asks with SIGTERM when the container has been
  * idle or is being replaced; as the image's first process Node ignores that signal unless it's handled,
  * and the container would stay on, and billed, for good.
  */
-export function stopWhenAsked(server: Server, signals: Pick<NodeJS.Process, "once"> = process, exit: () => void = () => process.exit(0)) {
+export function stopWhenAsked(
+  server: Server, signals: Pick<NodeJS.Process, "once"> = process, exit: () => void = () => process.exit(0), graceMs = STOP_GRACE_MS
+) {
   signals.once("SIGTERM", () => {
-    server.close(exit);
+    const deadline = setTimeout(exit, graceMs);
+    server.close(() => {
+      clearTimeout(deadline);
+      exit();
+    });
     server.closeIdleConnections();
   });
 }

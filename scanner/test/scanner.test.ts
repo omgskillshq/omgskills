@@ -9,7 +9,7 @@ import { scanners } from "../container/src/scanners/index.js";
 import type { Scanner } from "../container/src/scanners/types.js";
 import { createHash } from "node:crypto";
 import { EventEmitter, once } from "node:events";
-import type { AddressInfo } from "node:net";
+import { connect, type AddressInfo } from "node:net";
 import {
   AI_REVIEW_MAX_CHARS, AI_REVIEW_MODEL, AI_REVIEW_VERSION, SCHEMA, SECOND_LOOK, SYSTEM, aiReview, statedPurpose, type AskClaude
 } from "../src/ai-review.js";
@@ -167,6 +167,29 @@ test("listing the scanners never wakes the container: the queue asks every 2 min
   const asleep = deps({ async container() { woken += 1; return new Response("", { status: 500 }); } });
   assert.equal((await handle(await signed("GET", "/scanners"), asleep)).status, 200);
   assert.equal(woken, 0);
+});
+
+test("results from the old container, still answering after a deploy, are refused so the caller retries", async () => {
+  const old = scanners({ omgRules: "old" });
+  const response = await handle(await signed("POST", "/scan", { treeSha, files: requestFiles() }), deps({
+    async container(_path, init) { return Response.json({ results: await runScanners(old, init!.body!) }); }
+  }));
+  assert.equal(response.status, 502);
+  assert.deepEqual(await response.json(), { error: "scanner_updating" });
+});
+
+test("asked to stop, the container exits after the grace time even with a stalled connection", async () => {
+  const server = createScannerServer([]).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const socket = connect((server.address() as AddressInfo).port, "127.0.0.1");
+  await once(socket, "connect");
+  socket.write("POST /scan HTTP/1.1\r\nHost: x\r\nContent-Length: 100\r\n\r\nhalf");
+  await once(server, "request");
+  const signals = new EventEmitter();
+  const exit = new Promise<void>((resolve) => stopWhenAsked(server, signals as unknown as NodeJS.Process, resolve, 50));
+  signals.emit("SIGTERM");
+  await exit;
+  socket.destroy();
 });
 
 test("asked to stop, the container finishes the scan in progress, then exits", async () => {
