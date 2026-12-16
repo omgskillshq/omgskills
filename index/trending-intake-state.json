@@ -3,6 +3,30 @@
   "policyDigest": "sha256:b82bf7ba5fbb3decc3ba6c79795e2e52bbaa3695f748d080f2fb741b5ce1093b",
   "reviews": [
     {
+      "sourceId": "101-skills/superpowers:ai-avatar-video",
+      "checkedAt": "2026-12-16T21:00:41.910Z",
+      "outcome": "blocked",
+      "reason": "confirmed-upstream-copy"
+    },
+    {
+      "sourceId": "101-skills/superpowers:ai-image-generation",
+      "checkedAt": "2026-12-16T21:00:41.910Z",
+      "outcome": "blocked",
+      "reason": "non-original-provenance"
+    },
+    {
+      "sourceId": "101-skills/superpowers:ai-video-generation",
+      "checkedAt": "2026-12-16T21:00:41.910Z",
+      "outcome": "blocked",
+      "reason": "non-original-provenance"
+    },
+    {
+      "sourceId": "101-skills/superpowers:twitter-automation",
+      "checkedAt": "2026-12-16T21:00:41.910Z",
+      "outcome": "blocked",
+      "reason": "non-original-provenance"
+    },
+    {
       "sourceId": "anthropics/skills:frontend-design",
       "checkedAt": "2026-12-15T10:00:27.689Z",
       "outcome": "existing",
@@ -39,8 +63,32 @@
       "reason": "confirmed-upstream-copy"
     },
     {
+      "sourceId": "beltsh/superpowers:image-to-video",
+      "checkedAt": "2026-12-16T21:00:41.910Z",
+      "outcome": "blocked",
+      "reason": "confirmed-upstream-copy"
+    },
+    {
       "sourceId": "beltsh/superpowers:infsh-cli",
       "checkedAt": "2026-12-16T05:53:57.568Z",
+      "outcome": "blocked",
+      "reason": "confirmed-upstream-copy"
+    },
+    {
+      "sourceId": "beltsh/superpowers:landing-page-design",
+      "checkedAt": "2026-12-16T21:00:41.910Z",
+      "outcome": "blocked",
+      "reason": "confirmed-upstream-copy"
+    },
+    {
+      "sourceId": "beltsh/superpowers:product-hunt-launch",
+      "checkedAt": "2026-12-16T21:00:41.910Z",
+      "outcome": "blocked",
+      "reason": "confirmed-upstream-copy"
+    },
+    {
+      "sourceId": "beltsh/superpowers:product-photography",
+      "checkedAt": "2026-12-16T21:00:41.910Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -73,6 +121,12 @@
       "checkedAt": "2026-12-15T10:00:27.689Z",
       "outcome": "blocked",
       "reason": "non-original-provenance"
+    },
+    {
+      "sourceId": "gamedev-skills/awesome-gamedev-agent-skills:game-loop",
+      "checkedAt": "2026-12-16T21:00:41.910Z",
+      "outcome": "added",
+      "reason": "verified-trending"
     },
     {
       "sourceId": "gamedev-skills/awesome-gamedev-agent-skills:game-visuals",
@@ -165,6 +219,12 @@
       "reason": "catalog-identity-or-path"
     },
     {
+      "sourceId": "mattpocock/skills:loop-me",
+      "checkedAt": "2026-12-16T21:00:41.910Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
       "sourceId": "mattpocock/skills:research",
       "checkedAt": "2026-12-16T05:53:57.568Z",
       "outcome": "existing",
@@ -201,6 +261,30 @@
       "reason": "catalog-identity-or-path"
     },
     {
+      "sourceId": "mattpocock/skills:wizard",
+      "checkedAt": "2026-12-16T21:00:41.910Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "mattpocock/skills:writing-beats",
+      "checkedAt": "2026-12-16T21:00:41.910Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "mattpocock/skills:writing-fragments",
+      "checkedAt": "2026-12-16T21:00:41.910Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "mattpocock/skills:writing-shape",
+      "checkedAt": "2026-12-16T21:00:41.910Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
       "sourceId": "microsoft/azure-skills:azure-app-onboard",
       "checkedAt": "2026-12-15T10:00:27.689Z",
       "outcome": "existing",
@@ -219,8 +303,44 @@
       "reason": "catalog-identity-or-path"
     },
     {
+      "sourceId": "nextlevelbuilder/ui-ux-pro-max-skill:ui-ux-pro-max",
+      "checkedAt": "2026-12-16T21:00:41.910Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "qu-skills/superpowers:ai-avatar-video",
+      "checkedAt": "2026-12-16T21:00:41.910Z",
+      "outcome": "blocked",
+      "reason": "confirmed-upstream-copy"
+    },
+    {
+      "sourceId": "qu-skills/superpowers:ai-image-generation",
+      "checkedAt": "2026-12-16T21:00:41.910Z",
+      "outcome": "blocked",
+      "reason": "confirmed-upstream-copy"
+    },
+    {
+      "sourceId": "qu-skills/superpowers:ai-video-generation",
+      "checkedAt": "2026-12-16T21:00:41.910Z",
+      "outcome": "blocked",
+      "reason": "confirmed-upstream-copy"
+    },
+    {
+      "sourceId": "qu-skills/superpowers:twitter-automation",
+      "checkedAt": "2026-12-16T21:00:41.910Z",
+      "outcome": "blocked",
+      "reason": "confirmed-upstream-copy"
+    },
+    {
       "sourceId": "remotion-dev/skills:remotion-docs",
       "checkedAt": "2026-12-15T10:00:27.689Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "vercel-labs/agent-skills:vercel-composition-patterns",
+      "checkedAt": "2026-12-16T21:00:41.910Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
