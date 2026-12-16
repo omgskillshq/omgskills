@@ -42,7 +42,7 @@ const STORE_MARGIN_MS = 1_500;
 const SCAN_TIMEOUT_MS = 8_000;
 const RETRY_SCAN_TIMEOUT_MS = 12_000;
 const MAX_SCAN_TIMEOUT_MS = 20_000;
-/** The scanner list, which also wakes the scanner for the scans after it. */
+/** The scanner list. It must not wake the scanner: a run every 2 minutes would keep it on, and billed, all day. */
 const LIST_TIMEOUT_MS = 12_000;
 /** Reading a private GitHub version's files. */
 const GITHUB_TIMEOUT_MS = 6_000;

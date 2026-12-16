@@ -4,10 +4,12 @@ import { gitObjectSha, validateSkillManifest } from "../../netlify/functions/_sh
 import { handle, type ScanDependencies } from "../src/handler.js";
 import { decodeFiles, encodeFiles, type ScanRequestFile, type ScanResponse } from "../src/protocol.js";
 import { signRequest, verifyRequest } from "../src/signature.js";
-import { internetReachable, runScanners } from "../container/src/server.js";
+import { createScannerServer, internetReachable, runScanners, scannerInfo, stopWhenAsked } from "../container/src/server.js";
 import { scanners } from "../container/src/scanners/index.js";
 import type { Scanner } from "../container/src/scanners/types.js";
 import { createHash } from "node:crypto";
+import { EventEmitter, once } from "node:events";
+import type { AddressInfo } from "node:net";
 import {
   AI_REVIEW_MAX_CHARS, AI_REVIEW_MODEL, AI_REVIEW_VERSION, SCHEMA, SECOND_LOOK, SYSTEM, aiReview, statedPurpose, type AskClaude
 } from "../src/ai-review.js";
@@ -39,10 +41,10 @@ function deps(overrides: Partial<ScanDependencies> = {}): ScanDependencies {
   const list = scanners({ omgRules: "test" });
   return {
     signingKey: KEY,
+    scanners: scannerInfo(list),
     async readStoredFile(key) { return stored.get(key) ?? null; },
     async container(path, init) {
-      if (path === "/scanners") return Response.json({ scanners: list.map((s) => ({ scanner: s.name, version: s.version })) });
-      if (path === "/selftest") return Response.json({ internet: false });
+      if (path === "/selftest") return Response.json({ internet: false, scanners: scannerInfo(list) });
       return Response.json({ results: await runScanners(list, init!.body!) });
     },
     ...overrides
@@ -155,9 +157,45 @@ test("scanner list and self-test pass through, signed", async () => {
   const list = await handle(await signed("GET", "/scanners"), deps());
   assert.deepEqual(await list.json(), { scanners: [{ scanner: "omg-rules", version: "test" }], review: null, secondLook: null });
   const self = await handle(await signed("GET", "/selftest"), deps());
-  assert.deepEqual(await self.json(), { internet: false });
+  assert.deepEqual(await self.json(), { internet: false, scanners: [{ scanner: "omg-rules", version: "test" }] });
   assert.equal(await internetReachable(async () => { throw new TypeError("blocked"); }), false);
   assert.equal(await internetReachable(async () => new Response("ok")), true);
+});
+
+test("listing the scanners never wakes the container: the queue asks every 2 minutes", async () => {
+  let woken = 0;
+  const asleep = deps({ async container() { woken += 1; return new Response("", { status: 500 }); } });
+  assert.equal((await handle(await signed("GET", "/scanners"), asleep)).status, 200);
+  assert.equal(woken, 0);
+});
+
+test("asked to stop, the container finishes the scan in progress, then exits", async () => {
+  let finishScan = () => {};
+  let scanStarted = () => {};
+  const started = new Promise<void>((resolve) => { scanStarted = resolve; });
+  const slow: Scanner = {
+    name: "slow", version: "1",
+    async scan(files) {
+      scanStarted();
+      await new Promise<void>((resolve) => { finishScan = resolve; });
+      return { status: "complete", findings: [], filesScanned: files.length, filesSkipped: 0 };
+    }
+  };
+  const server = createScannerServer([slow]).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const signals = new EventEmitter();
+  let exited = false;
+  const exit = new Promise<void>((resolve) => stopWhenAsked(server, signals as unknown as NodeJS.Process, () => { exited = true; resolve(); }));
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const scan = fetch(`${url}/scan`, { method: "POST", body: encodeFiles(skill) });
+  await started;
+  signals.emit("SIGTERM");
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.equal(exited, false);
+  finishScan();
+  const { results } = await (await scan).json() as { results: { status: string }[] };
+  assert.equal(results[0].status, "complete");
+  await exit;
 });
 
 test("a text file with a stray zero byte is still scanned; a real binary is skipped", async () => {

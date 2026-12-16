@@ -11,7 +11,7 @@ import { appendSkillRelease, createSkillSource } from "./group-storage.js";
 import { MAX_ATTEMPTS, runScanQueue, scanDriverConfigFromEnv, type ScanDriverDeps } from "./scan-driver.js";
 import { gitObjectSha, type SkillPackage } from "./skill-package.js";
 import { handle } from "../../../scanner/src/handler.js";
-import { runScanners } from "../../../scanner/container/src/server.js";
+import { runScanners, scannerInfo } from "../../../scanner/container/src/server.js";
 import { scanners } from "../../../scanner/container/src/scanners/index.js";
 import type { Scanner } from "../../../scanner/container/src/scanners/types.js";
 
@@ -120,9 +120,9 @@ function scanner(store: MemoryStore, options: { version?: string; scanStatus?: n
     if (route === "/scan" && options.scanStatus) return Response.json({ error: "scanner_failed" }, { status: options.scanStatus });
     const response = await handle(request, {
       signingKey: KEY,
+      scanners: scannerInfo(list),
       async readStoredFile(key) { return store.objects.get(key) ?? null; },
-      async container(containerPath, containerInit) {
-        if (containerPath === "/scanners") return Response.json({ scanners: list.map((s) => ({ scanner: s.name, version: s.version })) });
+      async container(_path, containerInit) {
         return Response.json({ results: await runScanners(list, containerInit!.body!) });
       }
     });

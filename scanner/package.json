@@ -5,10 +5,10 @@
   "description": "The skill scanner: a Cloudflare Worker and a container with no internet that scans skill files.",
   "scripts": {
     "build:container": "node scripts/build-container.mjs",
-    "typecheck": "../node_modules/.bin/tsc --noEmit -p .",
+    "typecheck": "npm run build:container && ../node_modules/.bin/tsc --noEmit -p .",
     "test": "../node_modules/.bin/tsx --test test/scanner.test.ts",
     "dev": "npm run build:container && wrangler dev",
-    "deploy": "npm run typecheck && npm test && npm run build:container && wrangler deploy"
+    "deploy": "npm run typecheck && npm test && wrangler deploy"
   },
   "devDependencies": {
     "@cloudflare/containers": "0.3.7",

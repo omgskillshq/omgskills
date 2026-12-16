@@ -1,5 +1,5 @@
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { decodeFiles, type ScannerResult } from "../../src/protocol.js";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { decodeFiles, type ScannerInfo, type ScannerResult } from "../../src/protocol.js";
 import { scanners as allScanners } from "./scanners/index.js";
 import type { Scanner } from "./scanners/types.js";
 
@@ -50,14 +50,16 @@ function send(response: ServerResponse, status: number, body: unknown) {
   response.end(JSON.stringify(body));
 }
 
+/** The scanners and versions this list runs. */
+export function scannerInfo(list: Scanner[]): ScannerInfo[] {
+  return list.map((scanner) => ({ scanner: scanner.name, version: scanner.version }));
+}
+
 export function createScannerServer(list: Scanner[]) {
   return createServer(async (request, response) => {
     try {
-      if (request.method === "GET" && request.url === "/scanners") {
-        return send(response, 200, { scanners: list.map((scanner) => ({ scanner: scanner.name, version: scanner.version })) });
-      }
       if (request.method === "GET" && request.url === "/selftest") {
-        return send(response, 200, { internet: await internetReachable() });
+        return send(response, 200, { internet: await internetReachable(), scanners: scannerInfo(list) });
       }
       if (request.method === "POST" && request.url === "/scan") {
         return send(response, 200, { results: await runScanners(list, await readBody(request)) });
@@ -69,10 +71,25 @@ export function createScannerServer(list: Scanner[]) {
   });
 }
 
+/**
+ * Finishes the scans in progress, then exits. Cloudflare asks with SIGTERM when the container has been
+ * idle or is being replaced; as the image's first process Node ignores that signal unless it's handled,
+ * and the container would stay on, and billed, for good.
+ */
+export function stopWhenAsked(server: Server, signals: Pick<NodeJS.Process, "once"> = process, exit: () => void = () => process.exit(0)) {
+  signals.once("SIGTERM", () => {
+    server.close(exit);
+    server.closeIdleConnections();
+  });
+}
+
 declare const OMG_RULES_VERSION: string | undefined;
+const version = typeof OMG_RULES_VERSION === "string" ? OMG_RULES_VERSION : "dev";
+
+/** What the image runs; the build writes it down for the Worker (see scripts/build-container.mjs). */
+export const imageScanners = allScanners({ omgRules: version });
 
 // Started by the bundled image (see scripts/build-container.mjs); tests import the functions instead.
 if (process.env.SCANNER_LISTEN === "1") {
-  const version = typeof OMG_RULES_VERSION === "string" ? OMG_RULES_VERSION : "dev";
-  createScannerServer(allScanners({ omgRules: version })).listen(8080, "0.0.0.0");
+  stopWhenAsked(createScannerServer(imageScanners).listen(8080, "0.0.0.0"));
 }
