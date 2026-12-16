@@ -1,0 +1,40 @@
+name: db-backup
+
+# Nightly encrypted copy of the production database in Cloudflare R2. See scripts/db-backup.md.
+on:
+  schedule:
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Prepare Postgres, age and a throwaway database
+        run: ./scripts/prepare-db-backup-runner.sh
+
+      - name: Back up the database
+        env:
+          DB_BACKUP_DATABASE_URL: ${{ secrets.DB_BACKUP_DATABASE_URL }}
+          DB_BACKUP_AGE_RECIPIENT: ${{ vars.DB_BACKUP_AGE_RECIPIENT }}
+          DB_BACKUP_CHECK_URL: postgresql://postgres@127.0.0.1:5432/postgres?sslmode=disable
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.DB_BACKUP_R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.DB_BACKUP_R2_SECRET_ACCESS_KEY }}
+        run: node "$GITHUB_WORKSPACE/scripts/db-backup.mjs" run

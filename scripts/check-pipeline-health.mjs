@@ -30,6 +30,13 @@ export function shadowCrawlFreshnessIssues(completedAt, nowMs = Date.now(), maxA
   return ageHours > maxAgeHours ? [`shadow crawl is stale (${ageHours.toFixed(1)}h)`] : [];
 }
 
+/** The nightly database backup may start hours late, so allow one missed night plus a late start. */
+export function databaseBackupIssues(latestSuccessAt, addedAt, nowMs = Date.now(), maxAgeHours = 56) {
+  // Before the first success, count from when the job was added.
+  const hours = (nowMs - new Date(latestSuccessAt ?? addedAt).getTime()) / 36e5;
+  return hours > maxAgeHours ? [`no successful database backup for ${Math.floor(hours)}h`] : [];
+}
+
 function section(status, details = {}, issues = []) {
   return {
     status,
@@ -50,6 +57,7 @@ function degraded(issues, details = {}) {
 const workflows = {
   shadowCrawler: "shadow-crawl-health.yml",
   pipelineHealth: "pipeline-health.yml",
+  databaseBackup: "db-backup.yml",
 };
 
 export const VERIFIED_DEPLOY_WORKFLOWS = [
@@ -167,10 +175,12 @@ async function main() {
   const additionalDeployWorkflows = VERIFIED_DEPLOY_WORKFLOWS.filter(
     (filename) => filename !== workflows.shadowCrawler && filename !== workflows.pipelineHealth,
   );
-  const [shadowRuns, pipelineHealthRuns, inProgressRuns, ...additionalDeployRuns] = await Promise.all([
+  const [shadowRuns, pipelineHealthRuns, inProgressRuns, databaseBackup, databaseBackups, ...additionalDeployRuns] = await Promise.all([
     workflowRuns(workflows.shadowCrawler),
     workflowRuns(workflows.pipelineHealth),
     github(`/repos/${repo}/actions/runs?status=in_progress&per_page=100`),
+    github(`/repos/${repo}/actions/workflows/${workflows.databaseBackup}`),
+    github(`/repos/${repo}/actions/workflows/${workflows.databaseBackup}/runs?status=success&branch=main&per_page=1`),
     ...additionalDeployWorkflows.map((filename) => workflowRuns(filename)),
   ]);
   const latestShadowRun = shadowRuns[0] ?? null;
@@ -217,6 +227,9 @@ async function main() {
         latestLiveVerifyConclusion: shadowCutover.verifyConclusion,
       });
   issues.push(...shadowIssues.map((issue) => `shadowCutover: ${issue}`));
+
+  issues.push(...databaseBackupIssues(databaseBackups.workflow_runs?.[0]?.run_started_at, databaseBackup.created_at)
+    .map((issue) => `databaseBackup: ${issue}`));
 
   const status = issues.length === 0 ? "ok" : "degraded";
   const message = issues.length === 0 ? "All pipeline checks passed" : issues.join("; ");

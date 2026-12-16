@@ -1,0 +1,34 @@
+name: db-backup-test
+
+# Runs the whole backup on a made-up database: no secrets, nothing uploaded.
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/db-backup*.yml"
+      - "scripts/*db-backup*"
+      - "scripts/data-store.mjs"
+      - "netlify/database/migrations/**"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Prepare Postgres, age and a throwaway database
+        run: ./scripts/prepare-db-backup-runner.sh
+
+      - name: Test the backup end to end
+        env:
+          DB_BACKUP_TEST_URL: postgresql://postgres@127.0.0.1:5432/postgres?sslmode=disable
+        run: node --test ./scripts/db-backup.test.mjs ./scripts/db-backup.integration.test.mjs
