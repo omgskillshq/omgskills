@@ -63,6 +63,24 @@
       "reason": "confirmed-upstream-copy"
     },
     {
+      "sourceId": "beltsh/superpowers:app-store-screenshots",
+      "checkedAt": "2026-12-17T17:54:56.612Z",
+      "outcome": "blocked",
+      "reason": "confirmed-upstream-copy"
+    },
+    {
+      "sourceId": "beltsh/superpowers:character-design-sheet",
+      "checkedAt": "2026-12-17T17:54:56.612Z",
+      "outcome": "blocked",
+      "reason": "confirmed-upstream-copy"
+    },
+    {
+      "sourceId": "beltsh/superpowers:competitor-teardown",
+      "checkedAt": "2026-12-17T17:54:56.612Z",
+      "outcome": "blocked",
+      "reason": "confirmed-upstream-copy"
+    },
+    {
       "sourceId": "beltsh/superpowers:image-to-video",
       "checkedAt": "2026-12-16T21:00:41.910Z",
       "outcome": "blocked",
@@ -105,8 +123,20 @@
       "reason": "confirmed-upstream-copy"
     },
     {
+      "sourceId": "beltsh/superpowers:storyboard-creation",
+      "checkedAt": "2026-12-17T17:54:56.612Z",
+      "outcome": "blocked",
+      "reason": "confirmed-upstream-copy"
+    },
+    {
       "sourceId": "beltsh/superpowers:twitter-automation",
       "checkedAt": "2026-12-15T10:00:27.689Z",
+      "outcome": "blocked",
+      "reason": "confirmed-upstream-copy"
+    },
+    {
+      "sourceId": "beltsh/superpowers:video-ad-specs",
+      "checkedAt": "2026-12-17T17:54:56.612Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
     },
@@ -115,6 +145,18 @@
       "checkedAt": "2026-12-16T05:53:57.568Z",
       "outcome": "blocked",
       "reason": "confirmed-upstream-copy"
+    },
+    {
+      "sourceId": "beltsh/superpowers:youtube-thumbnail-design",
+      "checkedAt": "2026-12-17T17:54:56.612Z",
+      "outcome": "blocked",
+      "reason": "confirmed-upstream-copy"
+    },
+    {
+      "sourceId": "coreyhaines31/marketingskills:copywriting",
+      "checkedAt": "2026-12-17T17:54:56.612Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
     },
     {
       "sourceId": "designed-by-ai/skills:design-mobile-apps",
@@ -135,6 +177,48 @@
       "reason": "verified-trending"
     },
     {
+      "sourceId": "gamedev-skills/awesome-gamedev-agent-skills:web-game-playtest",
+      "checkedAt": "2026-12-17T17:54:56.612Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "greensock/gsap-skills:gsap-core",
+      "checkedAt": "2026-12-17T17:54:56.612Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "greensock/gsap-skills:gsap-performance",
+      "checkedAt": "2026-12-17T17:54:56.612Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "greensock/gsap-skills:gsap-plugins",
+      "checkedAt": "2026-12-17T17:54:56.612Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "greensock/gsap-skills:gsap-react",
+      "checkedAt": "2026-12-17T17:54:56.612Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "greensock/gsap-skills:gsap-scrolltrigger",
+      "checkedAt": "2026-12-17T17:54:56.612Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "greensock/gsap-skills:gsap-timeline",
+      "checkedAt": "2026-12-17T17:54:56.612Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
       "sourceId": "heygen-com/hyperframes:agent-wrapped",
       "checkedAt": "2026-12-15T10:00:27.689Z",
       "outcome": "added",
@@ -149,6 +233,12 @@
     {
       "sourceId": "heygen-com/hyperframes:remotion-to-hyperframes",
       "checkedAt": "2026-12-15T10:00:27.689Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "juliusbrussee/caveman:caveman-compress",
+      "checkedAt": "2026-12-17T17:54:56.612Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -339,8 +429,20 @@
       "reason": "catalog-identity-or-path"
     },
     {
+      "sourceId": "vercel-labs/agent-skills:deploy-to-vercel",
+      "checkedAt": "2026-12-17T17:54:56.612Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
       "sourceId": "vercel-labs/agent-skills:vercel-composition-patterns",
       "checkedAt": "2026-12-16T21:00:41.910Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "vercel-labs/agent-skills:vercel-optimize",
+      "checkedAt": "2026-12-17T17:54:56.612Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
@@ -351,8 +453,26 @@
       "reason": "catalog-identity-or-path"
     },
     {
+      "sourceId": "vercel-labs/agent-skills:vercel-react-native-skills",
+      "checkedAt": "2026-12-17T17:54:56.612Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "vercel-labs/agent-skills:vercel-react-view-transitions",
+      "checkedAt": "2026-12-17T17:54:56.612Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
       "sourceId": "vercel-labs/agent-skills:web-design-guidelines",
       "checkedAt": "2026-12-15T10:00:27.689Z",
+      "outcome": "existing",
+      "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "vercel-labs/agent-skills:writing-guidelines",
+      "checkedAt": "2026-12-17T17:54:56.612Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
     },
