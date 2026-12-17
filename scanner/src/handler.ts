@@ -19,6 +19,8 @@ import { MAX_SKEW_SECONDS, SIGNATURE_HEADER, TIMESTAMP_HEADER, verifyRequest } f
 /** What the Worker needs from Cloudflare, so the logic runs in tests without it. */
 export type ScanDependencies = {
   signingKey: string;
+  /** The scanners and versions in the container image. Known without asking it, so listing them never wakes it. */
+  scanners: ScannerInfo[];
   /** Reads a saved file; null when it's gone (the skill was deleted mid-scan). */
   readStoredFile(key: string): Promise<Uint8Array | null>;
   /** Sends a request to the scanner container (no internet, no keys). */
@@ -155,11 +157,21 @@ async function readContainerJson<T>(response: Response): Promise<T> {
   return (await response.json()) as T;
 }
 
+/**
+ * The container's results. Right after a deploy the old container can still answer; its results would be
+ * stored under the old version and the same skill scanned again and again, so the caller retries later.
+ */
+async function containerScan(files: Uint8Array, deps: ScanDependencies): Promise<ScannerResult[]> {
+  const { results } = await readContainerJson<{ results: ScannerResult[] }>(await deps.container("/scan", { method: "POST", body: files }));
+  const names = (list: ScannerInfo[]) => list.map(({ scanner, version }) => `${scanner} ${version}`).join();
+  if (names(results) !== names(deps.scanners)) throw new RequestError(502, "scanner_updating");
+  return results;
+}
+
 /** Every scanner, partial: the skill was too big to read whole, so nothing about it counts as clean. */
-async function tooBig(request: ScanRequest, deps: ScanDependencies): Promise<ScannerResult[]> {
-  const { scanners } = await readContainerJson<{ scanners: ScannerInfo[] }>(await deps.container("/scanners"));
+function tooBig(request: ScanRequest, deps: ScanDependencies): ScannerResult[] {
   const now = new Date(deps.now?.() ?? Date.now()).toISOString();
-  return scanners.map(({ scanner, version }) => ({
+  return deps.scanners.map(({ scanner, version }) => ({
     scanner, version, status: "partial", findings: [],
     filesScanned: 0, filesSkipped: request.files.length, startedAt: now, finishedAt: now
   }));
@@ -178,8 +190,8 @@ function tooBigReview(request: ScanRequest, deps: ScanDependencies, reviewer: Re
  *   POST /scan       files (stored or inline) → every scanner's results
  *   POST /review     the same files → the AI review alone (public skills only; it sends them to Anthropic)
  *   POST /second-look the same files → the second look alone (public skills the review or rules flagged)
- *   GET  /scanners   the scanners and versions the container runs now
- *   GET  /selftest   proves the container can't reach the internet
+ *   GET  /scanners   the scanners and versions, without waking the container
+ *   GET  /selftest   proves the container can't reach the internet, and says which scanners it runs
  */
 export async function handle(request: Request, deps: ScanDependencies): Promise<Response> {
   const url = new URL(request.url);
@@ -202,16 +214,15 @@ export async function handle(request: Request, deps: ScanDependencies): Promise<
 
     if (route === "GET /scanners") {
       // The AI review is listed apart: the private queue must never wait on it.
-      const listed = await readContainerJson<{ scanners: ScannerInfo[] }>(await deps.container("/scanners"));
       const info = (reviewer: Reviewer) => ({ scanner: reviewer.scanner, version: reviewer.version });
       return json(200, {
-        ...listed,
+        scanners: deps.scanners,
         review: deps.aiReview ? info(FIRST_REVIEW) : null,
         secondLook: deps.aiReview && deps.secondLook ? info(SECOND_LOOK) : null
       });
     }
     if (route === "GET /selftest") {
-      return json(200, await readContainerJson<{ internet: boolean }>(await deps.container("/selftest")));
+      return json(200, await readContainerJson<{ internet: boolean; scanners: ScannerInfo[] }>(await deps.container("/selftest")));
     }
     const scanRequest = parseScanRequest(body);
     if (route === "POST /review" || route === "POST /second-look") {
@@ -223,9 +234,7 @@ export async function handle(request: Request, deps: ScanDependencies): Promise<
       return json(200, { treeSha: scanRequest.treeSha, results: [result] } satisfies ScanResponse);
     }
     const files = await loadFiles(scanRequest, deps);
-    const results = files
-      ? (await readContainerJson<{ results: ScannerResult[] }>(await deps.container("/scan", { method: "POST", body: files }))).results
-      : await tooBig(scanRequest, deps);
+    const results = files ? await containerScan(files, deps) : tooBig(scanRequest, deps);
     const response: ScanResponse = { treeSha: scanRequest.treeSha, results };
     return json(200, response);
   } catch (error) {

@@ -12,7 +12,7 @@ import { gitObjectSha, validateSkillManifest } from "./skill-package.js";
 import { handle } from "../../../scanner/src/handler.js";
 import { aiReview, SECOND_LOOK, type AskClaude } from "../../../scanner/src/ai-review.js";
 import type { ScanRequestFile } from "../../../scanner/src/protocol.js";
-import { runScanners } from "../../../scanner/container/src/server.js";
+import { runScanners, scannerInfo } from "../../../scanner/container/src/server.js";
 import { scanners } from "../../../scanner/container/src/scanners/index.js";
 
 const connectionString = process.env.AUTH_TEST_DATABASE_URL;
@@ -86,6 +86,7 @@ function worker(options: {
   const list = scanners({ omgRules: options.rules ?? "1-test" });
   return (async (url: string | URL | Request, init?: RequestInit) => handle(new Request(url, init), {
     signingKey: KEY,
+    scanners: scannerInfo(list),
     async readStoredFile() { return null; },
     aiReview: options.review === false ? undefined : async (files) => {
       if (options.reviews) options.reviews.count += 1;
@@ -96,8 +97,7 @@ function worker(options: {
       if (options.lookFails) throw new Error("timeout");
       return aiReview(files, options.look as AskClaude, Date.now, SECOND_LOOK);
     },
-    async container(containerPath, containerInit) {
-      if (containerPath === "/scanners") return Response.json({ scanners: list.map((s) => ({ scanner: s.name, version: s.version })) });
+    async container(_path, containerInit) {
       return Response.json({ results: await runScanners(list, containerInit!.body!) });
     }
   })) as typeof fetch;
@@ -342,7 +342,7 @@ test("a skill with a file the AI can't read is never shown as no issues found", 
       const base = worker({ looks, look: lookClears });
       return new URL(String(url)).pathname === "/review"
         ? handle(new Request(url, init), {
-          signingKey: KEY, async readStoredFile() { return null; },
+          signingKey: KEY, scanners: [], async readStoredFile() { return null; },
           aiReview: (files) => aiReview(files, tooLong),
           async container() { throw new Error("unused"); }
         })
