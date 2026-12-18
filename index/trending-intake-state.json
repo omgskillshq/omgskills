@@ -165,6 +165,12 @@
       "reason": "non-original-provenance"
     },
     {
+      "sourceId": "emilkowalski/skills:ui-research",
+      "checkedAt": "2026-12-18T17:41:23.816Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
       "sourceId": "gamedev-skills/awesome-gamedev-agent-skills:game-loop",
       "checkedAt": "2026-12-16T21:00:41.910Z",
       "outcome": "added",
@@ -247,6 +253,120 @@
       "checkedAt": "2026-12-16T05:53:57.568Z",
       "outcome": "existing",
       "reason": "catalog-identity-or-path"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:amazon-shopping",
+      "checkedAt": "2026-12-18T17:41:23.816Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:best-buy",
+      "checkedAt": "2026-12-18T17:41:23.816Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:doordash",
+      "checkedAt": "2026-12-18T17:41:23.816Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:ebay",
+      "checkedAt": "2026-12-18T17:41:23.816Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:expedia",
+      "checkedAt": "2026-12-18T17:41:23.816Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:google-account",
+      "checkedAt": "2026-12-18T17:41:23.816Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:lusor",
+      "checkedAt": "2026-12-18T17:41:23.816Z",
+      "outcome": "duplicate",
+      "reason": "exact-sha-existing"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:lyft",
+      "checkedAt": "2026-12-18T17:41:23.816Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:reddit",
+      "checkedAt": "2026-12-18T17:41:23.816Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:settings",
+      "checkedAt": "2026-12-18T17:41:23.816Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:spotify",
+      "checkedAt": "2026-12-18T17:41:23.816Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:walmart",
+      "checkedAt": "2026-12-18T17:41:23.816Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:web-browser",
+      "checkedAt": "2026-12-18T17:41:23.816Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:x",
+      "checkedAt": "2026-12-18T17:41:23.816Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:youtube",
+      "checkedAt": "2026-12-18T17:41:23.816Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/plugins:lusor",
+      "checkedAt": "2026-12-18T17:41:23.816Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/plugins:phone-app-data",
+      "checkedAt": "2026-12-18T17:41:23.816Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/plugins:phone-setup",
+      "checkedAt": "2026-12-18T17:41:23.816Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/plugins:phone-tasks",
+      "checkedAt": "2026-12-18T17:41:23.816Z",
+      "outcome": "added",
+      "reason": "verified-trending"
     },
     {
       "sourceId": "mattpocock/skills:ask-matt",
