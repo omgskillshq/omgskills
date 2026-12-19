@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { refreshSourceTrending } from "./build-source-trending.js";
 import {
   installCountForTrendingHit,
+  isGitHubLookupFailure,
   isUnsafeTrendingShrink,
   loadTrendingSourceData,
   refreshOptionalSourceSnapshot,
@@ -89,4 +90,11 @@ test("trending keeps two skills per repo at the top and moves the rest below", (
     ["a/r:1", "a/r:2", "b/r:1", "c/r:1", "b/r:2", "a/r:3", "A/R:4", "b/r:3"]);
   assert.deepEqual(spread.map((entry) => entry.trending_rank), [1, 2, 3, 4, 5, 6, 7, 8]);
   assert.deepEqual(spread.map((entry) => entry.source_rank), [10, 11, 13, 15, 16, 12, 14, 17]);
+});
+
+test("failed GitHub lookups are told apart from a spammed board", () => {
+  const entry = (source: string) => ({ source, skillId: "s", name: "s", installs: 1 });
+  const board = [entry("a/r"), entry("b/r"), entry("c/r"), entry("uizze.sh")];
+  assert.equal(isGitHubLookupFailure(board, []), true);
+  assert.equal(isGitHubLookupFailure(board, [hit, hit]), false);
 });

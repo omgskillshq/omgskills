@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   canKeepLastGoodSkillsShData,
   fetchSkillsShInstallTotals,
+  fetchSkillsShAllTime,
   fetchSkillsShBoard,
   isSkillsShUnavailableError,
   searchSkillsSh,
@@ -531,12 +532,27 @@ test("a short but clean board is not called flooded", async () => {
   });
 });
 
-test("the all-time board keeps its page budget when some entries are not on GitHub", async () => {
-  const rows = real(900).map((entry, n) => n % 10 === 0 ? skill(`site-${n}.example${n}.com`, `s-${n}`, 5) : entry);
-  await withBoard(rows, async pages => {
-    const totals = await fetchSkillsShInstallTotals({ topLimit: 400, pageRetryBaseDelayMs: 0 });
-    assert.deepEqual(pages.sort((a, b) => a - b), [0, 1]);
-    assert.equal(totals.size, 360);
+test("spam spread over many hosts cannot fill the list", async () => {
+  const spread = Array.from({ length: 1172 }, (_, n) => skill(`kit-${n}.spam${n % 24}.com`, "react", 90_000));
+  await withBoard([...spread, ...real(900)], async () => {
+    const { entries } = await fetchSkillsShBoard({ topLimit: 500, pageRetryBaseDelayMs: 0 });
+    assert.equal(entries.length, 500);
+    assert.ok(entries.every(entry => entry.source === "owner/repo"));
+  });
+});
+
+test("a flooded all-time board still covers as many GitHub skills as asked for", async () => {
+  // A trending skill missing from this list is marked new, so spam must not shrink it.
+  await withBoard([...spam(1172), ...real(3_500)], async () => {
+    const entries = await fetchSkillsShAllTime({ pageRetryBaseDelayMs: 0 });
+    assert.equal(entries.length, 3_000);
+    assert.equal(entries.some(isSpam), false);
+  });
+});
+
+test("a board only half read past its spam keeps the last good list", async () => {
+  await withBoard([...spam(4_350), ...real(900)], async () => {
+    await assert.rejects(fetchSkillsShBoard({ topLimit: 500, pageRetryBaseDelayMs: 0 }), isSkillsShUnavailableError);
   });
 });
 

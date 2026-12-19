@@ -60,6 +60,8 @@ const MAX_EXTRA_PAGES = 20;
 /** One non-GitHub host holding more of a board than this is flooding it (real ones hold about 5%). */
 const FLOOD_HOST_SHARE = 0.1;
 const FLOOD_HOST_MIN_ENTRIES = 20;
+/** Above this share for all non-GitHub sources together (normally 6%), the spam is spread over many hosts. */
+const FLOOD_TOTAL_SHARE = 0.2;
 const DEFAULT_PAGE_CONCURRENCY = 3;
 const DEFAULT_REPO_CONCURRENCY = 10;
 const RESOLVE_PATH = "__RESOLVE__";
@@ -106,9 +108,12 @@ function withoutFloodingHosts(entries: SkillsShEntry[], limit: number): SkillsSh
     if (!isValidRepo(source)) perHost.set(hostOf(source), (perHost.get(hostOf(source)) ?? 0) + 1);
   }
   const max = Math.max(FLOOD_HOST_MIN_ENTRIES, limit * FLOOD_HOST_SHARE);
-  const flooding = [...perHost].filter(([, count]) => count > max);
+  let flooding = [...perHost].filter(([, count]) => count > max);
+  const others = [...perHost].reduce((sum, [, count]) => sum + (count > max ? 0 : count), 0);
+  if (others > Math.max(2 * FLOOD_HOST_MIN_ENTRIES, limit * FLOOD_TOTAL_SHARE)) flooding = [...perHost];
   if (!flooding.length) return entries;
-  console.warn(`  skills.sh: dropped flooding hosts ${flooding.map(([host, count]) => `${host} (${count})`).join(", ")}`);
+  console.warn(`  skills.sh: dropped flooding hosts ${flooding.sort((a, b) => b[1] - a[1]).slice(0, 5)
+    .map(([host, count]) => `${host} (${count})`).join(", ")}${flooding.length > 5 ? ` and ${flooding.length - 5} more` : ""}`);
   const hosts = new Set(flooding.map(([host]) => host));
   return entries.filter(({ source }) => isValidRepo(source) || !hosts.has(hostOf(source)));
 }
@@ -198,7 +203,7 @@ async function mapWithConcurrency<T, R>(
 }
 
 /**
- * Board order, up to the `topLimit`-th GitHub skill (all-time: the `topLimit`-th entry). Other sources in between are kept, except hosts
+ * Board order, up to the `topLimit`-th GitHub skill. Other sources in between are kept, except hosts
  * that flood the board. A board with too few GitHub skills in reach counts as unavailable, so callers
  * keep their last good data.
  */
@@ -229,8 +234,8 @@ async function fetchBoardEntries(
 
   const countRepos = (entries: SkillsShEntry[]) => entries.filter((entry) => isValidRepo(entry.source)).length;
   let repoEntries = countRepos(merged);
-  // One page at a time, and none for all-time (up to 15 pages already), to stay within the page rate limit.
-  const lastPage = Math.min(maxPages, targetPages + (board === "all-time" ? 0 : MAX_EXTRA_PAGES));
+  // One page at a time, to go easy on the page rate limit.
+  const lastPage = Math.min(maxPages, targetPages + MAX_EXTRA_PAGES);
   for (let page = targetPages; page < lastPage && repoEntries < limit; page++) {
     const extra = (await fetchPage(board, page, pageRetryBaseDelayMs, requestTimeoutMs)).skills ?? [];
     repoEntries += countRepos(extra);
@@ -238,13 +243,12 @@ async function fetchBoardEntries(
   }
 
   let remaining = limit;
-  const end = board === "all-time"
-    ? limit - 1
-    : merged.findIndex((entry) => isValidRepo(entry.source) && --remaining === 0);
+  const end = merged.findIndex((entry) => isValidRepo(entry.source) && --remaining === 0);
   const read = end < 0 ? merged : merged.slice(0, end + 1);
   const entries = withoutFloodingHosts(read, limit);
   const cutShort = repoEntries < limit && lastPage < maxPages;
-  if (repoEntries < limit / 2 && (cutShort || entries.length < read.length)) {
+  // A whole board that was read to its end may simply be short; one mostly made of spam is not.
+  if (cutShort || (repoEntries < limit / 2 && entries.length < read.length)) {
     throw new SkillsShUnavailableError(
       `skills.sh ${board} board is flooded: only ${repoEntries} GitHub skills in its first ${read.length} entries`,
     );

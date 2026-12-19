@@ -98,6 +98,11 @@ export async function refreshOptionalSourceSnapshot(
   }
 }
 
+/** Few hits for a board full of GitHub skills means the GitHub lookups failed, which must stay loud. */
+export function isGitHubLookupFailure(boardEntries: SkillsShEntry[], hits: SkillsShHit[]): boolean {
+  return hits.length < boardEntries.filter(entry => entry.source.includes("/")).length / 2;
+}
+
 export function installCountForTrendingHit(
   hit: SkillsShHit,
   totals: Map<string, number>,
@@ -207,6 +212,10 @@ async function main() {
 
   const previousCount = existing.entries.size;
   if (existing.lightweight && isUnsafeTrendingShrink(previousCount, entries.length)) {
+    if (isGitHubLookupFailure(boardData.entries, hits)) {
+      console.error(`[abort] GitHub returned only ${hits.length} of the Trending repos' skills; keeping last good trending.json`);
+      process.exit(1);
+    }
     // A spammed board must not stop the crawl or publish; pipeline-health reports a list that stays old.
     console.warn(`::warning::Trending output dropped from ${previousCount} to ${entries.length}; keeping the last good Trending lists`);
     return;
