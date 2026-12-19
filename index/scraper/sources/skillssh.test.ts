@@ -576,3 +576,23 @@ test("a rate limit is waited out for as long as skills.sh asks", async () => {
     globalThis.setTimeout = originalSetTimeout;
   }
 });
+
+test("only skills without repo data count as failed lookups, not renamed or repeated ones", async () => {
+  const originalGet = octokit.rest.repos.get;
+  octokit.rest.repos.get = (async ({ owner, repo }: { owner: string; repo: string }) => {
+    if (owner === "lookup-down") throw new Error("Bad credentials");
+    return { data: { full_name: owner === "lookup-old" ? `lookup-new/${repo}` : `${owner}/${repo}`, stargazers_count: 1,
+      pushed_at: "2026-07-01T00:00:00Z", topics: [] } };
+  }) as unknown as typeof octokit.rest.repos.get;
+  let failed = -1;
+  const rows = [skill("lookup-old/r", "a", 3), skill("lookup-new/r", "a", 2), skill("lookup-down/r", "b", 1), skill("uizze.sh", "c", 1)];
+  try {
+    await withBoard(rows, async () => {
+      const hits = await searchSkillsSh({ board: "trending", pageRetryBaseDelayMs: 0, onFailedLookups: count => { failed = count; } });
+      assert.deepEqual(hits.map(hit => hit.id), ["lookup-new/r:a"]);
+    });
+    assert.equal(failed, 1);
+  } finally {
+    octokit.rest.repos.get = originalGet;
+  }
+});

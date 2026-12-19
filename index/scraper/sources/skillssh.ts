@@ -41,6 +41,8 @@ interface RepoMeta {
 }
 
 interface SkillsShOptions {
+  /** Told how many listed skills got no repo data from GitHub. */
+  onFailedLookups?: (skills: number) => void;
   board?: "all-time" | "trending" | "hot";
   topLimit?: number;
   crawlAll?: boolean;
@@ -359,6 +361,7 @@ export async function searchSkillsSh(options: SkillsShOptions = {}): Promise<Ski
     return [repo, await getRepoMeta(repo)] as const;
   });
   const repoMeta = new Map(repoMetaPairs);
+  options.onFailedLookups?.(uniqueEntries.filter((entry) => !repoMeta.get(entry.source)).length);
 
   const filteredByStars = uniqueEntries.filter((entry) => {
     const meta = repoMeta.get(entry.source);

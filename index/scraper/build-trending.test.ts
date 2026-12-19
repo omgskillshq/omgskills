@@ -93,11 +93,8 @@ test("trending keeps two skills per repo at the top and moves the rest below", (
 });
 
 test("failed GitHub lookups are told apart from a spammed board", () => {
-  const entry = (source: string) => ({ source, skillId: "s", name: "s", installs: 1 });
-  const board = [entry("a/r"), entry("old-name/r"), entry("c/r"), entry("uizze.sh")];
-  // 6 before, 1 kept: the 2 skills without repo data could have kept it at half.
-  assert.equal(isGitHubLookupFailure(6, 1, board, [hit]), true);
-  // Every lookup worked, or too few were lost to matter: the board itself is short.
-  assert.equal(isGitHubLookupFailure(6, 1, board, [hit, hit, hit]), false);
-  assert.equal(isGitHubLookupFailure(6, 1, board, [hit, hit]), false);
+  // 300 before, 100 kept: 50 failed lookups could have kept it at half, 49 could not.
+  assert.equal(isGitHubLookupFailure(300, 100, 50), true);
+  assert.equal(isGitHubLookupFailure(300, 100, 49), false);
+  assert.equal(isGitHubLookupFailure(300, 100, 0), false);
 });

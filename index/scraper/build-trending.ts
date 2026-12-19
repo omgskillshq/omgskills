@@ -98,13 +98,9 @@ export async function refreshOptionalSourceSnapshot(
   }
 }
 
-/** True when the board's GitHub skills that got no repo data could account for the whole shrink. */
-export function isGitHubLookupFailure(
-  previousCount: number, keptCount: number, boardEntries: SkillsShEntry[], hits: SkillsShHit[],
-): boolean {
-  const listed = new Set(boardEntries.filter(entry => entry.source.includes("/")).map(entry => `${entry.source}:${entry.skillId}`));
-  const lost = listed.size - hits.length;
-  return lost > 0 && !isUnsafeTrendingShrink(previousCount, keptCount + lost);
+/** True when the skills whose GitHub lookup failed could account for the whole shrink. */
+export function isGitHubLookupFailure(previousCount: number, keptCount: number, failedLookups: number): boolean {
+  return failedLookups > 0 && !isUnsafeTrendingShrink(previousCount, keptCount + failedLookups);
 }
 
 export function installCountForTrendingHit(
@@ -163,6 +159,7 @@ async function main() {
   let totals: Map<string, number>;
   let boardData: Awaited<ReturnType<typeof fetchSkillsShBoard>>;
   let allTime: SkillsShEntry[] | undefined;
+  let failedLookups = 0;
   try {
     boardData = await fetchSkillsShBoard({ board: RANK_BOARD });
     // One all-time fetch: lifetime totals here, and weekly history to mark new skills in source Trending.
@@ -171,7 +168,7 @@ async function main() {
       return undefined;
     });
     ({ hits, totals } = await loadTrendingSourceData({
-      search: () => searchSkillsSh({ board: RANK_BOARD, boardData }),
+      search: () => searchSkillsSh({ board: RANK_BOARD, boardData, onFailedLookups: count => { failedLookups = count; } }),
       fetchInstallTotals: async () => {
         if (!allTime) throw new Error("all-time board unavailable");
         return skillsShInstallTotals(allTime);
@@ -216,7 +213,7 @@ async function main() {
 
   const previousCount = existing.entries.size;
   if (existing.lightweight && isUnsafeTrendingShrink(previousCount, entries.length)) {
-    if (isGitHubLookupFailure(previousCount, entries.length, boardData.entries, hits)) {
+    if (isGitHubLookupFailure(previousCount, entries.length, failedLookups)) {
       console.error(`[abort] Failed GitHub lookups cut Trending from ${previousCount} to ${entries.length}; keeping last good trending.json`);
       process.exit(1);
     }
