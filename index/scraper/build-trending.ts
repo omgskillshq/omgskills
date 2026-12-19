@@ -9,7 +9,7 @@ import {
   fetchSkillsShBoard,
   searchSkillsSh,
 } from "./sources/skillssh.js";
-import type { SkillsShHit } from "./sources/skillssh.js";
+import type { SkillsShEntry, SkillsShHit } from "./sources/skillssh.js";
 
 // Rank by skills.sh's trending board (recent installs), but keep lifetime install totals for the
 // "installs" counts that skill pages, the Mac app and search signals display.
@@ -63,7 +63,6 @@ function loadExisting(): { entries: Map<string, TrendingEntry>; lightweight: boo
 }
 
 interface TrendingSourceDependencies {
-  refreshSourceSnapshot?: () => Promise<unknown>;
   search: () => Promise<SkillsShHit[]>;
   fetchInstallTotals: () => Promise<Map<string, number>>;
   warn: (message: string) => void;
@@ -76,13 +75,6 @@ export async function loadTrendingSourceData(
     warn: console.warn,
   },
 ): Promise<{ hits: SkillsShHit[]; totals: Map<string, number> }> {
-  try {
-    await dependencies.refreshSourceSnapshot?.();
-  } catch (error) {
-    dependencies.warn(
-      `[optional-source-unavailable] source Trending snapshot unavailable: ${error instanceof Error ? error.message : String(error)}`,
-    );
-  }
   const hits = await dependencies.search();
   try {
     return { hits, totals: await dependencies.fetchInstallTotals() };
@@ -91,6 +83,18 @@ export async function loadTrendingSourceData(
       `[optional-source-unavailable] lifetime install totals unavailable: ${error instanceof Error ? error.message : String(error)}`,
     );
     return { hits, totals: new Map() };
+  }
+}
+
+/** The public source list is optional: a problem with it keeps its last good file. */
+export async function refreshOptionalSourceSnapshot(
+  refresh: () => Promise<unknown>,
+  warn: (message: string) => void = console.warn,
+): Promise<void> {
+  try {
+    await refresh();
+  } catch (error) {
+    warn(`[optional-source-unavailable] source Trending snapshot unavailable: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
@@ -148,16 +152,16 @@ async function main() {
 
   let hits;
   let totals: Map<string, number>;
+  let boardData: Awaited<ReturnType<typeof fetchSkillsShBoard>>;
+  let allTime: SkillsShEntry[] | undefined;
   try {
-    const boardData = await fetchSkillsShBoard({ board: RANK_BOARD });
+    boardData = await fetchSkillsShBoard({ board: RANK_BOARD });
     // One all-time fetch: lifetime totals here, and weekly history to mark new skills in source Trending.
-    const allTime = await fetchSkillsShAllTime().catch(error => {
+    allTime = await fetchSkillsShAllTime().catch(error => {
       console.warn(`[optional-source-unavailable] skills.sh all-time board: ${error instanceof Error ? error.message : String(error)}`);
       return undefined;
     });
     ({ hits, totals } = await loadTrendingSourceData({
-      refreshSourceSnapshot: () => refreshSourceTrending({ entries: boardData.entries, allTime, skills: [...library.values()],
-        policy: sourceTrendingPolicy(), outputPath: join(here, "..", "source-trending.json"), snapshotDir: snapshotsDir }),
       search: () => searchSkillsSh({ board: RANK_BOARD, boardData }),
       fetchInstallTotals: async () => {
         if (!allTime) throw new Error("all-time board unavailable");
@@ -167,7 +171,7 @@ async function main() {
   } catch (error) {
     if (!canKeepLastGoodSkillsShData(error, existing.entries.size)) throw error;
     console.warn(
-      `[source-unavailable] ${error instanceof Error ? error.message : String(error)}; ` +
+      `::warning::[source-unavailable] ${error instanceof Error ? error.message : String(error)}; ` +
       `keeping ${existing.entries.size} last-good trending entries`,
     );
     return;
@@ -203,9 +207,14 @@ async function main() {
 
   const previousCount = existing.entries.size;
   if (existing.lightweight && isUnsafeTrendingShrink(previousCount, entries.length)) {
-    console.error(`[abort] Trending output dropped from ${previousCount} to ${entries.length}; keeping last good trending.json`);
-    process.exit(1);
+    // A spammed board must not stop the crawl or publish; pipeline-health reports a list that stays old.
+    console.warn(`::warning::Trending output dropped from ${previousCount} to ${entries.length}; keeping the last good Trending lists`);
+    return;
   }
+
+  // Only after the check above, so a bad board changes neither list.
+  await refreshOptionalSourceSnapshot(() => refreshSourceTrending({ entries: boardData.entries, allTime, skills: [...library.values()],
+    policy: sourceTrendingPolicy(), outputPath: join(here, "..", "source-trending.json"), snapshotDir: snapshotsDir }));
 
   writeAtomic(outPath, JSON.stringify(entries, null, 2) + "\n");
   console.log(`Done. ${entries.length} trending entries (${skippedMissing} missing from library).`);

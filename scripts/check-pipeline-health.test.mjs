@@ -10,6 +10,7 @@ import {
   newestRunsFirst,
   shadowCrawlFreshnessIssues,
   stuckShadowWorkflowIssues,
+  trendingFreshnessIssues,
   VERIFIED_DEPLOY_WORKFLOWS,
 } from "./check-pipeline-health.mjs";
 
@@ -43,6 +44,14 @@ test("alerts when no database backup succeeded for too long", () => {
   // Just added: the first nightly run is still to come.
   assert.deepEqual(databaseBackupIssues(undefined, hoursAgo(3), now), []);
   assert.deepEqual(databaseBackupIssues(undefined, hoursAgo(60), now), ["no successful database backup for 60h"]);
+});
+
+test("reports a Trending list that stays old", () => {
+  const now = Date.parse("2026-12-18T12:00:00Z");
+  const hoursAgo = (hours) => new Date(now - hours * 36e5).toISOString();
+  assert.deepEqual(trendingFreshnessIssues(hoursAgo(47), now), []);
+  assert.deepEqual(trendingFreshnessIssues(hoursAgo(50.5), now), ["Trending list not refreshed for 50h"]);
+  assert.deepEqual(trendingFreshnessIssues(undefined, now), ["Trending list not refreshed (no fetch time)"]);
 });
 
 test("keeps health ok while the latest shadow run is waiting for its guarded deploy", () => {

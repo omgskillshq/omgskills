@@ -474,3 +474,89 @@ test("skills.sh install totals reuse cached canonical repo identity", async () =
     octokit.rest.repos.get = originalGet;
   }
 });
+
+/** Serves `rows` in pages of 200 and records the pages read. */
+async function withBoard<T>(rows: ReturnType<typeof skill>[], run: (pages: number[]) => Promise<T>): Promise<T> {
+  const originalFetch = globalThis.fetch;
+  const pages: number[] = [];
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    const page = Number(String(input).split("/").at(-1));
+    pages.push(page);
+    return Response.json({ total: rows.length, page, skills: rows.slice(page * 200, (page + 1) * 200) });
+  }) as typeof fetch;
+  try { return await run(pages); } finally { globalThis.fetch = originalFetch; }
+}
+const spam = (count: number) => Array.from({ length: count }, (_, n) => skill(`kit-${n}.surge.sh`, "react", 90_000));
+const real = (count: number) => Array.from({ length: count }, (_, n) => skill("owner/repo", `skill-${n}`, 9_000 - n));
+const isSpam = (entry: { source: string }) => entry.source.endsWith(".surge.sh");
+
+test("a board topped by one host's spam is read past it, without the spam", async () => {
+  // The Dec 2026 shape: 1,172 *.surge.sh entries first, then GitHub skills with a few other sites.
+  const rows = [...spam(1172), skill("uizze.sh", "taste", 9_500), ...real(900)];
+  await withBoard(rows, async pages => {
+    const { entries } = await fetchSkillsShBoard({ topLimit: 500, pageRetryBaseDelayMs: 0 });
+    assert.deepEqual(pages.sort((a, b) => a - b), [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    assert.equal(entries.filter(entry => entry.source === "owner/repo").length, 500);
+    assert.equal(entries.some(isSpam), false);
+    assert.equal(entries[0]?.source, "uizze.sh");
+  });
+});
+
+test("a smaller flood is dropped too, while a site with a normal share stays", async () => {
+  // Dec 12-13: 60-66 surge.sh entries reached the public list. feishu.cn normally has 25-28.
+  const feishu = Array.from({ length: 28 }, (_, n) => skill("open.feishu.cn", `feishu-${n}`, 9_900));
+  await withBoard([...spam(60), ...feishu, ...real(900)], async () => {
+    const { entries } = await fetchSkillsShBoard({ topLimit: 500, pageRetryBaseDelayMs: 0 });
+    assert.equal(entries.some(isSpam), false);
+    assert.equal(entries.filter(entry => entry.source === "open.feishu.cn").length, 28);
+    assert.equal(entries.length, 528);
+  });
+});
+
+test("a board still flooded at the page cap counts as unavailable", async () => {
+  await withBoard([...spam(9_000), ...real(900)], async pages => {
+    await assert.rejects(fetchSkillsShBoard({ topLimit: 500, pageRetryBaseDelayMs: 0 }),
+      error => isSkillsShUnavailableError(error) && /flooded: only 0 GitHub skills/.test(String(error)));
+    assert.equal(pages.length, 23);
+  });
+  // Also when the whole board is spam and there is no further page.
+  await withBoard(spam(300), async () => {
+    await assert.rejects(fetchSkillsShBoard({ topLimit: 500, pageRetryBaseDelayMs: 0 }), isSkillsShUnavailableError);
+  });
+});
+
+test("a short but clean board is not called flooded", async () => {
+  await withBoard([skill("uizze.sh", "taste", 10), ...real(40)], async () => {
+    assert.equal((await fetchSkillsShBoard({ topLimit: 500, pageRetryBaseDelayMs: 0 })).entries.length, 41);
+  });
+});
+
+test("the all-time board keeps its page budget when some entries are not on GitHub", async () => {
+  const rows = real(900).map((entry, n) => n % 10 === 0 ? skill(`site-${n}.example${n}.com`, `s-${n}`, 5) : entry);
+  await withBoard(rows, async pages => {
+    const totals = await fetchSkillsShInstallTotals({ topLimit: 400, pageRetryBaseDelayMs: 0 });
+    assert.deepEqual(pages.sort((a, b) => a - b), [0, 1]);
+    assert.equal(totals.size, 360);
+  });
+});
+
+test("a rate limit is waited out for as long as skills.sh asks", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalSetTimeout = globalThis.setTimeout;
+  const delays: number[] = [];
+  let attempts = 0;
+  globalThis.fetch = (async () => ++attempts === 1
+    ? new Response("slow down", { status: 429, headers: { "retry-after": "60" } })
+    : Response.json({ total: 1, skills: real(1) })) as typeof fetch;
+  globalThis.setTimeout = ((run: () => void, delay: number) => {
+    delays.push(delay);
+    return originalSetTimeout(run, 0);
+  }) as typeof setTimeout;
+  try {
+    assert.equal((await fetchSkillsShBoard({ topLimit: 1 })).entries.length, 1);
+    assert.deepEqual(delays, [60_000]);
+  } finally {
+    globalThis.fetch = originalFetch;
+    globalThis.setTimeout = originalSetTimeout;
+  }
+});

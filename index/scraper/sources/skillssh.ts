@@ -55,12 +55,19 @@ interface SkillsShOptions {
 const ROOT_URL = "https://skills.sh";
 const PAGE_SIZE = 200;
 const DEFAULT_TOP_LIMIT = 500;
+/** Pages read past the usual ones when spam pushes GitHub skills down a board. */
+const MAX_EXTRA_PAGES = 20;
+/** One non-GitHub host holding more of a board than this is flooding it (real ones hold about 5%). */
+const FLOOD_HOST_SHARE = 0.1;
+const FLOOD_HOST_MIN_ENTRIES = 20;
 const DEFAULT_PAGE_CONCURRENCY = 3;
 const DEFAULT_REPO_CONCURRENCY = 10;
 const RESOLVE_PATH = "__RESOLVE__";
 const PAGE_RETRY_ATTEMPTS = 4;
 const PAGE_RETRY_BASE_DELAY_MS = 2_000;
 const PAGE_RETRY_MAX_DELAY_MS = 10_000;
+/** skills.sh allows roughly 20-30 pages a minute, then asks for a 60s wait; a shorter one runs out of retries. */
+const RETRY_AFTER_MAX_DELAY_MS = 60_000;
 const DEFAULT_REQUEST_TIMEOUT_MS = 30_000;
 
 export class SkillsShUnavailableError extends Error {
@@ -88,6 +95,24 @@ function normalizeRepo(repo: string): string {
   return repo.toLowerCase();
 }
 
+/** Parent domain of a non-GitHub source, so one spammer's many subdomains count together. */
+function hostOf(source: string): string {
+  return String(source).toLowerCase().split(".").slice(-2).join(".");
+}
+
+function withoutFloodingHosts(entries: SkillsShEntry[], limit: number): SkillsShEntry[] {
+  const perHost = new Map<string, number>();
+  for (const { source } of entries) {
+    if (!isValidRepo(source)) perHost.set(hostOf(source), (perHost.get(hostOf(source)) ?? 0) + 1);
+  }
+  const max = Math.max(FLOOD_HOST_MIN_ENTRIES, limit * FLOOD_HOST_SHARE);
+  const flooding = [...perHost].filter(([, count]) => count > max);
+  if (!flooding.length) return entries;
+  console.warn(`  skills.sh: dropped flooding hosts ${flooding.map(([host, count]) => `${host} (${count})`).join(", ")}`);
+  const hosts = new Set(flooding.map(([host]) => host));
+  return entries.filter(({ source }) => isValidRepo(source) || !hosts.has(hostOf(source)));
+}
+
 function deriveId(repo: string, skillId: string): string {
   return `${repo}:${skillId}`;
 }
@@ -102,7 +127,7 @@ function isRetryablePageStatus(status: number): boolean {
 
 function pageRetryDelayMs(res: Response | null, attempt: number, baseDelayMs: number): number {
   const retryAfter = Number(res?.headers.get("retry-after") ?? "0");
-  if (retryAfter > 0) return Math.min(retryAfter * 1_000, PAGE_RETRY_MAX_DELAY_MS);
+  if (retryAfter > 0) return Math.min(retryAfter * 1_000, RETRY_AFTER_MAX_DELAY_MS);
   return Math.min(baseDelayMs * (2 ** (attempt - 1)), PAGE_RETRY_MAX_DELAY_MS);
 }
 
@@ -172,6 +197,11 @@ async function mapWithConcurrency<T, R>(
   return results;
 }
 
+/**
+ * Board order, up to the `topLimit`-th GitHub skill (all-time: the `topLimit`-th entry). Other sources in between are kept, except hosts
+ * that flood the board. A board with too few GitHub skills in reach counts as unavailable, so callers
+ * keep their last good data.
+ */
 async function fetchBoardEntries(
   board: NonNullable<SkillsShOptions["board"]>,
   topLimit: number | undefined,
@@ -184,11 +214,10 @@ async function fetchBoardEntries(
   const first = await fetchPage(board, 0, pageRetryBaseDelayMs, requestTimeoutMs);
   const total = first.total ?? first.skills?.length ?? 0;
   const maxPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const targetPages = crawlAll
-    ? maxPages
-    : Math.max(1, Math.ceil((topLimit ?? DEFAULT_TOP_LIMIT) / PAGE_SIZE));
+  const limit = topLimit ?? DEFAULT_TOP_LIMIT;
+  const targetPages = Math.min(maxPages, crawlAll ? maxPages : Math.max(1, Math.ceil(limit / PAGE_SIZE)));
 
-  const pages = Array.from({ length: Math.min(targetPages, maxPages) - 1 }, (_, i) => i + 1);
+  const pages = Array.from({ length: targetPages - 1 }, (_, i) => i + 1);
   const rest = await mapWithConcurrency(
     pages,
     pageConcurrency,
@@ -196,10 +225,31 @@ async function fetchBoardEntries(
   );
 
   const merged = [first, ...rest].flatMap((page) => page.skills ?? []);
-  return {
-    entries: topLimit && !crawlAll ? merged.slice(0, topLimit) : merged,
-    total,
-  };
+  if (crawlAll) return { entries: merged, total };
+
+  const countRepos = (entries: SkillsShEntry[]) => entries.filter((entry) => isValidRepo(entry.source)).length;
+  let repoEntries = countRepos(merged);
+  // One page at a time, and none for all-time (up to 15 pages already), to stay within the page rate limit.
+  const lastPage = Math.min(maxPages, targetPages + (board === "all-time" ? 0 : MAX_EXTRA_PAGES));
+  for (let page = targetPages; page < lastPage && repoEntries < limit; page++) {
+    const extra = (await fetchPage(board, page, pageRetryBaseDelayMs, requestTimeoutMs)).skills ?? [];
+    repoEntries += countRepos(extra);
+    merged.push(...extra);
+  }
+
+  let remaining = limit;
+  const end = board === "all-time"
+    ? limit - 1
+    : merged.findIndex((entry) => isValidRepo(entry.source) && --remaining === 0);
+  const read = end < 0 ? merged : merged.slice(0, end + 1);
+  const entries = withoutFloodingHosts(read, limit);
+  const cutShort = repoEntries < limit && lastPage < maxPages;
+  if (repoEntries < limit / 2 && (cutShort || entries.length < read.length)) {
+    throw new SkillsShUnavailableError(
+      `skills.sh ${board} board is flooded: only ${repoEntries} GitHub skills in its first ${read.length} entries`,
+    );
+  }
+  return { entries, total };
 }
 
 async function getRepoMeta(repoFullName: string): Promise<RepoMeta | null> {
@@ -233,7 +283,7 @@ async function getRepoMeta(repoFullName: string): Promise<RepoMeta | null> {
   }
 }
 
-/** Raw board order, including non-GitHub sources; no repository lookups or admission. */
+/** Board order, including non-GitHub sources that don't flood it; no repository lookups or admission. */
 export function fetchSkillsShBoard(options: Pick<SkillsShOptions, "board" | "topLimit" | "pageConcurrency" | "pageRetryBaseDelayMs" | "requestTimeoutMs"> = {}) {
   return fetchBoardEntries(options.board ?? "trending", options.topLimit ?? DEFAULT_TOP_LIMIT, false,
     options.pageConcurrency ?? DEFAULT_PAGE_CONCURRENCY, options.pageRetryBaseDelayMs ?? PAGE_RETRY_BASE_DELAY_MS,

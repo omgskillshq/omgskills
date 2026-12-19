@@ -8,6 +8,7 @@ import {
   installCountForTrendingHit,
   isUnsafeTrendingShrink,
   loadTrendingSourceData,
+  refreshOptionalSourceSnapshot,
   spreadTrendingByRepo,
 } from "./build-trending.js";
 import type { SkillsShHit } from "./sources/skillssh.js";
@@ -46,22 +47,14 @@ test("invalid optional source snapshot keeps its last-good bytes without blockin
   await refreshSourceTrending({ entries: [good], skills: [], policy, outputPath, now: () => "2026-11-09T10:00:00Z" });
   const before = readFileSync(outputPath);
   const warnings: string[] = [];
-  const result = await loadTrendingSourceData({
-    refreshSourceSnapshot: () => refreshSourceTrending({ entries: [good, { ...good, source: "bad source" }],
-      skills: [], policy, outputPath, now: () => "2026-11-10T10:00:00Z" }),
-    search: async () => [hit],
-    fetchInstallTotals: async () => new Map([[hit.id, 100]]),
-    warn: message => warnings.push(message),
-  });
-  assert.deepEqual(result.hits, [hit]);
-  assert.equal(result.totals.get(hit.id), 100);
+  await refreshOptionalSourceSnapshot(() => refreshSourceTrending({ entries: [good, { ...good, source: "bad source" }],
+    skills: [], policy, outputPath, now: () => "2026-11-10T10:00:00Z" }), message => warnings.push(message));
   assert.deepEqual(readFileSync(outputPath), before);
   assert.match(warnings[0] ?? "", /optional-source-unavailable.*source Trending snapshot.*Invalid/);
 });
 
-test("optional snapshot failure does not hide a required legacy source failure", async () => {
+test("a required legacy source failure is not hidden", async () => {
   await assert.rejects(loadTrendingSourceData({
-    refreshSourceSnapshot: async () => { throw new Error("snapshot invalid"); },
     search: async () => { throw new Error("required source unavailable"); },
     fetchInstallTotals: async () => new Map(), warn: () => {},
   }), /required source unavailable/);

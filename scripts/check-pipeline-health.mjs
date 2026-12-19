@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 
+import { readFileSync } from "node:fs";
+
 const repo = process.env.GITHUB_REPOSITORY;
 const token = process.env.GITHUB_TOKEN;
 // Twice-daily crawls have started up to ~7 hours late; allow queue/runtime margin too.
@@ -35,6 +37,20 @@ export function databaseBackupIssues(latestSuccessAt, addedAt, nowMs = Date.now(
   // Before the first success, count from when the job was added.
   const hours = (nowMs - new Date(latestSuccessAt ?? addedAt).getTime()) / 36e5;
   return hours > maxAgeHours ? [`no successful database backup for ${Math.floor(hours)}h`] : [];
+}
+
+/** Trending keeps its last good list when skills.sh is down or flooded with spam; say so when that lasts. */
+export function trendingFreshnessIssues(fetchedAt, nowMs = Date.now(), maxAgeHours = 48) {
+  const hours = (nowMs - Date.parse(fetchedAt)) / 36e5;
+  return hours <= maxAgeHours ? [] : [`Trending list not refreshed ${Number.isFinite(hours) ? `for ${Math.floor(hours)}h` : "(no fetch time)"}`];
+}
+
+function trendingFetchedAt() {
+  try {
+    return JSON.parse(readFileSync(new URL("../index/source-trending.json", import.meta.url), "utf8")).fetchedAt;
+  } catch {
+    return undefined;
+  }
 }
 
 function section(status, details = {}, issues = []) {
@@ -230,6 +246,7 @@ async function main() {
 
   issues.push(...databaseBackupIssues(databaseBackups.workflow_runs?.[0]?.run_started_at, databaseBackup.created_at)
     .map((issue) => `databaseBackup: ${issue}`));
+  issues.push(...trendingFreshnessIssues(trendingFetchedAt()).map((issue) => `trending: ${issue}`));
 
   const status = issues.length === 0 ? "ok" : "degraded";
   const message = issues.length === 0 ? "All pipeline checks passed" : issues.join("; ");

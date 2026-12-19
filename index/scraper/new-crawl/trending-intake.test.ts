@@ -51,3 +51,8 @@ test("review state is deterministic, bounded, validated, and case-insensitive", 
     status: "blocked" as const, reason: "copy" }));
   assert.equal(updateTrendingIntakeState(empty, "policy", many, new Date(now).toISOString()).reviews.length, 1000);
 });
+
+test("a kept last-good list that went stale has nothing to review instead of failing the job", () => {
+  assert.equal(selectTrendingIntakeCandidates(feed, [], empty, "policy", now + 35 * 3600_000).length, 20);
+  assert.deepEqual(selectTrendingIntakeCandidates(feed, [], empty, "policy", now + 37 * 3600_000), []);
+});
