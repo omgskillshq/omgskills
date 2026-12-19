@@ -98,11 +98,13 @@ export async function refreshOptionalSourceSnapshot(
   }
 }
 
-/** A list that shrank although the board itself holds enough library skills lost them to failed GitHub lookups. */
-export function isGitHubLookupFailure(previousCount: number, boardEntries: SkillsShEntry[], libraryIds: Iterable<string>): boolean {
-  const onBoard = new Set(boardEntries.map(entry => `${entry.source}:${entry.skillId}`.toLowerCase()));
-  const expected = new Set([...libraryIds].map(id => id.toLowerCase()).filter(id => onBoard.has(id)));
-  return !isUnsafeTrendingShrink(previousCount, expected.size);
+/** True when the board's GitHub skills that got no repo data could account for the whole shrink. */
+export function isGitHubLookupFailure(
+  previousCount: number, keptCount: number, boardEntries: SkillsShEntry[], hits: SkillsShHit[],
+): boolean {
+  const listed = new Set(boardEntries.filter(entry => entry.source.includes("/")).map(entry => `${entry.source}:${entry.skillId}`));
+  const lost = listed.size - hits.length;
+  return lost > 0 && !isUnsafeTrendingShrink(previousCount, keptCount + lost);
 }
 
 export function installCountForTrendingHit(
@@ -214,7 +216,7 @@ async function main() {
 
   const previousCount = existing.entries.size;
   if (existing.lightweight && isUnsafeTrendingShrink(previousCount, entries.length)) {
-    if (isGitHubLookupFailure(previousCount, boardData.entries, library.keys())) {
+    if (isGitHubLookupFailure(previousCount, entries.length, boardData.entries, hits)) {
       console.error(`[abort] Failed GitHub lookups cut Trending from ${previousCount} to ${entries.length}; keeping last good trending.json`);
       process.exit(1);
     }
