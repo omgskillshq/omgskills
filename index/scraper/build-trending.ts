@@ -98,9 +98,11 @@ export async function refreshOptionalSourceSnapshot(
   }
 }
 
-/** Few hits for a board full of GitHub skills means the GitHub lookups failed, which must stay loud. */
-export function isGitHubLookupFailure(boardEntries: SkillsShEntry[], hits: SkillsShHit[]): boolean {
-  return hits.length < boardEntries.filter(entry => entry.source.includes("/")).length / 2;
+/** A list that shrank although the board itself holds enough library skills lost them to failed GitHub lookups. */
+export function isGitHubLookupFailure(previousCount: number, boardEntries: SkillsShEntry[], libraryIds: Iterable<string>): boolean {
+  const onBoard = new Set(boardEntries.map(entry => `${entry.source}:${entry.skillId}`.toLowerCase()));
+  const expected = new Set([...libraryIds].map(id => id.toLowerCase()).filter(id => onBoard.has(id)));
+  return !isUnsafeTrendingShrink(previousCount, expected.size);
 }
 
 export function installCountForTrendingHit(
@@ -212,8 +214,8 @@ async function main() {
 
   const previousCount = existing.entries.size;
   if (existing.lightweight && isUnsafeTrendingShrink(previousCount, entries.length)) {
-    if (isGitHubLookupFailure(boardData.entries, hits)) {
-      console.error(`[abort] GitHub returned only ${hits.length} of the Trending repos' skills; keeping last good trending.json`);
+    if (isGitHubLookupFailure(previousCount, boardData.entries, library.keys())) {
+      console.error(`[abort] Failed GitHub lookups cut Trending from ${previousCount} to ${entries.length}; keeping last good trending.json`);
       process.exit(1);
     }
     // A spammed board must not stop the crawl or publish; pipeline-health reports a list that stays old.
