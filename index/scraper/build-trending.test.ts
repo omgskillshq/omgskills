@@ -6,8 +6,10 @@ import { join } from "node:path";
 import { refreshSourceTrending } from "./build-source-trending.js";
 import {
   installCountForTrendingHit,
+  isGitHubLookupFailure,
   isUnsafeTrendingShrink,
   loadTrendingSourceData,
+  refreshOptionalSourceSnapshot,
   spreadTrendingByRepo,
 } from "./build-trending.js";
 import type { SkillsShHit } from "./sources/skillssh.js";
@@ -46,22 +48,14 @@ test("invalid optional source snapshot keeps its last-good bytes without blockin
   await refreshSourceTrending({ entries: [good], skills: [], policy, outputPath, now: () => "2026-11-09T10:00:00Z" });
   const before = readFileSync(outputPath);
   const warnings: string[] = [];
-  const result = await loadTrendingSourceData({
-    refreshSourceSnapshot: () => refreshSourceTrending({ entries: [good, { ...good, source: "bad source" }],
-      skills: [], policy, outputPath, now: () => "2026-11-10T10:00:00Z" }),
-    search: async () => [hit],
-    fetchInstallTotals: async () => new Map([[hit.id, 100]]),
-    warn: message => warnings.push(message),
-  });
-  assert.deepEqual(result.hits, [hit]);
-  assert.equal(result.totals.get(hit.id), 100);
+  await refreshOptionalSourceSnapshot(() => refreshSourceTrending({ entries: [good, { ...good, source: "bad source" }],
+    skills: [], policy, outputPath, now: () => "2026-11-10T10:00:00Z" }), message => warnings.push(message));
   assert.deepEqual(readFileSync(outputPath), before);
   assert.match(warnings[0] ?? "", /optional-source-unavailable.*source Trending snapshot.*Invalid/);
 });
 
-test("optional snapshot failure does not hide a required legacy source failure", async () => {
+test("a required legacy source failure is not hidden", async () => {
   await assert.rejects(loadTrendingSourceData({
-    refreshSourceSnapshot: async () => { throw new Error("snapshot invalid"); },
     search: async () => { throw new Error("required source unavailable"); },
     fetchInstallTotals: async () => new Map(), warn: () => {},
   }), /required source unavailable/);
@@ -96,4 +90,11 @@ test("trending keeps two skills per repo at the top and moves the rest below", (
     ["a/r:1", "a/r:2", "b/r:1", "c/r:1", "b/r:2", "a/r:3", "A/R:4", "b/r:3"]);
   assert.deepEqual(spread.map((entry) => entry.trending_rank), [1, 2, 3, 4, 5, 6, 7, 8]);
   assert.deepEqual(spread.map((entry) => entry.source_rank), [10, 11, 13, 15, 16, 12, 14, 17]);
+});
+
+test("failed GitHub lookups are told apart from a spammed board", () => {
+  // 300 before, 100 kept: 50 failed lookups could have kept it at half, 49 could not.
+  assert.equal(isGitHubLookupFailure(300, 100, 50), true);
+  assert.equal(isGitHubLookupFailure(300, 100, 49), false);
+  assert.equal(isGitHubLookupFailure(300, 100, 0), false);
 });

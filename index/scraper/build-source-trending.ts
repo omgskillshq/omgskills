@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync, existsSync } from "
 import { join } from "node:path";
 import { fetchSkillsShBoard, isSkillsShUnavailableError, type SkillsShEntry } from "./sources/skillssh.js";
 import { loadTrustedSeeds } from "./new-crawl/seeds.js";
-import { filterSourceTrending, isFreshSkill, sourceTrendingUrl, validateSourceTrending,
+import { filterSourceTrending, isFreshSkill, sourceTrendingUrl, validateSourceTrending, SOURCE_TRENDING_MAX_ENTRIES,
   type SourceTrendingFeed, type SourceTrendingPolicy } from "../../scripts/source-trending-format.mjs";
 
 type LibrarySkill = { id: string; name: string; repo_slug?: string; skill_md_path?: string; github_url?: string };
@@ -15,7 +15,7 @@ export function buildSourceTrending(entries: SkillsShEntry[], skills: LibrarySki
   const weekly = allTime?.length ? new Map(allTime.map(entry => [`${entry.source}:${entry.skillId}`.toLowerCase(), entry.weeklyInstalls])) : undefined;
   const seen = new Set<string>();
   const feed: SourceTrendingFeed = { version: 1, source: "skills.sh", board: "trending", fetchedAt,
-    entries: entries.flatMap((entry, index) => {
+    entries: entries.slice(0, SOURCE_TRENDING_MAX_ENTRIES).flatMap((entry, index) => {
       const id = `${entry.source}:${entry.skillId}`.toLowerCase();
       if (seen.has(id)) return [];
       seen.add(id);

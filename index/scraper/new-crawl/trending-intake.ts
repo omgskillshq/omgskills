@@ -1,6 +1,6 @@
 import { selectTrendingMvpCandidates, type TrendingMvpOutcome } from "./trending-admission-mvp.js";
 import type { Skill } from "../types.js";
-import type { SourceTrendingFeed } from "../../../scripts/source-trending-format.mjs";
+import { SOURCE_TRENDING_STALE_MS, type SourceTrendingFeed } from "../../../scripts/source-trending-format.mjs";
 
 export type TrendingIntakeState = {
   version: 1;
@@ -23,6 +23,8 @@ export function readTrendingIntakeState(value: unknown): TrendingIntakeState {
 
 export function selectTrendingIntakeCandidates(feed: SourceTrendingFeed, skills: Skill[], state: TrendingIntakeState,
   policyDigest: string, now: number) {
+  // Trending keeps its last good list while skills.sh is down or flooded; nothing new to review then.
+  if (now - Date.parse(feed.fetchedAt) > SOURCE_TRENDING_STALE_MS) return [];
   const recent = state.policyDigest === policyDigest ? state.reviews.filter(row => {
     const age = now - Date.parse(row.checkedAt);
     const retryHours = row.outcome === "temporary-failure" ? 1

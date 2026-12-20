@@ -102,3 +102,8 @@ test("marks new skills from the all-time board's weekly installs; nothing withou
   ]);
   assert.ok(buildSourceTrending([row("new/repo")], [], policy, date).entries.every(e => e.fresh === undefined));
 });
+
+test("caps the list at its maximum when the board hands over more", () => {
+  const rows = Array.from({ length: 533 }, (_, n) => row("new/repo", `skill-${n}`));
+  assert.equal(buildSourceTrending(rows, [], policy, date).entries.length, 500);
+});
