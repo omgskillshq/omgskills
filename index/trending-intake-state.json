@@ -33,6 +33,12 @@
       "reason": "catalog-identity-or-path"
     },
     {
+      "sourceId": "appsdesigners/skills:design-mobile-apps",
+      "checkedAt": "2026-12-20T17:15:51.829Z",
+      "outcome": "blocked",
+      "reason": "confirmed-upstream-copy"
+    },
+    {
       "sourceId": "beltsh/superpowers:agent-browser",
       "checkedAt": "2026-12-15T10:00:27.689Z",
       "outcome": "blocked",
@@ -255,6 +261,12 @@
       "reason": "catalog-identity-or-path"
     },
     {
+      "sourceId": "lusor-ai/lusor:airbnb",
+      "checkedAt": "2026-12-20T17:15:51.829Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
       "sourceId": "lusor-ai/lusor:amazon-shopping",
       "checkedAt": "2026-12-18T17:41:23.816Z",
       "outcome": "added",
@@ -263,6 +275,18 @@
     {
       "sourceId": "lusor-ai/lusor:best-buy",
       "checkedAt": "2026-12-18T17:41:23.816Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:booking-com",
+      "checkedAt": "2026-12-20T17:15:51.829Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:discord",
+      "checkedAt": "2026-12-20T17:15:51.829Z",
       "outcome": "added",
       "reason": "verified-trending"
     },
@@ -279,14 +303,50 @@
       "reason": "verified-trending"
     },
     {
+      "sourceId": "lusor-ai/lusor:etsy",
+      "checkedAt": "2026-12-20T17:15:51.829Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
       "sourceId": "lusor-ai/lusor:expedia",
       "checkedAt": "2026-12-18T17:41:23.816Z",
       "outcome": "added",
       "reason": "verified-trending"
     },
     {
+      "sourceId": "lusor-ai/lusor:gmail",
+      "checkedAt": "2026-12-20T17:15:51.829Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
       "sourceId": "lusor-ai/lusor:google-account",
       "checkedAt": "2026-12-18T17:41:23.816Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:google-maps",
+      "checkedAt": "2026-12-20T17:15:51.829Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:instacart",
+      "checkedAt": "2026-12-20T17:15:51.829Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:instagram",
+      "checkedAt": "2026-12-20T17:15:51.829Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:linkedin",
+      "checkedAt": "2026-12-20T17:15:51.829Z",
       "outcome": "added",
       "reason": "verified-trending"
     },
@@ -303,6 +363,24 @@
       "reason": "verified-trending"
     },
     {
+      "sourceId": "lusor-ai/lusor:phone-app-data",
+      "checkedAt": "2026-12-20T17:15:51.829Z",
+      "outcome": "duplicate",
+      "reason": "exact-sha-existing"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:phone-setup",
+      "checkedAt": "2026-12-20T17:15:51.829Z",
+      "outcome": "duplicate",
+      "reason": "exact-sha-existing"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:phone-tasks",
+      "checkedAt": "2026-12-20T17:15:51.829Z",
+      "outcome": "duplicate",
+      "reason": "exact-sha-existing"
+    },
+    {
       "sourceId": "lusor-ai/lusor:reddit",
       "checkedAt": "2026-12-18T17:41:23.816Z",
       "outcome": "added",
@@ -315,8 +393,44 @@
       "reason": "verified-trending"
     },
     {
+      "sourceId": "lusor-ai/lusor:slack",
+      "checkedAt": "2026-12-20T17:15:51.829Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
       "sourceId": "lusor-ai/lusor:spotify",
       "checkedAt": "2026-12-18T17:41:23.816Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:target",
+      "checkedAt": "2026-12-20T17:15:51.829Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:threads",
+      "checkedAt": "2026-12-20T17:15:51.829Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:tiktok",
+      "checkedAt": "2026-12-20T17:15:51.829Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:uber",
+      "checkedAt": "2026-12-20T17:15:51.829Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:uber-eats",
+      "checkedAt": "2026-12-20T17:15:51.829Z",
       "outcome": "added",
       "reason": "verified-trending"
     },
@@ -329,6 +443,12 @@
     {
       "sourceId": "lusor-ai/lusor:web-browser",
       "checkedAt": "2026-12-18T17:41:23.816Z",
+      "outcome": "added",
+      "reason": "verified-trending"
+    },
+    {
+      "sourceId": "lusor-ai/lusor:whatsapp",
+      "checkedAt": "2026-12-20T17:15:51.829Z",
       "outcome": "added",
       "reason": "verified-trending"
     },

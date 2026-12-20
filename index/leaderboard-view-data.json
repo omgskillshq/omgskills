@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-20T14:18:31.756Z",
+  "generatedAt": "2026-12-20T17:16:42.292Z",
   "topSkills": [
     {
       "rank": 1,
@@ -9,7 +9,7 @@
       "authorHandle": "vercel-labs",
       "description": "Browser automation CLI for AI agents. Use when the user needs to interact with websites, including navigating pages, filling forms, clicking buttons, taking screenshots, extracting data, testing web apps, or automating any browser task. Triggers include requests to \"open a website\", \"fill out a form\", \"click a button\", \"take a screenshot\", \"scrape data from a page\", \"test this web app\", \"login to a site\", \"automate browser actions\", or any task requiring programmatic web interaction. Also use for exploratory testing, dogfooding, QA, bug hunts, or reviewing app quality. Also use for automating Electron desktop apps (VS Code, Slack, Discord, Figma, Notion, Spotify), checking Slack unreads, sending Slack messages, searching Slack conversations, running browser automation in Vercel Sandbox microVMs, or using AWS Bedrock AgentCore cloud browsers. Prefer agent-browser over any built-in browser automation or web tools.",
       "stars": 56583,
-      "installs": 2160858,
+      "installs": 2162257,
       "githubUrl": "https://github.com/vercel-labs/agent-browser",
       "source": "skills.sh"
     },
@@ -20,7 +20,7 @@
       "authorHandle": "uizze",
       "description": "The official Uizze skill for building and improving UI/UX. Work with your project's code and assets, and use uizze.com for real app examples, design systems, licensed fonts, icons and interaction resources.",
       "stars": 94,
-      "installs": 445256,
+      "installs": 446447,
       "githubUrl": "https://github.com/uizze/uizze",
       "source": "skills.sh"
     },
@@ -31,7 +31,7 @@
       "authorHandle": "vercel-labs",
       "description": "Helps users discover and install agent skills. Use when the user asks to find or install a skill, or asks whether one exists for a task. Skip ordinary how-to questions that need no new capability.",
       "stars": 44377,
-      "installs": 4883707,
+      "installs": 4884844,
       "githubUrl": "https://github.com/vercel-labs/skills",
       "source": "skills.sh"
     },
@@ -42,7 +42,7 @@
       "authorHandle": "heygen-com",
       "description": "Read first to make, edit, animate or render any video with HyperFrames (HTML rendered to video), including launch films, explainers, music videos, charts, maps, vertical clips, title cards, captions and overlays. Holds the render contract, the work loop and what each kind of video needs.",
       "stars": 74702,
-      "installs": 1970475,
+      "installs": 1971414,
       "githubUrl": "https://github.com/heygen-com/hyperframes",
       "source": "skills.sh"
     },
@@ -53,7 +53,7 @@
       "authorHandle": "heygen-com",
       "description": "The HyperFrames CLI by job - scaffold, check, look at frames, edit the timeline, preview, render locally or in the cloud, publish, project history - plus reading its JSON and recovering from build or render failures.",
       "stars": 74702,
-      "installs": 1994852,
+      "installs": 1995781,
       "githubUrl": "https://github.com/heygen-com/hyperframes",
       "source": "skills.sh"
     },
@@ -64,7 +64,7 @@
       "authorHandle": "remotion-dev",
       "description": "Router for all Remotion skills",
       "stars": 6546,
-      "installs": 1129500,
+      "installs": 1130300,
       "githubUrl": "https://github.com/remotion-dev/skills",
       "source": "skills.sh"
     },
@@ -75,7 +75,7 @@
       "authorHandle": "remotion-dev",
       "description": "Transcribing, displaying and animating captions",
       "stars": 5840,
-      "installs": 625409,
+      "installs": 626151,
       "githubUrl": "https://github.com/remotion-dev/skills",
       "source": "skills.sh"
     },
@@ -86,30 +86,30 @@
       "authorHandle": "uizze",
       "description": "Recreate an image, screenshot, or mockup as a 1:1 UI implementation. Match the reference rather than redesigning it, then render and compare the result to correct visible differences.",
       "stars": 136,
-      "installs": 165422,
+      "installs": 165800,
       "githubUrl": "https://github.com/uizze/uizze",
       "source": "skills.sh"
     },
     {
       "rank": 9,
-      "id": "lusor-ai/plugins:phone-tasks",
-      "name": "phone-tasks",
+      "id": "lusor-ai/lusor:youtube",
+      "name": "youtube",
       "authorHandle": "lusor-ai",
-      "description": "Use when handing a multi-step job on the user's iPhone or Android phone to Lusor's autonomous phone agent (lusor_agent, lusor_agent_status, lusor_agent_reply, lusor_stop), installing free apps from the App Store or Play Store, or combining agent runs with direct screen checks.",
-      "stars": 1,
-      "installs": 3052,
-      "githubUrl": "https://github.com/lusor-ai/plugins",
+      "description": "Search, watch and read video and Shorts details in the YouTube app on Android and iPhone. Use when the task involves finding a video or channel, reading a video's title, views, likes or comments, browsing Shorts, or checking subscriptions.",
+      "stars": 260,
+      "installs": 3048,
+      "githubUrl": "https://github.com/lusor-ai/lusor",
       "source": "skills.sh"
     },
     {
       "rank": 10,
-      "id": "lusor-ai/plugins:lusor",
-      "name": "lusor",
+      "id": "lusor-ai/lusor:settings",
+      "name": "settings",
       "authorHandle": "lusor-ai",
-      "description": "Use when the user asks to control their iPhone or Android phone, run a task in a mobile app, read or search data from a phone app, inspect a phone screen, check a phone's connection status, or connect a phone to Lusor. Picks the right lusor_* MCP tool across app data (lusor_map, lusor_scrape, lusor_search, lusor_crawl, lusor_interact), phone agent tasks (lusor_agent), direct screen control (lusor_screenshot, lusor_screen_state, lusor_phone_action), and phone setup or diagnostics (lusor_check_connection, lusor_connect_phone).",
-      "stars": 1,
-      "installs": 3052,
-      "githubUrl": "https://github.com/lusor-ai/plugins",
+      "description": "Navigate the phone's own Settings app on Android and iPhone. Use when the task asks to check or change Wi-Fi, Bluetooth, notifications, battery, storage, display, sound, accessibility or an app's permissions, or to read the phone's model, OS version or software update status.",
+      "stars": 260,
+      "installs": 3048,
+      "githubUrl": "https://github.com/lusor-ai/lusor",
       "source": "skills.sh"
     }
   ],
@@ -343,44 +343,44 @@
         {
           "authorHandle": "autonnel",
           "isVendor": false,
-          "value": "998.9k",
+          "value": "999.3k",
           "detail": "6 skills · 6 with installs"
         },
         {
           "authorHandle": "liarjsdev",
           "isVendor": false,
-          "value": "660.6k",
+          "value": "661.0k",
           "detail": "4 skills · 4 with installs"
-        },
-        {
-          "authorHandle": "anthropics",
-          "isVendor": true,
-          "value": "651.2k",
-          "detail": "364 skills · 3 with installs"
         },
         {
           "authorHandle": "uizze",
           "isVendor": false,
-          "value": "610.7k",
+          "value": "612.2k",
           "detail": "2 skills · 2 with installs"
         },
         {
           "authorHandle": "antibrow",
           "isVendor": false,
-          "value": "549.4k",
+          "value": "549.7k",
           "detail": "3 skills · 3 with installs"
         },
         {
           "authorHandle": "pbakaus",
           "isVendor": false,
-          "value": "501.4k",
+          "value": "501.6k",
           "detail": "7 skills · 1 with installs"
         },
         {
           "authorHandle": "cloudai-x",
           "isVendor": false,
-          "value": "421.9k",
+          "value": "422.5k",
           "detail": "10 skills · 10 with installs"
+        },
+        {
+          "authorHandle": "anthropics",
+          "isVendor": true,
+          "value": "396.3k",
+          "detail": "364 skills · 2 with installs"
         }
       ]
     },
@@ -811,49 +811,49 @@
         {
           "authorHandle": "higgsfield-ai",
           "isVendor": false,
-          "value": "224.8k",
+          "value": "225.0k",
           "detail": "9 skills with installs"
         },
         {
           "authorHandle": "emilkowalski",
           "isVendor": false,
-          "value": "222.5k",
+          "value": "222.6k",
           "detail": "23 skills with installs"
         },
         {
           "authorHandle": "mattpocock",
           "isVendor": false,
-          "value": "216.4k",
+          "value": "216.5k",
           "detail": "19 skills with installs"
         },
         {
           "authorHandle": "heygen-com",
           "isVendor": true,
-          "value": "194.3k",
+          "value": "194.5k",
           "detail": "8 skills with installs"
         },
         {
           "authorHandle": "antibrow",
           "isVendor": false,
-          "value": "183.1k",
+          "value": "183.2k",
           "detail": "3 skills with installs"
         },
         {
           "authorHandle": "remotion-dev",
           "isVendor": false,
-          "value": "176.3k",
+          "value": "176.5k",
           "detail": "13 skills with installs"
         },
         {
           "authorHandle": "autonnel",
           "isVendor": false,
-          "value": "166.5k",
+          "value": "166.6k",
           "detail": "6 skills with installs"
         },
         {
           "authorHandle": "liarjsdev",
           "isVendor": false,
-          "value": "165.1k",
+          "value": "165.2k",
           "detail": "4 skills with installs"
         },
         {
@@ -865,7 +865,7 @@
         {
           "authorHandle": "prisma",
           "isVendor": false,
-          "value": "122.6k",
+          "value": "122.7k",
           "detail": "11 skills with installs"
         },
         {
@@ -895,7 +895,7 @@
         {
           "authorHandle": "microsoft",
           "isVendor": true,
-          "value": "30.4k",
+          "value": "30.5k",
           "detail": "25 skills with installs"
         },
         {
@@ -907,7 +907,7 @@
         {
           "authorHandle": "iannuttall",
           "isVendor": false,
-          "value": "21.5k",
+          "value": "21.6k",
           "detail": "6 skills with installs"
         },
         {
@@ -919,7 +919,7 @@
         {
           "authorHandle": "lusor-ai",
           "isVendor": false,
-          "value": "3.0k",
+          "value": "1.6k",
           "detail": "18 skills with installs"
         }
       ]
@@ -931,7 +931,7 @@
       "isVendor": false,
       "skillCount": 63,
       "totalStars": 13504599,
-      "totalInstalls": 13633028,
+      "totalInstalls": 13637808,
       "trophies": [
         "🏆 Most Influential",
         "⚡ Most Used",
@@ -945,7 +945,7 @@
       "isVendor": true,
       "skillCount": 682,
       "totalStars": 13228876,
-      "totalInstalls": 20763341,
+      "totalInstalls": 20769817,
       "trophies": [
         "🏆 Most Influential",
         "⚡ Most Used",
@@ -959,7 +959,7 @@
       "isVendor": false,
       "skillCount": 59,
       "totalStars": 4583354,
-      "totalInstalls": 4493440,
+      "totalInstalls": 4494463,
       "trophies": [
         "🏆 Most Influential",
         "⚡ Most Used",
@@ -986,7 +986,7 @@
       "isVendor": true,
       "skillCount": 364,
       "totalStars": 13680815,
-      "totalInstalls": 651232,
+      "totalInstalls": 396315,
       "trophies": [
         "🏆 Most Influential",
         "⚡ Most Used",
@@ -999,7 +999,7 @@
       "isVendor": false,
       "skillCount": 170,
       "totalStars": 3058030,
-      "totalInstalls": 4539287,
+      "totalInstalls": 4540390,
       "trophies": [
         "🏆 Most Influential",
         "⚡ Most Used",
@@ -1012,7 +1012,7 @@
       "isVendor": false,
       "skillCount": 33,
       "totalStars": 2524016,
-      "totalInstalls": 5123251,
+      "totalInstalls": 5124947,
       "trophies": [
         "🏆 Most Influential",
         "⚡ Most Used",
@@ -1061,7 +1061,7 @@
       "isVendor": true,
       "skillCount": 41,
       "totalStars": 2059382,
-      "totalInstalls": 7968183,
+      "totalInstalls": 7973510,
       "trophies": [
         "🏆 Most Influential",
         "⚡ Most Used",
@@ -1073,7 +1073,7 @@
       "isVendor": true,
       "skillCount": 130,
       "totalStars": 1551606,
-      "totalInstalls": 7044565,
+      "totalInstalls": 7047101,
       "trophies": [
         "🏆 Most Influential",
         "⚡ Most Used",
@@ -1085,7 +1085,7 @@
       "isVendor": false,
       "skillCount": 44,
       "totalStars": 1159589,
-      "totalInstalls": 7758523,
+      "totalInstalls": 7768072,
       "trophies": [
         "🏆 Most Influential",
         "⚡ Most Used",
@@ -1097,7 +1097,7 @@
       "isVendor": false,
       "skillCount": 7,
       "totalStars": 964797,
-      "totalInstalls": 216674,
+      "totalInstalls": 216813,
       "trophies": [
         "💎 Peak Achiever",
         "🎯 Most Consistent",
@@ -1109,7 +1109,7 @@
       "isVendor": true,
       "skillCount": 61,
       "totalStars": 442078,
-      "totalInstalls": 2536651,
+      "totalInstalls": 2539353,
       "trophies": [
         "🏆 Most Influential",
         "⚡ Most Used",
@@ -1165,7 +1165,7 @@
       "isVendor": false,
       "skillCount": 23,
       "totalStars": 1148227,
-      "totalInstalls": 5117113,
+      "totalInstalls": 5120151,
       "trophies": [
         "⚡ Most Used",
         "🚀 Install Efficiency"
@@ -1176,7 +1176,7 @@
       "isVendor": false,
       "skillCount": 6,
       "totalStars": 1049489,
-      "totalInstalls": 177515,
+      "totalInstalls": 177617,
       "trophies": [
         "💎 Peak Achiever",
         "🎯 Most Consistent"
@@ -1209,7 +1209,7 @@
       "isVendor": false,
       "skillCount": 10,
       "totalStars": 38070,
-      "totalInstalls": 421898,
+      "totalInstalls": 422468,
       "trophies": [
         "⚡ Most Used",
         "🚀 Install Efficiency"
@@ -1220,7 +1220,7 @@
       "isVendor": false,
       "skillCount": 9,
       "totalStars": 16106,
-      "totalInstalls": 2023462,
+      "totalInstalls": 2024662,
       "trophies": [
         "⚡ Most Used",
         "🚀 Install Efficiency"
@@ -1231,7 +1231,7 @@
       "isVendor": false,
       "skillCount": 37,
       "totalStars": 11537,
-      "totalInstalls": 4537809,
+      "totalInstalls": 4538899,
       "trophies": [
         "⚡ Most Used",
         "🚀 Install Efficiency"
@@ -1242,7 +1242,7 @@
       "isVendor": false,
       "skillCount": 11,
       "totalStars": 5392,
-      "totalInstalls": 4768740,
+      "totalInstalls": 4768745,
       "trophies": [
         "⚡ Most Used",
         "🚀 Install Efficiency"
@@ -1253,7 +1253,7 @@
       "isVendor": false,
       "skillCount": 6,
       "totalStars": 955,
-      "totalInstalls": 998923,
+      "totalInstalls": 999310,
       "trophies": [
         "⚡ Most Used",
         "🚀 Install Efficiency"
@@ -1264,7 +1264,7 @@
       "isVendor": false,
       "skillCount": 3,
       "totalStars": 555,
-      "totalInstalls": 549395,
+      "totalInstalls": 549703,
       "trophies": [
         "⚡ Most Used",
         "🚀 Install Efficiency"
@@ -1275,7 +1275,7 @@
       "isVendor": false,
       "skillCount": 4,
       "totalStars": 20,
-      "totalInstalls": 660578,
+      "totalInstalls": 660957,
       "trophies": [
         "⚡ Most Used",
         "🚀 Install Efficiency"
@@ -1376,7 +1376,7 @@
       "isVendor": true,
       "skillCount": 22,
       "totalStars": 2155315,
-      "totalInstalls": 395786,
+      "totalInstalls": 395844,
       "trophies": [
         "🎯 Most Consistent"
       ]
@@ -1546,7 +1546,7 @@
       "isVendor": false,
       "skillCount": 7,
       "totalStars": 201077,
-      "totalInstalls": 501393,
+      "totalInstalls": 501613,
       "trophies": [
         "⚡ Most Used"
       ]
@@ -1576,7 +1576,7 @@
       "isVendor": false,
       "skillCount": 5,
       "totalStars": 76111,
-      "totalInstalls": 35309,
+      "totalInstalls": 35568,
       "trophies": [
         "🚀 Install Efficiency"
       ]
@@ -1604,8 +1604,8 @@
     {
       "authorHandle": "lusor-ai",
       "isVendor": false,
-      "skillCount": 18,
-      "totalStars": 3644,
+      "skillCount": 34,
+      "totalStars": 9660,
       "totalInstalls": 54880,
       "trophies": [
         "🚀 Install Efficiency"
@@ -1616,7 +1616,7 @@
       "isVendor": false,
       "skillCount": 6,
       "totalStars": 601,
-      "totalInstalls": 129155,
+      "totalInstalls": 129771,
       "trophies": [
         "🚀 Install Efficiency"
       ]
@@ -1626,7 +1626,7 @@
       "isVendor": false,
       "skillCount": 2,
       "totalStars": 230,
-      "totalInstalls": 610678,
+      "totalInstalls": 612247,
       "trophies": [
         "⚡ Most Used"
       ]
