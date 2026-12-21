@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-20T21:37:40.875Z",
+  "generatedAt": "2026-12-21T12:34:54.624Z",
   "skills": {
     "path": "skills-bb497d5825d0.json",
     "sha256": "bb497d5825d07873a4d1e26b0b65161941ddacfe8f89d0a176a96f03d61352d2",
     "bytes": 87593085
   },
   "trending": {
-    "path": "trending-bd2c28d729d1.json",
-    "sha256": "bd2c28d729d1627a04801461e08743b1458de3899383e1414e81e912606381d4",
-    "bytes": 53529
+    "path": "trending-9308f401b09d.json",
+    "sha256": "9308f401b09d4451db3a4f85fd00498c314680168b82e60cf8e4eb43c95318a8",
+    "bytes": 62239
   },
   "xTrending": {
     "path": "x-trending-c2ec558d316a.json",
@@ -37,9 +37,9 @@
     "bytes": 812
   },
   "sourceTrending": {
-    "path": "source-trending-6a0b9715ab21.json",
-    "sha256": "6a0b9715ab21adaa36a1ecace630d0440ea418258ee92f554ef373e2fd924339",
-    "bytes": 136778
+    "path": "source-trending-2f4de723b364.json",
+    "sha256": "2f4de723b3643357430efc439fbc40309d972a4e8ce36f495c09e2f8f38fd9a6",
+    "bytes": 138367
   },
   "descriptionHistory": {
     "path": "description-history-320389e147ee.json",

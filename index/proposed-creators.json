@@ -1,21 +1,41 @@
 {
-  "generatedAt": "2026-12-14T21:56:35.531Z",
+  "generatedAt": "2026-12-21T12:34:52.865Z",
   "candidateCount": 50,
   "candidates": [
     {
+      "handle": "lusor-ai",
+      "suggestedAction": "review-for-watch",
+      "score": 471,
+      "reasons": [
+        "28 gold-basket skills",
+        "100k+ installs",
+        "100+ median repo stars"
+      ],
+      "skillCount": 34,
+      "goldBasketCount": 28,
+      "totalStars": 9660,
+      "totalInstalls": 102753,
+      "sampleSkillIds": [
+        "lusor-ai/lusor:etsy",
+        "lusor-ai/lusor:ebay",
+        "lusor-ai/lusor:spotify",
+        "lusor-ai/lusor:best-buy",
+        "lusor-ai/lusor:expedia"
+      ]
+    },
+    {
       "handle": "nextlevelbuilder",
       "suggestedAction": "review-for-watch",
-      "score": 182,
+      "score": 137,
       "reasons": [
         "1 gold-basket skill",
-        "100k+ installs",
         "10k+ best repo stars",
         "1k+ median repo stars"
       ],
       "skillCount": 7,
       "goldBasketCount": 1,
-      "totalStars": 962383,
-      "totalInstalls": 205316,
+      "totalStars": 964927,
+      "totalInstalls": 0,
       "sampleSkillIds": [
         "nextlevelbuilder/ui-ux-pro-max-skill:slides",
         "nextlevelbuilder/ui-ux-pro-max-skill:ui-ux-pro-max-skill"
@@ -24,38 +44,19 @@
     {
       "handle": "yuan1z0825",
       "suggestedAction": "review-for-watch",
-      "score": 149,
+      "score": 137,
       "reasons": [
-        "2 gold-basket skills",
+        "1 gold-basket skill",
         "10k+ best repo stars",
         "1k+ median repo stars"
       ],
       "skillCount": 19,
-      "goldBasketCount": 2,
-      "totalStars": 941428,
+      "goldBasketCount": 1,
+      "totalStars": 942024,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "yuan1z0825/nature-skills:nature-downloader",
-        "yuan1z0825/nature-skills:nature-image2ppt",
         "yuan1z0825/nature-skills:nature-figure"
-      ]
-    },
-    {
-      "handle": "wind-alice",
-      "suggestedAction": "review-for-watch",
-      "score": 147,
-      "reasons": [
-        "1 gold-basket skill",
-        "100k+ installs",
-        "100+ median repo stars"
-      ],
-      "skillCount": 3,
-      "goldBasketCount": 1,
-      "totalStars": 414,
-      "totalInstalls": 283074,
-      "sampleSkillIds": [
-        "wind-alice/alicemarket:wind-mcp-skill",
-        "wind-alice/alicemarket:wind-alice"
       ]
     },
     {
@@ -69,44 +70,10 @@
       ],
       "skillCount": 3,
       "goldBasketCount": 1,
-      "totalStars": 527056,
+      "totalStars": 527587,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "f/prompts.chat:prompt-lookup"
-      ]
-    },
-    {
-      "handle": "abhigyanpatwari",
-      "suggestedAction": "review-for-watch",
-      "score": 137,
-      "reasons": [
-        "1 gold-basket skill",
-        "10k+ best repo stars",
-        "1k+ median repo stars"
-      ],
-      "skillCount": 4,
-      "goldBasketCount": 1,
-      "totalStars": 192958,
-      "totalInstalls": 0,
-      "sampleSkillIds": [
-        "abhigyanpatwari/gitnexus:gitnexus-impact-analysis"
-      ]
-    },
-    {
-      "handle": "zhaoxuya520",
-      "suggestedAction": "review-for-watch",
-      "score": 137,
-      "reasons": [
-        "1 gold-basket skill",
-        "10k+ best repo stars",
-        "1k+ median repo stars"
-      ],
-      "skillCount": 3,
-      "goldBasketCount": 1,
-      "totalStars": 124307,
-      "totalInstalls": 0,
-      "sampleSkillIds": [
-        "zhaoxuya520/reverse-skill:reverse-engineering"
       ]
     },
     {
@@ -137,7 +104,7 @@
       ],
       "skillCount": 1,
       "goldBasketCount": 1,
-      "totalStars": 72223,
+      "totalStars": 72257,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "cline/cline:create-pull-request"
@@ -161,6 +128,23 @@
       ]
     },
     {
+      "handle": "mem0ai",
+      "suggestedAction": "review-for-watch",
+      "score": 137,
+      "reasons": [
+        "1 gold-basket skill",
+        "10k+ best repo stars",
+        "1k+ median repo stars"
+      ],
+      "skillCount": 1,
+      "goldBasketCount": 1,
+      "totalStars": 70582,
+      "totalInstalls": 0,
+      "sampleSkillIds": [
+        "mem0ai/mem0:mem0"
+      ]
+    },
+    {
       "handle": "shadcn-ui",
       "suggestedAction": "review-for-watch",
       "score": 90,
@@ -171,8 +155,8 @@
       ],
       "skillCount": 2,
       "goldBasketCount": 0,
-      "totalStars": 256280,
-      "totalInstalls": 186327,
+      "totalStars": 256934,
+      "totalInstalls": 196335,
       "sampleSkillIds": [
         "shadcn-ui/ui:migrate-radix-to-base"
       ]
@@ -188,8 +172,8 @@
       ],
       "skillCount": 57,
       "goldBasketCount": 0,
-      "totalStars": 174004,
-      "totalInstalls": 1061178,
+      "totalStars": 175567,
+      "totalInstalls": 1316409,
       "sampleSkillIds": [
         "backnotprop/plannotator:plannotator-visual-explainer"
       ]
@@ -206,26 +190,43 @@
       "skillCount": 1,
       "goldBasketCount": 0,
       "totalStars": 53110,
-      "totalInstalls": 158366,
+      "totalInstalls": 168531,
       "sampleSkillIds": [
         "nutlope/hallmark:hallmark"
       ]
     },
     {
-      "handle": "googlechrome",
+      "handle": "gamedev-skills",
       "suggestedAction": "review-for-watch",
-      "score": 90,
+      "score": 75,
       "reasons": [
-        "100k+ installs",
+        "10k+ installs",
         "10k+ best repo stars",
         "1k+ median repo stars"
       ],
-      "skillCount": 2,
+      "skillCount": 5,
       "goldBasketCount": 0,
-      "totalStars": 32044,
-      "totalInstalls": 114696,
+      "totalStars": 76191,
+      "totalInstalls": 37004,
       "sampleSkillIds": [
-        "googlechrome/modern-web-guidance:modern-web-guidance"
+        "gamedev-skills/awesome-gamedev-agent-skills:web-game-playtest"
+      ]
+    },
+    {
+      "handle": "iannuttall",
+      "suggestedAction": "review-for-watch",
+      "score": 63,
+      "reasons": [
+        "100k+ installs",
+        "500+ best repo stars",
+        "100+ median repo stars"
+      ],
+      "skillCount": 6,
+      "goldBasketCount": 0,
+      "totalStars": 601,
+      "totalInstalls": 134810,
+      "sampleSkillIds": [
+        "iannuttall/seo:seo"
       ]
     },
     {
@@ -240,7 +241,7 @@
       "skillCount": 3,
       "goldBasketCount": 0,
       "totalStars": 555,
-      "totalInstalls": 528429,
+      "totalInstalls": 552785,
       "sampleSkillIds": [
         "antibrow/anti-detect-browser-skills:anti-detect-browser"
       ]
@@ -273,9 +274,25 @@
       "skillCount": 37,
       "goldBasketCount": 0,
       "totalStars": 11537,
-      "totalInstalls": 4441451,
+      "totalInstalls": 4549795,
       "sampleSkillIds": [
         "prisma/prisma-next:prisma-next"
+      ]
+    },
+    {
+      "handle": "uizze",
+      "suggestedAction": "review-for-watch",
+      "score": 55,
+      "reasons": [
+        "100k+ installs",
+        "100+ median repo stars"
+      ],
+      "skillCount": 2,
+      "goldBasketCount": 0,
+      "totalStars": 230,
+      "totalInstalls": 624202,
+      "sampleSkillIds": [
+        "uizze/uizze:image-to-ui"
       ]
     },
     {
@@ -306,7 +323,7 @@
       ],
       "skillCount": 6,
       "goldBasketCount": 0,
-      "totalStars": 329843,
+      "totalStars": 331157,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "nexu-io/open-design:ui-ux-pro-max"
@@ -323,7 +340,7 @@
       ],
       "skillCount": 9,
       "goldBasketCount": 0,
-      "totalStars": 160198,
+      "totalStars": 160457,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "jackwener/opencli:opencli-autofix"
@@ -340,7 +357,7 @@
       ],
       "skillCount": 3,
       "goldBasketCount": 0,
-      "totalStars": 60850,
+      "totalStars": 61164,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "alibaba/open-code-review:open-code-review-delegate"
@@ -357,7 +374,7 @@
       ],
       "skillCount": 3,
       "goldBasketCount": 0,
-      "totalStars": 31321,
+      "totalStars": 32464,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "Vincentwei1021/video-shotcraft"
@@ -381,23 +398,6 @@
       ]
     },
     {
-      "handle": "iannuttall",
-      "suggestedAction": "review-for-watch",
-      "score": 48,
-      "reasons": [
-        "10k+ installs",
-        "500+ best repo stars",
-        "100+ median repo stars"
-      ],
-      "skillCount": 6,
-      "goldBasketCount": 0,
-      "totalStars": 601,
-      "totalInstalls": 71722,
-      "sampleSkillIds": [
-        "iannuttall/seo:seo"
-      ]
-    },
-    {
       "handle": "wanshuiyin",
       "suggestedAction": "review-for-watch",
       "score": 45,
@@ -407,7 +407,7 @@
       ],
       "skillCount": 66,
       "goldBasketCount": 0,
-      "totalStars": 1186799,
+      "totalStars": 1187060,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "wanshuiyin/Auto-claude-code-research-in-sleep:openalex"
@@ -423,7 +423,7 @@
       ],
       "skillCount": 19,
       "goldBasketCount": 0,
-      "totalStars": 970537,
+      "totalStars": 970591,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "tldraw/tldraw:clean-copy"
@@ -439,7 +439,7 @@
       ],
       "skillCount": 9,
       "goldBasketCount": 0,
-      "totalStars": 865828,
+      "totalStars": 883480,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "stablyai/orca:orca-cli"
@@ -471,7 +471,7 @@
       ],
       "skillCount": 21,
       "goldBasketCount": 0,
-      "totalStars": 594531,
+      "totalStars": 594616,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "manaflow-ai/cmux:cmux"
@@ -487,7 +487,7 @@
       ],
       "skillCount": 17,
       "goldBasketCount": 0,
-      "totalStars": 543381,
+      "totalStars": 543666,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "langfuse/langfuse:backend-dev-guidelines"
@@ -503,7 +503,7 @@
       ],
       "skillCount": 10,
       "goldBasketCount": 0,
-      "totalStars": 499202,
+      "totalStars": 499304,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "metabase/metabase:typescript-review"
@@ -519,7 +519,7 @@
       ],
       "skillCount": 4,
       "goldBasketCount": 0,
-      "totalStars": 480713,
+      "totalStars": 481097,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "langgenius/dify:frontend-code-review"
@@ -551,7 +551,7 @@
       ],
       "skillCount": 15,
       "goldBasketCount": 0,
-      "totalStars": 360513,
+      "totalStars": 361047,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "every-app/open-seo:keyword-research"
@@ -567,7 +567,7 @@
       ],
       "skillCount": 12,
       "goldBasketCount": 0,
-      "totalStars": 356149,
+      "totalStars": 356854,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "Donchitos/Claude-Code-Game-Studios:.claude/skills/architecture-decision"
@@ -583,7 +583,7 @@
       ],
       "skillCount": 33,
       "goldBasketCount": 0,
-      "totalStars": 345728,
+      "totalStars": 345786,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "dontbesilent2025/dbskill:dbs-benchmark"
@@ -615,7 +615,7 @@
       ],
       "skillCount": 1,
       "goldBasketCount": 0,
-      "totalStars": 294679,
+      "totalStars": 296473,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "deepseek-ai/deepseek-harness:dsh-prose-standard"
@@ -631,7 +631,7 @@
       ],
       "skillCount": 3,
       "goldBasketCount": 0,
-      "totalStars": 257409,
+      "totalStars": 257936,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "rtk-ai/rtk:code-simplifier"
@@ -663,7 +663,7 @@
       ],
       "skillCount": 5,
       "goldBasketCount": 0,
-      "totalStars": 237786,
+      "totalStars": 238355,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "imbad0202/academic-research-skills:academic-paper"
@@ -695,7 +695,7 @@
       ],
       "skillCount": 73,
       "goldBasketCount": 0,
-      "totalStars": 234529,
+      "totalStars": 234733,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "tradermonty/claude-trading-skills:backtest-expert"
@@ -711,7 +711,7 @@
       ],
       "skillCount": 5,
       "goldBasketCount": 0,
-      "totalStars": 223651,
+      "totalStars": 223728,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "ccxt/ccxt:ccxt-python"
@@ -743,7 +743,7 @@
       ],
       "skillCount": 3,
       "goldBasketCount": 0,
-      "totalStars": 208792,
+      "totalStars": 209120,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "asgeirtj/system_prompts_leaks:update-config"
@@ -759,10 +759,26 @@
       ],
       "skillCount": 8,
       "goldBasketCount": 0,
-      "totalStars": 202727,
+      "totalStars": 203077,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "mukul975/Anthropic-Cybersecurity-Skills:performing-wireless-network-penetration-test"
+      ]
+    },
+    {
+      "handle": "abhigyanpatwari",
+      "suggestedAction": "review-for-watch",
+      "score": 45,
+      "reasons": [
+        "10k+ best repo stars",
+        "1k+ median repo stars"
+      ],
+      "skillCount": 4,
+      "goldBasketCount": 0,
+      "totalStars": 193036,
+      "totalInstalls": 0,
+      "sampleSkillIds": [
+        "abhigyanpatwari/gitnexus:gitnexus-impact-analysis"
       ]
     },
     {
@@ -775,7 +791,7 @@
       ],
       "skillCount": 2,
       "goldBasketCount": 0,
-      "totalStars": 185222,
+      "totalStars": 185752,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "zed-industries/zed:humanizer"
@@ -807,26 +823,10 @@
       ],
       "skillCount": 7,
       "goldBasketCount": 0,
-      "totalStars": 132130,
+      "totalStars": 132135,
       "totalInstalls": 0,
       "sampleSkillIds": [
         "iii-hq/iii:iii-core-primitives"
-      ]
-    },
-    {
-      "handle": "getpaseo",
-      "suggestedAction": "review-for-watch",
-      "score": 45,
-      "reasons": [
-        "10k+ best repo stars",
-        "1k+ median repo stars"
-      ],
-      "skillCount": 6,
-      "goldBasketCount": 0,
-      "totalStars": 129130,
-      "totalInstalls": 0,
-      "sampleSkillIds": [
-        "getpaseo/paseo:paseo"
       ]
     }
   ]
