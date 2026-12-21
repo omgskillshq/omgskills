@@ -41,7 +41,7 @@ interface RepoMeta {
 }
 
 interface SkillsShOptions {
-  /** Told how many listed skills got no repo data from GitHub. */
+  /** Told how many listed skills got no repo data because GitHub failed (not because the repo doesn't exist). */
   onFailedLookups?: (skills: number) => void;
   board?: "all-time" | "trending" | "hot";
   topLimit?: number;
@@ -59,6 +59,8 @@ const PAGE_SIZE = 200;
 const DEFAULT_TOP_LIMIT = 500;
 /** Pages read past the usual ones when spam pushes GitHub skills down a board. */
 const MAX_EXTRA_PAGES = 20;
+/** At the page cap, a list with this share of the asked-for GitHub skills is still the board's real top. */
+const MIN_REAL_SHARE_AT_CAP = 0.8;
 /** One non-GitHub host holding more of a board than this is flooding it (real ones hold about 5%). */
 const FLOOD_HOST_SHARE = 0.1;
 const FLOOD_HOST_MIN_ENTRIES = 20;
@@ -90,6 +92,9 @@ export function canKeepLastGoodSkillsShData(error: unknown, existingCount: numbe
 }
 
 const repoMetaCache = new Map<string, RepoMeta | null>();
+/** Repos GitHub didn't answer for, as opposed to repos that don't exist. */
+const failedRepoLookups = new Set<string>();
+const MISSING_REPO_STATUSES = new Set([404, 410, 451]);
 
 function isValidRepo(repo: string): boolean {
   return /^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/.test(repo);
@@ -205,9 +210,26 @@ async function mapWithConcurrency<T, R>(
 }
 
 /**
+ * Drops skills listed under GitHub repos that don't exist, which spam boards are full of. A repo GitHub
+ * failed to answer for is kept, so an outage shows up later as failed lookups rather than here.
+ */
+async function withoutMissingRepos(entries: SkillsShEntry[]): Promise<SkillsShEntry[]> {
+  const repos = [...new Set(entries.filter((entry) => isValidRepo(entry.source)).map((entry) => entry.source))];
+  await mapWithConcurrency(repos, DEFAULT_REPO_CONCURRENCY, getRepoMeta);
+  const missing = (source: string) => isValidRepo(source) && repoMetaCache.get(normalizeRepo(source)) === null
+    && !failedRepoLookups.has(normalizeRepo(source));
+  const kept = entries.filter((entry) => !missing(entry.source));
+  if (kept.length < entries.length) {
+    const gone = new Set(entries.filter((entry) => missing(entry.source)).map((entry) => normalizeRepo(entry.source)));
+    console.warn(`  skills.sh: dropped ${entries.length - kept.length} skills from ${gone.size} repos missing on GitHub`);
+  }
+  return kept;
+}
+
+/**
  * Board order, up to the `topLimit`-th GitHub skill. Other sources in between are kept, except hosts
  * that flood the board. A board with too few GitHub skills in reach counts as unavailable, so callers
- * keep their last good data.
+ * keep their last good data. Trending and hot count only repos that exist on GitHub.
  */
 async function fetchBoardEntries(
   board: NonNullable<SkillsShOptions["board"]>,
@@ -231,15 +253,18 @@ async function fetchBoardEntries(
     (page) => fetchPage(board, page, pageRetryBaseDelayMs, requestTimeoutMs),
   );
 
-  const merged = [first, ...rest].flatMap((page) => page.skills ?? []);
-  if (crawlAll) return { entries: merged, total };
+  const raw = [first, ...rest].flatMap((page) => page.skills ?? []);
+  if (crawlAll) return { entries: raw, total };
+  // All-time ranks lifetime installs and feeds install counts; it skips the GitHub lookups.
+  const real = board === "all-time" ? async (entries: SkillsShEntry[]) => entries : withoutMissingRepos;
+  const merged = await real(raw);
 
   const countRepos = (entries: SkillsShEntry[]) => entries.filter((entry) => isValidRepo(entry.source)).length;
   let repoEntries = countRepos(merged);
   // One page at a time, to go easy on the page rate limit.
   const lastPage = Math.min(maxPages, targetPages + MAX_EXTRA_PAGES);
   for (let page = targetPages; page < lastPage && repoEntries < limit; page++) {
-    const extra = (await fetchPage(board, page, pageRetryBaseDelayMs, requestTimeoutMs)).skills ?? [];
+    const extra = await real((await fetchPage(board, page, pageRetryBaseDelayMs, requestTimeoutMs)).skills ?? []);
     repoEntries += countRepos(extra);
     merged.push(...extra);
   }
@@ -248,11 +273,11 @@ async function fetchBoardEntries(
   const end = merged.findIndex((entry) => isValidRepo(entry.source) && --remaining === 0);
   const read = end < 0 ? merged : merged.slice(0, end + 1);
   const entries = withoutFloodingHosts(read, limit);
-  const cutShort = repoEntries < limit && lastPage < maxPages;
+  const cutShort = repoEntries < limit * MIN_REAL_SHARE_AT_CAP && lastPage < maxPages;
   // A whole board that was read to its end may simply be short; one mostly made of spam is not.
   if (cutShort || (repoEntries < limit / 2 && entries.length < read.length)) {
     throw new SkillsShUnavailableError(
-      `skills.sh ${board} board is flooded: only ${repoEntries} GitHub skills in its first ${read.length} entries`,
+      `skills.sh ${board} board is flooded: only ${repoEntries} real GitHub skills in its first ${lastPage} pages`,
     );
   }
   return { entries, total };
@@ -285,6 +310,7 @@ async function getRepoMeta(repoFullName: string): Promise<RepoMeta | null> {
     const e = err as { status?: number; message?: string };
     console.warn(`  skills.sh repo meta miss ${repoFullName}: ${e.status ?? "?"} ${e.message ?? String(err)}`);
     repoMetaCache.set(cacheKey, null);
+    if (!MISSING_REPO_STATUSES.has(e.status ?? 0)) failedRepoLookups.add(cacheKey);
     return null;
   }
 }
@@ -361,7 +387,7 @@ export async function searchSkillsSh(options: SkillsShOptions = {}): Promise<Ski
     return [repo, await getRepoMeta(repo)] as const;
   });
   const repoMeta = new Map(repoMetaPairs);
-  options.onFailedLookups?.(uniqueEntries.filter((entry) => !repoMeta.get(entry.source)).length);
+  options.onFailedLookups?.(uniqueEntries.filter((entry) => failedRepoLookups.has(normalizeRepo(entry.source))).length);
 
   const filteredByStars = uniqueEntries.filter((entry) => {
     const meta = repoMeta.get(entry.source);
