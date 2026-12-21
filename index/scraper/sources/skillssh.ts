@@ -286,7 +286,9 @@ async function fetchBoardEntries(
   const end = merged.findIndex((entry) => isValidRepo(entry.source) && --remaining === 0);
   const read = end < 0 ? merged : merged.slice(0, end + 1);
   const entries = withoutFloodingHosts(read, limit);
-  const cutShort = repoEntries < limit * MIN_REAL_SHARE_AT_CAP && lastPage < maxPages;
+  // All-time rows aren't checked on GitHub, and a short all-time list marks older skills new: it needs them all.
+  const needed = board === "all-time" ? limit : limit * MIN_REAL_SHARE_AT_CAP;
+  const cutShort = repoEntries < needed && lastPage < maxPages;
   // A whole board that was read to its end may simply be short; one mostly made of spam is not.
   if (cutShort || (repoEntries < limit / 2 && entries.length < read.length)) {
     throw new SkillsShUnavailableError(

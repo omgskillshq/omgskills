@@ -676,3 +676,10 @@ test("failed lookups add up over the whole board, and their skills are left out"
     assert.equal(entries.some(entry => entry.source === "down-x/kit"), false);
   });
 });
+
+test("a flooded all-time board needs every asked-for skill, even at the page cap", async () => {
+  // 35 pages in reach hold 2,000 real skills: enough for trending's rule, not for all-time's 3,000.
+  await withBoard([...spam(5_000), ...real(4_000)], async () => {
+    await assert.rejects(fetchSkillsShAllTime({ pageRetryBaseDelayMs: 0 }), isSkillsShUnavailableError);
+  });
+});
