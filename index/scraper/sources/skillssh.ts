@@ -59,8 +59,8 @@ const PAGE_SIZE = 200;
 const DEFAULT_TOP_LIMIT = 500;
 /** Pages read past the usual ones when spam pushes GitHub skills down a board. */
 const MAX_EXTRA_PAGES = 20;
-/** At the page cap, a list with this share of the asked-for GitHub skills is still the board's real top. */
-const MIN_REAL_SHARE_AT_CAP = 0.8;
+/** At the page cap, a list with this share of the asked-for GitHub skills is still the board's top: each was checked on GitHub. */
+const MIN_REAL_SHARE_AT_CAP = 0.5;
 /** One non-GitHub host holding more of a board than this is flooding it (real ones hold about 5%). */
 const FLOOD_HOST_SHARE = 0.1;
 const FLOOD_HOST_MIN_ENTRIES = 20;
@@ -217,23 +217,23 @@ async function mapWithConcurrency<T, R>(
 }
 
 /**
- * Drops skills listed under GitHub repos that don't exist, which spam boards are full of. A repo GitHub
- * failed to answer for is kept, so an outage shows up later as failed lookups rather than here.
+ * Keeps only skills from GitHub repos confirmed to exist; spam boards are full of made-up ones. `checked`
+ * holds every repo looked up for this board so far: when GitHub didn't answer for too many of them, the
+ * fakes can't be told apart, so the read stops with an error instead of quietly keeping old data.
  */
-async function withoutMissingRepos(entries: SkillsShEntry[]): Promise<SkillsShEntry[]> {
-  const repos = [...new Set(entries.filter((entry) => isValidRepo(entry.source)).map((entry) => entry.source))];
+async function withoutUnconfirmedRepos(entries: SkillsShEntry[], checked: Set<string>): Promise<SkillsShEntry[]> {
+  const repos = [...new Set(entries.filter((entry) => isValidRepo(entry.source)).map((entry) => normalizeRepo(entry.source)))];
   await mapWithConcurrency(repos, DEFAULT_REPO_CONCURRENCY, getRepoMeta);
-  const missing = (source: string) => isValidRepo(source) && repoMetaCache.get(normalizeRepo(source)) === null
-    && !failedRepoLookups.has(normalizeRepo(source));
-  const failed = repos.filter((repo) => failedRepoLookups.has(normalizeRepo(repo))).length;
-  if (failed > Math.max(1, repos.length * MAX_FAILED_LOOKUP_SHARE)) {
-    // Not an unavailable board: this must stop the job, not quietly keep old data or let fakes through.
-    throw new Error(`GitHub lookups failed for ${failed} of ${repos.length} repos on a skills.sh board`);
+  for (const repo of repos) checked.add(repo);
+  const failed = [...checked].filter((repo) => failedRepoLookups.has(repo)).length;
+  if (failed > Math.max(1, checked.size * MAX_FAILED_LOOKUP_SHARE)) {
+    throw new Error(`GitHub lookups failed for ${failed} of ${checked.size} repos on a skills.sh board`);
   }
-  const kept = entries.filter((entry) => !missing(entry.source));
+  const unconfirmed = (source: string) => isValidRepo(source) && !repoMetaCache.get(normalizeRepo(source));
+  const kept = entries.filter((entry) => !unconfirmed(entry.source));
   if (kept.length < entries.length) {
-    const gone = new Set(entries.filter((entry) => missing(entry.source)).map((entry) => normalizeRepo(entry.source)));
-    console.warn(`  skills.sh: dropped ${entries.length - kept.length} skills from ${gone.size} repos missing on GitHub`);
+    const gone = new Set(entries.filter((entry) => unconfirmed(entry.source)).map((entry) => normalizeRepo(entry.source)));
+    console.warn(`  skills.sh: dropped ${entries.length - kept.length} skills from ${gone.size} repos not found on GitHub`);
   }
   return kept;
 }
@@ -268,7 +268,8 @@ async function fetchBoardEntries(
   const raw = [first, ...rest].flatMap((page) => page.skills ?? []);
   if (crawlAll) return { entries: raw, total };
   // All-time ranks lifetime installs and feeds install counts; it skips the GitHub lookups.
-  const real = board === "all-time" ? async (entries: SkillsShEntry[]) => entries : withoutMissingRepos;
+  const checked = new Set<string>();
+  const real = async (entries: SkillsShEntry[]) => board === "all-time" ? entries : withoutUnconfirmedRepos(entries, checked);
   const merged = await real(raw);
 
   const countRepos = (entries: SkillsShEntry[]) => entries.filter((entry) => isValidRepo(entry.source)).length;

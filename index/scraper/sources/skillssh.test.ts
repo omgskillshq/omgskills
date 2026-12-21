@@ -559,8 +559,8 @@ test("a flooded all-time board still covers as many GitHub skills as asked for",
   });
 });
 
-test("a board only half read past its spam keeps the last good list", async () => {
-  await withBoard([...spam(4_350), ...real(900)], async () => {
+test("a board read past its spam to fewer than half the real skills keeps the last good list", async () => {
+  await withBoard([...spam(4_400), ...real(900)], async () => {
     await assert.rejects(fetchSkillsShBoard({ topLimit: 500, pageRetryBaseDelayMs: 0 }), isSkillsShUnavailableError);
   });
 });
@@ -602,7 +602,7 @@ test("only skills GitHub failed to answer for count as failed lookups", async ()
         pushed_at: "2026-07-01T00:00:00Z", topics: [] } };
       return (withinBoard as unknown as (a: typeof args) => Promise<unknown>)(args);
     }) as unknown as typeof octokit.rest.repos.get;
-    const hits = await searchSkillsSh({ board: "trending", pageRetryBaseDelayMs: 0, onFailedLookups: count => { failed = count; } });
+    const hits = await searchSkillsSh({ board: "all-time", pageRetryBaseDelayMs: 0, onFailedLookups: count => { failed = count; } });
     assert.deepEqual(hits.map(hit => hit.id), ["lookup-new/r:a"]);
   });
   // The renamed and repeated rows and the repo that doesn't exist are not failures; the 401 is.
@@ -621,13 +621,13 @@ test("fake GitHub repos at the top of a board are read past and left out", async
   });
 });
 
-test("at the page cap, a list with most of the asked-for real skills is used", async () => {
-  // Dec 21: fake repos 23 pages deep left the top 404 real skills in reach.
+test("at the page cap, a list with half the asked-for real skills is used", async () => {
+  // Dec 21: fake repos 23 pages deep left 387-404 real skills in reach.
   const fakes = Array.from({ length: 4_100 }, (_, n) => skill(`fake-${n % 300}/kit`, `skill-${n}`, 5_000));
-  await withBoard([...fakes, ...real(404), ...fakes], async () => {
-    assert.equal((await fetchSkillsShBoard({ topLimit: 500, pageRetryBaseDelayMs: 0 })).entries.length, 404);
+  await withBoard([...fakes, ...real(250), ...fakes], async () => {
+    assert.equal((await fetchSkillsShBoard({ topLimit: 500, pageRetryBaseDelayMs: 0 })).entries.length, 250);
   });
-  await withBoard([...fakes, ...real(399), ...fakes], async () => {
+  await withBoard([...fakes, ...real(249), ...fakes], async () => {
     await assert.rejects(fetchSkillsShBoard({ topLimit: 500, pageRetryBaseDelayMs: 0 }), isSkillsShUnavailableError);
   });
 });
@@ -650,5 +650,29 @@ test("repos GitHub blocked count as missing; many failed lookups stop the job", 
     }) as unknown as typeof octokit.rest.repos.get;
     await assert.rejects(fetchSkillsShBoard({ topLimit: 500, pageRetryBaseDelayMs: 0 }),
       error => !isSkillsShUnavailableError(error) && /GitHub lookups failed for 30 of 31 repos/.test(String(error)));
+  });
+});
+
+test("failed lookups add up over the whole board, and their skills are left out", async () => {
+  // One failure on each extra page stays under the limit page by page, but not in total.
+  const pageOf = (n: number) => [skill(`down-${n}/kit`, `d-${n}`, 5_000), ...Array.from({ length: 199 }, (_, i) =>
+    skill(`fake-${n}-${i % 4}/kit`, `f-${n}-${i}`, 5_000))];
+  await withBoard([...real(150), ...Array.from({ length: 22 }, (_, n) => pageOf(n)).flat()], async () => {
+    const withinBoard = octokit.rest.repos.get;
+    octokit.rest.repos.get = (async (args: { owner: string; repo: string }) => {
+      if (args.owner.startsWith("down-")) throw Object.assign(new Error("API rate limit exceeded"), { status: 403 });
+      return (withinBoard as unknown as (a: typeof args) => Promise<unknown>)(args);
+    }) as unknown as typeof octokit.rest.repos.get;
+    // Page 0: 1 failed of 6 repos, page 1: 1 of 9; together 2 of 11.
+    await assert.rejects(fetchSkillsShBoard({ topLimit: 200, pageRetryBaseDelayMs: 0 }), /GitHub lookups failed for 2 of 11 repos/);
+  });
+  await withBoard([skill("down-x/kit", "d", 9_000), ...real(40)], async () => {
+    const withinBoard = octokit.rest.repos.get;
+    octokit.rest.repos.get = (async (args: { owner: string; repo: string }) => {
+      if (args.owner === "down-x") throw Object.assign(new Error("Server Error"), { status: 502 });
+      return (withinBoard as unknown as (a: typeof args) => Promise<unknown>)(args);
+    }) as unknown as typeof octokit.rest.repos.get;
+    const { entries } = await fetchSkillsShBoard({ topLimit: 500, pageRetryBaseDelayMs: 0 });
+    assert.equal(entries.some(entry => entry.source === "down-x/kit"), false);
   });
 });
