@@ -631,3 +631,24 @@ test("at the page cap, a list with most of the asked-for real skills is used", a
     await assert.rejects(fetchSkillsShBoard({ topLimit: 500, pageRetryBaseDelayMs: 0 }), isSkillsShUnavailableError);
   });
 });
+
+test("repos GitHub blocked count as missing; many failed lookups stop the job", async () => {
+  const rows = [...Array.from({ length: 30 }, (_, n) => skill(`blocked-${n}/kit`, `s-${n}`, 9_000)), ...real(40)];
+  await withBoard(rows, async () => {
+    const withinBoard = octokit.rest.repos.get;
+    octokit.rest.repos.get = (async (args: { owner: string; repo: string }) => {
+      if (args.owner.startsWith("blocked-")) throw Object.assign(new Error("Repository access blocked"), { status: 403 });
+      return (withinBoard as unknown as (a: typeof args) => Promise<unknown>)(args);
+    }) as unknown as typeof octokit.rest.repos.get;
+    assert.equal((await fetchSkillsShBoard({ topLimit: 500, pageRetryBaseDelayMs: 0 })).entries.length, 40);
+  });
+  await withBoard([...Array.from({ length: 30 }, (_, n) => skill(`quota-${n}/kit`, `s-${n}`, 9_000)), ...real(40)], async () => {
+    const withinBoard = octokit.rest.repos.get;
+    octokit.rest.repos.get = (async (args: { owner: string; repo: string }) => {
+      if (args.owner.startsWith("quota-")) throw Object.assign(new Error("API rate limit exceeded"), { status: 403 });
+      return (withinBoard as unknown as (a: typeof args) => Promise<unknown>)(args);
+    }) as unknown as typeof octokit.rest.repos.get;
+    await assert.rejects(fetchSkillsShBoard({ topLimit: 500, pageRetryBaseDelayMs: 0 }),
+      error => !isSkillsShUnavailableError(error) && /GitHub lookups failed for 30 of 31 repos/.test(String(error)));
+  });
+});

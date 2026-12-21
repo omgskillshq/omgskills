@@ -95,6 +95,13 @@ const repoMetaCache = new Map<string, RepoMeta | null>();
 /** Repos GitHub didn't answer for, as opposed to repos that don't exist. */
 const failedRepoLookups = new Set<string>();
 const MISSING_REPO_STATUSES = new Set([404, 410, 451]);
+/** Above this share of a board's repos without an answer from GitHub, its fake repos can't be told apart. */
+const MAX_FAILED_LOOKUP_SHARE = 0.1;
+
+/** Gone, or blocked by GitHub ("Repository access blocked" is a 403, unlike a rate limit). */
+function isMissingRepoError(status: number | undefined, message: string | undefined): boolean {
+  return MISSING_REPO_STATUSES.has(status ?? 0) || (status === 403 && /access blocked|disabled/i.test(message ?? ""));
+}
 
 function isValidRepo(repo: string): boolean {
   return /^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/.test(repo);
@@ -218,6 +225,11 @@ async function withoutMissingRepos(entries: SkillsShEntry[]): Promise<SkillsShEn
   await mapWithConcurrency(repos, DEFAULT_REPO_CONCURRENCY, getRepoMeta);
   const missing = (source: string) => isValidRepo(source) && repoMetaCache.get(normalizeRepo(source)) === null
     && !failedRepoLookups.has(normalizeRepo(source));
+  const failed = repos.filter((repo) => failedRepoLookups.has(normalizeRepo(repo))).length;
+  if (failed > Math.max(1, repos.length * MAX_FAILED_LOOKUP_SHARE)) {
+    // Not an unavailable board: this must stop the job, not quietly keep old data or let fakes through.
+    throw new Error(`GitHub lookups failed for ${failed} of ${repos.length} repos on a skills.sh board`);
+  }
   const kept = entries.filter((entry) => !missing(entry.source));
   if (kept.length < entries.length) {
     const gone = new Set(entries.filter((entry) => missing(entry.source)).map((entry) => normalizeRepo(entry.source)));
@@ -310,7 +322,7 @@ async function getRepoMeta(repoFullName: string): Promise<RepoMeta | null> {
     const e = err as { status?: number; message?: string };
     console.warn(`  skills.sh repo meta miss ${repoFullName}: ${e.status ?? "?"} ${e.message ?? String(err)}`);
     repoMetaCache.set(cacheKey, null);
-    if (!MISSING_REPO_STATUSES.has(e.status ?? 0)) failedRepoLookups.add(cacheKey);
+    if (!isMissingRepoError(e.status, e.message)) failedRepoLookups.add(cacheKey);
     return null;
   }
 }
