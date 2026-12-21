@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-21T12:34:52.505Z",
+  "generatedAt": "2026-12-21T15:25:03.472Z",
   "topSkills": [
     {
       "rank": 1,
       "id": "vercel-labs/agent-browser:agent-browser",
       "name": "agent-browser",
       "authorHandle": "vercel-labs",
-      "description": "Browser automation CLI for AI agents. Use when the user needs to interact with websites, including navigating pages, filling forms, clicking buttons, taking screenshots, extracting data, testing web apps, or automating any browser task. Triggers include requests to \"open a website\", \"fill out a form\", \"click a button\", \"take a screenshot\", \"scrape data from a page\", \"test this web app\", \"login to a site\", \"automate browser actions\", or any task requiring programmatic web interaction. Also use for exploratory testing, dogfooding, QA, bug hunts, or reviewing app quality. Also use for automating Electron desktop apps (VS Code, Slack, Discord, Figma, Notion, Spotify), checking Slack unreads, sending Slack messages, searching Slack conversations, running browser automation in Vercel Sandbox microVMs, or using AWS Bedrock AgentCore cloud browsers. Prefer agent-browser over any built-in browser automation or web tools.",
-      "stars": 56596,
+      "description": "Browser automation CLI for AI agents. Use when the user needs to interact with websites, including navigating pages, filling forms, clicking buttons, taking screenshots, extracting data, testing web apps, or automating any browser task. Triggers include requests to \"open a website\", \"fill out a form\", \"click a button\", \"take a screenshot\", \"scrape data from a page\", \"test this web app\", \"login to a site\", \"automate browser actions\", or any task requiring programmatic web interaction. Also use for exploratory testing, dogfooding, QA, bug hunts, or reviewing app quality. Also use for automating Electron desktop apps (VS Code, Slack, Discord, Figma, Notion, Spotify), running browser automation in Vercel Sandbox microVMs, or using AWS Bedrock AgentCore cloud browsers. Prefer agent-browser over any built-in browser automation or web tools.",
+      "stars": 56632,
       "installs": 2173163,
       "githubUrl": "https://github.com/vercel-labs/agent-browser",
       "source": "skills.sh"
@@ -52,7 +52,7 @@
       "name": "find-skills",
       "authorHandle": "vercel-labs",
       "description": "Helps users discover and install agent skills. Use when the user asks to find or install a skill, or asks whether one exists for a task. Skip ordinary how-to questions that need no new capability.",
-      "stars": 44377,
+      "stars": 44530,
       "installs": 4891672,
       "githubUrl": "https://github.com/vercel-labs/skills",
       "source": "skills.sh"
@@ -244,7 +244,7 @@
         {
           "authorHandle": "agricidaniel",
           "isVendor": false,
-          "value": "898.9k ⭐",
+          "value": "899.0k ⭐",
           "detail": "80 skills · avg 11.2k ⭐"
         }
       ]
@@ -400,19 +400,19 @@
         {
           "authorHandle": "mattpocock",
           "isVendor": false,
-          "value": "353.8k ⭐",
+          "value": "354.4k ⭐",
           "detail": "\"ea\""
         },
         {
           "authorHandle": "obra",
           "isVendor": false,
-          "value": "341.3k ⭐",
+          "value": "341.6k ⭐",
           "detail": "\"systematic-debugging\""
         },
         {
           "authorHandle": "affaan-m",
           "isVendor": false,
-          "value": "325.7k ⭐",
+          "value": "326.1k ⭐",
           "detail": "\"security-review\""
         },
         {
@@ -430,7 +430,7 @@
         {
           "authorHandle": "dietrichgebert",
           "isVendor": false,
-          "value": "217.2k ⭐",
+          "value": "217.6k ⭐",
           "detail": "\"ponytail\""
         },
         {
@@ -442,13 +442,13 @@
         {
           "authorHandle": "anthropics",
           "isVendor": true,
-          "value": "210.2k ⭐",
+          "value": "210.5k ⭐",
           "detail": "\"pptx\""
         },
         {
           "authorHandle": "stablyai",
           "isVendor": false,
-          "value": "198.7k ⭐",
+          "value": "201.4k ⭐",
           "detail": "\"orca-cli\""
         },
         {
@@ -466,7 +466,7 @@
         {
           "authorHandle": "f",
           "isVendor": false,
-          "value": "180.4k ⭐",
+          "value": "180.5k ⭐",
           "detail": "\"prompt-lookup\""
         },
         {
@@ -478,25 +478,25 @@
         {
           "authorHandle": "nextlevelbuilder",
           "isVendor": false,
-          "value": "166.0k ⭐",
+          "value": "166.4k ⭐",
           "detail": "\"ui-ux-pro-max\""
         },
         {
           "authorHandle": "langgenius",
           "isVendor": false,
-          "value": "163.4k ⭐",
+          "value": "163.5k ⭐",
           "detail": "\"backend-code-review\""
         },
         {
           "authorHandle": "github",
           "isVendor": true,
-          "value": "156.4k ⭐",
+          "value": "156.5k ⭐",
           "detail": "\"add-community-extension\""
         },
         {
           "authorHandle": "garrytan",
           "isVendor": false,
-          "value": "145.1k ⭐",
+          "value": "145.2k ⭐",
           "detail": "\"gstack\""
         },
         {
@@ -508,13 +508,13 @@
         {
           "authorHandle": "openai",
           "isVendor": true,
-          "value": "139.3k ⭐",
+          "value": "139.5k ⭐",
           "detail": "\"skill-creator\""
         },
         {
           "authorHandle": "leonxlnx",
           "isVendor": false,
-          "value": "131.7k ⭐",
+          "value": "132.0k ⭐",
           "detail": "\"design-taste-frontend\""
         }
       ]
@@ -553,8 +553,8 @@
         {
           "authorHandle": "dietrichgebert",
           "isVendor": false,
-          "value": "174.9k avg ⭐",
-          "detail": "6 skills · 1.0M total ⭐"
+          "value": "175.0k avg ⭐",
+          "detail": "6 skills · 1.1M total ⭐"
         },
         {
           "authorHandle": "n8n-io",
@@ -571,14 +571,14 @@
         {
           "authorHandle": "nextlevelbuilder",
           "isVendor": false,
-          "value": "137.8k avg ⭐",
-          "detail": "7 skills · 964.9k total ⭐"
+          "value": "137.9k avg ⭐",
+          "detail": "7 skills · 965.3k total ⭐"
         },
         {
           "authorHandle": "stablyai",
           "isVendor": false,
-          "value": "98.2k avg ⭐",
-          "detail": "9 skills · 883.5k total ⭐"
+          "value": "98.5k avg ⭐",
+          "detail": "9 skills · 886.2k total ⭐"
         },
         {
           "authorHandle": "supabase",
@@ -589,14 +589,14 @@
         {
           "authorHandle": "leonxlnx",
           "isVendor": false,
-          "value": "96.9k avg ⭐",
-          "detail": "5 skills · 484.7k total ⭐"
+          "value": "97.0k avg ⭐",
+          "detail": "5 skills · 485.0k total ⭐"
         },
         {
           "authorHandle": "egonex-ai",
           "isVendor": false,
-          "value": "96.8k avg ⭐",
-          "detail": "9 skills · 871.6k total ⭐"
+          "value": "96.9k avg ⭐",
+          "detail": "9 skills · 871.7k total ⭐"
         },
         {
           "authorHandle": "addyosmani",
@@ -638,7 +638,7 @@
           "authorHandle": "paperclipai",
           "isVendor": false,
           "value": "72.8k avg ⭐",
-          "detail": "10 skills · 728.1k total ⭐"
+          "detail": "10 skills · 728.3k total ⭐"
         },
         {
           "authorHandle": "fission-ai",
@@ -930,7 +930,7 @@
       "authorHandle": "mattpocock",
       "isVendor": false,
       "skillCount": 63,
-      "totalStars": 13504844,
+      "totalStars": 13505470,
       "totalInstalls": 13684296,
       "trophies": [
         "🏆 Most Influential",
@@ -944,7 +944,7 @@
       "authorHandle": "microsoft",
       "isVendor": true,
       "skillCount": 682,
-      "totalStars": 13228914,
+      "totalStars": 13229138,
       "totalInstalls": 20891890,
       "trophies": [
         "🏆 Most Influential",
@@ -958,7 +958,7 @@
       "authorHandle": "obra",
       "isVendor": false,
       "skillCount": 59,
-      "totalStars": 4583500,
+      "totalStars": 4583856,
       "totalInstalls": 1527442,
       "trophies": [
         "🏆 Most Influential",
@@ -972,7 +972,7 @@
       "authorHandle": "affaan-m",
       "isVendor": false,
       "skillCount": 298,
-      "totalStars": 84365210,
+      "totalStars": 84365589,
       "totalInstalls": 0,
       "trophies": [
         "🏆 Most Influential",
@@ -998,7 +998,7 @@
       "authorHandle": "anthropics",
       "isVendor": true,
       "skillCount": 364,
-      "totalStars": 13680994,
+      "totalStars": 13681332,
       "totalInstalls": 239434,
       "trophies": [
         "🏆 Most Influential",
@@ -1010,7 +1010,7 @@
       "authorHandle": "github",
       "isVendor": true,
       "skillCount": 465,
-      "totalStars": 12488192,
+      "totalStars": 12488289,
       "totalInstalls": 0,
       "trophies": [
         "🏆 Most Influential",
@@ -1022,7 +1022,7 @@
       "authorHandle": "garrytan",
       "isVendor": false,
       "skillCount": 57,
-      "totalStars": 7872971,
+      "totalStars": 7873067,
       "totalInstalls": 0,
       "trophies": [
         "🏆 Most Influential",
@@ -1034,7 +1034,7 @@
       "authorHandle": "n8n-io",
       "isVendor": true,
       "skillCount": 43,
-      "totalStars": 6029344,
+      "totalStars": 6029409,
       "totalInstalls": 0,
       "trophies": [
         "🏆 Most Influential",
@@ -1046,7 +1046,7 @@
       "authorHandle": "google",
       "isVendor": false,
       "skillCount": 170,
-      "totalStars": 3058055,
+      "totalStars": 3058159,
       "totalInstalls": 4551711,
       "trophies": [
         "⚡ Most Used",
@@ -1058,7 +1058,7 @@
       "authorHandle": "heygen-com",
       "isVendor": true,
       "skillCount": 41,
-      "totalStars": 2059540,
+      "totalStars": 2059981,
       "totalInstalls": 8014589,
       "trophies": [
         "🏆 Most Influential",
@@ -1070,7 +1070,7 @@
       "authorHandle": "vercel-labs",
       "isVendor": true,
       "skillCount": 130,
-      "totalStars": 1551763,
+      "totalStars": 1551990,
       "totalInstalls": 7064835,
       "trophies": [
         "🏆 Most Influential",
@@ -1082,7 +1082,7 @@
       "authorHandle": "remotion-dev",
       "isVendor": false,
       "skillCount": 44,
-      "totalStars": 1159636,
+      "totalStars": 1159789,
       "totalInstalls": 7834952,
       "trophies": [
         "🏆 Most Influential",
@@ -1106,7 +1106,7 @@
       "authorHandle": "k-dense-ai",
       "isVendor": false,
       "skillCount": 133,
-      "totalStars": 6996082,
+      "totalStars": 6996180,
       "totalInstalls": 0,
       "trophies": [
         "🏆 Most Influential",
@@ -1117,7 +1117,7 @@
       "authorHandle": "openai",
       "isVendor": true,
       "skillCount": 414,
-      "totalStars": 4826757,
+      "totalStars": 4827082,
       "totalInstalls": 0,
       "trophies": [
         "💎 Peak Achiever",
@@ -1128,7 +1128,7 @@
       "authorHandle": "thedotmack",
       "isVendor": false,
       "skillCount": 25,
-      "totalStars": 1860655,
+      "totalStars": 1860759,
       "totalInstalls": 0,
       "trophies": [
         "🏆 Most Influential",
@@ -1139,7 +1139,7 @@
       "authorHandle": "bytedance",
       "isVendor": false,
       "skillCount": 23,
-      "totalStars": 1855929,
+      "totalStars": 1855952,
       "totalInstalls": 0,
       "trophies": [
         "🏆 Most Influential",
@@ -1161,7 +1161,7 @@
       "authorHandle": "emilkowalski",
       "isVendor": false,
       "skillCount": 23,
-      "totalStars": 1148290,
+      "totalStars": 1148417,
       "totalInstalls": 5146557,
       "trophies": [
         "⚡ Most Used",
@@ -1172,7 +1172,7 @@
       "authorHandle": "dietrichgebert",
       "isVendor": false,
       "skillCount": 6,
-      "totalStars": 1049658,
+      "totalStars": 1050117,
       "totalInstalls": 178592,
       "trophies": [
         "💎 Peak Achiever",
@@ -1183,7 +1183,7 @@
       "authorHandle": "nextlevelbuilder",
       "isVendor": false,
       "skillCount": 7,
-      "totalStars": 964927,
+      "totalStars": 965253,
       "totalInstalls": 0,
       "trophies": [
         "💎 Peak Achiever",
@@ -1194,7 +1194,7 @@
       "authorHandle": "stablyai",
       "isVendor": false,
       "skillCount": 9,
-      "totalStars": 883480,
+      "totalStars": 886204,
       "totalInstalls": 0,
       "trophies": [
         "💎 Peak Achiever",
@@ -1205,7 +1205,7 @@
       "authorHandle": "leonxlnx",
       "isVendor": false,
       "skillCount": 5,
-      "totalStars": 484691,
+      "totalStars": 484994,
       "totalInstalls": 0,
       "trophies": [
         "💎 Peak Achiever",
@@ -1216,7 +1216,7 @@
       "authorHandle": "larksuite",
       "isVendor": true,
       "skillCount": 32,
-      "totalStars": 478985,
+      "totalStars": 479002,
       "totalInstalls": 11819501,
       "trophies": [
         "⚡ Most Used",
@@ -1227,7 +1227,7 @@
       "authorHandle": "backnotprop",
       "isVendor": false,
       "skillCount": 57,
-      "totalStars": 175567,
+      "totalStars": 175608,
       "totalInstalls": 1316409,
       "trophies": [
         "⚡ Most Used",
@@ -1315,7 +1315,7 @@
       "authorHandle": "ruvnet",
       "isVendor": false,
       "skillCount": 182,
-      "totalStars": 12609962,
+      "totalStars": 12610030,
       "totalInstalls": 0,
       "trophies": [
         "📚 Most Prolific"
@@ -1325,7 +1325,7 @@
       "authorHandle": "wshobson",
       "isVendor": false,
       "skillCount": 251,
-      "totalStars": 10044572,
+      "totalStars": 10044987,
       "totalInstalls": 0,
       "trophies": [
         "📚 Most Prolific"
@@ -1335,7 +1335,7 @@
       "authorHandle": "lobehub",
       "isVendor": false,
       "skillCount": 49,
-      "totalStars": 3926246,
+      "totalStars": 3926258,
       "totalInstalls": 0,
       "trophies": [
         "🎯 Most Consistent"
@@ -1345,7 +1345,7 @@
       "authorHandle": "nvidia",
       "isVendor": false,
       "skillCount": 878,
-      "totalStars": 3678031,
+      "totalStars": 3678106,
       "totalInstalls": 0,
       "trophies": [
         "📚 Most Prolific"
@@ -1355,7 +1355,7 @@
       "authorHandle": "vercel",
       "isVendor": false,
       "skillCount": 87,
-      "totalStars": 3321606,
+      "totalStars": 3321618,
       "totalInstalls": 0,
       "trophies": [
         "💎 Peak Achiever"
@@ -1365,7 +1365,7 @@
       "authorHandle": "addyosmani",
       "isVendor": false,
       "skillCount": 36,
-      "totalStars": 2968707,
+      "totalStars": 2968829,
       "totalInstalls": 0,
       "trophies": [
         "🎯 Most Consistent"
@@ -1375,7 +1375,7 @@
       "authorHandle": "alirezarezvani",
       "isVendor": false,
       "skillCount": 135,
-      "totalStars": 2920988,
+      "totalStars": 2921026,
       "totalInstalls": 0,
       "trophies": [
         "📚 Most Prolific"
@@ -1395,7 +1395,7 @@
       "authorHandle": "flutter",
       "isVendor": false,
       "skillCount": 57,
-      "totalStars": 2288092,
+      "totalStars": 2288101,
       "totalInstalls": 0,
       "trophies": [
         "💎 Peak Achiever"
@@ -1405,7 +1405,7 @@
       "authorHandle": "google-gemini",
       "isVendor": true,
       "skillCount": 48,
-      "totalStars": 2281811,
+      "totalStars": 2281834,
       "totalInstalls": 0,
       "trophies": [
         "🏆 Most Influential"
@@ -1415,7 +1415,7 @@
       "authorHandle": "supabase",
       "isVendor": true,
       "skillCount": 22,
-      "totalStars": 2155329,
+      "totalStars": 2155359,
       "totalInstalls": 0,
       "trophies": [
         "🎯 Most Consistent"
@@ -1425,7 +1425,7 @@
       "authorHandle": "pytorch",
       "isVendor": true,
       "skillCount": 37,
-      "totalStars": 2054781,
+      "totalStars": 2054803,
       "totalInstalls": 0,
       "trophies": [
         "🏆 Most Influential"
@@ -1435,7 +1435,7 @@
       "authorHandle": "getsentry",
       "isVendor": true,
       "skillCount": 179,
-      "totalStars": 1427260,
+      "totalStars": 1427264,
       "totalInstalls": 0,
       "trophies": [
         "📚 Most Prolific"
@@ -1445,7 +1445,7 @@
       "authorHandle": "fission-ai",
       "isVendor": false,
       "skillCount": 16,
-      "totalStars": 1163806,
+      "totalStars": 1163858,
       "totalInstalls": 0,
       "trophies": [
         "🎯 Most Consistent"
@@ -1465,7 +1465,7 @@
       "authorHandle": "agricidaniel",
       "isVendor": false,
       "skillCount": 80,
-      "totalStars": 898883,
+      "totalStars": 898960,
       "totalInstalls": 0,
       "trophies": [
         "🏆 Most Influential"
@@ -1475,7 +1475,7 @@
       "authorHandle": "egonex-ai",
       "isVendor": false,
       "skillCount": 9,
-      "totalStars": 871604,
+      "totalStars": 871694,
       "totalInstalls": 0,
       "trophies": [
         "🎯 Most Consistent"
@@ -1485,7 +1485,7 @@
       "authorHandle": "paperclipai",
       "isVendor": false,
       "skillCount": 10,
-      "totalStars": 728104,
+      "totalStars": 728277,
       "totalInstalls": 0,
       "trophies": [
         "🎯 Most Consistent"
@@ -1495,7 +1495,7 @@
       "authorHandle": "huggingface",
       "isVendor": true,
       "skillCount": 66,
-      "totalStars": 552418,
+      "totalStars": 552469,
       "totalInstalls": 0,
       "trophies": [
         "💎 Peak Achiever"
@@ -1505,7 +1505,7 @@
       "authorHandle": "f",
       "isVendor": false,
       "skillCount": 3,
-      "totalStars": 527587,
+      "totalStars": 527641,
       "totalInstalls": 0,
       "trophies": [
         "💎 Peak Achiever"
@@ -1525,7 +1525,7 @@
       "authorHandle": "angular",
       "isVendor": false,
       "skillCount": 7,
-      "totalStars": 507161,
+      "totalStars": 507164,
       "totalInstalls": 0,
       "trophies": [
         "🎯 Most Consistent"
@@ -1535,7 +1535,7 @@
       "authorHandle": "langgenius",
       "isVendor": false,
       "skillCount": 4,
-      "totalStars": 481097,
+      "totalStars": 481153,
       "totalInstalls": 0,
       "trophies": [
         "💎 Peak Achiever"
@@ -1545,7 +1545,7 @@
       "authorHandle": "facebook",
       "isVendor": true,
       "skillCount": 12,
-      "totalStars": 275164,
+      "totalStars": 275174,
       "totalInstalls": 0,
       "trophies": [
         "💎 Peak Achiever"
@@ -1555,7 +1555,7 @@
       "authorHandle": "pbakaus",
       "isVendor": false,
       "skillCount": 7,
-      "totalStars": 201213,
+      "totalStars": 201480,
       "totalInstalls": 503314,
       "trophies": [
         "⚡ Most Used"
