@@ -162,7 +162,8 @@ export async function fetchPublishedCatalogIdentity(
 /**
  * Keeps one loaded catalog. Once it is `cacheMs` old, only the first track's small manifest is
  * read again: asset names carry their content hash, so the same manifest means the same data and
- * the large files are not downloaded again. Data from a fallback track is always reloaded, and so
+ * the large files are not downloaded again. If it can't be read, the catalog is kept and checked
+ * again after another `cacheMs`. Data from a fallback track is always reloaded, and so
  * is everything with `reuse: false`, for a value that collects more data the longer it is kept.
  */
 function cachedLoader<T>(
@@ -181,8 +182,9 @@ function cachedLoader<T>(
   async function refresh(): Promise<Loaded> {
     const first = tracks[0]?.manifestUrl;
     const manifest = first ? await fetchJson(first, fetcher).then((value) => JSON.stringify(value), () => null) : null;
-    if (manifest !== null && kept?.manifest === manifest) return kept;
-    // Let go of the old catalog first, so two are never in memory at once.
+    // A manifest that can't be read right now is no reason to drop a good catalog.
+    if (kept && (manifest === null || kept.manifest === manifest)) return kept;
+    // Let go of the old catalog before loading, so this cache never holds two.
     kept = null;
     let usedFallback = false;
     const value = await load((input, init) => {

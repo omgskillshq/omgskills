@@ -179,10 +179,16 @@ test("a catalog from a fallback track is replaced once the first track works aga
   fixtures["https://example.test/crawl4/skills.json"] = { body: [{ id: "crawl/repo" }] };
   now = 200;
   assert.deepEqual(await load(), [{ id: "crawl/repo" }]);
-  // An unreadable first manifest falls back without being kept.
+  // A first manifest that can't be read keeps the good catalog instead of falling back.
+  const firstManifest = fixtures[first];
   fixtures[first] = { body: null, status: 500 };
   now = 400;
-  assert.deepEqual(await load(), [{ id: "v2/repo" }]);
+  assert.deepEqual(await load(), [{ id: "crawl/repo" }]);
+  // Once it can be read again, a new publish is picked up.
+  fixtures[first] = { body: { ...(firstManifest.body as object), generatedAt: "later" } };
+  fixtures["https://example.test/crawl4/skills.json"] = { body: [{ id: "crawl/new" }] };
+  now = 600;
+  assert.deepEqual(await load(), [{ id: "crawl/new" }]);
 });
 
 test("hint identity checks only the detail shards holding the hints, never the full skills asset", async () => {
