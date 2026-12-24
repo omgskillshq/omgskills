@@ -9,8 +9,12 @@
 
 export const CATALOG_DOWNLOAD_STORE = "catalog-download-limits";
 
-// The heaviest real address measured in December 2026 made about 40 of these downloads a day.
-export const CATALOG_DOWNLOADS_PER_DAY = 200;
+// Measured over December 17-24, 2026: the heaviest ordinary address made 27 of these downloads
+// on its busiest day (our npm MCP server downloads one each time it starts, and one more when a
+// new catalog is published, about once or twice a week since December 24). Two addresses whose
+// server restarts all day made 170 to 600 and were about 40% of the site's bandwidth. A deploy's
+// own checks read only the small manifests.
+export const CATALOG_DOWNLOADS_PER_DAY = 50;
 
 // Every published data file of 1 MB or more must match; a test checks this against site/data.
 // This stops a stuck or careless client. It is not a defence against someone evading it on
