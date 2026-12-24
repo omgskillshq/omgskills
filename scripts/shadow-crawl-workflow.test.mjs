@@ -125,7 +125,11 @@ test("report-only dispatch cannot enter the production writer job", () => {
   );
 });
 
-test("creator coverage maintenance is bounded, weekly, manual, and stays inside the writer job", () => {
+test("the crawl runs once a week, on the day its weekly tasks run", () => {
+  assert.deepEqual([...workflow.matchAll(/cron: "([^"]+)"/g)].map(match => match[1]), ["17 6 * * 0"]);
+});
+
+test("creator coverage maintenance is bounded, manual, and stays inside the writer job", () => {
   const writerJob = workflow.match(
     /  shadow-crawl-health:\n[\s\S]*?(?=\n  [a-zA-Z0-9_-]+:|\s*$)/,
   )?.[0];
@@ -133,10 +137,8 @@ test("creator coverage maintenance is bounded, weekly, manual, and stays inside 
   assert.ok(writerJob, "shadow-crawl-health job missing");
   assert.match(workflow, /creator_coverage:\n[\s\S]*?default: false\n[\s\S]*?type: boolean/);
   assert.match(workflow, /creator_handles:\n[\s\S]*?required: false\n[\s\S]*?type: string/);
-  assert.match(writerJob, /EVENT_SCHEDULE: \$\{\{ github\.event\.schedule \|\| '' \}\}/);
-  assert.match(writerJob, /\[ "\$EVENT_SCHEDULE" = "0 6 \* \* \*" \].*\[ "\$\(date -u \+%u\)" = "7" \]/);
-  assert.match(writerJob, /MANUAL_CREATOR_COVERAGE: \$\{\{ inputs\.creator_coverage == true && '1' \|\| '0' \}\}/);
-  assert.match(writerJob, /npm run scrape:shadow -- --cadence=fast/);
+  assert.match(writerJob, /if \[ "\$\{\{ inputs\.creator_coverage == true \}\}" = "true" \]; then\n\s+npm run scrape:shadow -- --cadence=fast\n\s+else\n\s+npm run scrape:shadow\n/);
+  assert.equal(writerJob.match(/^        if: .*inputs\.creator_coverage == true/gm)?.length, 2);
   assert.match(writerJob, /args=\(--maintain --limit=125\)/);
   assert.match(writerJob, /args\+=\("--creators=\$CREATOR_HANDLES"\)/);
   assert.match(writerJob, /npm run crawl4:creator-backfill -- "\$\{args\[@\]\}"/);

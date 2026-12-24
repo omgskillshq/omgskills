@@ -21,7 +21,7 @@ import {
  * version into the items added before, so people can install them. Only in Sets that take updates automatically (an
  * owner who reviews updates never approved this content), only while the owner's copy can't sync for a lasting
  * reason (a skill waiting to sync is the owner's to share), and only when the public SKILL.md is the same skill.
- * Run hourly by catalog-index-background, a slice of the items at a time.
+ * Run daily by catalog-index-background, a slice of the items at a time.
  */
 
 /** The view-only reasons a public version replaces: not recognized as a library skill, only on the Mac, too large. */
@@ -46,6 +46,8 @@ export type SetPublicLinkDeps = {
   cursor: string | null;
   /** The last run's `later`. */
   later?: Record<string, string>;
+  /** True once the run is out of time: checked before each lookup, so a slow batch stops where it is. */
+  shouldStop?: () => boolean;
   now?: () => number;
 };
 
@@ -56,8 +58,8 @@ const MAX_LOOKUPS = 20;
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** A Set that already holds the public skill rarely stops holding it: looked at again after a month. */
 const DUPLICATE_WAIT_MS = 30 * DAY_MS;
-/** No public version found (none, another skill there, or GitHub unavailable): looked up again the next day. */
-const NOT_FOUND_WAIT_MS = DAY_MS;
+/** No public version found (none, another skill there, or GitHub unavailable): looked up again by the next daily run (a full day would just miss it). */
+const NOT_FOUND_WAIT_MS = 20 * 60 * 60 * 1000;
 /** Most items remembered; the soonest due are dropped first. */
 const MAX_LATER = 5_000;
 
@@ -107,7 +109,7 @@ export async function linkSyncedSetItemsToPublic(pool: Pool, deps: SetPublicLink
   for (const [index, row] of due.entries()) {
     const key = keys.get(row.syncedSkillId);
     if (!key || !await ownersCopyWontSync(pool, row, key)) continue;
-    if (lookups >= MAX_LOOKUPS) {
+    if (lookups >= MAX_LOOKUPS || deps.shouldStop?.()) {
       // Stopped early: the next run carries on from the last item handled, not the end of the batch.
       result.cursor = index > 0 ? due[index - 1].itemId : deps.cursor;
       break;

@@ -7,7 +7,9 @@ import {
   markRepoMissingCheapCheck,
   mergePriorShadowRepoTimestamps,
   repoMetaLooksChanged,
-  WEEKLY_CHEAP_CHECK_DAYS,
+  CHEAP_CHECK_EVERY_WEEK,
+  CHEAP_CHECK_WEEKS,
+  cheapCheckTarget,
 } from "./rolling-refresh.js";
 import type { ShadowRepoIndex, ShadowRepoIndexEntry } from "./types.js";
 
@@ -68,61 +70,46 @@ test("mergePriorShadowRepoTimestamps preserves prior timestamps when current val
   assert.equal(current.repos[2]?.lastObservedRepoUpdatedAt, null);
 });
 
-test("buildWeeklyCheapCheckRepos sizes queue from eligible non-daily repos and excludes daily repos", () => {
-  const daily = [repo({ repo: "owner/daily", stars: 100, state: "core" })];
+const SUNDAY = Date.parse("2027-01-03T06:17:00Z");
+const WEEK = 7 * 24 * 60 * 60 * 1000;
+
+test("the top repos are checked every week and the rest take turns, wherever in its start window a run begins", () => {
+  const daily = [repo({ repo: "owner/daily", stars: 100_000, state: "core" })];
   const index = repoIndex([
     daily[0],
-    ...Array.from({ length: 13 }, (_, i) =>
-      repo({ repo: `owner/repo-${String(i).padStart(2, "0")}`, stars: 50 - i, state: i < 2 ? "core" : "library" }),
-    ),
+    ...Array.from({ length: CHEAP_CHECK_EVERY_WEEK + 1000 }, (_, i) => repo({ repo: `owner${i}/repo-${i}`, stars: 50_000 - i })),
   ]);
-
-  const selected = buildWeeklyCheapCheckRepos("combined", index, daily);
-  assert.equal(selected.length, Math.ceil((index.repos.length - daily.length) / WEEKLY_CHEAP_CHECK_DAYS));
-  assert.equal(selected.some((entry) => entry.repo === "owner/daily"), false);
-  assert.deepEqual(buildWeeklyCheapCheckRepos("fast", index, daily), []);
+  const top = index.repos.slice(1, CHEAP_CHECK_EVERY_WEEK + 1).map((entry) => entry.repo);
+  const turns = new Map<string, number>();
+  for (let week = 0; week < CHEAP_CHECK_WEEKS; week++) {
+    const lateStart = (week % 8) * 60 * 60 * 1000;
+    const selected = buildWeeklyCheapCheckRepos("combined", index, daily, SUNDAY + week * WEEK + lateStart).map((entry) => entry.repo);
+    assert.deepEqual(selected.slice(0, CHEAP_CHECK_EVERY_WEEK), top);
+    assert.equal(selected.includes("owner/daily"), false);
+    assert.ok(Math.abs(selected.length - cheapCheckTarget(index.repos.length - 1)) < 40, String(selected.length));
+    for (const name of selected.slice(CHEAP_CHECK_EVERY_WEEK)) turns.set(name, (turns.get(name) ?? 0) + 1);
+  }
+  assert.equal(turns.size, 1000);
+  assert.ok([...turns.values()].every((count) => count === 1));
+  assert.deepEqual(buildWeeklyCheapCheckRepos("fast", index, daily, SUNDAY), []);
 });
 
-test("buildWeeklyCheapCheckRepos target ignores non-daily repos without refreshable skills", () => {
-  const daily = [repo({ repo: "owner/daily", stars: 100, state: "core" })];
-  const index = repoIndex([
-    daily[0],
-    repo({ repo: "owner/no-skill-1", stars: 90, skillIds: [], topSkillId: null }),
-    repo({ repo: "owner/no-skill-2", stars: 80, skillIds: [], topSkillId: null }),
-    repo({ repo: "owner/eligible-1", stars: 70 }),
-    repo({ repo: "owner/eligible-2", stars: 60 }),
-    repo({ repo: "owner/eligible-3", stars: 50 }),
-    repo({ repo: "owner/eligible-4", stars: 40 }),
-    repo({ repo: "owner/eligible-5", stars: 30 }),
-    repo({ repo: "owner/eligible-6", stars: 20 }),
-    repo({ repo: "owner/eligible-7", stars: 10 }),
-  ]);
-
-  const selected = buildWeeklyCheapCheckRepos("combined", index, daily);
-  assert.equal(selected.length, 1);
+test("cheapCheckTarget counts every top repo and a tenth of the rest", () => {
+  assert.equal(cheapCheckTarget(0), 0);
+  assert.equal(cheapCheckTarget(CHEAP_CHECK_EVERY_WEEK), CHEAP_CHECK_EVERY_WEEK);
+  assert.equal(cheapCheckTarget(CHEAP_CHECK_EVERY_WEEK + 1001), CHEAP_CHECK_EVERY_WEEK + 101);
 });
 
-test("buildWeeklyCheapCheckRepos sorts null cheap-check timestamps first, then oldest, then state, stars, repo", () => {
+test("buildWeeklyCheapCheckRepos sorts by state, stars, repo, whatever check dates are saved", () => {
   const index = repoIndex([
-    repo({ repo: "owner/library-old", stars: 20, state: "library", lastCheapCheckedAt: "2026-05-01T00:00:00Z" }),
-    repo({ repo: "owner/core-old", stars: 10, state: "core", lastCheapCheckedAt: "2026-05-01T00:00:00Z" }),
-    repo({ repo: "owner/core-null-b", stars: 60, state: "core", lastCheapCheckedAt: null }),
-    repo({ repo: "owner/core-null-a", stars: 60, state: "core", lastCheapCheckedAt: null }),
-    repo({ repo: "owner/rising-old", stars: 90, state: "rising", lastCheapCheckedAt: "2026-05-01T00:00:00Z" }),
-    repo({ repo: "owner/newer", stars: 100, state: "core", lastCheapCheckedAt: "2026-05-02T00:00:00Z" }),
+    repo({ repo: "owner/library", stars: 200, state: "library" }),
+    repo({ repo: "owner/core-b", stars: 60, state: "core", lastCheapCheckedAt: "2026-05-02T00:00:00Z" }),
+    repo({ repo: "owner/core-a", stars: 60, state: "core" }),
+    repo({ repo: "owner/rising", stars: 90, state: "rising", lastCheapCheckedAt: "2026-05-01T00:00:00Z" }),
+    repo({ repo: "owner/core-top", stars: 100, state: "core" }),
   ]);
-
-  assert.deepEqual(
-    buildWeeklyCheapCheckRepos("combined", index, []).map((entry) => entry.repo),
-    [
-      "owner/core-null-a",
-      "owner/core-null-b",
-      "owner/core-old",
-      "owner/rising-old",
-      "owner/library-old",
-      "owner/newer",
-    ].slice(0, Math.ceil(index.repos.length / WEEKLY_CHEAP_CHECK_DAYS)),
-  );
+  assert.deepEqual(buildWeeklyCheapCheckRepos("combined", index, [], SUNDAY).map((entry) => entry.repo),
+    ["owner/core-top", "owner/core-a", "owner/core-b", "owner/rising", "owner/library"]);
 });
 
 test("buildWeeklyCheapCheckRepos skips repos without persisted refreshable skills", () => {
@@ -133,12 +120,11 @@ test("buildWeeklyCheapCheckRepos skips repos without persisted refreshable skill
     repo({ repo: "owner/has-skill-3", stars: 7 }),
     repo({ repo: "owner/has-skill-4", stars: 6 }),
     repo({ repo: "owner/has-skill-5", stars: 5 }),
-    repo({ repo: "owner/has-skill-6", stars: 4 }),
   ]);
 
-  const selected = buildWeeklyCheapCheckRepos("combined", index, []);
+  const selected = buildWeeklyCheapCheckRepos("combined", index, [], SUNDAY);
   assert.equal(selected.some((entry) => entry.repo === "owner/no-skill"), false);
-  assert.equal(selected.length, 1);
+  assert.equal(selected.length, 5);
 });
 
 test("buildWeeklyCheapCheckRepos excludes repo-missing quarantined repos from weekly coverage", () => {
@@ -153,12 +139,12 @@ test("buildWeeklyCheapCheckRepos excludes repo-missing quarantined repos from we
       stars: 90,
       staleOrInvalidState: { reason: "skillFileMissing", observedRepoUpdatedAt: "2026-06-04T00:00:00Z" },
     }),
-    ...Array.from({ length: 6 }, (_, i) => repo({ repo: `owner/eligible-${i}`, stars: 50 - i })),
+    ...Array.from({ length: 4 }, (_, i) => repo({ repo: `owner/eligible-${i}`, stars: 50 - i })),
   ]);
 
-  const selected = buildWeeklyCheapCheckRepos("combined", index, []);
+  const selected = buildWeeklyCheapCheckRepos("combined", index, [], SUNDAY);
   assert.equal(selected.some((entry) => entry.repo === "owner/repo-missing"), false);
-  assert.equal(selected.length, 1);
+  assert.equal(selected.length, 5);
   assert.equal(selected[0]?.repo, "owner/skill-file-missing");
 });
 

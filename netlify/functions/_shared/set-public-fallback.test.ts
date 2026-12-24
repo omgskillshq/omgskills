@@ -327,7 +327,7 @@ test("hourly: a Set that already holds the skill, or no public version, isn't lo
   // No public version (none, another skill there, GitHub unavailable): asked again the next day.
   const none = jobPool({ candidates: [candidate()] });
   assert.deepEqual(await linkSyncedSetItemsToPublic(none.pool, { resolveRelease: async () => null, savedKeys: keyOf, cursor: null, now: () => NOW }),
-    { checked: 1, linked: 0, skipped: 1, cursor: null, later: { "item-1": "2026-12-05T12:00:00.000Z" } });
+    { checked: 1, linked: 0, skipped: 1, cursor: null, later: { "item-1": "2026-12-05T08:00:00.000Z" } });
 });
 
 test("hourly: an unusable remote isn't looked up, and a failing item never stops the rest", async () => {

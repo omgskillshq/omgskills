@@ -1359,7 +1359,7 @@ export async function deleteCloudSkills(
   } finally {
     client.release();
   }
-  // The delete is done; removing its files right away is best effort, and the hourly run finishes the rest.
+  // The delete is done; removing its files right away is best effort, and the daily run finishes the rest.
   let pendingFiles: number;
   try {
     pendingFiles = await drainCloudPurge(pool, store, input.userId);

@@ -33,7 +33,7 @@
           },
           {
             "name": "list_trending",
-            "description": "List skills ordered by the current omgskills trending ranking."
+            "description": "List the most installed skills (lifetime installs on skills.sh, refreshed weekly)."
           },
           {
             "name": "list_gold_basket",
@@ -79,7 +79,7 @@
       "representativeQueries": [
         "find a SwiftUI skill",
         "install a skill for React performance in Codex",
-        "show the current trending agent skills",
+        "show the most installed agent skills",
         "list curated skills from trusted sources",
         "find skills published by Anthropic"
       ],

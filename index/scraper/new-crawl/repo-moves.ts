@@ -5,18 +5,15 @@ import { evaluateEffectiveRepoPolicy } from "../policy/effective-policy.js";
 import { repoKeyFromUrl } from "./refresh-unpinned-skills.js";
 import type { TrustedSeeds } from "./types.js";
 
-// Scheduled crawls ask GitHub for the current name of each catalog repository (a slice per run, so
-// each weekly) and re-point skills whose repository was renamed or transferred, so links, installs and Add by link follow the
+// Scheduled crawls ask GitHub for the current name of each catalog repository (a slice per week, so
+// each about monthly) and re-point skills whose repository was renamed or transferred, so links, installs and Add by link follow the
 // move. IDs, authors and first-seen dates stay (the 2026-10-30 moved-repo decision), so installs and
 // Sets keep working. Git history survives a move, so pinned commits stay valid under the new name.
 
 export const REPO_MOVE_BATCH_SIZE = 100;
-/**
- * Repositories are split into this many slices, one checked per half day, so the twice-daily crawl
- * checks each repository once a week.
- */
-export const REPO_MOVE_CHECK_SLICES = 14;
-export const REPO_MOVE_SLICE_MS = 12 * 60 * 60 * 1000;
+/** Repositories are split into this many slices, one per week, so the weekly crawl checks each every four weeks. */
+export const REPO_MOVE_CHECK_SLICES = 4;
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 /** A lookup GitHub hasn't answered in this long counts as failed. */
 export const REPO_MOVE_REQUEST_TIMEOUT_MS = 30_000;
 /**
@@ -126,10 +123,19 @@ function stableHash(value: string): number {
   return (hash ^ (hash >>> 16)) >>> 0;
 }
 
-/** This half day's share of the repositories: each lands in one of REPO_MOVE_CHECK_SLICES, by name. */
-export function repoMoveCheckSlice(repos: readonly string[], sliceNumber: number): string[] {
-  const slice = ((sliceNumber % REPO_MOVE_CHECK_SLICES) + REPO_MOVE_CHECK_SLICES) % REPO_MOVE_CHECK_SLICES;
-  return repos.filter((repo) => stableHash(repo.toLowerCase()) % REPO_MOVE_CHECK_SLICES === slice);
+/** Counts up by one a week, so weekly crawls take their slices in turn without saving where they were. */
+export function weekNumber(now: number): number {
+  return Math.floor(now / WEEK_MS);
+}
+
+/** True when it's this repository's turn: each lands in one of `slices` by name, and week N takes slice N. */
+export function isRepoTurn(repo: string, slices: number, week: number): boolean {
+  return stableHash(repo.toLowerCase()) % slices === ((week % slices) + slices) % slices;
+}
+
+/** This week's share of the repositories. */
+export function repoMoveCheckSlice(repos: readonly string[], week: number): string[] {
+  return repos.filter((repo) => isRepoTurn(repo, REPO_MOVE_CHECK_SLICES, week));
 }
 
 function idRepo(skill: Skill): string {
@@ -256,7 +262,11 @@ export async function followRepoMoves(
   graphql: GraphQL,
   now = Date.now(),
 ): Promise<RepoMoveStep> {
-  const repos = repoMoveCheckSlice(catalogRepos(skills), Math.floor(now / REPO_MOVE_SLICE_MS));
+  // Repositories already marked missing are asked about every run, so the second check comes a week later.
+  const marked = new Set(skills.filter((skill) => skill.repo_missing_since).map((skill) => repoKeyFromUrl(skill.github_url)));
+  const all = catalogRepos(skills);
+  const slice = new Set(repoMoveCheckSlice(all, weekNumber(now)));
+  const repos = all.filter((repo) => slice.has(repo) || marked.has(repo.toLowerCase()));
   const { names, missing, failedBatches, skipped } = await resolveCurrentRepoNames(repos, graphql);
   return { ...applyRepoMoves(skills, names, seeds), names, missing, checked: repos.length, answered: names.size, failedBatches, skipped };
 }

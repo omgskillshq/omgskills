@@ -2,7 +2,8 @@
 import { normalizePolicyRepo, normalizePolicyHandle, normalizePolicySkillId } from "./policy-identifiers.mjs";
 
 export const SOURCE_TRENDING_MAX_ENTRIES = 500;
-export const SOURCE_TRENDING_STALE_MS = 36 * 60 * 60 * 1000;
+/** The list refreshes weekly, and a scheduled run can start hours late. */
+export const SOURCE_TRENDING_STALE_MS = 9 * 24 * 60 * 60 * 1000;
 const sourcePattern = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}(?:\/[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99})?$/;
 
 export function sourceTrendingUrl(source, skillId) {
@@ -11,7 +12,9 @@ export function sourceTrendingUrl(source, skillId) {
 
 export function validateSourceTrending(value) {
   const fail = () => { throw new Error("Invalid source Trending feed"); };
-  if (!value || value.version !== 1 || value.source !== "skills.sh" || value.board !== "trending"
+  // Lists saved before skills.sh dropped its trending board hold 24-hour counts.
+  const count = value?.board === "all-time" ? "installs" : value?.board === "trending" ? "installs24h" : fail();
+  if (value.version !== 1 || value.source !== "skills.sh"
     || typeof value.fetchedAt !== "string" || !Number.isFinite(Date.parse(value.fetchedAt))
     || !Array.isArray(value.entries) || value.entries.length > SOURCE_TRENDING_MAX_ENTRIES) fail();
   const seen = new Set();
@@ -23,8 +26,7 @@ export function validateSourceTrending(value) {
       || /[\x00-\x1f\x7f]/.test(entry.skillId) || [".", ".."].includes(entry.skillId)
       || typeof entry.name !== "string" || !entry.name.trim() || entry.name.length > 300
       || !Number.isSafeInteger(entry.rank) || entry.rank <= lastRank
-      || !Number.isSafeInteger(entry.installs24h) || entry.installs24h < 0
-      || (entry.fresh !== undefined && entry.fresh !== true)
+      || !Number.isSafeInteger(entry[count]) || entry[count] < 0
       || entry.sourceUrl !== sourceTrendingUrl(entry.source, entry.skillId)
       || (entry.catalogId !== undefined && (typeof entry.catalogId !== "string" || !entry.catalogId.trim()))) fail();
     const key = `${entry.source}:${entry.skillId}`.toLowerCase();
@@ -100,33 +102,4 @@ export function filterSourceTrending(feed, policy, skills) {
     const { catalogId: _catalogId, ...external } = entry;
     return [{ ...external, ...(skill ? { catalogId: skill.id } : {}) }];
   }) };
-}
-
-export const SOURCE_TRENDING_RISING_PER_REPO = 2;
-
-/** New and rising: the new skills on the list, in its order (24h installs), with no repo filling it. */
-export function risingSourceTrending(entries) {
-  const perRepo = new Map();
-  return entries.filter(entry => {
-    if (!entry.fresh) return false;
-    const repo = entry.source.toLowerCase();
-    const count = perRepo.get(repo) ?? 0;
-    perRepo.set(repo, count + 1);
-    return count < SOURCE_TRENDING_RISING_PER_REPO;
-  });
-}
-
-/** Weeks counted as "recent" when deciding whether a skill is new. */
-const FRESH_RECENT_WEEKS = 3;
-
-/**
- * New on skills.sh: nearly all its installs came in the last few weeks. `weeklyInstalls` is the
- * all-time board's per-week history, oldest first.
- */
-export function isFreshSkill(weeklyInstalls) {
-  if (!Array.isArray(weeklyInstalls) || weeklyInstalls.length <= FRESH_RECENT_WEEKS) return false;
-  const counts = weeklyInstalls.map(value => Number.isFinite(value) && value > 0 ? value : 0);
-  const recent = counts.slice(-FRESH_RECENT_WEEKS).reduce((sum, value) => sum + value, 0);
-  const older = counts.slice(0, -FRESH_RECENT_WEEKS).reduce((sum, value) => sum + value, 0);
-  return recent > 0 && older <= 0.1 * recent;
 }

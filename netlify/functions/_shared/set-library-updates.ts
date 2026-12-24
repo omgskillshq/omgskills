@@ -4,7 +4,7 @@ import { PublicReleaseResolutionError, type PreparedPublicRelease } from "./publ
 import { recordSetUpdate, type SetUpdateApproval } from "./set-history.js";
 
 /*
- * Library skills in Sets are pinned to the release they were added at. Hourly, for each library skill some Set
+ * Library skills in Sets are pinned to the release they were added at. Once a day, for each library skill some Set
  * holds, the library's listed folder version is compared with the releases we know; a new one is resolved exactly
  * as adding the skill today would pin it (its GitHub default branch), and becomes the library's current release.
  * Automatic Sets take it on their own (see set-update-policy.ts); in a Set on "Ask me first" the owner sees it in
@@ -35,6 +35,8 @@ export type LibraryCheckDeps = {
   cursor: string | null;
   /** Per source, the listed folder version already looked up, so an unchanged listing isn't asked about again. */
   seen: Record<string, string>;
+  /** True once the run is out of time: checked before each lookup, so a slow batch stops where it is. */
+  shouldStop?: () => boolean;
 };
 
 export type LibraryCheckResult = {
@@ -82,7 +84,7 @@ export async function checkLibraryVersions(pool: Pool, deps: LibraryCheckDeps): 
     // Not listed (or listed without a folder version), the current one already, or already looked up: nothing new.
     // A listed version we knew before isn't skipped: the library may have gone back to it.
     if (!tree || row.currentTree === tree || seen[row.sourceId] === tree) continue;
-    if (result.resolved >= MAX_RESOLVES) {
+    if (result.resolved >= MAX_RESOLVES || deps.shouldStop?.()) {
       // Stopped early: the next run carries on from the last library skill handled.
       result.cursor = index > 0 ? rows[index - 1].sourceId : deps.cursor;
       break;

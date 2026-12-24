@@ -1882,7 +1882,7 @@ export function UnifiedApp({
     discover: "Discover",
     data: "Data",
     developers: "Developers & Agents",
-    top: publicStatus ? "Trending" : "Top this week",
+    top: publicStatus ? "Most installed" : "Top this week",
     creators: nav.id === "companies" ? "Companies" : "Creators",
     collections: "Collections",
     set: activeSet?.name || "Set not found",
@@ -1920,7 +1920,7 @@ export function UnifiedApp({
               : nav.view === "creator"
                 ? creator?.tagline
                 : nav.view === "top"
-                  ? ["Trending skills around the world", trendingUpdated].filter(Boolean).join(" · ")
+                  ? ["Most installed skills on skills.sh", trendingUpdated].filter(Boolean).join(" · ")
                   : "";
   const headingActions = listState === "ready" && !nav.query &&
     (editableView || (readOnlyAccount && signedIn && nav.view === "all")) ? (
@@ -1974,7 +1974,7 @@ export function UnifiedApp({
     <ArrowUpDown className="ua-sort-icon" aria-hidden="true" />
     <span className="ua-filter-label">Sort</span>
     <select aria-label="Sort skills" value={nav.sort ?? "relevance"} onChange={event => navigate({ ...nav, sort: event.target.value as PublicSort })}>
-      {publicSorts.map(value => <option key={value} value={value}>{({ relevance: "Relevance", trending: "Trending", stars: "Stars", updated: "Recently updated", added: "Recently added", name: "Name" })[value]}</option>)}
+      {publicSorts.map(value => <option key={value} value={value}>{({ relevance: "Relevance", trending: "Popular", stars: "Stars", updated: "Recently updated", added: "Recently added", name: "Name" })[value]}</option>)}
     </select>
   </label> : null;
   const catalogControls = publicList && publicStatus.page && !trendingHeader ? <div className="ua-catalog-controls">
@@ -2029,7 +2029,7 @@ export function UnifiedApp({
             {sidebarDiscovery ? (
               <>
                 {navItem("discover", "Discover", Compass)}
-                {navItem("top", publicStatus ? "Trending" : "Top this week", TrendingUp)}
+                {navItem("top", publicStatus ? "Most installed" : "Top this week", TrendingUp)}
                 {navItem("creators", "Companies", Building2, undefined, "companies")}
                 {navItem("creators", "Creators", Users)}
                 {navItem("collections", "Collections", PlayingCardsFan)}
@@ -2130,7 +2130,7 @@ export function UnifiedApp({
                       ["favorites", "Favorites", Heart, false, ""],
                       ["sets", "Sets", Shapes, false, ""],
                       ["discover", "Discover", Compass, true, ""],
-                      ["top", "Trending", TrendingUp, false, ""],
+                      ["top", "Most installed", TrendingUp, false, ""],
                       ["creators", "Companies", Building2, false, "companies"],
                       ["creators", "Creators", Users, false, ""],
                       ["collections", "Collections", PlayingCardsFan, false, ""],
@@ -2363,7 +2363,7 @@ export function UnifiedApp({
                   </section>
                 </div>
               ) : sourceTrendingPage ? (
-                <SourceTrending tabs onOpen={openTrending} entryHref={trendingHref} onLoad={feed => setTrendingUpdated(sourceTrendingUpdated(feed))} />
+                <SourceTrending onOpen={openTrending} entryHref={trendingHref} onLoad={feed => setTrendingUpdated(sourceTrendingUpdated(feed))} />
               ) : developersPage ? (
                 <DevelopersPage />
               ) : dataPage ? (
@@ -2376,7 +2376,7 @@ export function UnifiedApp({
                   </div>
                   <section>
                     <SectionHeading
-                      title={publicStatus ? "Trending" : "Top this week"}
+                      title={publicStatus ? "Most installed" : "Top this week"}
                       action={() => go("top")}
                       href={viewHref("top")}
                     />

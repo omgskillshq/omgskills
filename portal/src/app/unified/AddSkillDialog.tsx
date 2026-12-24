@@ -211,7 +211,7 @@ function TrustLines({ trust }: { trust?: SkillTrust }) {
       <span>{library.sameFiles
         ? <>Same files as {skillLink} by {library.author} in the library.
           {library.review === "no_issues" ? " Our AI review of these files found no issues."
-            : library.review === "under_review" ? " Our AI review of these files is still under way." : ""}</>
+            : library.review === "under_review" ? " Our AI review flagged something in these files." : ""}</>
         : <>Same instructions as {skillLink} by {library.author} in the library; its other files differ.</>}</span></li>}
   </ul>;
 }

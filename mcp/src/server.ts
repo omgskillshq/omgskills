@@ -89,7 +89,7 @@ const searchInput = z.object({
   // normal input error instead of a paging error.
   // The byte check skips queries already over 1,000 characters so the error is reported once.
   query: z.string().max(1000, tooLongQuery).refine(query => query.length > 1000 || Buffer.byteLength(query) <= 1024, tooLongQuery).default("")
-    .describe("Keywords or a short task description. Typos are corrected; an empty query lists trending skills."),
+    .describe("Keywords or a short task description. Typos are corrected; an empty query lists the most installed skills."),
   limit: limitArg(),
   author: z.string().optional().describe("GitHub author handle, case-insensitive, with or without @."),
   tag: z.string().optional().describe("Exact catalog tag, matched case-insensitively."),
@@ -204,8 +204,8 @@ export function createOmgskillsServer(catalog: CatalogProvider, options: ServerO
   server.registerTool(
     "list_trending",
     {
-      title: "List trending skills",
-      description: "List skills ordered by the current omgskills trending ranking.",
+      title: "List most installed skills",
+      description: "List the most installed skills (lifetime installs on skills.sh, refreshed weekly), with at most two per repository before the rest.",
       inputSchema: (options.paging ? trendingInput.extend({ page: pageArg }) : trendingInput).strict(),
       outputSchema: skillListOutputSchema,
       annotations: toolAnnotations
@@ -527,7 +527,7 @@ function renderList(rows: PublicSkill[], extra: { page?: PageInfo; search?: Sear
   const lines: string[] = [];
   if (extra.search?.did_you_mean) lines.push(`No exact match; showing results for "${extra.search.did_you_mean}".`);
   if (extra.search?.partial_match) lines.push("No skill matched every word; showing skills that match some of them.");
-  if (extra.search?.showing_trending) lines.push("Empty query; showing trending skills.");
+  if (extra.search?.showing_trending) lines.push("Empty query; showing the most installed skills.");
   lines.push(rows.length ? `${rows.length} skill${rows.length === 1 ? "" : "s"}${extra.page ? ` of ${extra.page.total}` : ""}:` : "No skills found. Try fewer or broader words, or list_trending.");
   lines.push(...rows.map(row));
   if (extra.missing?.length) lines.push(`Not found: ${extra.missing.join(", ")}`);

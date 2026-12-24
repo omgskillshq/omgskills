@@ -106,7 +106,7 @@ async function main() {
     }
     const { fetchSkillsShBoard } = await import("../sources/skillssh.js");
     const { buildSourceTrending } = await import("../build-source-trending.js");
-    const board = await fetchSkillsShBoard({ board: "trending", topLimit: 500, pageConcurrency: 1 });
+    const board = await fetchSkillsShBoard({ board: "all-time", topLimit: 500, pageConcurrency: 1 });
     // Preserve raw candidates in the report so policy rejections are visible, not silently lost.
     feed = buildSourceTrending(board.entries, initial.cutoverSkills,
       { blockedRepos: [], blockedOwners: [], catalogRepos: [], suppressedIds: [] }, generatedAt);

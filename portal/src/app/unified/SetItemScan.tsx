@@ -13,7 +13,7 @@ export function SetItemScan({ scan }: { scan: CloudScan | null }) {
   if (!scan) return <section className="ua-set-scan" aria-label="Safety scan">
     <ShieldQuestion aria-hidden="true" />
     <div><strong>Not scanned yet</strong>
-      <p className="ua-muted">We check shared skills in the background. Look again soon, or read the instructions below first.</p></div>
+      <p className="ua-muted">We check shared skills once a day. Look again tomorrow, or read the instructions below first.</p></div>
   </section>;
   if (scan.status === "clean") return <section className="ua-set-scan" aria-label="Safety scan">
     <ShieldUser aria-hidden="true" />

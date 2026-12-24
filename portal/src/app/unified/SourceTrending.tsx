@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, ChevronRight, Download } from "lucide-react";
-import { risingSourceTrending, type SourceTrendingEntry, type SourceTrendingFeed } from "../../../../scripts/source-trending-format.mjs";
+import { type SourceTrendingEntry, type SourceTrendingFeed } from "../../../../scripts/source-trending-format.mjs";
 import { loadSourceTrending, sourceTrendingDestination, sourceTrendingIsStale } from "./source-trending";
 import { Avatar } from "./Avatar";
 import { AppLink } from "./AppLink";
@@ -9,6 +9,13 @@ type EntryHref = (entry: SourceTrendingEntry) => string | null;
 
 const compactCount = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
 
+/** Lists saved before skills.sh dropped its trending board count the last 24 hours instead. */
+function installCount(entry: SourceTrendingEntry) {
+  const count = entry.installs ?? entry.installs24h ?? 0;
+  return { short: compactCount.format(count),
+    label: `${count.toLocaleString("en-US")} ${entry.installs === undefined ? "installs in 24 hours" : "installs"}` };
+}
+
 // Today's three-column grid, built like the compact catalog rows it replaced:
 // rank, avatar, name, "@owner · installs", and a round open button (link-out arrow when not reviewed).
 function SourceTrendingGrid({ entries, onOpen, entryHref }: { entries: SourceTrendingEntry[]; onOpen: (entry: SourceTrendingEntry) => void; entryHref?: EntryHref }) {
@@ -16,18 +23,18 @@ function SourceTrendingGrid({ entries, onOpen, entryHref }: { entries: SourceTre
     const github = entry.source.includes("/");
     const owner = github ? entry.source.split("/")[0] : entry.source;
     const destination = sourceTrendingDestination(entry);
-    const installs = `${entry.installs24h.toLocaleString("en-US")} installs in 24 hours`;
+    const installs = installCount(entry);
     const content = <>
       <Avatar src={github ? `https://github.com/${encodeURIComponent(owner)}.png?size=80` : undefined} name={entry.source} />
       <span className="ua-row-text">
         <span className="ua-row-heading">
           <span className="ua-row-name">{entry.name}</span>
-          <span className="ua-row-stars ua-row-stars-mobile" aria-label={installs}><Download aria-hidden="true" />{compactCount.format(entry.installs24h)}</span>
+          <span className="ua-row-stars ua-row-stars-mobile" aria-label={installs.label}><Download aria-hidden="true" />{installs.short}</span>
         </span>
         <span className="ua-row-description">
           {github ? `@${owner}` : owner}
           <span className="ua-trending-separator" aria-hidden="true"> · </span>
-          <span className="ua-trending-stars" aria-label={installs}><Download aria-hidden="true" />{compactCount.format(entry.installs24h)}</span>
+          <span className="ua-trending-stars" aria-label={installs.label}><Download aria-hidden="true" />{installs.short}</span>
         </span>
       </span>
     </>;
@@ -50,6 +57,7 @@ export function SourceTrendingRows({ entries, onOpen, entryHref }: { entries: So
   return <div className="ua-source-trending-rows">{entries.map((entry, index) => {
     const github = entry.source.includes("/");
     const destination = sourceTrendingDestination(entry);
+    const installs = installCount(entry);
     const content = <>
       <Avatar src={github ? `https://github.com/${encodeURIComponent(entry.source.split("/")[0])}.png?size=80` : undefined} name={entry.source} />
       <span className="ua-row-text"><span className="ua-row-name">{entry.name}</span>
@@ -60,9 +68,7 @@ export function SourceTrendingRows({ entries, onOpen, entryHref }: { entries: So
       <span className="ua-rank">{index + 1}</span>
       {entry.catalogId ? <AppLink href={entryHref?.(entry) ?? null} className="ua-row-main" onActivate={() => onOpen(entry)} aria-label={`Open ${entry.name}`}>{content}</AppLink>
         : <a className="ua-row-main" href={destination.href} target="_blank" rel="noopener noreferrer" aria-label={`View ${entry.name} on ${destination.label}, not reviewed`}>{content}</a>}
-      <span className="ua-source-trending-installs" aria-label={`${entry.installs24h.toLocaleString("en-US")} installs in 24 hours`}>
-        {new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(entry.installs24h)}
-      </span>
+      <span className="ua-source-trending-installs" aria-label={installs.label}>{installs.short}</span>
     </div>;
   })}</div>;
 }
@@ -73,28 +79,25 @@ export function sourceTrendingUpdated(feed: SourceTrendingFeed) {
   return sourceTrendingIsStale(feed) ? `Last updated ${time}` : `Updated ${time}`;
 }
 
-/**
- * Rising: the new skills on the list (none of the old favorites), at most two per repo. Older feeds
- * without new-skill marks show the full list. With a limit (Today's grid), the rest of the list fills
- * any empty places.
- */
-export function sourceTrendingList(feed: SourceTrendingFeed, list: "rising" | "popular", limit?: number) {
-  const rising = list === "rising" ? risingSourceTrending(feed.entries) : [];
-  if (!rising.length) return feed.entries.slice(0, limit);
-  if (limit === undefined) return rising;
-  const shown = new Set(rising);
-  return [...rising, ...feed.entries.filter(entry => !shown.has(entry))].slice(0, limit);
+/** The whole list; with a limit (Today's grid), at most two skills per repo while there are others to show. */
+export function sourceTrendingList(feed: SourceTrendingFeed, limit?: number) {
+  if (limit === undefined) return feed.entries;
+  const perRepo = new Map<string, number>();
+  const first = feed.entries.filter(entry => {
+    const repo = entry.source.toLowerCase(), count = perRepo.get(repo) ?? 0;
+    perRepo.set(repo, count + 1);
+    return count < 2;
+  });
+  const shown = new Set(first);
+  return [...first, ...feed.entries.filter(entry => !shown.has(entry))].slice(0, limit);
 }
 
-export function SourceTrending({ limit, onOpen, entryHref, onLoad, grid = false, tabs = false }: {
+export function SourceTrending({ limit, onOpen, entryHref, onLoad, grid = false }: {
   limit?: number; onOpen: (entry: SourceTrendingEntry) => void; onLoad?: (feed: SourceTrendingFeed) => void; grid?: boolean;
   /** The page a reviewed entry links to, so the list is real links. */
   entryHref?: EntryHref;
-  /** Show the Rising / Popular switch (the Trending page). */
-  tabs?: boolean;
 }) {
   const [feed, setFeed] = useState<SourceTrendingFeed>();
-  const [list, setList] = useState<"rising" | "popular">("rising");
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
   useEffect(() => {
@@ -103,21 +106,17 @@ export function SourceTrending({ limit, onOpen, entryHref, onLoad, grid = false,
     void loadSourceTrending(controller.signal).then(value => {
       if (!controller.signal.aborted) { setFeed(value); onLoad?.(value); }
     }).catch(error => {
-      if (!controller.signal.aborted) setError(error instanceof Error ? error.message : "Trending is unavailable.");
+      if (!controller.signal.aborted) setError(error instanceof Error ? error.message : "The list is unavailable.");
     });
     return () => controller.abort();
   }, [revision]);
-  if (!feed && !error) return <p className="ua-muted" role="status" aria-label="Loading trending skills">Loading Trending...</p>;
-  const entries = feed ? sourceTrendingList(feed, list, limit) : [];
+  if (!feed && !error) return <p className="ua-muted" role="status" aria-label="Loading most installed skills">Loading...</p>;
+  const entries = feed ? sourceTrendingList(feed, limit) : [];
   return <div className="ua-source-trending">
-    {tabs && feed && risingSourceTrending(feed.entries).length ? <div className="ua-trending-tabs" role="group" aria-label="Trending list">
-      <button type="button" className="ua-pill" aria-pressed={list === "rising"} onClick={() => setList("rising")}>New and rising</button>
-      <button type="button" className="ua-pill" aria-pressed={list === "popular"} onClick={() => setList("popular")}>Most installed</button>
-    </div> : null}
     {error && <p className="ua-muted" role="status">{error}{feed && " Showing the previous snapshot."}{" "}
-      <button type="button" className="ua-pill" aria-label="Retry trending skills" onClick={() => setRevision(value => value + 1)}>Retry</button></p>}
+      <button type="button" className="ua-pill" aria-label="Retry most installed skills" onClick={() => setRevision(value => value + 1)}>Retry</button></p>}
     {feed && (grid ? <SourceTrendingGrid entries={entries} onOpen={onOpen} entryHref={entryHref} />
       : <SourceTrendingRows entries={entries} onOpen={onOpen} entryHref={entryHref} />)}
-    {feed && !entries.length && <p className="ua-muted">No Trending entries available.</p>}
+    {feed && !entries.length && <p className="ua-muted">No skills available.</p>}
   </div>;
 }

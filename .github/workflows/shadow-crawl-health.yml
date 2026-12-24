@@ -2,8 +2,8 @@ name: shadow-crawl-health
 
 on:
   schedule:
-    - cron: "17 6 * * *"
-    - cron: "17 18 * * *"
+    # Weekly. Sunday, because the crawl's own weekly tasks run only on Sundays (high-star-schedule.ts).
+    - cron: "17 6 * * 0"
   workflow_dispatch:
     inputs:
       report_only:
@@ -148,25 +148,6 @@ jobs:
         working-directory: index
         run: npm run policy:validate -- --profile scheduled-data
 
-      - name: Decide creator coverage maintenance
-        id: creator_coverage
-        env:
-          EVENT_SCHEDULE: ${{ github.event.schedule || '' }}
-          MANUAL_CREATOR_COVERAGE: ${{ inputs.creator_coverage == true && '1' || '0' }}
-        run: |
-          enabled=false
-          reason=disabled
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$EVENT_SCHEDULE" = "0 6 * * *" ] && [ "$(date -u +%u)" = "7" ]; then
-            enabled=true
-            reason=weekly-sunday-0600-utc
-          elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$MANUAL_CREATOR_COVERAGE" = "1" ]; then
-            enabled=true
-            reason=manual
-          fi
-          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
-          echo "reason=$reason" >> "$GITHUB_OUTPUT"
-          echo "Creator coverage maintenance: $enabled ($reason)"
-
       - name: Capture publication baselines
         working-directory: index
         run: |
@@ -186,14 +167,14 @@ jobs:
           CRAWL4_QUALITY_TIERS: "1"
           GITHUB_TOKEN: ${{ secrets.SCRAPER_GITHUB_TOKEN }}
         run: |
-          if [ "${{ steps.creator_coverage.outputs.enabled }}" = "true" ]; then
+          if [ "${{ inputs.creator_coverage == true }}" = "true" ]; then
             npm run scrape:shadow -- --cadence=fast
           else
             npm run scrape:shadow
           fi
 
       - name: Run creator coverage maintenance
-        if: ${{ steps.creator_coverage.outputs.enabled == 'true' }}
+        if: ${{ inputs.creator_coverage == true }}
         working-directory: index
         env:
           GITHUB_TOKEN: ${{ secrets.SCRAPER_GITHUB_TOKEN }}
@@ -214,7 +195,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload creator coverage maintenance report
-        if: ${{ always() && steps.creator_coverage.outputs.enabled == 'true' }}
+        if: ${{ always() && inputs.creator_coverage == true }}
         uses: actions/upload-artifact@v4
         with:
           name: creator-coverage-${{ github.run_id }}

@@ -5,7 +5,9 @@ import { loadOwnerPrivateReleasePackage } from "./_shared/private-releases.js";
 import { runScanQueue, scanDriverConfigFromEnv } from "./_shared/scan-driver.js";
 
 // Scans private skills in the background. Nothing anyone does waits on it.
-export const config: Config = { schedule: "*/2 * * * *" };
+// All timers run between 09:00 and 10:00 UTC, so the database sleeps (and costs nothing) the rest of the day.
+// This one runs every 2 minutes in that hour: a run does a few skills, and a failed one is retried minutes later.
+export const config: Config = { schedule: "*/2 9 * * *" };
 
 export default async () => {
   const scanConfig = scanDriverConfigFromEnv();

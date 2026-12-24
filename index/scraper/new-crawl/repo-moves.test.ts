@@ -4,6 +4,7 @@ import type { Skill } from "../types.js";
 import {
   MAX_REPO_MOVES_PER_RUN,
   REPO_MOVE_CHECK_SLICES,
+  followRepoMoves,
   applyRepoMoves,
   catalogRepos,
   keepRepoMoveSlugs,
@@ -131,11 +132,29 @@ test("after three failed lookups in a row the rest are skipped", async () => {
 
 test("every repository is in exactly one slice, whatever its case", () => {
   const repos = Array.from({ length: 700 }, (_, index) => `owner${index}/repo${index}`);
-  const days = Array.from({ length: REPO_MOVE_CHECK_SLICES }, (_, day) => repoMoveCheckSlice(repos, 20_000 + day));
-  assert.deepEqual(days.flat().sort(), [...repos].sort());
-  for (const day of days) assert.ok(day.length > 20 && day.length < 80, String(day.length));
+  const weeks = Array.from({ length: REPO_MOVE_CHECK_SLICES }, (_, week) => repoMoveCheckSlice(repos, 20_000 + week));
+  assert.deepEqual(weeks.flat().sort(), [...repos].sort());
+  for (const week of weeks) assert.ok(week.length > 130 && week.length < 220, String(week.length));
   assert.deepEqual(repoMoveCheckSlice(["Owner1/Repo1"], 20_000 + REPO_MOVE_CHECK_SLICES), repoMoveCheckSlice(["owner1/repo1"], 20_000).length
     ? ["Owner1/Repo1"] : []);
+});
+
+test("weekly runs reach every repository in four weeks, and ones marked missing every week", async () => {
+  const rows = Array.from({ length: 200 }, (_, index) => skill(`o/r${index}`, `o/r${index}`, "SKILL.md"));
+  rows[7] = { ...rows[7], repo_missing_since: "2027-01-03" };
+  const asked: string[][] = [];
+  const graphql = async (_query: string, vars: Record<string, string>) => {
+    const repos = Object.keys(vars).filter((key) => key.startsWith("o")).map((key) => `${vars[key]}/${vars[`n${key.slice(1)}`]}`);
+    asked.push(repos);
+    return Object.fromEntries(repos.map((repo, index) => [`r${index}`, { nameWithOwner: repo }]));
+  };
+  // Sunday crawls, some starting hours late.
+  for (const start of ["2027-01-03T06:17:00Z", "2027-01-10T13:10:00Z", "2027-01-17T06:20:00Z", "2027-01-24T11:59:00Z"]) {
+    await followRepoMoves(rows, seeds(), graphql, Date.parse(start));
+  }
+  assert.equal(asked.length, 4);
+  assert.equal(new Set(asked.flat()).size, 200);
+  assert.ok(asked.every((repos) => repos.includes("o/r7")));
 });
 
 test("a pin saved before the move takes the new repository name; unrelated pins are untouched", () => {

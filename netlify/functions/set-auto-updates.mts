@@ -3,8 +3,8 @@ import { getPgPool } from "./_shared/db.js";
 import { applyAutoUpdates } from "./_shared/set-update-policy.js";
 
 // Moves Sets set to update on their own to their skills' newer versions: library skills as the library changes,
-// the owner's saved skills once the background scan (every 2 minutes) finds a new version clean.
-export const config: Config = { schedule: "*/5 * * * *" };
+// the owner's saved skills once the background scan finds a new version clean. Runs in the same hour of the day as that scan (scan-queue).
+export const config: Config = { schedule: "*/5 9 * * *" };
 
 export default async () => {
   try {

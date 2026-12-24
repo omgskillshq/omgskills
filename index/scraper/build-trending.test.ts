@@ -5,39 +5,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { refreshSourceTrending } from "./build-source-trending.js";
 import {
-  installCountForTrendingHit,
   isGitHubLookupFailure,
   isUnsafeTrendingShrink,
-  loadTrendingSourceData,
   refreshOptionalSourceSnapshot,
   spreadTrendingByRepo,
 } from "./build-trending.js";
-import type { SkillsShHit } from "./sources/skillssh.js";
-
-const hit: SkillsShHit = {
-  id: "owner/repo:skill",
-  path: "__RESOLVE__",
-  skill_name_hint: "skill",
-  github_url: "https://github.com/owner/repo",
-  author_handle: "owner",
-  installs: 25,
-  trending_rank: 1,
-  trending_source: "skills.sh",
-  board: "trending",
-};
-
-test("lifetime install failure keeps fresh trending hits", async () => {
-  const warnings: string[] = [];
-  const result = await loadTrendingSourceData({
-    search: async () => [hit],
-    fetchInstallTotals: async () => { throw new Error("all-time unavailable"); },
-    warn: (message) => warnings.push(message),
-  });
-
-  assert.deepEqual(result.hits, [hit]);
-  assert.equal(result.totals.size, 0);
-  assert.match(warnings[0] ?? "", /lifetime install totals unavailable/);
-});
 
 test("invalid optional source snapshot keeps its last-good bytes without blocking legacy trending", async t => {
   const dir = mkdtempSync(join(tmpdir(), "trending-optional-"));
@@ -52,25 +24,6 @@ test("invalid optional source snapshot keeps its last-good bytes without blockin
     skills: [], policy, outputPath, now: () => "2026-11-10T10:00:00Z" }), message => warnings.push(message));
   assert.deepEqual(readFileSync(outputPath), before);
   assert.match(warnings[0] ?? "", /optional-source-unavailable.*source Trending snapshot.*Invalid/);
-});
-
-test("a required legacy source failure is not hidden", async () => {
-  await assert.rejects(loadTrendingSourceData({
-    search: async () => { throw new Error("required source unavailable"); },
-    fetchInstallTotals: async () => new Map(), warn: () => {},
-  }), /required source unavailable/);
-});
-
-test("missing lifetime total reuses the previous published count", () => {
-  const existing = new Map([[hit.id, {
-    id: hit.id,
-    installs: 1_000,
-    trending_rank: 3,
-    trending_source: "skills.sh",
-  }]]);
-
-  assert.equal(installCountForTrendingHit(hit, new Map(), existing), 1_000);
-  assert.equal(installCountForTrendingHit(hit, new Map([[hit.id, 1_200]]), existing), 1_200);
 });
 
 test("shrink guard remains active during a ranking-board transition", () => {

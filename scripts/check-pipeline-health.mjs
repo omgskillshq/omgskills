@@ -4,14 +4,28 @@ import { readFileSync } from "node:fs";
 
 const repo = process.env.GITHUB_REPOSITORY;
 const token = process.env.GITHUB_TOKEN;
-// Twice-daily crawls have started up to ~7 hours late; allow queue/runtime margin too.
-export const DEFAULT_SHADOW_MAX_AGE_HOURS = 24;
-const shadowMaxAgeHours = Number(process.env.SHADOW_MAX_AGE_HOURS ?? DEFAULT_SHADOW_MAX_AGE_HOURS);
-const stuckMaxMinutes = Number(process.env.STUCK_MAX_MINUTES ?? 90);
+/** The crawl, the installs list and the backup run weekly. A failed week is retried by the next one, so alert at three weeks. */
+export const MAX_AGE_HOURS = 21 * 24;
+// Longer than the crawl's own 180-minute limit plus a wait for another deploy.
+const stuckMaxMinutes = Number(process.env.STUCK_MAX_MINUTES ?? 240);
 const checkedAt = new Date().toISOString();
 
+/** GitHub's own hiccups (5xx, rate limits, dropped connections) are tried three times, so one can't raise a false alert. */
+export async function fetchWithRetry(url, options, { fetchImpl = fetch, pauseMs = 5_000 } = {}) {
+  for (let attempt = 1; ; attempt++) {
+    const last = attempt === 3;
+    try {
+      const response = await fetchImpl(url, { ...options, signal: AbortSignal.timeout(20_000) });
+      if (last || !(response.status >= 500 || response.status === 429)) return response;
+    } catch (error) {
+      if (last) throw error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, pauseMs * attempt));
+  }
+}
+
 async function github(path) {
-  const response = await fetch(`https://api.github.com${path}`, {
+  const response = await fetchWithRetry(`https://api.github.com${path}`, {
     headers: {
       authorization: `Bearer ${token}`,
       accept: "application/vnd.github+json",
@@ -26,23 +40,22 @@ async function github(path) {
 
 const jobsCache = new Map();
 
-export function shadowCrawlFreshnessIssues(completedAt, nowMs = Date.now(), maxAgeHours = shadowMaxAgeHours) {
-  if (!completedAt) return ["No successful shadow crawl stage found"];
+export function shadowCrawlFreshnessIssues(completedAt, nowMs = Date.now(), maxAgeHours = MAX_AGE_HOURS) {
+  if (!completedAt) return ["No published shadow crawl found"];
   const ageHours = (nowMs - new Date(completedAt).getTime()) / 36e5;
-  return ageHours > maxAgeHours ? [`shadow crawl is stale (${ageHours.toFixed(1)}h)`] : [];
+  return ageHours > maxAgeHours ? [`library data is stale (${Math.floor(ageHours / 24)} days)`] : [];
 }
 
-/** The nightly database backup may start hours late, so allow one missed night plus a late start. */
-export function databaseBackupIssues(latestSuccessAt, addedAt, nowMs = Date.now(), maxAgeHours = 56) {
+export function databaseBackupIssues(latestSuccessAt, addedAt, nowMs = Date.now(), maxAgeHours = MAX_AGE_HOURS) {
   // Before the first success, count from when the job was added.
   const hours = (nowMs - new Date(latestSuccessAt ?? addedAt).getTime()) / 36e5;
-  return hours > maxAgeHours ? [`no successful database backup for ${Math.floor(hours)}h`] : [];
+  return hours > maxAgeHours ? [`no successful database backup for ${Math.floor(hours / 24)} days`] : [];
 }
 
-/** Trending keeps its last good list when skills.sh is down or flooded with spam; say so when that lasts. */
-export function trendingFreshnessIssues(fetchedAt, nowMs = Date.now(), maxAgeHours = 48) {
+/** The installs list keeps its last good copy when skills.sh is down or flooded with spam; say so when that lasts. */
+export function trendingFreshnessIssues(fetchedAt, nowMs = Date.now(), maxAgeHours = MAX_AGE_HOURS) {
   const hours = (nowMs - Date.parse(fetchedAt)) / 36e5;
-  return hours <= maxAgeHours ? [] : [`Trending list not refreshed ${Number.isFinite(hours) ? `for ${Math.floor(hours)}h` : "(no fetch time)"}`];
+  return hours <= maxAgeHours ? [] : [`Most installed list not refreshed ${Number.isFinite(hours) ? `for ${Math.floor(hours / 24)} days` : "(no fetch time)"}`];
 }
 
 function trendingFetchedAt() {
@@ -72,14 +85,12 @@ function degraded(issues, details = {}) {
 
 const workflows = {
   shadowCrawler: "shadow-crawl-health.yml",
-  pipelineHealth: "pipeline-health.yml",
   databaseBackup: "db-backup.yml",
 };
 
 export const VERIFIED_DEPLOY_WORKFLOWS = [
   "content-reports.yml",
   "deploy-current-main.yml",
-  "pipeline-health.yml",
   "publish-collections.yml",
   "scrape.yml",
   "shadow-crawl-health.yml",
@@ -90,6 +101,8 @@ export const VERIFIED_DEPLOY_WORKFLOWS = [
 const shadowStageSteps = {
   crawl: "Run shadow crawl",
   publish: "Publish hosted v2 app data",
+  // Follows the publication checks, so only a crawl whose data reached main counts as fresh.
+  saved: "Commit if changed",
   // The shared production deploy succeeds only after structural and live manifest verification.
   verifiedDeploy: "Deploy site to Netlify",
 };
@@ -153,21 +166,17 @@ export function stuckShadowWorkflowIssues(inProgressRuns, nowMs = Date.now(), ma
   return issues;
 }
 
-export function buildShadowCutoverState({ latestV2Publish, latestVerifiedDeploy, latestShadowRun }) {
+export function buildShadowCutoverState({ latestV2Publish, latestVerifiedDeploy, nowMs = Date.now(), maxAgeHours = MAX_AGE_HOURS }) {
   const issues = [];
   const publishAt = latestV2Publish?.completedAt ?? null;
   const verifiedDeployAt = latestVerifiedDeploy?.completedAt ?? null;
-  const latestRunPendingDeploy =
-    latestShadowRun?.status !== "completed" &&
-    latestV2Publish?.run?.id === latestShadowRun?.id &&
-    publishAt !== null &&
-    (verifiedDeployAt === null || verifiedDeployAt < publishAt);
 
   if (!publishAt) issues.push("No successful v2 publish stage found");
   if (!verifiedDeployAt) {
     issues.push("No successful verified production deploy found");
-  } else if (publishAt && verifiedDeployAt < publishAt && !latestRunPendingDeploy) {
-    issues.push("Latest v2 publish has no successful verified production deploy");
+  } else if (publishAt && verifiedDeployAt < publishAt && (nowMs - Date.parse(verifiedDeployAt)) / 36e5 > maxAgeHours) {
+    // One failed deploy leaves the last good site up, and the next weekly deploy catches up.
+    issues.push("No verified production deploy for three weeks");
   }
 
   return {
@@ -189,11 +198,10 @@ async function main() {
   const sections = {};
 
   const additionalDeployWorkflows = VERIFIED_DEPLOY_WORKFLOWS.filter(
-    (filename) => filename !== workflows.shadowCrawler && filename !== workflows.pipelineHealth,
+    (filename) => filename !== workflows.shadowCrawler,
   );
-  const [shadowRuns, pipelineHealthRuns, inProgressRuns, databaseBackup, databaseBackups, ...additionalDeployRuns] = await Promise.all([
+  const [shadowRuns, inProgressRuns, databaseBackup, databaseBackups, ...additionalDeployRuns] = await Promise.all([
     workflowRuns(workflows.shadowCrawler),
-    workflowRuns(workflows.pipelineHealth),
     github(`/repos/${repo}/actions/runs?status=in_progress&per_page=100`),
     github(`/repos/${repo}/actions/workflows/${workflows.databaseBackup}`),
     github(`/repos/${repo}/actions/workflows/${workflows.databaseBackup}/runs?status=success&branch=main&per_page=1`),
@@ -202,16 +210,16 @@ async function main() {
   const latestShadowRun = shadowRuns[0] ?? null;
   const verifiedDeployRuns = newestRunsFirst([
     ...shadowRuns,
-    ...pipelineHealthRuns,
     ...additionalDeployRuns.flat(),
   ]);
-  const [latestShadowCrawl, latestV2Publish, latestVerifiedDeploy] = await Promise.all([
+  const [latestShadowCrawl, latestV2Publish, latestSavedCrawl, latestVerifiedDeploy] = await Promise.all([
     latestStageSuccess(shadowRuns, shadowStageSteps.crawl),
     latestStageSuccess(shadowRuns, shadowStageSteps.publish),
+    latestStageSuccess(shadowRuns, shadowStageSteps.saved),
     latestStageSuccess(verifiedDeployRuns, shadowStageSteps.verifiedDeploy),
   ]);
 
-  const crawlerIssues = shadowCrawlFreshnessIssues(latestShadowCrawl?.completedAt);
+  const crawlerIssues = shadowCrawlFreshnessIssues(latestSavedCrawl?.completedAt);
 
   crawlerIssues.push(...stuckShadowWorkflowIssues(inProgressRuns.workflow_runs ?? []));
 
@@ -226,7 +234,7 @@ async function main() {
       });
   issues.push(...crawlerIssues.map((issue) => `crawlers: ${issue}`));
 
-  const shadowCutover = buildShadowCutoverState({ latestV2Publish, latestVerifiedDeploy, latestShadowRun });
+  const shadowCutover = buildShadowCutoverState({ latestV2Publish, latestVerifiedDeploy });
   const shadowIssues = shadowCutover.issues;
 
   sections.shadowCutover = shadowIssues.length

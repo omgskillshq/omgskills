@@ -1,6 +1,7 @@
 import { getStore } from "@netlify/blobs";
 import { ensureContentIndex, readBlobContentIndex } from "./_shared/catalog-content-index.js";
 import { getPgPool } from "./_shared/db.js";
+import { runBatches } from "./_shared/run-batches.js";
 import { linkSetItemsToLibrary } from "./_shared/set-library-links.js";
 import { linkSyncedSetItemsToPublic } from "./_shared/set-public-links.js";
 import { resolveSyncedPublicRelease } from "./_shared/synced-group-publication.js";
@@ -13,9 +14,19 @@ import { scanDriverConfigFromEnv } from "./_shared/scan-driver.js";
 import { SIGNATURE_HEADER, TIMESTAMP_HEADER, verifyRequest } from "../../scanner/src/signature.js";
 
 // Rebuilds the catalog content index (Netlify Blobs "catalog-index") when a new catalog was
-// published. Started hourly by catalog-index-queue; only accepts requests signed like it.
+// published. Started once a day by catalog-index-queue; only accepts requests signed like it.
+// The Set steps run batch after batch until these times, checked before every lookup, so the run ends within Netlify's 15 minutes.
+const MINUTE = 60_000;
+const LINKS_UNTIL = 9.5 * MINUTE;
+const PUBLIC_LINKS_UNTIL = 11 * MINUTE;
+const VERSIONS_UNTIL = 12.5 * MINUTE;
+
 export default async (request: Request) => {
   const startedAt = Date.now();
+  // One copy of the full catalog (about 88 MB), read when first needed and shared by every step: the shared loader's
+  // own cache runs out within a run, and a second copy beside the first could run out of memory.
+  let catalog: ReturnType<typeof loadPublishedSkills> | null = null;
+  const loadSkills = () => catalog ??= loadPublishedSkills().catch((error) => { catalog = null; throw error; });
   const scanConfig = scanDriverConfigFromEnv();
   if (!scanConfig) return;
   const signed = await verifyRequest(scanConfig.signingKey, {
@@ -44,7 +55,7 @@ export default async (request: Request) => {
     if (typeof meta?.catalogKey === "string") {
       // The full catalog (about 88 MB) is read only once a version actually needs comparing.
       let skills: Map<string, unknown> | null = null;
-      const skillsById = async () => skills ??= new Map<string, unknown>((await loadPublishedSkills()).flatMap((skill) => typeof skill.id === "string" ? [[skill.id, skill] as [string, unknown]] : []));
+      const skillsById = async () => skills ??= new Map<string, unknown>((await loadSkills()).flatMap((skill) => typeof skill.id === "string" ? [[skill.id, skill] as [string, unknown]] : []));
       const matched = await computeContentMatches(getPgPool(), {
         store: createCloudObjectStore(),
         readIndex: readBlobContentIndex,
@@ -80,13 +91,17 @@ export default async (request: Request) => {
     const blobs = getStore("catalog-index");
     const saved = await blobs.get("set-link-cursor.json", { type: "json" }) as { cursor?: unknown } | null;
     // Per-item failures are counted, not thrown, so the cursor is always saved and the job moves on.
-    const linked = await linkSetItemsToLibrary(getPgPool(), {
-      readIndex: readBlobContentIndex,
-      resolveRelease: (catalogSkillId) => resolveCatalogPublicRelease(catalogSkillId),
-      cursor: typeof saved?.cursor === "string" ? saved.cursor : null,
-    });
-    await blobs.setJSON("set-link-cursor.json", { cursor: linked.cursor });
-    if (linked.linked || linked.skipped) console.info("set items linked to the library", { ...linked, cursor: undefined });
+    await runBatches(async (cursor) => {
+      const linked = await linkSetItemsToLibrary(getPgPool(), {
+        readIndex: readBlobContentIndex,
+        resolveRelease: (catalogSkillId) => resolveCatalogPublicRelease(catalogSkillId, { loadSkills }),
+        cursor,
+        shouldStop: () => Date.now() >= startedAt + LINKS_UNTIL,
+      });
+      await blobs.setJSON("set-link-cursor.json", { cursor: linked.cursor });
+      if (linked.linked || linked.skipped) console.info("set items linked to the library", { ...linked, cursor: undefined });
+      return linked.cursor;
+    }, typeof saved?.cursor === "string" ? saved.cursor : null, startedAt + LINKS_UNTIL);
   } catch (error) {
     console.error("set items not linked", { error: error instanceof Error ? error.message : String(error) });
   }
@@ -94,17 +109,24 @@ export default async (request: Request) => {
     // Set items added from a Mac that people couldn't install get the skill's public version (library or GitHub).
     const blobs = getStore("catalog-index");
     const saved = await blobs.get("set-public-link-cursor.json", { type: "json" }) as { cursor?: unknown; later?: unknown } | null;
-    const later = saved?.later && typeof saved.later === "object" && !Array.isArray(saved.later)
+    let later = saved?.later && typeof saved.later === "object" && !Array.isArray(saved.later)
       ? Object.fromEntries(Object.entries(saved.later).filter((entry): entry is [string, string] => typeof entry[1] === "string"))
       : {};
     // Per-item failures are counted, not thrown, so the cursor is always saved and the job moves on.
-    const linked = await linkSyncedSetItemsToPublic(getPgPool(), {
-      resolveRelease: (skill) => resolveSyncedPublicRelease(skill),
-      cursor: typeof saved?.cursor === "string" ? saved.cursor : null,
-      later,
-    });
-    await blobs.setJSON("set-public-link-cursor.json", { cursor: linked.cursor, later: linked.later });
-    if (linked.linked || linked.skipped) console.info("set items given their public version", { ...linked, cursor: undefined, later: undefined });
+    await runBatches(async (cursor) => {
+      const linked = await linkSyncedSetItemsToPublic(getPgPool(), {
+        resolveRelease: (skill) => resolveSyncedPublicRelease(skill, {
+          resolveCatalog: (catalogSkillId) => resolveCatalogPublicRelease(catalogSkillId, { loadSkills }),
+        }),
+        cursor,
+        later,
+        shouldStop: () => Date.now() >= startedAt + PUBLIC_LINKS_UNTIL,
+      });
+      later = linked.later;
+      await blobs.setJSON("set-public-link-cursor.json", { cursor: linked.cursor, later });
+      if (linked.linked || linked.skipped) console.info("set items given their public version", { ...linked, cursor: undefined, later: undefined });
+      return linked.cursor;
+    }, typeof saved?.cursor === "string" ? saved.cursor : null, startedAt + PUBLIC_LINKS_UNTIL);
   } catch (error) {
     console.error("set items not given their public version", { error: error instanceof Error ? error.message : String(error) });
   }
@@ -112,17 +134,22 @@ export default async (request: Request) => {
     // Library skills in Sets: notice newer library versions, for their Sets' owners to review.
     const blobs = getStore("catalog-index");
     const saved = await blobs.get("set-library-versions.json", { type: "json" }) as { cursor?: unknown; seen?: unknown } | null;
-    const seen = saved?.seen && typeof saved.seen === "object" && !Array.isArray(saved.seen)
+    let seen = saved?.seen && typeof saved.seen === "object" && !Array.isArray(saved.seen)
       ? Object.fromEntries(Object.entries(saved.seen).filter((entry): entry is [string, string] => typeof entry[1] === "string"))
       : {};
-    const checked = await checkLibraryVersions(getPgPool(), {
-      listedTrees: async (ids) => new Map([...(await loadCatalogSkillDetails(ids))].map(([id, detail]) => [id, detail.treeSha])),
-      resolveRelease: (catalogSkillId) => resolveCatalogPublicRelease(catalogSkillId),
-      cursor: typeof saved?.cursor === "string" ? saved.cursor : null,
-      seen,
-    });
-    await blobs.setJSON("set-library-versions.json", { cursor: checked.cursor, seen: checked.seen });
-    if (checked.resolved) console.info("library versions checked", { ...checked, cursor: undefined, seen: undefined });
+    await runBatches(async (cursor) => {
+      const checked = await checkLibraryVersions(getPgPool(), {
+        listedTrees: async (ids) => new Map([...(await loadCatalogSkillDetails(ids))].map(([id, detail]) => [id, detail.treeSha])),
+        resolveRelease: (catalogSkillId) => resolveCatalogPublicRelease(catalogSkillId, { loadSkills }),
+        cursor,
+        seen,
+        shouldStop: () => Date.now() >= startedAt + VERSIONS_UNTIL,
+      });
+      seen = checked.seen;
+      await blobs.setJSON("set-library-versions.json", { cursor: checked.cursor, seen });
+      if (checked.resolved) console.info("library versions checked", { ...checked, cursor: undefined, seen: undefined });
+      return checked.cursor;
+    }, typeof saved?.cursor === "string" ? saved.cursor : null, startedAt + VERSIONS_UNTIL);
   } catch (error) {
     console.error("library versions not checked", { error: error instanceof Error ? error.message : String(error) });
   }

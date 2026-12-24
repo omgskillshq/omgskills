@@ -2,8 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   canKeepLastGoodSkillsShData,
-  fetchSkillsShInstallTotals,
-  fetchSkillsShAllTime,
   fetchSkillsShBoard,
   isSkillsShUnavailableError,
   searchSkillsSh,
@@ -19,7 +17,7 @@ test("raw source board keeps non-GitHub entries and makes no GitHub metadata req
   const originalFetch = globalThis.fetch, originalGet = octokit.rest.repos.get;
   const rows = [skill("uizze.sh", "ui-taste", 20_000), skill("new/repo", "new", 100)];
   let calls = 0;
-  globalThis.fetch = (async input => { calls++; assert.equal(String(input), "https://skills.sh/api/skills/trending/0");
+  globalThis.fetch = (async input => { calls++; assert.equal(String(input), "https://skills.sh/api/skills/all-time/0");
     return Response.json({ total: 2, skills: rows }); }) as typeof fetch;
   octokit.rest.repos.get = (async () => { throw new Error("raw feed must not call GitHub"); }) as unknown as typeof originalGet;
   try {
@@ -69,16 +67,6 @@ for (const board of ["trending", "all-time", "hot"] as const) {
           .map(row => `${row.source}:${row.skillId}`));
         assert.deepEqual(hits.map(hit => hit.trending_rank),
           Array.from({ length: scenario.expectedCount }, (_, index) => index + 1));
-        if (board === "all-time" && !scenario.crawlAll) {
-          pages.length = 0;
-          octokit.rest.repos.get = (async () => {
-            throw new Error("install totals must not call GitHub");
-          }) as unknown as typeof octokit.rest.repos.get;
-          const totals = await fetchSkillsShInstallTotals({ topLimit: scenario.topLimit, pageRetryBaseDelayMs: 0 });
-          assert.deepEqual(pages.sort((a, b) => a - b), scenario.pages);
-          assert.deepEqual([...totals], rows.slice(0, scenario.expectedCount)
-            .map(row => [`${row.source}:${row.skillId}`, row.installs]));
-        }
       } finally {
         globalThis.fetch = originalFetch;
         octokit.rest.repos.get = originalGet;
@@ -311,12 +299,12 @@ test("skills.sh retries temporary network errors", async () => {
   }
 });
 
-test("skills.sh does not retry permanent client errors", async () => {
+test("a list skills.sh dropped counts as unavailable at once, so the crawl keeps its last good data", async () => {
   const originalFetch = globalThis.fetch;
   let attempts = 0;
   globalThis.fetch = (async () => {
     attempts += 1;
-    return new Response("missing", { status: 404 });
+    return Response.json({ error: "Invalid view" }, { status: 400 });
   }) as typeof fetch;
 
   try {
@@ -328,7 +316,7 @@ test("skills.sh does not retry permanent client errors", async () => {
         repoConcurrency: 1,
         pageRetryBaseDelayMs: 0,
       }),
-      /skills\.sh page 0 failed \(404\)/,
+      (error) => isSkillsShUnavailableError(error) && /all-time page 0 failed \(400\)/.test(String(error)),
     );
     assert.equal(attempts, 1);
   } finally {
@@ -395,84 +383,24 @@ test("skills.sh marks exhausted server retries as unavailable", async () => {
   }
 });
 
-test("skills.sh keeps malformed successful responses fatal", async () => {
+test("an answer that is not a skill list counts as unavailable", async () => {
   const originalFetch = globalThis.fetch;
-  globalThis.fetch = (async () => new Response("not-json", { status: 200 })) as typeof fetch;
-
   try {
-    await assert.rejects(
-      searchSkillsSh({
-        board: "all-time",
-        topLimit: 1,
-        pageConcurrency: 1,
-        repoConcurrency: 1,
-        pageRetryBaseDelayMs: 0,
-      }),
-      (error) => !isSkillsShUnavailableError(error),
-    );
-  } finally {
-    globalThis.fetch = originalFetch;
-  }
-});
-
-test("skills.sh install totals read only all-time board pages and key by lowercased id", async () => {
-  const originalFetch = globalThis.fetch;
-  const originalGet = octokit.rest.repos.get;
-  const urls: string[] = [];
-  globalThis.fetch = (async (input: string | URL | Request) => {
-    const url = String(input); urls.push(url);
-    if (url.endsWith("/api/skills/all-time/0")) {
-      return new Response(JSON.stringify({ total: 4, page: 0, hasMore: false, skills: [
-        skill("Owner/Repo", "Alpha", 1_200_000),
-        skill("owner/repo", "alpha", 900),
-        skill("other/repo", "beta", 50),
-        skill("not a repo", "gamma", 10),
-      ] }), { status: 200 });
+    for (const body of ["not-json", "{}", '{"error":"Invalid view"}', "null"]) {
+      globalThis.fetch = (async () => new Response(body, { status: 200 })) as typeof fetch;
+      await assert.rejects(
+        searchSkillsSh({
+          board: "all-time",
+          topLimit: 1,
+          pageConcurrency: 1,
+          repoConcurrency: 1,
+          pageRetryBaseDelayMs: 0,
+        }),
+        isSkillsShUnavailableError,
+      );
     }
-    throw new Error(`unexpected fetch: ${url}`);
-  }) as typeof fetch;
-  octokit.rest.repos.get = (async () => { throw new Error("install totals must not call GitHub"); }) as unknown as typeof octokit.rest.repos.get;
-
-  try {
-    const totals = await fetchSkillsShInstallTotals({ topLimit: 10, pageConcurrency: 1 });
-    assert.deepEqual([...totals.entries()], [["owner/repo:alpha", 1_200_000], ["other/repo:beta", 50]]);
-    assert.ok(urls.every((url) => url.includes("/api/skills/all-time/")));
   } finally {
     globalThis.fetch = originalFetch;
-    octokit.rest.repos.get = originalGet;
-  }
-});
-
-test("skills.sh install totals reuse cached canonical repo identity", async () => {
-  const originalFetch = globalThis.fetch;
-  const originalGet = octokit.rest.repos.get;
-  let board: "trending" | "all-time" = "trending";
-  globalThis.fetch = (async () => new Response(JSON.stringify({
-    total: 1,
-    page: 0,
-    hasMore: false,
-    skills: [skill("redirect-test/old-repo", "alpha", board === "trending" ? 25 : 5_000)],
-  }), { status: 200 })) as typeof fetch;
-  octokit.rest.repos.get = (async () => ({
-    data: {
-      full_name: "redirect-test/new-repo",
-      stargazers_count: 100,
-      pushed_at: "2026-07-01T00:00:00Z",
-      updated_at: "2026-07-01T00:00:00Z",
-      topics: [],
-    },
-  })) as unknown as typeof octokit.rest.repos.get;
-
-  try {
-    const hits = await searchSkillsSh({ board, topLimit: 1, pageConcurrency: 1, repoConcurrency: 1 });
-    board = "all-time";
-    const totals = await fetchSkillsShInstallTotals({ topLimit: 1, pageConcurrency: 1 });
-
-    assert.equal(hits[0]?.id, "redirect-test/new-repo:alpha");
-    assert.equal(totals.get("redirect-test/new-repo:alpha"), 5_000);
-  } finally {
-    globalThis.fetch = originalFetch;
-    octokit.rest.repos.get = originalGet;
   }
 });
 
@@ -542,9 +470,8 @@ test("spam spread over many hosts cannot fill the list", async () => {
 });
 
 test("a flooded all-time board still covers as many GitHub skills as asked for", async () => {
-  // A trending skill missing from this list is marked new, so spam must not shrink it.
   await withBoard([...spam(1172), ...real(3_500)], async () => {
-    const entries = await fetchSkillsShAllTime({ pageRetryBaseDelayMs: 0 });
+    const { entries } = await fetchSkillsShBoard({ topLimit: 3_000, pageRetryBaseDelayMs: 0 });
     assert.equal(entries.length, 3_000);
     assert.equal(entries.some(isSpam), false);
   });

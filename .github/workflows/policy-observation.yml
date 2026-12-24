@@ -48,7 +48,6 @@ jobs:
             shadow-crawl-health.yml
             content-reports.yml
             x-refresh.yml
-            pipeline-health.yml
           )
           for workflow in "${writer_workflows[@]}"; do
             active="$(

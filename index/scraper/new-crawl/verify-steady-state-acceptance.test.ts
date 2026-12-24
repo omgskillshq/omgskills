@@ -40,7 +40,7 @@ function repoIndex(repos: ShadowRepoIndexEntry[]): ShadowRepoIndex {
 function report(overrides: Partial<ShadowRunReport> = {}): ShadowRunReport {
   return {
     enrichmentCounts: {
-      cheapReposChecked: 100,
+      cheapReposChecked: 600,
       dailyPriorityRepoCount: 0,
       skillsDeepRefreshed: 45,
       monitoredDeepRefreshed: 40,
@@ -61,19 +61,19 @@ function report(overrides: Partial<ShadowRunReport> = {}): ShadowRunReport {
 test("passes when cheap checks, ratio, runtime, and admissions are in range", () => {
   const result = evaluateSteadyStateAcceptance(
     report(),
-    repoIndex(Array.from({ length: 700 }, (_, index) => repo({ repo: `owner/repo-${index}` }))),
+    repoIndex(Array.from({ length: 1500 }, (_, index) => repo({ repo: `owner/repo-${index}` }))),
   );
 
   assert.equal(result.passed, true);
-  assert.equal(result.metrics.weeklyCheapCheckTarget, 100);
+  assert.equal(result.metrics.weeklyCheapCheckTarget, 600);
   assert.equal(result.failures.length, 0);
 });
 
 test("weekly target excludes repo-missing quarantined repos", () => {
   const result = evaluateSteadyStateAcceptance(
-    report({ enrichmentCounts: { ...report().enrichmentCounts, cheapReposChecked: 100 } }),
+    report({ enrichmentCounts: { ...report().enrichmentCounts, cheapReposChecked: 600 } }),
     repoIndex([
-      ...Array.from({ length: 700 }, (_, index) => repo({ repo: `owner/repo-${index}` })),
+      ...Array.from({ length: 1500 }, (_, index) => repo({ repo: `owner/repo-${index}` })),
       ...Array.from({ length: 70 }, (_, index) =>
         repo({
           repo: `owner/missing-${index}`,
@@ -83,8 +83,8 @@ test("weekly target excludes repo-missing quarantined repos", () => {
     ]),
   );
 
-  assert.equal(result.metrics.eligibleRefreshableRepoCount, 700);
-  assert.equal(result.metrics.weeklyCheapCheckTarget, 100);
+  assert.equal(result.metrics.eligibleRefreshableRepoCount, 1500);
+  assert.equal(result.metrics.weeklyCheapCheckTarget, 600);
   assert.equal(result.passed, true);
 });
 
@@ -92,20 +92,20 @@ test("warns but does not fail for watch ranges", () => {
   const result = evaluateSteadyStateAcceptance(
     report({
       enrichmentCounts: {
-        cheapReposChecked: 118,
+        cheapReposChecked: 708,
         dailyPriorityRepoCount: 0,
         skillsDeepRefreshed: 58,
         monitoredDeepRefreshed: 40,
-        cheapTriggeredRefreshCandidateCount: 18,
+        cheapTriggeredRefreshCandidateCount: 460,
         cheapTriggeredRefreshDeferredCount: 0,
-        cheapTriggeredDeepRefreshed: 18,
+        cheapTriggeredDeepRefreshed: 460,
         carriedForwardCount: 0,
         correctedCount: 0,
         staleInvalidCandidateCount: 0,
       },
       stageTimings: { runRefresh: 50 * 60 * 1000 },
     }),
-    repoIndex(Array.from({ length: 700 }, (_, index) => repo({ repo: `owner/repo-${index}` }))),
+    repoIndex(Array.from({ length: 1500 }, (_, index) => repo({ repo: `owner/repo-${index}` }))),
   );
 
   assert.equal(result.passed, true);
@@ -119,20 +119,20 @@ test("fails on hard threshold breaches", () => {
   const result = evaluateSteadyStateAcceptance(
     report({
       enrichmentCounts: {
-        cheapReposChecked: 130,
+        cheapReposChecked: 780,
         dailyPriorityRepoCount: 0,
         skillsDeepRefreshed: 80,
         monitoredDeepRefreshed: 40,
-        cheapTriggeredRefreshCandidateCount: 30,
+        cheapTriggeredRefreshCandidateCount: 620,
         cheapTriggeredRefreshDeferredCount: 0,
-        cheapTriggeredDeepRefreshed: 30,
+        cheapTriggeredDeepRefreshed: 620,
         carriedForwardCount: 0,
         correctedCount: 0,
         staleInvalidCandidateCount: 0,
       },
       stageTimings: { runRefresh: 61 * 60 * 1000 },
     }),
-    repoIndex(Array.from({ length: 700 }, (_, index) => repo({ repo: `owner/repo-${index}` }))),
+    repoIndex(Array.from({ length: 1500 }, (_, index) => repo({ repo: `owner/repo-${index}` }))),
   );
 
   assert.equal(result.passed, false);
@@ -145,7 +145,7 @@ test("fails when empty admitted repos persist", () => {
   const result = evaluateSteadyStateAcceptance(
     report(),
     repoIndex([
-      ...Array.from({ length: 700 }, (_, index) => repo({ repo: `owner/repo-${index}` })),
+      ...Array.from({ length: 1500 }, (_, index) => repo({ repo: `owner/repo-${index}` })),
       repo({ repo: "owner/empty", skillIds: [], topSkillId: null, promotionReasons: ["library-admission"] }),
     ]),
   );

@@ -9,7 +9,7 @@ import { recordSetUpdate } from "./set-history.js";
  * A Set item shared from someone's My skills holds their saved copy, pinned to a version. Once that
  * version is recognized as a library skill (by the same content index and choices My skills uses),
  * the item becomes that library skill, pinned to the library's current release exactly as adding the
- * library skill would, so members can install it and it shows as a library skill. Run hourly by
+ * library skill would, so members can install it and it shows as a library skill. Run daily by
  * catalog-index-background, a slice of the Set items at a time.
  */
 
@@ -26,6 +26,8 @@ export type SetLinkDeps = {
   resolveRelease: (catalogSkillId: string) => Promise<PreparedPublicRelease>;
   /** Where the last run stopped (item id), so every item gets checked in turn. */
   cursor: string | null;
+  /** True once the run is out of time: checked before each lookup, so a slow batch stops where it is. */
+  shouldStop?: () => boolean;
 };
 
 /** Items checked per run; the next run carries on after the last one, then starts over. */
@@ -74,7 +76,7 @@ export async function linkSetItemsToLibrary(pool: Pool, deps: SetLinkDeps): Prom
   }
   const byText = await readTextMatches(pool, [...new Set(rows.map((row) => row.itemSha))]);
   for (const row of rows) {
-    if (result.linked + result.skipped >= MAX_SWITCHES) {
+    if (result.linked + result.skipped >= MAX_SWITCHES || deps.shouldStop?.()) {
       // Stopped early: the next run carries on from the last item handled, not the end of the batch.
       result.cursor = rows[rows.indexOf(row) - 1]?.itemId ?? deps.cursor;
       break;

@@ -9,9 +9,9 @@ import type { CloudObjectStore } from "./cloud-store.js";
  *   - reserved by an upload before it writes the file. A finished upload takes the row off
  *     the queue; a failed one makes it due at once; a crashed one becomes due after an hour,
  *     far longer than any upload can run.
- *   - freed by a delete, or found unused by the hourly sweep. These are due at once.
- * Removing a due name needs no per-user lock. A file that fails to delete is retried an hour
- * later and never holds up the others.
+ *   - freed by a delete, or found unused by the daily sweep. These are due at once.
+ * Removing a due name needs no per-user lock. A file that fails to delete is retried by a run
+ * at least an hour later and never holds up the others.
  */
 
 export const UPLOAD_RESERVATION = "1 hour";

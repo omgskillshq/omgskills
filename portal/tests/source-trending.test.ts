@@ -3,15 +3,14 @@ import { createHash } from "node:crypto";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import test from "node:test";
-import { sourceTrendingUrl, type SourceTrendingFeed } from "../../scripts/source-trending-format.mjs";
+import { sourceTrendingUrl, validateSourceTrending, type SourceTrendingFeed } from "../../scripts/source-trending-format.mjs";
 import { loadSourceTrending, sourceTrendingDestination, sourceTrendingIsStale } from "../src/app/unified/source-trending";
 import { SourceTrendingRows, sourceTrendingList } from "../src/app/unified/SourceTrending";
-import { validateSourceTrending } from "../../scripts/source-trending-format.mjs";
 
-const feed: SourceTrendingFeed = { version: 1, source: "skills.sh", board: "trending", fetchedAt: "2026-11-09T10:00:00Z",
-  entries: [{ source: "new/repo", skillId: "new", name: "New skill", rank: 1, installs24h: 123,
+const feed: SourceTrendingFeed = { version: 1, source: "skills.sh", board: "all-time", fetchedAt: "2026-11-09T10:00:00Z",
+  entries: [{ source: "new/repo", skillId: "new", name: "New skill", rank: 1, installs: 1234,
     sourceUrl: sourceTrendingUrl("new/repo", "new") }, { source: "known/repo", skillId: "known", name: "Known skill", rank: 13,
-    installs24h: 12, sourceUrl: sourceTrendingUrl("known/repo", "known"), catalogId: "known/repo:known" }] };
+    installs: 12, sourceUrl: sourceTrendingUrl("known/repo", "known"), catalogId: "known/repo:known" }] };
 const bytes = JSON.stringify(feed), sha256 = createHash("sha256").update(bytes).digest("hex");
 const manifest = { sourceTrending: { path: `source-trending-${sha256.slice(0, 12)}.json`, sha256, bytes: Buffer.byteLength(bytes) } };
 
@@ -53,7 +52,8 @@ test("rejects tampering and unsafe manifest paths, and aborts without fallback",
 
 test("old successful fetches remain visibly stale regardless of manifest publication time", () => {
   assert.equal(sourceTrendingIsStale(feed, Date.parse("2026-11-09T11:00:00Z")), false);
-  assert.equal(sourceTrendingIsStale(feed, Date.parse("2026-11-11T11:00:00Z")), true);
+  assert.equal(sourceTrendingIsStale(feed, Date.parse("2026-11-17T11:00:00Z")), false);
+  assert.equal(sourceTrendingIsStale(feed, Date.parse("2026-11-19T11:00:00Z")), true);
 });
 
 test("unindexed entries render source links only, while indexed entries open catalog details", () => {
@@ -64,6 +64,7 @@ test("unindexed entries render source links only, while indexed entries open cat
   assert.match(html, /href="https:\/\/github.com\/new\/repo"/);
   assert.match(html, /aria-label="View New skill on GitHub, not reviewed"/);
   assert.match(html, /Not reviewed/);
+  assert.match(html, /aria-label="1,234 installs">1.2K</);
   assert.match(html, /<button[^>]+aria-label="Open Known skill"/);
   assert.doesNotMatch(html, /Open New skill|Install|omgskills:\/\//);
   assert.ok(html.indexOf("New skill") < html.indexOf("Known skill"));
@@ -93,15 +94,20 @@ test("non-GitHub entries use the original website and remain unreviewed external
   assert.doesNotMatch(html, /<button|Install|omgskills:\/\//);
 });
 
-test("Rising shows new skills only, two per repo; Today fills empty places; old feeds show everything", () => {
-  const entry = (source: string, skillId: string, rank: number, fresh = false) => ({ source, skillId, name: skillId, rank,
-    installs24h: 100, sourceUrl: sourceTrendingUrl(source, skillId), ...(fresh ? { fresh: true as const } : {}) });
-  const entries = [entry("old/repo", "a", 1), entry("new/repo", "a", 2, true), entry("new/repo", "b", 3, true),
-    entry("new/repo", "c", 4, true), entry("other/repo", "a", 5, true), entry("old/repo", "b", 6)];
-  const marked = validateSourceTrending({ ...feed, entries });
-  assert.deepEqual(sourceTrendingList(marked, "rising").map(e => `${e.source}:${e.skillId}`), ["new/repo:a", "new/repo:b", "other/repo:a"]);
-  assert.deepEqual(sourceTrendingList(marked, "rising", 5).map(e => e.rank), [2, 3, 5, 1, 4]);
-  assert.equal(sourceTrendingList(marked, "popular").length, 6);
-  assert.deepEqual(sourceTrendingList(feed, "rising"), feed.entries);
-  assert.throws(() => validateSourceTrending({ ...feed, entries: [{ ...entries[0], fresh: false }] }), /Invalid/);
+test("the page shows the whole list; Today shows two per repo first, then fills empty places", () => {
+  const entry = (source: string, skillId: string, rank: number) => ({ source, skillId, name: skillId, rank, installs: 100,
+    sourceUrl: sourceTrendingUrl(source, skillId) });
+  const entries = [entry("big/repo", "a", 1), entry("big/repo", "b", 2), entry("Big/repo", "c", 3), entry("other/repo", "a", 4)];
+  const list = validateSourceTrending({ ...feed, entries });
+  assert.deepEqual(sourceTrendingList(list), entries);
+  assert.deepEqual(sourceTrendingList(list, 3).map(e => e.rank), [1, 2, 4]);
+  assert.deepEqual(sourceTrendingList(list, 9).map(e => e.rank), [1, 2, 4, 3]);
+});
+
+test("a list saved before skills.sh dropped its trending board still loads, with its 24-hour counts", () => {
+  const old = validateSourceTrending({ ...feed, board: "trending", entries: [{ source: "a/b", skillId: "c", name: "C", rank: 1,
+    installs24h: 7, fresh: true, sourceUrl: sourceTrendingUrl("a/b", "c") }] });
+  assert.match(renderToStaticMarkup(createElement(SourceTrendingRows, { entries: old.entries, onOpen() {} })), /aria-label="7 installs in 24 hours">7</);
+  assert.throws(() => validateSourceTrending({ ...old, board: "all-time" }), /Invalid/);
+  assert.throws(() => validateSourceTrending({ ...feed, board: "hot" }), /Invalid/);
 });

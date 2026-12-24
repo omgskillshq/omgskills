@@ -25,21 +25,21 @@ export async function loadSourceTrending(signal: AbortSignal, fetcher: SourceTre
     try {
       const base = `/data/${track}/`;
       const response = await fetcher(`${base}manifest.json`, { signal: combined, credentials: "omit" });
-      if (!response.ok) throw new Error("Trending manifest unavailable");
+      if (!response.ok) throw new Error("List manifest unavailable");
       const asset = (await response.json()).sourceTrending;
       if (!asset || !/^source-trending-[a-f0-9]{12}\.json$/.test(asset.path)
         || !/^[a-f0-9]{64}$/.test(asset.sha256) || !Number.isSafeInteger(asset.bytes)
-        || asset.bytes < 1 || asset.bytes > 1_000_000) throw new Error("Source Trending unavailable");
+        || asset.bytes < 1 || asset.bytes > 1_000_000) throw new Error("List unavailable");
       const result = await fetcher(base + asset.path, { signal: combined, credentials: "omit" });
-      if (!result.ok) throw new Error("Trending snapshot unavailable");
+      if (!result.ok) throw new Error("List snapshot unavailable");
       const bytes = await result.arrayBuffer();
       const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map(b => b.toString(16).padStart(2, "0")).join("");
-      if (bytes.byteLength !== asset.bytes || hash !== asset.sha256) throw new Error("Trending snapshot verification failed");
+      if (bytes.byteLength !== asset.bytes || hash !== asset.sha256) throw new Error("List snapshot verification failed");
       return validateSourceTrending(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)));
     } catch (error) {
       if (combined.aborted) throw error;
-      if (track === "v2") throw new Error("Source Trending is unavailable. Try again shortly.");
+      if (track === "v2") throw new Error("The list is unavailable. Try again shortly.");
     }
   }
-  throw new Error("Source Trending is unavailable");
+  throw new Error("The list is unavailable");
 }

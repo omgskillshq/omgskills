@@ -55,7 +55,7 @@ The Library MCP reads public catalog data only. It returns install instructions 
 
 ## Discover skills
 
-Browse the public library without an account. Find skills through search, collections, trending lists, and creator and company profiles. Read a skill's description, SKILL.md and README before you use it, then add it to My skills or a Set.
+Browse the public library without an account. Find skills through search, collections, the most installed list, and creator and company profiles. Read a skill's description, SKILL.md and README before you use it, then add it to My skills or a Set.
 
 "Trusted sources" describes where skills come from, not a guarantee that every skill is safe or security-audited. Review third-party instructions and code before using them.
 
