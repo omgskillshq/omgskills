@@ -1,7 +1,24 @@
+import { isRepoTurn, weekNumber } from "./repo-moves.js";
 import type { ShadowCadence, ShadowRepoIndex, ShadowRepoIndexEntry } from "./types.js";
 
-export const WEEKLY_CHEAP_CHECK_DAYS = 7;
-export const CHEAP_TRIGGERED_REFRESH_LIMIT = 150;
+/** The top repos (by state, then stars) checked for changes every week. */
+export const CHEAP_CHECK_EVERY_WEEK = 500;
+/**
+ * The rest take turns by name, so each is checked once in this many weeks. Which week is worked out from the
+ * date, because CI keeps no check dates between runs. About 1,700 checks a run in all.
+ */
+export const CHEAP_CHECK_WEEKS = 10;
+/**
+ * Changed repos re-read per run. About 800 are expected (64% of the top repos and 40% of a sample of the rest had
+ * changed in December 2026); with the checks that stays under GitHub's 5,000 requests an hour.
+ */
+export const CHEAP_TRIGGERED_REFRESH_LIMIT = 1000;
+
+/** Checks expected in a run that has this many repos to choose from. */
+export function cheapCheckTarget(eligible: number): number {
+  const everyWeek = Math.min(eligible, CHEAP_CHECK_EVERY_WEEK);
+  return everyWeek + Math.ceil((eligible - everyWeek) / CHEAP_CHECK_WEEKS);
+}
 
 const STATE_PRIORITY: Record<ShadowRepoIndexEntry["state"], number> = {
   core: 0,
@@ -26,10 +43,7 @@ export function markRepoMissingCheapCheck(repo: ShadowRepoIndexEntry, checkedAt:
 }
 
 function compareCheapCheckRepos(a: ShadowRepoIndexEntry, b: ShadowRepoIndexEntry): number {
-  const aCheckedAt = a.lastCheapCheckedAt ? Date.parse(a.lastCheapCheckedAt) : Number.NEGATIVE_INFINITY;
-  const bCheckedAt = b.lastCheapCheckedAt ? Date.parse(b.lastCheapCheckedAt) : Number.NEGATIVE_INFINITY;
   return (
-    aCheckedAt - bCheckedAt ||
     STATE_PRIORITY[a.state] - STATE_PRIORITY[b.state] ||
     b.stars - a.stars ||
     a.repo.localeCompare(b.repo)
@@ -57,6 +71,7 @@ export function buildWeeklyCheapCheckRepos(
   cadence: ShadowCadence,
   repoIndex: ShadowRepoIndex,
   dailyPriorityRepos: ShadowRepoIndexEntry[],
+  now: number,
 ): ShadowRepoIndexEntry[] {
   if (cadence !== "combined") return [];
 
@@ -67,8 +82,8 @@ export function buildWeeklyCheapCheckRepos(
     .filter((repo) => !isRepoMissingQuarantined(repo))
     .sort(compareCheapCheckRepos);
 
-  const target = Math.ceil(eligible.length / WEEKLY_CHEAP_CHECK_DAYS);
-  return eligible.slice(0, target);
+  const week = weekNumber(now);
+  return eligible.filter((repo, index) => index < CHEAP_CHECK_EVERY_WEEK || isRepoTurn(repo.repo, CHEAP_CHECK_WEEKS, week));
 }
 
 export function repoMetaLooksChanged(repoLastUpdated: string, baselineLastUpdated: string): boolean {

@@ -94,8 +94,8 @@ test("a library skill that moved to another folder isn't recorded against the ol
   assert.equal(result.failed, 1);
 });
 
-test("at most 25 lookups a run; the next run carries on after the last one handled", async () => {
-  const rows = Array.from({ length: 30 }, (_, index) => ({
+test("at most 75 lookups a run; the next run carries on after the last one handled", async () => {
+  const rows = Array.from({ length: 80 }, (_, index) => ({
     sourceId: `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`, catalogSkillId: `a/${index}`, currentTree: sha("1"),
   }));
   const { pool } = fakePool(rows);
@@ -104,8 +104,8 @@ test("at most 25 lookups a run; the next run carries on after the last one handl
     resolveRelease: async (id) => release(id, sha("2")),
     cursor: null, seen: {},
   });
-  assert.equal(result.resolved, 25);
-  assert.equal(result.cursor, rows[24].sourceId);
+  assert.equal(result.resolved, 75);
+  assert.equal(result.cursor, rows[74].sourceId);
 });
 
 function fakeClient(row: { sourceId: string; releaseId?: string; newerReleaseId: string | null } | null) {

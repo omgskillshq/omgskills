@@ -1,6 +1,6 @@
 # Database backup
 
-Every night the `db-backup` GitHub job copies the production database to Cloudflare, so a problem at
+Every Sunday the `db-backup` GitHub job copies the production database to Cloudflare, so a problem at
 Netlify can't take the only copy. Netlify's own daily backups live inside Netlify.
 
 1. `pg_dump` copies the database, except Netlify's own list of applied migrations (schema `netlify`),
@@ -10,7 +10,7 @@ Netlify can't take the only copy. Netlify's own daily backups live inside Netlif
 4. The job restores the same dump into an empty throwaway database and compares every table's row count.
 
 The bucket's own rules keep each copy: a lock blocks deleting or replacing it for 30 days, then it
-expires. The job never deletes anything. `pipeline-health` reports it when no backup succeeded for more than two days.
+expires, so there are about four. The job never deletes anything. `pipeline-health` reports it when no backup succeeded for three weeks.
 
 Not covered: users' skill files (bucket for saved skills) and the public catalog (git).
 

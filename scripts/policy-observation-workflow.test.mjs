@@ -29,7 +29,6 @@ test("policy observation checks writers once before crawler work", () => {
     "shadow-crawl-health.yml",
     "content-reports.yml",
     "x-refresh.yml",
-    "pipeline-health.yml",
   ]) {
     assert.match(workflow, new RegExp(writer.replace(".", "\\.")));
   }

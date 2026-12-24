@@ -4,7 +4,7 @@ import { PublicReleaseResolutionError, type PreparedPublicRelease } from "./publ
 import { recordSetUpdate, type SetUpdateApproval } from "./set-history.js";
 
 /*
- * Library skills in Sets are pinned to the release they were added at. Hourly, for each library skill some Set
+ * Library skills in Sets are pinned to the release they were added at. Once a day, for each library skill some Set
  * holds, the library's listed folder version is compared with the releases we know; a new one is resolved exactly
  * as adding the skill today would pin it (its GitHub default branch), and becomes the library's current release.
  * Automatic Sets take it on their own (see set-update-policy.ts); in a Set on "Ask me first" the owner sees it in
@@ -44,8 +44,8 @@ export type LibraryCheckResult = {
 
 /** Library skills checked per run; the next run carries on after the last one, then starts over. */
 const BATCH = 500;
-/** Most library skills looked up on GitHub per run. */
-const MAX_RESOLVES = 25;
+/** Most library skills looked up on GitHub per run (once a day, within the 15 minutes a background function gets). */
+const MAX_RESOLVES = 75;
 
 export async function checkLibraryVersions(pool: Pool, deps: LibraryCheckDeps): Promise<LibraryCheckResult> {
   const found = await pool.query<{ sourceId: string; catalogSkillId: string; currentTree: string | null }>(

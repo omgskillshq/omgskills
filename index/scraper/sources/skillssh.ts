@@ -22,8 +22,6 @@ export interface SkillsShEntry {
   installs: number;
   installsYesterday?: number;
   change?: number;
-  /** All-time board only: installs per week, oldest first (about 8 weeks). */
-  weeklyInstalls?: number[];
 }
 
 interface SkillsShResponse {
@@ -167,10 +165,16 @@ async function fetchPage(
     }
 
     if (res.ok) {
-      return await res.json() as SkillsShResponse;
+      const body = await res.json().catch(() => null) as SkillsShResponse | null;
+      if (!Array.isArray(body?.skills)) {
+        throw new SkillsShUnavailableError(`skills.sh ${board} page ${page} is not a skill list`);
+      }
+      return body;
     }
+    // skills.sh changed or dropped the list (as it did with "trending" and "hot" in December 2026).
+    // Counts as unavailable, so the crawl goes on with the last good list.
     if (!isRetryablePageStatus(res.status)) {
-      throw new Error(`skills.sh page ${page} failed (${res.status})`);
+      throw new SkillsShUnavailableError(`skills.sh ${board} page ${page} failed (${res.status})`);
     }
 
     if (attempt === PAGE_RETRY_ATTEMPTS) {
@@ -291,40 +295,9 @@ async function getRepoMeta(repoFullName: string): Promise<RepoMeta | null> {
 
 /** Board order, including non-GitHub sources that don't flood it; no repository lookups or admission. */
 export function fetchSkillsShBoard(options: Pick<SkillsShOptions, "board" | "topLimit" | "pageConcurrency" | "pageRetryBaseDelayMs" | "requestTimeoutMs"> = {}) {
-  return fetchBoardEntries(options.board ?? "trending", options.topLimit ?? DEFAULT_TOP_LIMIT, false,
+  return fetchBoardEntries(options.board ?? "all-time", options.topLimit ?? DEFAULT_TOP_LIMIT, false,
     options.pageConcurrency ?? DEFAULT_PAGE_CONCURRENCY, options.pageRetryBaseDelayMs ?? PAGE_RETRY_BASE_DELAY_MS,
     options.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS);
-}
-
-/** All-time board, top entries (with weekly installs); no GitHub lookups. */
-export async function fetchSkillsShAllTime(options: Pick<SkillsShOptions, "topLimit" | "pageConcurrency" | "pageRetryBaseDelayMs" | "requestTimeoutMs"> = {}): Promise<SkillsShEntry[]> {
-  return (await fetchBoardEntries(
-    "all-time",
-    options.topLimit ?? 3000,
-    false,
-    options.pageConcurrency ?? DEFAULT_PAGE_CONCURRENCY,
-    options.pageRetryBaseDelayMs ?? PAGE_RETRY_BASE_DELAY_MS,
-    options.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS,
-  )).entries;
-}
-
-/**
- * All-time install totals keyed by lowercased `owner/repo:skillId`, from the board pages only
- * (no GitHub lookups). Lets a trending-ranked list keep lifetime install counts.
- */
-export function skillsShInstallTotals(entries: SkillsShEntry[]): Map<string, number> {
-  const totals = new Map<string, number>();
-  for (const entry of entries) {
-    if (!isValidRepo(entry.source) || !entry.skillId || !Number.isFinite(entry.installs)) continue;
-    const repo = repoMetaCache.get(normalizeRepo(entry.source))?.repo ?? normalizeRepo(entry.source);
-    const key = deriveId(repo, entry.skillId).toLowerCase();
-    totals.set(key, Math.max(totals.get(key) ?? 0, entry.installs));
-  }
-  return totals;
-}
-
-export async function fetchSkillsShInstallTotals(options: Pick<SkillsShOptions, "topLimit" | "pageConcurrency" | "pageRetryBaseDelayMs" | "requestTimeoutMs"> = {}): Promise<Map<string, number>> {
-  return skillsShInstallTotals(await fetchSkillsShAllTime(options));
 }
 
 export async function searchSkillsSh(options: SkillsShOptions = {}): Promise<SkillsShHit[]> {

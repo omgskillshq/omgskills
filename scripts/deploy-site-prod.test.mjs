@@ -10,7 +10,6 @@ const workflowPaths = [
   "../.github/workflows/content-reports.yml",
   "../.github/workflows/x-refresh.yml",
   "../.github/workflows/shadow-crawl-health.yml",
-  "../.github/workflows/pipeline-health.yml",
   "../.github/workflows/publish-collections.yml",
 ];
 
@@ -119,10 +118,8 @@ test("all production paths prepare, build, and use the shared deploy helper in o
     const buildIndex = source.indexOf("npm run build:netlify");
     const deployIndex = source.indexOf("npm run deploy:production");
 
-    if (!workflowPath.endsWith("pipeline-health.yml")) {
-      assert.notEqual(restoreIndex, -1, `${workflowPath}: missing health restore step`);
-      assert.ok(restoreIndex < prepareIndex, `${workflowPath}: health restore must run before prepare`);
-    }
+    assert.notEqual(restoreIndex, -1, `${workflowPath}: missing health restore step`);
+    assert.ok(restoreIndex < prepareIndex, `${workflowPath}: health restore must run before prepare`);
     assert.notEqual(prepareIndex, -1, `${workflowPath}: missing prepare step`);
     assert.notEqual(buildIndex, -1, `${workflowPath}: missing build step`);
     assert.notEqual(deployIndex, -1, `${workflowPath}: missing deploy step`);

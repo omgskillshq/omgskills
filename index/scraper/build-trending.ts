@@ -3,17 +3,13 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   canKeepLastGoodSkillsShData,
-  fetchSkillsShInstallTotals,
-  fetchSkillsShAllTime,
-  skillsShInstallTotals,
   fetchSkillsShBoard,
   searchSkillsSh,
 } from "./sources/skillssh.js";
-import type { SkillsShEntry, SkillsShHit } from "./sources/skillssh.js";
 
-// Rank by skills.sh's trending board (recent installs), but keep lifetime install totals for the
-// "installs" counts that skill pages, the Mac app and search signals display.
-const RANK_BOARD = "trending" as const;
+// skills.sh dropped its trending board in December 2026, so this ranks by lifetime installs. The file
+// and field names stay "trending": the Mac app and MCP server read them.
+const RANK_BOARD = "all-time" as const;
 import type { Skill } from "./types.js";
 import { refreshSourceTrending, sourceTrendingPolicy } from "./build-source-trending.js";
 
@@ -24,7 +20,7 @@ interface TrendingEntry {
   source_rank?: number;
   trending_rank: number;
   trending_source: string;
-  /** skills.sh board the rank came from; files written before 2026-10-19 used "all-time". */
+  /** skills.sh board the rank came from; files from 2026-10-19 to 2026-12-22 used "trending". */
   board?: "all-time" | "trending" | "hot";
 }
 
@@ -62,30 +58,6 @@ function loadExisting(): { entries: Map<string, TrendingEntry>; lightweight: boo
   }
 }
 
-interface TrendingSourceDependencies {
-  search: () => Promise<SkillsShHit[]>;
-  fetchInstallTotals: () => Promise<Map<string, number>>;
-  warn: (message: string) => void;
-}
-
-export async function loadTrendingSourceData(
-  dependencies: TrendingSourceDependencies = {
-    search: () => searchSkillsSh({ board: RANK_BOARD }),
-    fetchInstallTotals: () => fetchSkillsShInstallTotals(),
-    warn: console.warn,
-  },
-): Promise<{ hits: SkillsShHit[]; totals: Map<string, number> }> {
-  const hits = await dependencies.search();
-  try {
-    return { hits, totals: await dependencies.fetchInstallTotals() };
-  } catch (error) {
-    dependencies.warn(
-      `[optional-source-unavailable] lifetime install totals unavailable: ${error instanceof Error ? error.message : String(error)}`,
-    );
-    return { hits, totals: new Map() };
-  }
-}
-
 /** The public source list is optional: a problem with it keeps its last good file. */
 export async function refreshOptionalSourceSnapshot(
   refresh: () => Promise<unknown>,
@@ -101,15 +73,6 @@ export async function refreshOptionalSourceSnapshot(
 /** True when the skills whose GitHub lookup failed could account for the whole shrink. */
 export function isGitHubLookupFailure(previousCount: number, keptCount: number, failedLookups: number): boolean {
   return failedLookups > 0 && !isUnsafeTrendingShrink(previousCount, keptCount + failedLookups);
-}
-
-export function installCountForTrendingHit(
-  hit: SkillsShHit,
-  totals: Map<string, number>,
-  existing: Map<string, TrendingEntry>,
-): number {
-  const lifetimeInstalls = totals.get(hit.id.toLowerCase()) ?? existing.get(hit.id)?.installs;
-  return Math.max(lifetimeInstalls ?? 0, hit.installs);
 }
 
 /** Extra skills from one repo past the first few would crowd the top of the list. */
@@ -156,24 +119,11 @@ async function main() {
   console.log(`Loaded ${library.size} library skills`);
 
   let hits;
-  let totals: Map<string, number>;
   let boardData: Awaited<ReturnType<typeof fetchSkillsShBoard>>;
-  let allTime: SkillsShEntry[] | undefined;
   let failedLookups = 0;
   try {
     boardData = await fetchSkillsShBoard({ board: RANK_BOARD });
-    // One all-time fetch: lifetime totals here, and weekly history to mark new skills in source Trending.
-    allTime = await fetchSkillsShAllTime().catch(error => {
-      console.warn(`[optional-source-unavailable] skills.sh all-time board: ${error instanceof Error ? error.message : String(error)}`);
-      return undefined;
-    });
-    ({ hits, totals } = await loadTrendingSourceData({
-      search: () => searchSkillsSh({ board: RANK_BOARD, boardData, onFailedLookups: count => { failedLookups = count; } }),
-      fetchInstallTotals: async () => {
-        if (!allTime) throw new Error("all-time board unavailable");
-        return skillsShInstallTotals(allTime);
-      }, warn: console.warn,
-    }));
+    hits = await searchSkillsSh({ board: RANK_BOARD, boardData, onFailedLookups: count => { failedLookups = count; } });
   } catch (error) {
     if (!canKeepLastGoodSkillsShData(error, existing.entries.size)) throw error;
     console.warn(
@@ -195,8 +145,7 @@ async function main() {
 
     entries.push({
       id: hit.id,
-      // Lifetime total when skills.sh lists it; otherwise the trending-board count (a lower bound).
-      installs: installCountForTrendingHit(hit, totals, existing.entries),
+      installs: hit.installs,
       source_rank: hit.trending_rank,
       trending_rank: hit.trending_rank,
       trending_source: hit.trending_source,
@@ -223,7 +172,7 @@ async function main() {
   }
 
   // Only after the check above, so a bad board changes neither list.
-  await refreshOptionalSourceSnapshot(() => refreshSourceTrending({ entries: boardData.entries, allTime, skills: [...library.values()],
+  await refreshOptionalSourceSnapshot(() => refreshSourceTrending({ entries: boardData.entries, skills: [...library.values()],
     policy: sourceTrendingPolicy(), outputPath: join(here, "..", "source-trending.json"), snapshotDir: snapshotsDir }));
 
   writeAtomic(outPath, JSON.stringify(entries, null, 2) + "\n");

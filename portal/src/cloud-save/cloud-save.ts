@@ -249,7 +249,7 @@ export const safetyGroups: { group: Exclude<SafetyGroup, "clean">; title: string
   { group: "flagged", title: "Worth a look", help: "Our checks matched a pattern here, like a key, an email address or an install command. Most turn out fine, but look before you share. Ask your agent to look them over." },
   { group: "held", title: "Held back", help: "A file looks like it holds a key or password, so it wasn't saved or scanned." },
   { group: "incomplete", title: "Scan didn't finish", help: "Part of the skill was scanned; the rest was too big or couldn't be read." },
-  { group: "not_scanned", title: "Not scanned yet", help: "Saved, but the scan hasn't finished. It keeps trying in the background." },
+  { group: "not_scanned", title: "Not scanned yet", help: "Saved, but the scan hasn't finished. Scans run once a day." },
   { group: "not_saved", title: "Not saved", help: "Only saved copies are scanned." },
   { group: "off", title: "Saving turned off", help: "Saving is turned off for these, or for all your skills, so they aren't scanned." },
   { group: "no_copy", title: "No copy of yours to scan", help: "In My skills, but nothing of yours is saved or installed to scan." },

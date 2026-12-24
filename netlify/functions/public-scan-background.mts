@@ -7,8 +7,9 @@ import {
 import { SIGNATURE_HEADER, TIMESTAMP_HEADER, verifyRequest } from "../../scanner/src/signature.js";
 
 // Scans curated public skills: our rules and the AI review, files read from GitHub at the pinned
-// commit. Started every 15 minutes by public-scan-queue, signed with the scanner key; runs up to
-// 12 minutes. Flagged skills also get the second look. Results aren't shown publicly yet. PUBLIC_SCAN_SCOPE: "topics" (default),
+// commit. Paused since December 2026: nothing starts it, and the results it stored stay on skill pages. To
+// resume, restore its timer (public-scan-queue.mts, in git history), which signs with the scanner key. Runs up
+// to 12 minutes. Flagged skills also get the second look. Results aren't shown publicly yet. PUBLIC_SCAN_SCOPE: "topics" (default),
 // "topics,creators", or "off".
 export default async (request: Request) => {
   const scanConfig = scanDriverConfigFromEnv();

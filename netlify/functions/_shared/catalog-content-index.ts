@@ -8,7 +8,7 @@ import { mirroredOriginalId, parseShaHistory, publishedCatalogTracks, type ShaHi
  * published SKILL.md fingerprint, and for each skill name + description, the live library skills it
  * belongs to (a mirror listed as its original; a mirror whose original isn't listed left out). It's
  * stored in 256 small files by key, so reading a user's skills fetches only the few files it needs.
- * Built hourly by catalog-index-background (apart from the public scan) when the catalog changed.
+ * Built by catalog-index-background, once a day, when the catalog changed.
  */
 
 export type ContentIndexEntry = {
@@ -269,7 +269,7 @@ export async function ensureContentIndex(store: ContentIndexStore, fetcher: type
   };
   const history = parseShaHistory(await get(asset(manifest.shaHistory), 60_000));
   // Optional (older catalogs): without it, copies of older versions are matched by content and name only.
-  // Listed but unreadable: fails the build, so it's tried again next hour rather than marked current.
+  // Listed but unreadable: fails the build, so it's tried again next run rather than marked current.
   const descriptions = manifest.descriptionHistory ? parseDescriptionHistory(await get(asset(manifest.descriptionHistory), 60_000)) : null;
   const skills = await get(asset(manifest.skills), 180_000);
   if (!Array.isArray(skills)) throw new Error("catalog skills has the wrong shape");

@@ -51,8 +51,17 @@ function buildHealth(t, { crawl = crawlAt, publish = publishAt, deploy = previou
   return JSON.parse(readFileSync(join(root, "site/data/health.json"), "utf8"));
 }
 
-test("a published crawl awaiting its guarded deploy has an accurate non-passing summary", t => {
-  const health = buildHealth(t);
+test("a published crawl awaiting its deploy says so, without an alert", t => {
+  for (const deploy of [previousDeployAt, "2026-10-31T12:36:05Z", "2026-10-11T12:00:00Z"]) {
+    const health = buildHealth(t, { deploy });
+    assert.equal(health.sections.crawlerPublishSummary.status, "ok");
+    assert.equal(health.sections.crawlerPublishSummary.message, "v2 publish is awaiting a verified production deploy");
+    assert.equal(health.status, "ok");
+  }
+});
+
+test("a live site more than three weeks behind is an alert", t => {
+  const health = buildHealth(t, { deploy: "2026-10-09T12:00:00Z" });
   const summary = health.sections.crawlerPublishSummary;
   assert.equal(summary.status, "degraded");
   assert.equal(summary.message, "v2 publish is awaiting a verified production deploy");
@@ -86,13 +95,6 @@ test("reporting failure preserves its fields without degrading download or data 
   assert.equal(health.status, "ok");
 });
 
-test("a deploy before publication cannot verify the newly published catalog", t => {
-  const health = buildHealth(t, { deploy: "2026-10-31T12:36:05Z" });
-  assert.equal(health.sections.crawlerPublishSummary.status, "degraded");
-  assert.match(health.message, /awaiting a verified production deploy/);
-  assert.equal(health.status, "degraded");
-});
-
 test("equivalent timestamp formats recognize the same verified publication instant", t => {
   const health = buildHealth(t, { deploy: "2026-10-31T12:36:19.000Z" });
   assert.equal(health.sections.crawlerPublishSummary.status, "ok");
@@ -106,11 +108,15 @@ test("a missing verified deploy timestamp still fails explicitly", t => {
   assert.equal(health.status, "degraded");
 });
 
-test("a stale publication still fails even when deployment succeeded", t => {
-  const health = buildHealth(t, { publish: "2026-10-31T11:00:00Z", deploy: "2026-10-31T13:02:41Z" });
-  assert.equal(health.sections.crawlerPublishSummary.status, "degraded");
-  assert.match(health.message, /shadow crawl is newer than live v2 publish/);
-  assert.equal(health.status, "degraded");
+test("a crawl that did not publish is an alert only once the live data is three weeks old", t => {
+  const deploy = "2026-10-31T13:02:41Z";
+  const recent = buildHealth(t, { publish: "2026-10-24T11:00:00Z", deploy });
+  assert.equal(recent.sections.crawlerPublishSummary.status, "ok");
+  assert.match(recent.sections.crawlerPublishSummary.message, /shadow crawl is newer than live v2 publish/);
+  const old = buildHealth(t, { publish: "2026-10-09T11:00:00Z", deploy });
+  assert.equal(old.sections.crawlerPublishSummary.status, "degraded");
+  assert.match(old.message, /shadow crawl is newer than live v2 publish/);
+  assert.equal(old.status, "degraded");
 });
 
 test("a missing crawl timestamp does not become a pending or successful deployment", t => {

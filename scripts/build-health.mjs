@@ -40,7 +40,7 @@ function parseJsonValue(value, fallback = null) {
 
 function hoursSince(iso) {
   if (!iso) return Infinity;
-  return (Date.now() - new Date(iso).getTime()) / 36e5;
+  return (Date.parse(process.env.HEALTH_CHECKED_AT || new Date().toISOString()) - new Date(iso).getTime()) / 36e5;
 }
 
 function diffMinutes(laterIso, earlierIso) {
@@ -250,6 +250,8 @@ const liveV2ManifestGeneratedAt = health.tracks.v2?.manifestGeneratedAt ?? null;
 const lastSuccessfulDeployAt = health.deployedAt ?? null;
 const publishLagMinutes = diffMinutes(liveV2ManifestGeneratedAt, lastSuccessfulShadowRunAt);
 const crawlerPublishSkewMinutes = 10;
+// The crawl runs weekly and the site keeps the last good data, so being behind is only a problem after three weeks.
+const maxBehindHours = 21 * 24;
 const crawlerPublishIssues = [];
 let crawlerPublishStatus = "unknown";
 let crawlerPublishMessage = "crawler/publish status unavailable";
@@ -274,8 +276,9 @@ if (lastSuccessfulShadowRunAt || liveV2ManifestGeneratedAt || lastSuccessfulDepl
     publishLagMinutes !== null &&
     publishLagMinutes < -crawlerPublishSkewMinutes
   ) {
-    crawlerPublishIssues.push("shadow crawl is newer than live v2 publish");
     crawlerPublishMessage = "shadow crawl is newer than live v2 publish";
+    if (hoursSince(liveV2ManifestGeneratedAt) <= maxBehindHours && lastSuccessfulDeployAt) crawlerPublishStatus = "ok";
+    else crawlerPublishIssues.push(crawlerPublishMessage);
   }
   if (
     lastSuccessfulShadowRunAt &&
@@ -293,7 +296,8 @@ if (lastSuccessfulShadowRunAt || liveV2ManifestGeneratedAt || lastSuccessfulDepl
       crawlerPublishMessage = "v2 publish is current";
     } else if (lastSuccessfulDeployAt) {
       crawlerPublishMessage = "v2 publish is awaiting a verified production deploy";
-      crawlerPublishIssues.push(crawlerPublishMessage);
+      if (hoursSince(lastSuccessfulDeployAt) <= maxBehindHours) crawlerPublishStatus = "ok";
+      else crawlerPublishIssues.push(crawlerPublishMessage);
     }
   }
 }

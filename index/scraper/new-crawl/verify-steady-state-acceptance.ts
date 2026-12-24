@@ -1,14 +1,14 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { isRepoMissingQuarantined } from "./rolling-refresh.js";
+import { cheapCheckTarget, isRepoMissingQuarantined } from "./rolling-refresh.js";
 import type { ShadowRepoIndex, ShadowRepoIndexEntry, ShadowRunReport } from "./types.js";
 
 export const STEADY_STATE_LIMITS = {
   cheapCheckWarningVariance: 0.15,
   cheapCheckFailVariance: 0.25,
-  cheapTriggeredWarningRatio: 0.10,
-  cheapTriggeredFailRatio: 0.20,
+  cheapTriggeredWarningRatio: 0.60,
+  cheapTriggeredFailRatio: 0.75,
   runRefreshWarningMs: 45 * 60 * 1000,
   runRefreshFailMs: 60 * 60 * 1000,
 };
@@ -60,7 +60,7 @@ export function evaluateSteadyStateAcceptance(
   const runRefreshMs = requireNumber(report.stageTimings?.runRefresh, "stageTimings.runRefresh", failures) ?? 0;
 
   const eligibleRefreshableRepoCount = repoIndex.repos.filter(isRefreshableRepo).length;
-  const weeklyCheapCheckTarget = Math.ceil(Math.max(eligibleRefreshableRepoCount - dailyPriorityRepoCount, 0) / 7);
+  const weeklyCheapCheckTarget = cheapCheckTarget(Math.max(eligibleRefreshableRepoCount - dailyPriorityRepoCount, 0));
   const cheapCheckVariance = weeklyCheapCheckTarget === 0
     ? (cheapReposChecked === 0 ? 0 : 1)
     : Math.abs(cheapReposChecked - weeklyCheapCheckTarget) / weeklyCheapCheckTarget;

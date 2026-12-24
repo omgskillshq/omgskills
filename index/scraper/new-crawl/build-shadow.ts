@@ -1422,7 +1422,7 @@ async function runShadowRefresh(
       buildMomentumDailyPriorityOptions(buildMomentumSignals(discovered, join(indexRoot, "top-x-skill-tweets.json")).momentumByRepo),
     ),
   );
-  const cheapCheckRepos = buildWeeklyCheapCheckRepos(cadence, repoIndex, dailyPriorityRepos);
+  const cheapCheckRepos = buildWeeklyCheapCheckRepos(cadence, repoIndex, dailyPriorityRepos, Date.parse(checkedAt));
 
   if (!hasFastLane) {
     enrichmentWarnings.push("monitored refresh skipped because cadence excludes fast lane");
@@ -1755,13 +1755,8 @@ async function timeSource<T>(
   }
 }
 
-type SkillsShBoard = "all-time" | "trending" | "hot";
-
-const PERIODIC_SKILLSSH_BOARDS: Array<{ board: SkillsShBoard; topLimit: number }> = [
-  { board: "all-time", topLimit: 1000 },
-  { board: "trending", topLimit: 500 },
-  { board: "hot", topLimit: 500 },
-];
+// The only list skills.sh still serves; "trending" and "hot" went away in December 2026.
+const PERIODIC_SKILLSSH_BOARDS = [{ board: "all-time", topLimit: 1000 }] as const;
 
 export async function runPeriodicSkillsShSources(
   search: typeof searchSkillsSh = searchSkillsSh,

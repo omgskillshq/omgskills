@@ -159,7 +159,7 @@ test("Trending uses a star icon with its count rather than visible stars text", 
 
 test("Trending places its result count beside the worldwide subtitle without an empty control row", () => {
   assert.ok(source.includes('const trendingHeader = nav.view === "top" && !nav.query;'));
-  assert.ok(source.includes('"Trending skills around the world"'));
+  assert.ok(source.includes('"Most installed skills on skills.sh"'));
   assert.equal(source.includes("A little inspiration for what to try next."), false);
   assert.ok(source.includes('trendingHeader ? <p className="ua-search-meta"><span>{meta}</span>{catalogCount}</p>'));
   assert.ok(source.includes('const catalogControls = publicList && publicStatus.page && !trendingHeader ?'));

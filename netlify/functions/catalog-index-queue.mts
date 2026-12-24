@@ -2,11 +2,10 @@ import type { Config } from "@netlify/functions";
 import { scanDriverConfigFromEnv } from "./_shared/scan-driver.js";
 import { signRequest } from "../../scanner/src/signature.js";
 
-// Every hour, starts catalog-index-background, which rebuilds the content index My skills uses to
+// Once a day (see scan-queue for the hour), starts catalog-index-background, which rebuilds the content index My skills uses to
 // recognize library skills installed from GitHub directly (only when a new catalog was published).
-// Kept apart from the public scan: it runs whether or not that scan is on, and a failed build
-// can't stop it. Signed with the scanner key, like the public scan's trigger.
-export const config: Config = { schedule: "7 * * * *" };
+// Signed with the scanner key.
+export const config: Config = { schedule: "7 9 * * *" };
 
 export const CATALOG_INDEX_RUN_PATH = "/.netlify/functions/catalog-index-background";
 

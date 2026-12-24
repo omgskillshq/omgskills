@@ -6,7 +6,7 @@ import type { ScanRequestFile, ScanResponse, ScannerInfo, ScannerResult } from "
 import { signRequest } from "../../../scanner/src/signature.js";
 
 /*
- * Runs the scan queue in the background. Every couple of minutes: ask the scanner which scanners
+ * Runs the scan queue in the background. Every couple of minutes in one hour of the day: ask the scanner which scanners
  * and versions it runs, queue any live private version that has no result for one of them, then
  * lease due jobs, send each skill's files to the scanner and store what comes back. Nothing a
  * person does waits on this; a skill is usable the moment it's saved, and results show up later.
@@ -42,7 +42,7 @@ const STORE_MARGIN_MS = 1_500;
 const SCAN_TIMEOUT_MS = 8_000;
 const RETRY_SCAN_TIMEOUT_MS = 12_000;
 const MAX_SCAN_TIMEOUT_MS = 20_000;
-/** The scanner list. It must not wake the scanner: a run every 2 minutes would keep it on, and billed, all day. */
+/** The scanner list. It must not wake the scanner: frequent runs would keep it on, and billed. */
 const LIST_TIMEOUT_MS = 12_000;
 /** Reading a private GitHub version's files. */
 const GITHUB_TIMEOUT_MS = 6_000;

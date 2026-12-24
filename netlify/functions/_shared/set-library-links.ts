@@ -9,7 +9,7 @@ import { recordSetUpdate } from "./set-history.js";
  * A Set item shared from someone's My skills holds their saved copy, pinned to a version. Once that
  * version is recognized as a library skill (by the same content index and choices My skills uses),
  * the item becomes that library skill, pinned to the library's current release exactly as adding the
- * library skill would, so members can install it and it shows as a library skill. Run hourly by
+ * library skill would, so members can install it and it shows as a library skill. Run daily by
  * catalog-index-background, a slice of the Set items at a time.
  */
 

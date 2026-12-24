@@ -13,7 +13,7 @@ import { scanDriverConfigFromEnv } from "./_shared/scan-driver.js";
 import { SIGNATURE_HEADER, TIMESTAMP_HEADER, verifyRequest } from "../../scanner/src/signature.js";
 
 // Rebuilds the catalog content index (Netlify Blobs "catalog-index") when a new catalog was
-// published. Started hourly by catalog-index-queue; only accepts requests signed like it.
+// published. Started once a day by catalog-index-queue; only accepts requests signed like it.
 export default async (request: Request) => {
   const startedAt = Date.now();
   const scanConfig = scanDriverConfigFromEnv();

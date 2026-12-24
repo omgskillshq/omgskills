@@ -17,7 +17,7 @@ test("tab titles follow the view", () => {
   assert.equal(pageTitle(nav({ view: "collection", id: "starter-pack" }), catalog), "Starter Skills | omgskills");
   assert.equal(pageTitle(nav({ view: "creators", id: "companies" }), catalog), "Companies | omgskills");
   assert.equal(pageTitle(nav({ query: "pdf" }), catalog), "“pdf” | omgskills");
-  assert.equal(pageTitle(nav({ view: "top" }), catalog), "Trending skills | omgskills");
+  assert.equal(pageTitle(nav({ view: "top" }), catalog), "Most installed skills | omgskills");
 });
 
 function fakePage(path: string) {
@@ -42,8 +42,8 @@ test("a taken-over page keeps its own tags on its own view, and swaps them for n
   sync("/library/anthropics/", "Anthropic | omgskills");
   assert.equal(doc.title, "Anthropic's skills | omgskills", "the static page's own title stays");
   assert.ok(canonical.isConnected && description.isConnected);
-  sync("/app/library/trending/", "Trending skills | omgskills");
-  assert.equal(doc.title, "Trending skills | omgskills");
+  sync("/app/library/trending/", "Most installed skills | omgskills");
+  assert.equal(doc.title, "Most installed skills | omgskills");
   assert.equal(canonical.isConnected, false);
   assert.equal(description.isConnected, false);
   const robots = head.children.find(el => (el as never as { name?: string }).name === "robots") as never as { content: string };
@@ -56,7 +56,7 @@ test("a taken-over page keeps its own tags on its own view, and swaps them for n
 test("ordinary /app pages only update the title", () => {
   const { doc, canonical } = fakePage("/app/library/anthropics/");
   const sync = createPageMetadata(doc, false);
-  sync("/app/library/trending/", "Trending skills | omgskills");
-  assert.equal(doc.title, "Trending skills | omgskills");
+  sync("/app/library/trending/", "Most installed skills | omgskills");
+  assert.equal(doc.title, "Most installed skills | omgskills");
   assert.ok(canonical.isConnected);
 });

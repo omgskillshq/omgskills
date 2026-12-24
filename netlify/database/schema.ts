@@ -830,7 +830,7 @@ export const cloudStoragePurgeQueue = pgTable(
   ]
 );
 
-/** The hourly sweep's single row: scan position and the lease that lets one run work at a time. */
+/** The storage sweep's single row: scan position and the lease that lets one run work at a time. */
 export const cloudStorageSweepCursor = pgTable(
   "cloud_storage_sweep_cursor",
   {

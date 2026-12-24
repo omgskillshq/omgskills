@@ -21,7 +21,7 @@ import {
  * version into the items added before, so people can install them. Only in Sets that take updates automatically (an
  * owner who reviews updates never approved this content), only while the owner's copy can't sync for a lasting
  * reason (a skill waiting to sync is the owner's to share), and only when the public SKILL.md is the same skill.
- * Run hourly by catalog-index-background, a slice of the items at a time.
+ * Run daily by catalog-index-background, a slice of the items at a time.
  */
 
 /** The view-only reasons a public version replaces: not recognized as a library skill, only on the Mac, too large. */
@@ -52,7 +52,7 @@ export type SetPublicLinkDeps = {
 /** Items read per run; the next run carries on after the last one, then starts over. */
 const BATCH = 200;
 /** Most public versions looked up per run (each costs a few GitHub requests). */
-const MAX_LOOKUPS = 20;
+const MAX_LOOKUPS = 40;
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** A Set that already holds the public skill rarely stops holding it: looked at again after a month. */
 const DUPLICATE_WAIT_MS = 30 * DAY_MS;

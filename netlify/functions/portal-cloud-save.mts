@@ -161,7 +161,7 @@ export async function portalCloudSave(
           const { userId } = await dependencies.requireUser(req);
           return secretJsonResponse(req, await deleteCloudSkills(dependencies.pool(), dependencies.store(), { userId }));
         }
-        // Reads do no clean-up work; the hourly cloud-storage-sweep run removes deleted files.
+        // Reads do no clean-up work; the daily cloud-storage-sweep run removes deleted files.
         const { userId, deviceId } = await actor(req, dependencies, "sync:write");
         const pool = dependencies.pool();
         // With the counts every screen shows, worked out here once (left out if they're slow to read).

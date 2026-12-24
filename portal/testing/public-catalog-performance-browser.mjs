@@ -83,13 +83,13 @@ try {
   assert.equal(await page.getByRole("status", { name: "Loading omgskills" }).isVisible(), true, "Preload must start before account readiness");
   await page.getByRole("button", { name: /Collection Sample collection/ }).waitFor();
   await page.getByRole("button", { name: /Sample Creator/ }).waitFor();
-  assert.equal(await page.getByRole("status", { name: "Loading trending skills" }).isVisible(), true);
+  assert.equal(await page.getByRole("status", { name: "Loading most installed skills" }).isVisible(), true);
   assert.equal(calls.filter(call => call.name === "list_trending").length, 1, "Preload and mounted view must share the request");
   review.list.release();
-  await page.getByRole("button", { name: "Retry trending skills", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Retry most installed skills", exact: true }).waitFor();
   assert.equal(await page.getByRole("button", { name: /Collection Sample collection/ }).isVisible(), true);
   review.recover();
-  await page.getByRole("button", { name: "Retry trending skills", exact: true }).click();
+  await page.getByRole("button", { name: "Retry most installed skills", exact: true }).click();
   await page.getByRole("button", { name: "Open sample-0", exact: true }).waitFor();
   await page.getByRole("button", { name: /Collection Sample collection/ }).click();
   await page.getByRole("button", { name: "Open sample-5", exact: true }).waitFor();

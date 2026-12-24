@@ -10,11 +10,10 @@ const source = readFileSync(file, "utf8");
 const steps = source.split("      - name: ").slice(1);
 const names = steps.map(step => step.split("\n")[0]);
 
-test("daily intake is disabled until canary approval; manual runs default to report-only", () => {
-  assert.match(source, /schedule:\n    - cron: "7 12 \* \* \*"/);
-  assert.match(source, /inputs:\n      apply:\n[^]*?default: false\n        type: boolean/);
-  assert.match(source, /if: \$\{\{ github.event_name == 'workflow_dispatch' \|\| vars.CRAWL4_TRENDING_INTAKE_ENABLED == '1' \}\}/);
-  assert.match(source, /INTAKE_APPLY: \$\{\{ github.event_name == 'schedule' \|\| inputs.apply == true \}\}/);
+test("intake runs only by hand and defaults to report-only", () => {
+  assert.match(source, /\non:\n  workflow_dispatch:\n    inputs:\n      apply:\n[^]*?default: false\n        type: boolean/);
+  assert.doesNotMatch(source, /schedule:/);
+  assert.match(source, /INTAKE_APPLY: \$\{\{ inputs.apply == true \}\}/);
   assert.doesNotMatch(source, /npm run scrape:shadow|promote:cutover|publication_impact_override|npm publish/);
 });
 

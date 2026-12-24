@@ -1,8 +1,6 @@
 name: trending-intake
 
 on:
-  schedule:
-    - cron: "7 12 * * *"
   workflow_dispatch:
     inputs:
       apply:
@@ -22,11 +20,10 @@ concurrency:
 
 jobs:
   trending-intake:
-    if: ${{ github.event_name == 'workflow_dispatch' || vars.CRAWL4_TRENDING_INTAKE_ENABLED == '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      INTAKE_APPLY: ${{ github.event_name == 'schedule' || inputs.apply == true }}
+      INTAKE_APPLY: ${{ inputs.apply == true }}
 
     steps:
       - name: Checkout

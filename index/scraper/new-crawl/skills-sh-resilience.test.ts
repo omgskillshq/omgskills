@@ -7,7 +7,7 @@ import {
   type SkillsShHit,
 } from "../sources/skillssh.js";
 
-function hit(board: "all-time" | "trending" | "hot"): SkillsShHit {
+function hit(board: "all-time"): SkillsShHit {
   return {
     id: `owner/repo:${board}`,
     path: "skills/example/SKILL.md",
@@ -21,29 +21,15 @@ function hit(board: "all-time" | "trending" | "hot"): SkillsShHit {
   };
 }
 
-test("periodic skills.sh continues after one board is temporarily unavailable", async () => {
-  const boards: string[] = [];
-  const search: typeof searchSkillsSh = async (options = {}) => {
-    const board = options.board ?? "all-time";
-    boards.push(board);
-    if (board === "all-time") {
-      throw new SkillsShUnavailableError("temporary timeout");
-    }
-    return [hit(board)];
-  };
+test("the crawl reads the one list skills.sh still serves, and goes on when it is unavailable", async () => {
+  const boards: unknown[] = [];
+  const ok = await runPeriodicSkillsShSources(async (options = {}) => { boards.push(options.board); return [hit("all-time")]; });
+  assert.deepEqual(boards, ["all-time"]);
+  assert.deepEqual(ok.map(run => [run.summary.source, run.summary.hitCount, run.warning]), [["skillssh:all-time", 1, null]]);
 
-  const runs = await runPeriodicSkillsShSources(search);
-
-  assert.deepEqual(boards, ["all-time", "trending", "hot"]);
-  assert.deepEqual(runs.map((run) => run.summary.source), [
-    "skillssh:all-time",
-    "skillssh:trending",
-    "skillssh:hot",
-  ]);
-  assert.equal(runs[0]?.summary.hitCount, 0);
-  assert.equal(runs[0]?.warning, "skillssh:all-time unavailable; existing library data preserved");
-  assert.deepEqual(runs.slice(1).map((run) => run.summary.hitCount), [1, 1]);
-  assert.deepEqual(runs.slice(1).map((run) => run.warning), [null, null]);
+  const down = await runPeriodicSkillsShSources(async () => { throw new SkillsShUnavailableError("temporary timeout"); });
+  assert.deepEqual(down.map(run => [run.summary.hitCount, run.warning]),
+    [[0, "skillssh:all-time unavailable; existing library data preserved"]]);
 });
 
 test("periodic skills.sh keeps unexpected failures blocking", async () => {

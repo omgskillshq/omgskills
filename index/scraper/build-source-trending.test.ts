@@ -10,10 +10,10 @@ const policy = { blockedRepos: [], blockedOwners: [], catalogRepos: [], suppress
 const row = (source: string, skillId = "skill", installs = 123) => ({ source, skillId, name: skillId, installs });
 const date = "2026-11-09T10:00:00Z";
 
-test("keeps unindexed and non-GitHub source entries, source order, and 24h counts", () => {
+test("keeps unindexed and non-GitHub source entries, source order, and lifetime installs", () => {
   const feed = buildSourceTrending([row("new/repo"), row("uizze.sh"), row("known/repo")],
     [{ id: "known/repo:skill", name: "skill" }], policy, date);
-  assert.deepEqual(feed.entries.map(e => [e.source, e.rank, e.installs24h, e.catalogId]), [
+  assert.deepEqual(feed.entries.map(e => [e.source, e.rank, e.installs, e.catalogId]), [
     ["new/repo", 1, 123, undefined], ["uizze.sh", 2, 123, undefined], ["known/repo", 3, 123, "known/repo:skill"],
   ]);
   assert.equal(feed.fetchedAt, date);
@@ -88,19 +88,6 @@ test("keeps a dated copy of each refreshed feed, and none on a source outage", a
   await refreshSourceTrending({ ...input, now: () => "2026-11-10T10:00:00Z",
     fetchBoard: async () => { throw new SkillsShUnavailableError("timeout"); } });
   assert.throws(() => readFileSync(join(snapshotDir, "source-trending-2026-11-10.json")));
-});
-
-test("marks new skills from the all-time board's weekly installs; nothing without it", () => {
-  const allTime = (source: string, weeklyInstalls: number[]) => ({ ...row(source), weeklyInstalls });
-  const feed = buildSourceTrending([row("new/repo"), row("old/repo"), row("spike/repo"), row("unlisted/repo")], [], policy, date, [
-    allTime("new/repo", [0, 0, 0, 0, 0, 3, 900, 4000]),
-    allTime("old/repo", [5000, 5000, 5000, 5000, 5000, 5000, 5000, 5000]),
-    allTime("spike/repo", [9000, 7000, 8000, 9000, 7000, 8000, 7500, 75000]),
-  ]);
-  assert.deepEqual(feed.entries.map(e => [e.source, e.fresh]), [
-    ["new/repo", true], ["old/repo", undefined], ["spike/repo", undefined], ["unlisted/repo", true],
-  ]);
-  assert.ok(buildSourceTrending([row("new/repo")], [], policy, date).entries.every(e => e.fresh === undefined));
 });
 
 test("caps the list at its maximum when the board hands over more", () => {

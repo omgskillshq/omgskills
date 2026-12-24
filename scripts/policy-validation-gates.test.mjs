@@ -24,10 +24,7 @@ test("scheduled Crawl 4 validates policy before crawling", async () => {
   assert.ok(value.indexOf("npm run policy:validate -- --profile scheduled-data") < value.indexOf("npm run scrape:shadow"));
 });
 
-test("health and manual deploys install policy validator dependencies first", async () => {
-  const health = await source("../.github/workflows/pipeline-health.yml");
-  assert.ok(health.indexOf("Install policy validation dependencies") < health.indexOf("Prepare release assets for Netlify deploy"));
-
+test("manual deploys install policy validator dependencies first", async () => {
   const manual = await source("./deploy-site-prod.sh");
   assert.ok(manual.indexOf("npm --prefix index ci") < manual.indexOf("node ./scripts/prepare-netlify-site-deploy.mjs"));
 });

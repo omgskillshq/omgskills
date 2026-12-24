@@ -875,7 +875,7 @@ function skillIndexDecision(skill, { isEditorial = false, isTrending = false } =
 function trendingBadge(skill) {
   if (!skill.trending_rank) return "";
   const source = skill.trending_source ? ` on ${titleize(skill.trending_source)}` : "";
-  return `<span>Trending #${escapeHtml(skill.trending_rank)}${escapeHtml(source)}</span>`;
+  return `<span>Among the most installed${escapeHtml(source)}</span>`;
 }
 
 // Our review of the exact version this page installs. Starts as "Not reviewed yet"; /skill-review.js
@@ -1160,7 +1160,7 @@ function renderSkillsIndexPage({ profileCollections, topicCollections, skills },
     // click rate under the generic "Skills - omgskills" title. 2026-12-14: "directory", the word
     // the catalogs ranking for "claude skills directory" use.
     title: "Claude & Codex agent skills directory: browse and install | omgskills",
-    description: "Agent skills for Claude Code and Codex from Anthropic, OpenAI, Vercel and more. Browse curated collections and trending skills, and install them with omgskills.",
+    description: "Agent skills for Claude Code and Codex from Anthropic, OpenAI, Vercel and more. Browse curated collections and the most installed skills, and install them with omgskills.",
     path: "/library/",
     ogImage: sharedSocialImageUrl,
     ogImageWidth: "1200",
@@ -1172,7 +1172,7 @@ function renderSkillsIndexPage({ profileCollections, topicCollections, skills },
       "@context": "https://schema.org",
       "@type": "CollectionPage",
       name: "Claude & Codex agent skills",
-      description: "Agent skills for Claude Code and Codex from trusted creators, curated collections and trending skills.",
+      description: "Agent skills for Claude Code and Codex from trusted creators, curated collections and the most installed skills.",
       url: `${origin}/library/`,
     },
   });

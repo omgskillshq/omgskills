@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Nightly copy of the production database, kept outside Netlify. How it works, setup and
+// Weekly copy of the production database, kept outside Netlify. How it works, setup and
 // restore: scripts/db-backup.md.
 //
-//   run           dump, encrypt, upload, then prove the dump restores (the nightly job)
+//   run           dump, encrypt, upload, then prove the dump restores (the weekly job)
 //   check-db      the connection string can read everything we back up (setup)
 //   check-bucket  the storage key can write to the backup bucket (setup)
 //

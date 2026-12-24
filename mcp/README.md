@@ -16,7 +16,7 @@ This server reads the public library only. To give an agent your own skills (My 
 
 ## What It Does
 
-The server exposes the skill library as safe agent tools. Agents can search, inspect one skill, read its SKILL.md, get a pinned install plan, find related skills, list trending and curated skills, and filter by author.
+The server exposes the skill library as safe agent tools. Agents can search, inspect one skill, read its SKILL.md, get a pinned install plan, find related skills, list the most installed and curated skills, and filter by author.
 
 It does not crawl, scrape, edit, install, or write files. `get_install_plan` returns a script for the agent to run; the server never runs it.
 
@@ -105,7 +105,7 @@ publishing are separate release checks; changing this folder alone does not rele
 
 Search by keywords or a short task description, with optional filters. Typos are
 corrected (`search.did_you_mean`), task-like queries fall back to skills matching some
-of the words (`search.partial_match`), and an empty query lists trending skills.
+of the words (`search.partial_match`), and an empty query lists the most installed skills.
 Every row reports `install_status`; pass `installable: true` to get only skills that
 `get_install_plan` can install at a pinned, verified commit.
 
@@ -152,7 +152,7 @@ duplicate IDs are removed and IDs that were not found are listed in `missing`.
 
 ### `list_trending`
 
-List trending skills.
+List the most installed skills (lifetime installs on skills.sh). The name is from when skills.sh had a trending list.
 
 ```json
 {

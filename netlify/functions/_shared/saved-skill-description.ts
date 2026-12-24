@@ -5,12 +5,12 @@ import { withTimeout } from "./http.js";
 
 /*
  * A saved skill's description comes from its SKILL.md, read the way the Mac reads it. A Mac's save sends only
- * files, so the server reads it from the stored SKILL.md: after each save, and hourly for saves made before this.
+ * files, so the server reads it from the stored SKILL.md: after each save, and daily for saves made before this.
  * "" means checked with nothing to show (no readable description), so it isn't read again.
  */
 
 const MAX_DESCRIPTION = 2000;
-/** Saved skills filled in per hourly run. */
+/** Saved skills filled in per scheduled run. */
 const BACKFILL_BATCH = 200;
 
 type Db = Pick<Pool, "query">;
@@ -47,7 +47,7 @@ async function fill(db: Db, store: Store, row: Row): Promise<void> {
 }
 
 /** After a Mac's save: the description of the version now saved. Kept short so a slow store never holds up the
- * save's answer; anything not done in time is left for the hourly run. */
+ * save's answer; anything not done in time is left for the daily run. */
 export async function fillSavedSkillDescription(db: Db, store: () => Store, input: { userId: string; skillKey: string },
   timeoutMs = 1_500): Promise<void> {
   try {
@@ -61,7 +61,7 @@ export async function fillSavedSkillDescription(db: Db, store: () => Store, inpu
   }
 }
 
-/** Hourly: saved skills with no description read yet. If storage can't be read, the run stops and the next one goes on. */
+/** Daily: saved skills with no description read yet. If storage can't be read, the run stops and the next one goes on. */
 export async function backfillSavedSkillDescriptions(db: Db, store: Store, options: { deadline: number; batch?: number }) {
   const rows = (await db.query<Row>(`${ROW_SQL} WHERE saved.skill_description IS NULL ORDER BY saved.source_id LIMIT $1`,
     [options.batch ?? BACKFILL_BATCH])).rows;

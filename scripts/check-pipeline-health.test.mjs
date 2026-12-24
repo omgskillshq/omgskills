@@ -3,9 +3,10 @@ import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
+  fetchWithRetry,
   buildShadowCutoverState,
   databaseBackupIssues,
-  DEFAULT_SHADOW_MAX_AGE_HOURS,
+  MAX_AGE_HOURS,
   latestStageSuccess,
   newestRunsFirst,
   shadowCrawlFreshnessIssues,
@@ -17,83 +18,42 @@ import {
 const run = (id, status = "completed") => ({ id, status });
 const stage = (id, completedAt) => ({ run: run(id), completedAt });
 
-test("allows the twice-daily crawl plus observed scheduler delay and queue margin", () => {
-  assert.equal(DEFAULT_SHADOW_MAX_AGE_HOURS, 24);
-  const now = Date.parse("2026-10-30T12:00:00Z");
-  for (const hours of [12, 18, 19, 23.9, 24]) {
-    assert.deepEqual(shadowCrawlFreshnessIssues(new Date(now - hours * 36e5).toISOString(), now), []);
+const now = Date.parse("2026-12-24T12:00:00Z");
+const daysAgo = (days) => new Date(now - days * 864e5).toISOString();
+
+test("a missed week or two is not an alert; three weeks is", () => {
+  assert.equal(MAX_AGE_HOURS, 504);
+  for (const check of [
+    (at) => shadowCrawlFreshnessIssues(at, now),
+    (at) => databaseBackupIssues(at, daysAgo(90), now),
+    (at) => trendingFreshnessIssues(at, now),
+  ]) {
+    for (const days of [1, 7.5, 14.5, 20.9]) assert.deepEqual(check(daysAgo(days)), []);
   }
-  assert.deepEqual(shadowCrawlFreshnessIssues(new Date(now - 24.1 * 36e5).toISOString(), now),
-    ["shadow crawl is stale (24.1h)"]);
+  assert.deepEqual(shadowCrawlFreshnessIssues(daysAgo(21.5), now), ["library data is stale (21 days)"]);
+  assert.deepEqual(databaseBackupIssues(daysAgo(22), daysAgo(90), now), ["no successful database backup for 22 days"]);
+  assert.deepEqual(trendingFreshnessIssues(daysAgo(30), now), ["Most installed list not refreshed for 30 days"]);
 });
 
-test("still alerts on missing success, overdue crawls and an explicit tighter threshold", () => {
-  const now = Date.parse("2026-10-30T12:00:00Z");
-  assert.deepEqual(shadowCrawlFreshnessIssues(null, now), ["No successful shadow crawl stage found"]);
-  const completedAt = new Date(now - 19 * 36e5).toISOString();
-  assert.deepEqual(shadowCrawlFreshnessIssues(completedAt, now, 18), ["shadow crawl is stale (19.0h)"]);
-  assert.deepEqual(shadowCrawlFreshnessIssues(new Date(now - 36 * 36e5).toISOString(), now),
-    ["shadow crawl is stale (36.0h)"]);
+test("data that never arrived is an alert", () => {
+  assert.deepEqual(shadowCrawlFreshnessIssues(null, now), ["No published shadow crawl found"]);
+  assert.deepEqual(trendingFreshnessIssues(undefined, now), ["Most installed list not refreshed (no fetch time)"]);
+  // The backup counts from when its job was added.
+  assert.deepEqual(databaseBackupIssues(undefined, daysAgo(3), now), []);
+  assert.deepEqual(databaseBackupIssues(undefined, daysAgo(25), now), ["no successful database backup for 25 days"]);
 });
 
-test("alerts when no database backup succeeded for too long", () => {
-  const now = Date.parse("2026-12-18T12:00:00Z");
-  const hoursAgo = (hours) => new Date(now - hours * 36e5).toISOString();
-  assert.deepEqual(databaseBackupIssues(hoursAgo(55), hoursAgo(900), now), []);
-  assert.deepEqual(databaseBackupIssues(hoursAgo(57.5), hoursAgo(900), now), ["no successful database backup for 57h"]);
-  // Just added: the first nightly run is still to come.
-  assert.deepEqual(databaseBackupIssues(undefined, hoursAgo(3), now), []);
-  assert.deepEqual(databaseBackupIssues(undefined, hoursAgo(60), now), ["no successful database backup for 60h"]);
-});
-
-test("reports a Trending list that stays old", () => {
-  const now = Date.parse("2026-12-18T12:00:00Z");
-  const hoursAgo = (hours) => new Date(now - hours * 36e5).toISOString();
-  assert.deepEqual(trendingFreshnessIssues(hoursAgo(47), now), []);
-  assert.deepEqual(trendingFreshnessIssues(hoursAgo(50.5), now), ["Trending list not refreshed for 50h"]);
-  assert.deepEqual(trendingFreshnessIssues(undefined, now), ["Trending list not refreshed (no fetch time)"]);
-});
-
-test("keeps health ok while the latest shadow run is waiting for its guarded deploy", () => {
-  const state = buildShadowCutoverState({
-    latestShadowRun: run(2, "in_progress"),
-    latestV2Publish: stage(2, "2026-07-09T10:03:00.000Z"),
-    latestVerifiedDeploy: stage(1, "2026-07-09T04:00:00.000Z"),
+test("a failed deploy is an alert only once the live site is three weeks old", () => {
+  const state = (publishDays, deployDays) => buildShadowCutoverState({
+    latestV2Publish: stage(2, daysAgo(publishDays)),
+    latestVerifiedDeploy: deployDays === null ? null : stage(1, daysAgo(deployDays)),
+    nowMs: now,
   });
-
-  assert.deepEqual(state.issues, []);
-});
-
-test("degrades when a completed publish has no later successful guarded deploy", () => {
-  const state = buildShadowCutoverState({
-    latestShadowRun: run(2, "completed"),
-    latestV2Publish: stage(2, "2026-07-09T10:03:00.000Z"),
-    latestVerifiedDeploy: stage(1, "2026-07-09T04:00:00.000Z"),
-  });
-
-  assert.deepEqual(state.issues, ["Latest v2 publish has no successful verified production deploy"]);
-});
-
-test("keeps health ok when the guarded deploy completes after publish", () => {
-  const state = buildShadowCutoverState({
-    latestShadowRun: run(2, "completed"),
-    latestV2Publish: stage(2, "2026-07-09T10:03:00.000Z"),
-    latestVerifiedDeploy: stage(2, "2026-07-09T10:05:00.000Z"),
-  });
-
-  assert.deepEqual(state.issues, []);
-  assert.equal(state.deployAt, "2026-07-09T10:05:00.000Z");
-  assert.equal(state.verifyAt, "2026-07-09T10:05:00.000Z");
-});
-
-test("degrades when there is no successful guarded deploy in recent runs", () => {
-  const state = buildShadowCutoverState({
-    latestShadowRun: run(2, "completed"),
-    latestV2Publish: stage(2, "2026-07-09T10:03:00.000Z"),
-    latestVerifiedDeploy: null,
-  });
-
-  assert.deepEqual(state.issues, ["No successful verified production deploy found"]);
+  assert.deepEqual(state(1, 0.9).issues, []);
+  assert.equal(state(1, 0.9).deployAt, daysAgo(0.9));
+  assert.deepEqual(state(1, 8).issues, []);
+  assert.deepEqual(state(1, 22).issues, ["No verified production deploy for three weeks"]);
+  assert.deepEqual(state(1, null).issues, ["No successful verified production deploy found"]);
 });
 
 test("stuck shadow crawl still degrades crawler section", () => {
@@ -105,16 +65,15 @@ test("stuck shadow crawl still degrades crawler section", () => {
         run_started_at: "2026-07-09T08:00:00.000Z",
       },
     ],
-    new Date("2026-07-09T10:00:00.000Z").getTime(),
-    90,
+    new Date("2026-07-09T13:00:00.000Z").getTime(),
   );
 
-  assert.deepEqual(issues, ["workflow stuck: shadow-crawl-health for 120m"]);
+  assert.deepEqual(issues, ["workflow stuck: shadow-crawl-health for 300m"]);
 });
 
-test("uses a newer guarded deploy from pipeline health", async () => {
+test("uses a newer guarded deploy from another workflow", async () => {
   const shadowRun = { id: 1, created_at: "2026-08-17T10:00:00.000Z" };
-  const pipelineRun = { id: 2, created_at: "2026-08-17T11:00:00.000Z" };
+  const otherRun = { id: 2, created_at: "2026-08-17T11:00:00.000Z" };
   const jobs = new Map([
     [
       1,
@@ -133,7 +92,7 @@ test("uses a newer guarded deploy from pipeline health", async () => {
   ]);
 
   const result = await latestStageSuccess(
-    newestRunsFirst([shadowRun, pipelineRun]),
+    newestRunsFirst([shadowRun, otherRun]),
     "Deploy site to Netlify",
     async (runId) => jobs.get(runId) ?? [],
   );
@@ -146,7 +105,6 @@ test("health recognizes every guarded production deploy path", () => {
   assert.deepEqual(VERIFIED_DEPLOY_WORKFLOWS, [
     "content-reports.yml",
     "deploy-current-main.yml",
-    "pipeline-health.yml",
     "publish-collections.yml",
     "scrape.yml",
     "shadow-crawl-health.yml",
@@ -162,4 +120,21 @@ test("every workflow that deploys production counts as a verified deploy", () =>
     .filter((name) => /name: Deploy site to Netlify\b/.test(readFileSync(new URL(name, dir), "utf8")))
     .sort();
   assert.deepEqual(deploying, [...VERIFIED_DEPLOY_WORKFLOWS].sort());
+});
+
+test("a GitHub hiccup is tried again; a lasting failure and a plain 404 are not hidden", async () => {
+  const run = async (...answers) => {
+    let calls = 0;
+    const fetchImpl = async () => {
+      const answer = answers[calls++];
+      if (answer instanceof Error) throw answer;
+      return { status: answer };
+    };
+    const result = await fetchWithRetry("https://example.test", {}, { fetchImpl, pauseMs: 0 }).then((response) => response.status, (error) => error.message);
+    return [result, calls];
+  };
+  assert.deepEqual(await run(502, new Error("reset"), 200), [200, 3]);
+  assert.deepEqual(await run(502, 502, 502), [502, 3]);
+  assert.deepEqual(await run(new Error("a"), new Error("b"), new Error("c")), ["c", 3]);
+  assert.deepEqual(await run(404), [404, 1]);
 });

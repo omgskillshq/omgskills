@@ -22,7 +22,7 @@ export type SweepResult = {
 };
 
 /**
- * One hourly run: remove due files from the queue, scan the next pages of storage for files
+ * One run: remove due files from the queue, scan the next pages of storage for files
  * nothing points at and queue them, then remove what is due again. Only one run works at a
  * time, held by a lease row that expires by itself. The scan position is saved after every
  * page, so each run carries on where the last one stopped.

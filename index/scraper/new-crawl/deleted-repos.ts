@@ -2,19 +2,19 @@ import type { Skill } from "../types.js";
 import { repoKeyFromUrl } from "./refresh-unpinned-skills.js";
 import type { CurrentRepoNames } from "./repo-moves.js";
 
-// The weekly repository check (repo-moves.ts) also learns which repositories GitHub says no longer
+// The repository check (repo-moves.ts) also learns which repositories GitHub says no longer
 // exist. A skill whose repository is gone can't be installed, so it leaves the catalog, but only
-// after two checks a week apart both say so: a repository made private for a day, or a GitHub fault,
-// doesn't cost it its listing. The first miss is recorded on the skill (`repo_missing_since`), so
-// the next week's check, in a later run, can confirm it.
+// after two checks at least six days apart both say so: a repository made private for a day, or a GitHub fault,
+// doesn't cost it its listing. The first miss is recorded on the skill (`repo_missing_since`), and
+// marked repositories are checked again every run, so the next week's run can confirm it.
 
 /** A second miss at least this long after the first confirms the repository is gone. */
 export const REPO_GONE_CONFIRM_MS = 6 * 24 * 60 * 60 * 1000;
 /**
- * A run's slice holds about 900 repositories, of which a dozen or so go missing in a typical week.
+ * A run's slice holds about 3,300 repositories, and a few dozen are missing at a time.
  * More than this looks like a lookup fault, so nothing is marked or removed.
  */
-export const MAX_MISSING_REPOS_PER_RUN = 100;
+export const MAX_MISSING_REPOS_PER_RUN = 300;
 /**
  * At most this many skills leave the catalog per run, well under the publication check's 500-skill
  * limit. Confirmed repositories past it stay marked and leave on a later run.

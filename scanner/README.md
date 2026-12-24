@@ -11,7 +11,7 @@ Scans skill files and reports findings. It runs on our Cloudflare account, separ
   - Each scanner is a module in `container/src/scanners/`, listed in `index.ts`.
   - A scanner that fails reports `failed`, never clean.
   - Sleeps after 2 idle minutes and is billed for every minute it's on. Any request wakes it, so `GET /scanners`, which
-    the queue calls every 2 minutes, is answered by the Worker from the list the build writes (`container/dist/scanners.json`).
+    the queue calls every 2 minutes for an hour a day, is answered by the Worker from the list the build writes (`container/dist/scanners.json`).
   - Stops on SIGTERM (`stopWhenAsked`); without that, Node as the image's first process ignores it and never sleeps.
 - Findings name the rule, file and line, never the matched text.
 - Results are stored per content hash and scanner version (`skill_scans`), so a new version re-scans.
