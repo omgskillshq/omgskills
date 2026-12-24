@@ -12,6 +12,7 @@ import {
   portalBuildEnvironment,
   publicReleaseConfig,
 } from "./production-features.mjs";
+import { stageMcpCatalog } from "./stage-mcp-catalog.mjs";
 import { stageNetlifyDbMigrations } from "./stage-netlify-db-migrations.mjs";
 import { appDomainRedirects, myDomainRedirects } from "./portal-redirects.mjs";
 import { verifyPortalBuildEnv } from "./portal-build-env.mjs";
@@ -142,9 +143,11 @@ async function main() {
   await mergeRedirects();
   await verifyRequiredOutput();
   const stagedMigrations = await stageNetlifyDbMigrations();
+  const stagedCatalog = await stageMcpCatalog();
 
   console.log(`Netlify deploy output ready: ${path.relative(repoRoot, outputDir)}`);
   console.log(`Netlify database migrations staged: ${stagedMigrations.length}`);
+  console.log(`MCP catalog files staged: ${stagedCatalog.length}`);
 }
 
 main().catch((error) => {

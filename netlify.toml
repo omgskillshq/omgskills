@@ -7,6 +7,14 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
+# The MCP servers carry the catalog's search files (scripts/stage-mcp-catalog.mjs) instead of
+# downloading them each time a new copy of a server starts.
+[functions."omgskills-mcp"]
+  included_files = ["dist/mcp-catalog/*.json"]
+
+[functions."library-mcp"]
+  included_files = ["dist/mcp-catalog/*.json"]
+
 [[redirects]]
   from = "/collections/:id"
   to = "/collections/:id/"
