@@ -5,6 +5,7 @@ import {
   createCatalogHintIdentityLoader,
   createLiveSkillIdsLoader,
   createPublishedCatalogIdentityLoader,
+  createPublishedSkillsLoader,
   mirroredOriginalId,
   fetchPublishedCatalogIdentity,
   fetchPublishedSkills,
@@ -134,6 +135,54 @@ test("briefly caches successful identity loads and retries after expiry", async 
   now += 101;
   await load();
   assert.equal(calls.filter((url) => url === manifestUrl).length, 2);
+});
+
+test("an old catalog is downloaded again only when its manifest changed", async () => {
+  const manifestUrl = "https://example.test/crawl4/manifest.json";
+  const fixtures: Record<string, FixtureResponse> = {
+    [manifestUrl]: { body: { skills: { path: "skills-a.json" } } },
+    "https://example.test/crawl4/skills-a.json": { body: [{ id: "owner/repo:a" }] },
+    "https://example.test/crawl4/skills-b.json": { body: [{ id: "owner/repo:b" }] },
+  };
+  const calls: string[] = [];
+  let now = 0;
+  const load = createPublishedSkillsLoader({
+    tracks: [{ name: "crawl4", manifestUrl }], fetcher: fixtureFetcher(fixtures, calls), now: () => now, cacheMs: 100,
+  });
+  const downloads = () => calls.filter((url) => url.includes("/skills-")).length;
+
+  for (now of [0, 50, 200, 400, 600]) assert.deepEqual(await load(), [{ id: "owner/repo:a" }]);
+  assert.equal(downloads(), 1);
+  assert.equal(calls.length - downloads(), 4, "one manifest read per load and expiry");
+
+  fixtures[manifestUrl] = { body: { skills: { path: "skills-b.json" } } };
+  now = 800;
+  assert.deepEqual(await Promise.all([load(), load()]), [[{ id: "owner/repo:b" }], [{ id: "owner/repo:b" }]]);
+  assert.equal(downloads(), 2);
+});
+
+test("a catalog from a fallback track is replaced once the first track works again", async () => {
+  const first = "https://example.test/crawl4/manifest.json";
+  const second = "https://example.test/v2/manifest.json";
+  const fixtures: Record<string, FixtureResponse> = {
+    [first]: { body: { skills: { path: "skills.json" } } },
+    [second]: { body: { skills: { path: "skills.json" } } },
+    "https://example.test/v2/skills.json": { body: [{ id: "v2/repo" }] },
+  };
+  let now = 0;
+  const load = createPublishedSkillsLoader({
+    tracks: [{ name: "crawl4", manifestUrl: first }, { name: "v2", manifestUrl: second }],
+    fetcher: fixtureFetcher(fixtures), now: () => now, cacheMs: 100,
+  });
+  assert.deepEqual(await load(), [{ id: "v2/repo" }]);
+  // The first track's manifest is the same as before, but its skills can now be read.
+  fixtures["https://example.test/crawl4/skills.json"] = { body: [{ id: "crawl/repo" }] };
+  now = 200;
+  assert.deepEqual(await load(), [{ id: "crawl/repo" }]);
+  // An unreadable first manifest falls back without being kept.
+  fixtures[first] = { body: null, status: 500 };
+  now = 400;
+  assert.deepEqual(await load(), [{ id: "v2/repo" }]);
 });
 
 test("hint identity checks only the detail shards holding the hints, never the full skills asset", async () => {

@@ -159,21 +159,53 @@ export async function fetchPublishedCatalogIdentity(
   throw new Error("Published catalog identity unavailable");
 }
 
+/**
+ * Keeps one loaded catalog. Once it is `cacheMs` old, only the first track's small manifest is
+ * read again: asset names carry their content hash, so the same manifest means the same data and
+ * the large files are not downloaded again. Data from a fallback track is always reloaded, and so
+ * is everything with `reuse: false`, for a value that collects more data the longer it is kept.
+ */
 function cachedLoader<T>(
-  load: () => Promise<T>,
-  now: () => number,
-  cacheMs: number,
+  load: (fetcher: typeof fetch, tracks: PublishedTrack[]) => Promise<T>,
+  options: LoaderOptions,
+  { reuse = true } = {},
 ): () => Promise<T> {
-  let cache: { expiresAt: number; promise: Promise<T> } | null = null;
+  const fetcher = options.fetcher ?? fetch;
+  const tracks = options.tracks ?? publishedCatalogTracks;
+  const now = options.now ?? Date.now;
+  const cacheMs = options.cacheMs ?? 5 * 60_000;
+  type Loaded = { value: T; manifest: string | null };
+  let cache: { expiresAt: number; promise: Promise<Loaded> } | null = null;
+  let kept: Loaded | null = null;
+
+  async function refresh(): Promise<Loaded> {
+    const first = tracks[0]?.manifestUrl;
+    const manifest = first ? await fetchJson(first, fetcher).then((value) => JSON.stringify(value), () => null) : null;
+    if (manifest !== null && kept?.manifest === manifest) return kept;
+    // Let go of the old catalog first, so two are never in memory at once.
+    kept = null;
+    let usedFallback = false;
+    const value = await load((input, init) => {
+      const url = String(input);
+      // The manifest just read is the one these assets belong to; it is not requested twice.
+      if (url === first) return manifest === null ? Promise.reject(new Error("Manifest unavailable")) : Promise.resolve(new Response(manifest));
+      if (tracks.some((track) => track.manifestUrl === url)) usedFallback = true;
+      return fetcher(input, init);
+    }, tracks);
+    const loaded = { value, manifest };
+    if (reuse && !usedFallback) kept = loaded;
+    return loaded;
+  }
+
   return async () => {
     const currentTime = now();
     if (cache && cache.expiresAt > currentTime) {
-      return cache.promise;
+      return (await cache.promise).value;
     }
-    const promise = load();
+    const promise = refresh();
     cache = { expiresAt: currentTime + cacheMs, promise };
     try {
-      return await promise;
+      return (await promise).value;
     } catch (error) {
       if (cache?.promise === promise) {
         cache = null;
@@ -184,21 +216,13 @@ function cachedLoader<T>(
 }
 
 export function createPublishedSkillsLoader(options: LoaderOptions = {}): () => Promise<CatalogSkill[]> {
-  return cachedLoader(
-    () => fetchPublishedSkills(options),
-    options.now ?? Date.now,
-    options.cacheMs ?? 5 * 60_000,
-  );
+  return cachedLoader((fetcher, tracks) => fetchPublishedSkills({ fetcher, tracks }), options);
 }
 
 export function createPublishedCatalogIdentityLoader(
   options: LoaderOptions = {},
 ): () => Promise<PublishedCatalogIdentity> {
-  return cachedLoader(
-    () => fetchPublishedCatalogIdentity(options),
-    options.now ?? Date.now,
-    options.cacheMs ?? 5 * 60_000,
-  );
+  return cachedLoader((fetcher, tracks) => fetchPublishedCatalogIdentity({ fetcher, tracks }), options);
 }
 
 type DetailShardCatalog = {
@@ -278,11 +302,7 @@ function liveIds(catalog: DetailShardCatalog, ids: readonly string[], fetcher: t
 /** Which of these IDs the published catalog lists, from the detail shards that hold them (no SHA history). */
 export function createLiveSkillIdsLoader(options: LoaderOptions = {}): (ids: readonly string[]) => Promise<ReadonlySet<string>> {
   const fetcher = options.fetcher ?? fetch;
-  const loadCatalog = cachedLoader(
-    () => fetchDetailShardCatalog(fetcher, options.tracks ?? publishedCatalogTracks),
-    options.now ?? Date.now,
-    options.cacheMs ?? 5 * 60_000,
-  );
+  const loadCatalog = cachedLoader(fetchDetailShardCatalog, options);
   return async (ids) => liveIds(await loadCatalog(), ids, fetcher);
 }
 
@@ -307,11 +327,7 @@ export function createCatalogHintIdentityLoader(
   options: LoaderOptions = {},
 ): (hintIds: readonly string[]) => Promise<PublishedCatalogIdentity> {
   const fetcher = options.fetcher ?? fetch;
-  const loadCatalog = cachedLoader(
-    () => fetchHintCatalog(fetcher, options.tracks ?? publishedCatalogTracks),
-    options.now ?? Date.now,
-    options.cacheMs ?? 5 * 60_000,
-  );
+  const loadCatalog = cachedLoader(fetchHintCatalog, options);
   return async (hintIds) => {
     const catalog = await loadCatalog();
     return { track: catalog.track, liveSkillIds: await liveIds(catalog, hintIds, fetcher), shaHistory: catalog.shaHistory };
@@ -342,9 +358,9 @@ function skillDetail(row: unknown): CatalogSkillDetail | null {
 export function createCatalogSkillDetailsLoader(options: LoaderOptions = {}): (ids: readonly string[]) => Promise<Map<string, CatalogSkillDetail>> {
   const fetcher = options.fetcher ?? fetch;
   const loadCatalog = cachedLoader(
-    () => fetchDetailShardCatalog(fetcher, options.tracks ?? publishedCatalogTracks).then(catalog => ({ catalog, rows: new Map<string, Promise<unknown[]>>() })),
-    options.now ?? Date.now,
-    options.cacheMs ?? 5 * 60_000,
+    (load, tracks) => fetchDetailShardCatalog(load, tracks).then(catalog => ({ catalog, rows: new Map<string, Promise<unknown[]>>() })),
+    options,
+    { reuse: false },
   );
   return async (ids) => {
     const { catalog, rows } = await loadCatalog();
