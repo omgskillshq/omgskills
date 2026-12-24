@@ -44,8 +44,8 @@ export type LibraryCheckResult = {
 
 /** Library skills checked per run; the next run carries on after the last one, then starts over. */
 const BATCH = 500;
-/** Most library skills looked up on GitHub per run (three runs a day, each within the 15 minutes a background function gets). */
-const MAX_RESOLVES = 75;
+/** Most library skills looked up on GitHub per run. */
+const MAX_RESOLVES = 25;
 
 export async function checkLibraryVersions(pool: Pool, deps: LibraryCheckDeps): Promise<LibraryCheckResult> {
   const found = await pool.query<{ sourceId: string; catalogSkillId: string; currentTree: string | null }>(

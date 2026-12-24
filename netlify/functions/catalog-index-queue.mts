@@ -2,11 +2,10 @@ import type { Config } from "@netlify/functions";
 import { scanDriverConfigFromEnv } from "./_shared/scan-driver.js";
 import { signRequest } from "../../scanner/src/signature.js";
 
-// Three times in one hour of the day (see scan-queue for the hour), starts catalog-index-background, which rebuilds the content index My skills uses to
+// Once a day (see scan-queue for the hour), starts catalog-index-background, which rebuilds the content index My skills uses to
 // recognize library skills installed from GitHub directly (only when a new catalog was published).
-// The same run checks Sets for newer library and public versions, a batch at a time; three runs, further apart than
-// the 15 minutes one can take, get through three batches a day. Signed with the scanner key.
-export const config: Config = { schedule: "2,22,42 9 * * *" };
+// The same run checks Sets for newer library and public versions. Signed with the scanner key.
+export const config: Config = { schedule: "7 9 * * *" };
 
 export const CATALOG_INDEX_RUN_PATH = "/.netlify/functions/catalog-index-background";
 

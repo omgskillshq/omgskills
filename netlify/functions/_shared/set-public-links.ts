@@ -52,12 +52,12 @@ export type SetPublicLinkDeps = {
 /** Items read per run; the next run carries on after the last one, then starts over. */
 const BATCH = 200;
 /** Most public versions looked up per run (each costs a few GitHub requests). */
-const MAX_LOOKUPS = 40;
+const MAX_LOOKUPS = 20;
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** A Set that already holds the public skill rarely stops holding it: looked at again after a month. */
 const DUPLICATE_WAIT_MS = 30 * DAY_MS;
-/** No public version found (none, another skill there, or GitHub unavailable): looked up again the next day. */
-const NOT_FOUND_WAIT_MS = DAY_MS;
+/** No public version found (none, another skill there, or GitHub unavailable): looked up again by the next daily run (a full day would just miss it). */
+const NOT_FOUND_WAIT_MS = 20 * 60 * 60 * 1000;
 /** Most items remembered; the soonest due are dropped first. */
 const MAX_LATER = 5_000;
 
