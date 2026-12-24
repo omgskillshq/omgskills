@@ -4,6 +4,7 @@ import path from "node:path";
 import test from "node:test";
 import limitEdgeFunction, { config as limitEdgeConfig } from "../netlify/edge-functions/catalog-download-limit.js";
 import {
+  CATALOG_DOWNLOADS_PER_DAY,
   LARGE_CATALOG_FILE,
   counterKey,
   createCatalogDownloadLimiter,
@@ -104,6 +105,19 @@ test("downloads pass and are counted until the daily limit", async () => {
   assert.equal(blocked.headers.get("retry-after"), String(12 * 60 * 60));
   assert.equal(blocked.headers.get("cache-control"), "no-store");
   assert.match((await blocked.json()).error, /00:00 UTC/);
+});
+
+test("the live limit leaves room for ordinary use and stops a restart loop", async () => {
+  // Ordinary use peaks at about 27 a day; a stuck client made 170 or more.
+  assert.ok(CATALOG_DOWNLOADS_PER_DAY >= 40 && CATALOG_DOWNLOADS_PER_DAY <= 60);
+  const store = memoryStore();
+  const limiter = createCatalogDownloadLimiter({ store: () => store, now: () => noon });
+  let served = 0;
+  for (let count = 0; count < 170; count++) {
+    const { request, context } = download();
+    if (await limiter(request, context) === undefined) served++;
+  }
+  assert.equal(served, CATALOG_DOWNLOADS_PER_DAY);
 });
 
 test("reaching the limit is logged once per address per day", async () => {
