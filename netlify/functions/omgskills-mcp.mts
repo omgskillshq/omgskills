@@ -1,7 +1,8 @@
 import type { Config, Context } from "@netlify/functions";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { createOmgskillsServer } from "../../mcp/src/server.js";
-import { fetchWithTimeout, loadProductionMcpLibrary, productionMcpTracks, type McpLibraryLoader } from "./_shared/mcp-library.js";
+import { loadProductionMcpLibrary, productionMcpTracks, type McpLibraryLoader } from "./_shared/mcp-library.js";
+import { createBundledCatalogFetcher } from "./_shared/bundled-catalog.js";
 import { createCompactMcpLibraryLoader, type CompactMcpLoader } from "./_shared/compact-mcp-library.js";
 import featureConfig from "../../config/production-features.json" with { type: "json" };
 import { validateProductionFeatures } from "../../config/production-features.mjs";
@@ -117,12 +118,13 @@ function quickLibrary(skill: SkillResult): CatalogReader {
 export function createConfiguredMcpHandler(enabled: boolean, loaders?: { legacy: McpLibraryLoader; compact: CompactMcpLoader;
   installRecordQuick?: QuickInstallRecordRead }) {
   const legacy = loaders?.legacy ?? loadProductionMcpLibrary;
+  const fetcher = createBundledCatalogFetcher();
   // The legacy loader's first track, read from its small published assets until the full load lands.
   const quick = loaders ? loaders.installRecordQuick
     : createQuickInstallRecordReader(productionMcpTracks[0].manifestUrl,
-      { fetcher: fetchWithTimeout, track: productionMcpTracks[0].name });
+      { fetcher, track: productionMcpTracks[0].name });
   return enabled ? withInstallRecordRoute(createCompactMcpHandler(
-    loaders?.compact ?? createCompactMcpLibraryLoader({ ranking: true }), { paging: true, ranking: true }), legacy, quick)
+    loaders?.compact ?? createCompactMcpLibraryLoader({ fetcher, ranking: true }), { paging: true, ranking: true }), legacy, quick)
     : createMcpHandler(legacy, quick);
 }
 

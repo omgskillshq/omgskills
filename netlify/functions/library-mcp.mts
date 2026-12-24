@@ -7,6 +7,7 @@ import type { SkillResult } from "../../mcp/src/library.js";
 import type { SyncedSkill } from "../../portal/src/synced-skill-grouping.js";
 import { CloudSaveError, loadSharedCloudPackage, readCloudSave } from "./_shared/cloud-save.js";
 import { CloudStoreError, createCloudObjectStore } from "./_shared/cloud-store.js";
+import { createBundledCatalogFetcher } from "./_shared/bundled-catalog.js";
 import { createCompactMcpLibraryLoader } from "./_shared/compact-mcp-library.js";
 import { getPgPool } from "./_shared/db.js";
 import { getEnv } from "./_shared/env.js";
@@ -27,7 +28,7 @@ import {
 import { loadAuthorizedPrivateReleasePackage } from "./_shared/private-releases.js";
 
 const catalog = validateProductionFeatures(featureConfig).catalogSearchEnabled
-  ? createCompactMcpLibraryLoader({ ranking: true }) : loadProductionMcpLibrary;
+  ? createCompactMcpLibraryLoader({ fetcher: createBundledCatalogFetcher(), ranking: true }) : loadProductionMcpLibrary;
 
 async function publicSkill(id: string): Promise<SkillResult | undefined> {
   const { library } = await catalog.get();
