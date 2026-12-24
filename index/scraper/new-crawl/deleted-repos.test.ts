@@ -3,7 +3,7 @@ import test from "node:test";
 import type { Skill } from "../types.js";
 import {
   MAX_GONE_SKILLS_PER_RUN,
-  MAX_MISSING_REPOS_PER_RUN,
+  MAX_NEW_MISSING_REPOS_PER_RUN,
   applyMissingRepoPlan,
   curatedSkillIds,
   describeMissingRepos,
@@ -49,12 +49,23 @@ test("a repository GitHub serves again loses its mark; unchecked repositories ke
 });
 
 test("too many missing repositories looks like a fault and changes nothing", () => {
-  const rows = Array.from({ length: MAX_MISSING_REPOS_PER_RUN + 1 }, (_, index) =>
-    skill(`o/r${index}:s`, `o/r${index}`, { repo_missing_since: "2026-11-01" }));
+  const rows = Array.from({ length: MAX_NEW_MISSING_REPOS_PER_RUN + 1 }, (_, index) =>
+    skill(`o/r${index}:s`, `o/r${index}`));
   const plan = planMissingRepos(rows, new Set(rows.map((_, index) => `o/r${index}`)), answered(), day("2026-11-28"));
   assert.equal(plan.faulted, true);
   assert.deepEqual(applyMissingRepoPlan(rows, plan), rows);
   assert.match(describeMissingRepos(plan)[0], /nothing changed/);
+});
+
+test("a backlog of repositories already marked missing isn't a fault, so it keeps shrinking", () => {
+  let rows = Array.from({ length: MAX_NEW_MISSING_REPOS_PER_RUN + 50 }, (_, index) =>
+    skill(`o/r${index}:s`, `o/r${index}`, { repo_missing_since: "2026-11-01" }));
+  for (const [date, left] of [["2026-11-28", 150], ["2026-12-05", 0]] as const) {
+    const plan = planMissingRepos(rows, new Set(rows.map((row) => row.id.split(":")[0])), answered(), day(date));
+    assert.equal(plan.faulted, false);
+    rows = applyMissingRepoPlan(rows, plan);
+    assert.equal(rows.length, left);
+  }
 });
 
 test("removals past the per-run limit wait for a later run, still marked", () => {

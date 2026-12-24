@@ -11,10 +11,11 @@ import type { CurrentRepoNames } from "./repo-moves.js";
 /** A second miss at least this long after the first confirms the repository is gone. */
 export const REPO_GONE_CONFIRM_MS = 6 * 24 * 60 * 60 * 1000;
 /**
- * A run's slice holds about 3,300 repositories, and a few dozen are missing at a time.
- * More than this looks like a lookup fault, so nothing is marked or removed.
+ * A run's slice holds about 3,300 repositories, of which a few dozen are newly missing. More than this many
+ * new ones looks like a lookup fault, so nothing is marked or removed. Repositories already marked don't count:
+ * they're asked about every run, and a backlog of them must still be able to leave.
  */
-export const MAX_MISSING_REPOS_PER_RUN = 300;
+export const MAX_NEW_MISSING_REPOS_PER_RUN = 300;
 /**
  * At most this many skills leave the catalog per run, well under the publication check's 500-skill
  * limit. Confirmed repositories past it stay marked and leave on a later run.
@@ -98,7 +99,8 @@ export function planMissingRepos(
   }
   const empty = { marked: new Map<string, string>(), removed: [], held: [], keptIds: new Set<string>(),
     removedIds: new Set<string>(), goneRepos: new Set<string>() };
-  if (byRepo.size > MAX_MISSING_REPOS_PER_RUN) return { ...empty, cleared, missing: byRepo.size, faulted: true };
+  const newlyMissing = [...byRepo.values()].filter((entry) => !entry.since).length;
+  if (newlyMissing > MAX_NEW_MISSING_REPOS_PER_RUN) return { ...empty, cleared, missing: newlyMissing, faulted: true };
   const marked = new Map<string, string>();
   const confirmed: { repo: string; since: string; ids: string[]; curated: string[] }[] = [];
   for (const [repo, entry] of [...byRepo].sort(([left], [right]) => left.localeCompare(right))) {
@@ -153,7 +155,7 @@ export function applyMissingRepoPlan<T extends Skill>(skills: readonly T[], plan
 
 export function describeMissingRepos(plan: MissingRepoPlan): string[] {
   if (plan.faulted) {
-    return [`Deleted repos: GitHub said ${plan.missing} repos are gone, more than expected, so nothing changed.`];
+    return [`Deleted repos: GitHub said ${plan.missing} new repos are gone, more than expected, so nothing changed.`];
   }
   const removedSkills = plan.removed.reduce((sum, gone) => sum + gone.skills, 0);
   return [
