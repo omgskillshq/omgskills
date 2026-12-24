@@ -106,6 +106,19 @@ test("at most 25 lookups a run; the next run carries on after the last one handl
   });
   assert.equal(result.resolved, 25);
   assert.equal(result.cursor, rows[24].sourceId);
+
+  // Out of time: stops where it is, even mid-batch, and before the first lookup it stays where it started.
+  const run = (cursor: string | null, stopAfter: number) => {
+    let looked = 0;
+    return checkLibraryVersions(fakePool(rows).pool, {
+      listedTrees: async (ids) => new Map(ids.map((id) => [id, sha("2")])),
+      resolveRelease: async (id) => { looked += 1; return release(id, sha("2")); },
+      cursor, seen: {}, shouldStop: () => looked >= stopAfter,
+    });
+  };
+  const stopped = await run(null, 3);
+  assert.deepEqual([stopped.resolved, stopped.cursor], [3, rows[2].sourceId]);
+  assert.deepEqual((({ resolved, cursor }) => [resolved, cursor])(await run("before", 0)), [0, "before"]);
 });
 
 function fakeClient(row: { sourceId: string; releaseId?: string; newerReleaseId: string | null } | null) {

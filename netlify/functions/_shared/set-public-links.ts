@@ -46,6 +46,8 @@ export type SetPublicLinkDeps = {
   cursor: string | null;
   /** The last run's `later`. */
   later?: Record<string, string>;
+  /** True once the run is out of time: checked before each lookup, so a slow batch stops where it is. */
+  shouldStop?: () => boolean;
   now?: () => number;
 };
 
@@ -107,7 +109,7 @@ export async function linkSyncedSetItemsToPublic(pool: Pool, deps: SetPublicLink
   for (const [index, row] of due.entries()) {
     const key = keys.get(row.syncedSkillId);
     if (!key || !await ownersCopyWontSync(pool, row, key)) continue;
-    if (lookups >= MAX_LOOKUPS) {
+    if (lookups >= MAX_LOOKUPS || deps.shouldStop?.()) {
       // Stopped early: the next run carries on from the last item handled, not the end of the batch.
       result.cursor = index > 0 ? due[index - 1].itemId : deps.cursor;
       break;

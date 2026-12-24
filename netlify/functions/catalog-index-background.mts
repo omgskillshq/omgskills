@@ -15,7 +15,7 @@ import { SIGNATURE_HEADER, TIMESTAMP_HEADER, verifyRequest } from "../../scanner
 
 // Rebuilds the catalog content index (Netlify Blobs "catalog-index") when a new catalog was
 // published. Started once a day by catalog-index-queue; only accepts requests signed like it.
-// The Set steps run batch after batch; none starts a new one after these times, so the run ends within Netlify's 15 minutes.
+// The Set steps run batch after batch until these times, checked before every lookup, so the run ends within Netlify's 15 minutes.
 const MINUTE = 60_000;
 const LINKS_UNTIL = 9.5 * MINUTE;
 const PUBLIC_LINKS_UNTIL = 11 * MINUTE;
@@ -23,6 +23,10 @@ const VERSIONS_UNTIL = 12.5 * MINUTE;
 
 export default async (request: Request) => {
   const startedAt = Date.now();
+  // One copy of the full catalog (about 88 MB), read when first needed and shared by every step: the shared loader's
+  // own cache runs out within a run, and a second copy beside the first could run out of memory.
+  let catalog: ReturnType<typeof loadPublishedSkills> | null = null;
+  const loadSkills = () => catalog ??= loadPublishedSkills().catch((error) => { catalog = null; throw error; });
   const scanConfig = scanDriverConfigFromEnv();
   if (!scanConfig) return;
   const signed = await verifyRequest(scanConfig.signingKey, {
@@ -51,7 +55,7 @@ export default async (request: Request) => {
     if (typeof meta?.catalogKey === "string") {
       // The full catalog (about 88 MB) is read only once a version actually needs comparing.
       let skills: Map<string, unknown> | null = null;
-      const skillsById = async () => skills ??= new Map<string, unknown>((await loadPublishedSkills()).flatMap((skill) => typeof skill.id === "string" ? [[skill.id, skill] as [string, unknown]] : []));
+      const skillsById = async () => skills ??= new Map<string, unknown>((await loadSkills()).flatMap((skill) => typeof skill.id === "string" ? [[skill.id, skill] as [string, unknown]] : []));
       const matched = await computeContentMatches(getPgPool(), {
         store: createCloudObjectStore(),
         readIndex: readBlobContentIndex,
@@ -90,8 +94,9 @@ export default async (request: Request) => {
     await runBatches(async (cursor) => {
       const linked = await linkSetItemsToLibrary(getPgPool(), {
         readIndex: readBlobContentIndex,
-        resolveRelease: (catalogSkillId) => resolveCatalogPublicRelease(catalogSkillId),
+        resolveRelease: (catalogSkillId) => resolveCatalogPublicRelease(catalogSkillId, { loadSkills }),
         cursor,
+        shouldStop: () => Date.now() >= startedAt + LINKS_UNTIL,
       });
       await blobs.setJSON("set-link-cursor.json", { cursor: linked.cursor });
       if (linked.linked || linked.skipped) console.info("set items linked to the library", { ...linked, cursor: undefined });
@@ -110,9 +115,12 @@ export default async (request: Request) => {
     // Per-item failures are counted, not thrown, so the cursor is always saved and the job moves on.
     await runBatches(async (cursor) => {
       const linked = await linkSyncedSetItemsToPublic(getPgPool(), {
-        resolveRelease: (skill) => resolveSyncedPublicRelease(skill),
+        resolveRelease: (skill) => resolveSyncedPublicRelease(skill, {
+          resolveCatalog: (catalogSkillId) => resolveCatalogPublicRelease(catalogSkillId, { loadSkills }),
+        }),
         cursor,
         later,
+        shouldStop: () => Date.now() >= startedAt + PUBLIC_LINKS_UNTIL,
       });
       later = linked.later;
       await blobs.setJSON("set-public-link-cursor.json", { cursor: linked.cursor, later });
@@ -132,9 +140,10 @@ export default async (request: Request) => {
     await runBatches(async (cursor) => {
       const checked = await checkLibraryVersions(getPgPool(), {
         listedTrees: async (ids) => new Map([...(await loadCatalogSkillDetails(ids))].map(([id, detail]) => [id, detail.treeSha])),
-        resolveRelease: (catalogSkillId) => resolveCatalogPublicRelease(catalogSkillId),
+        resolveRelease: (catalogSkillId) => resolveCatalogPublicRelease(catalogSkillId, { loadSkills }),
         cursor,
         seen,
+        shouldStop: () => Date.now() >= startedAt + VERSIONS_UNTIL,
       });
       seen = checked.seen;
       await blobs.setJSON("set-library-versions.json", { cursor: checked.cursor, seen });

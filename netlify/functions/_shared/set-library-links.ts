@@ -26,6 +26,8 @@ export type SetLinkDeps = {
   resolveRelease: (catalogSkillId: string) => Promise<PreparedPublicRelease>;
   /** Where the last run stopped (item id), so every item gets checked in turn. */
   cursor: string | null;
+  /** True once the run is out of time: checked before each lookup, so a slow batch stops where it is. */
+  shouldStop?: () => boolean;
 };
 
 /** Items checked per run; the next run carries on after the last one, then starts over. */
@@ -74,7 +76,7 @@ export async function linkSetItemsToLibrary(pool: Pool, deps: SetLinkDeps): Prom
   }
   const byText = await readTextMatches(pool, [...new Set(rows.map((row) => row.itemSha))]);
   for (const row of rows) {
-    if (result.linked + result.skipped >= MAX_SWITCHES) {
+    if (result.linked + result.skipped >= MAX_SWITCHES || deps.shouldStop?.()) {
       // Stopped early: the next run carries on from the last item handled, not the end of the batch.
       result.cursor = rows[rows.indexOf(row) - 1]?.itemId ?? deps.cursor;
       break;

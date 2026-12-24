@@ -35,6 +35,8 @@ export type LibraryCheckDeps = {
   cursor: string | null;
   /** Per source, the listed folder version already looked up, so an unchanged listing isn't asked about again. */
   seen: Record<string, string>;
+  /** True once the run is out of time: checked before each lookup, so a slow batch stops where it is. */
+  shouldStop?: () => boolean;
 };
 
 export type LibraryCheckResult = {
@@ -82,7 +84,7 @@ export async function checkLibraryVersions(pool: Pool, deps: LibraryCheckDeps): 
     // Not listed (or listed without a folder version), the current one already, or already looked up: nothing new.
     // A listed version we knew before isn't skipped: the library may have gone back to it.
     if (!tree || row.currentTree === tree || seen[row.sourceId] === tree) continue;
-    if (result.resolved >= MAX_RESOLVES) {
+    if (result.resolved >= MAX_RESOLVES || deps.shouldStop?.()) {
       // Stopped early: the next run carries on from the last library skill handled.
       result.cursor = index > 0 ? rows[index - 1].sourceId : deps.cursor;
       break;
